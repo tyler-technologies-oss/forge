@@ -90,12 +90,12 @@ Removing the marketplace also uninstalls the plugin, so the last command reinsta
 
 #### Why the plugin over the MCP server alone
 
-The MCP server (`@tylertech/forge-mcp`) is fully standalone and works with any MCP client — it exposes tools like `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, and `validate_component_api` with no dependency on the skill or hooks. It's the grounding data source for Forge components, blocks, and design tokens.
+The MCP server (`@tylertech/forge-mcp`) is fully standalone and works with any MCP client — it exposes tools like `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, `validate_markup`, and `validate_component_api` with no dependency on the skill or hooks. It's the grounding data source for Forge components, blocks, and design tokens.
 
 The Claude Code plugin adds two more pieces on top of that server:
 
-- **The `forge-design` skill** — a workflow/ruleset (not a standalone knowledge base) that tells the agent when to call `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, and `validate_component_api`, and enforces rules like "start from a block" and "never write Forge markup from memory."
-- **Enforcement hooks** — a `PreToolUse` hook blocks any `Edit`/`Write` containing `<forge-*>` markup unless a `get_forge_blocks` call (and, for larger compositions, a passing `validate_ui_plan` call) already happened earlier in the same turn. A `Stop` hook blocks the turn from ending if any Forge tag was written but never checked with `validate_component_api`.
+- **The `forge-design` skill** — a workflow/ruleset (not a standalone knowledge base) that tells the agent when to call `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, and `validate_markup`, and enforces rules like "start from a block" and "never write Forge markup from memory."
+- **Enforcement hooks** — a `PreToolUse` hook blocks any `Edit`/`Write` containing `<forge-*>` markup unless a `get_forge_blocks` call (and, for larger compositions, a passing `validate_ui_plan` call) already happened earlier in the same turn. A `Stop` hook blocks the turn from ending if any Forge tag was written but never checked with `validate_markup` or `validate_component_api`.
 
 Because the hooks scan the transcript specifically for MCP tool-call names, they only work when the MCP server is present — installing the skill without the MCP server would make it actively harmful (it would deadlock every Forge markup write, since the required tool calls could never appear). The plugin installs all three pieces together so this can't happen, which is why it's the recommended path for Claude Code specifically.
 
@@ -274,7 +274,7 @@ The MCP server provides these key capabilities:
 - **Design System Access**: `get_design_tokens`, `setup_typography`, `setup_icons`
 - **Framework Integration**: `setup_framework` for Angular, React, Vue, etc.
 - **Migration Guidance**: `get_version_migration_guide`
-- **Validation**: `validate_component_api`
+- **Validation**: `validate_markup` (a whole markup fragment in one call), `validate_component_api` (one component, optionally against a specific `@tylertech/forge` version)
 - **Usage Guidance**: `get_usage_guide`
 
 ## Best Practices

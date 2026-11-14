@@ -20,7 +20,7 @@ You build Forge UI with the Forge MCP server. Every generation must be grounded 
 7. **Subpath-only components need their own import.** Some components aren't registered by `import '@tylertech/forge'`. See [installation](references/development/installation.md).
 8. **Classes on `<forge-*>` elements only reach the host.** Use them for layout and custom properties, not to restyle internals. See [usage](references/development/usage.md).
 9. **No custom colors, typography, shadows, or gradients** unless explicitly requested. Use design tokens. See [color](references/design/color.md) and [spacing](references/design/spacing.md).
-10. **Validate before finalizing.** Call `validate_component_api` for every Forge component you emit. Do not skip.
+10. **Validate before finalizing.** Call `validate_markup` once with the markup you emitted. It checks every Forge tag, attribute, slot, event, and icon name in one pass. Do not skip.
 
 ## Workflow
 
@@ -51,16 +51,17 @@ Open the component, design, and developer references below that apply to the tas
 Use the block as the structural template. Adapt content only. Do not invent slots, wrappers, or hierarchy.
 
 ### Step 7. Validate
-Call `validate_component_api` for each Forge component you emitted, and fix any reported issues before delivering.
+Call `validate_markup` with the markup you wrote (pass `framework` for Angular, React, Vue, Svelte, or Lit templates) and fix every reported issue before delivering. Use `validate_component_api` only for a targeted lookup of one component's API.
 
 ## MCP tools
 
 - `generate_ui_plan` / `validate_ui_plan` — plan the scaffold, regions, typography, and icons, then verify it. **Call before any non-trivial markup.**
-- `get_forge_blocks` — pre-built patterns. **The only source of Forge markup.**
+- `get_forge_blocks` — pre-built patterns. **The only source of Forge markup.** Returns just the component markup by default; add `include_code: true` to a search to get the best match's code in the same call.
 - `get_component_docs` — component API contract only. Never returns HTML.
-- `validate_component_api` — post-generation API check. **Call for every Forge component.**
+- `validate_markup` — post-generation check of a whole markup fragment: tags, attributes, slots, events, CSS custom properties, and icon names, with line and column. **Call once on the markup you wrote.**
+- `validate_component_api` — targeted API check for one component. Pass `version` to check a specific `@tylertech/forge` release.
 - `find_components` / `list_components` — component discovery.
-- `find_icons` — Tyler Icons search.
+- `find_icons` — Tyler Icons search. Pass every search in one call with `queries`, and names you already have with `verify`.
 - `get_design_tokens` — color, spacing, typography, elevation, and shape tokens.
 - `setup_framework` / `setup_typography` / `setup_icons` / `get_usage_guide` — project setup.
 

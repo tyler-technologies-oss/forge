@@ -24,6 +24,9 @@ export * from './design-system/find-icons-tool.js';
 // Blocks tools
 export * from './blocks/index.js';
 
+// Markup tools
+export * from './markup/index.js';
+
 // Plan tools
 export * from './plan/index.js';
 
@@ -54,6 +57,9 @@ import { VersionMigrationTool } from './migrate/get-version-migration-tool.js';
 
 // Blocks tools
 import { GetBlocksTool } from './blocks/get-blocks-tool.js';
+
+// Markup tools
+import { ValidateMarkupTool } from './markup/validate-markup-tool.js';
 
 // Plan tools
 import { GenerateUIPlanTool } from './plan/generate-ui-plan-tool.js';
@@ -89,6 +95,9 @@ export function createToolRegistry(): ToolRegistry {
 
   // Register blocks tools
   registry.register(new GetBlocksTool());
+
+  // Register markup tools
+  registry.register(new ValidateMarkupTool());
 
   // Register plan tools
   registry.register(new ValidateUIPlanTool());

@@ -67,7 +67,8 @@ Skip the plan step for **single-component edits** (e.g. "change this button labe
 |---|---|---|
 | `page_type` | Category of screen (`dashboard`, `list-detail`, `form`, `settings`, `single-feature`). | Fixed enum. |
 | `scaffold_block_id` | The block that owns the outer structure. | Must exist in the manifest. |
-| `regions.header/nav/main/footer` | Which Forge component owns each region. | Each `component` must exist in the CEM. |
+| `regions.header/page_header/nav/main/footer/aside` | Which Forge component owns each region. `page_header` is the heading above the main content (a native `h1`–`h6` is allowed). | Each `component` must exist in the CEM. |
+| `regions.*.heading` | Optional: the type role of a heading rendered by that region. | Must not use the `page_title` role inside a card. |
 | `regions.*.block_id` | Optional: nested block for that region. | Must exist in the manifest. |
 | `regions.*.components` | All Forge tags used inside that region. | Must all exist in the CEM. |
 | `typography.page_title` | Type role for the primary page heading. | Fixed enum (`text-heading{1..8}`, `text-display{1..8}`). |
@@ -85,7 +86,9 @@ Skip the plan step for **single-component edits** (e.g. "change this button labe
 3. **Typography role enum** — every typography value is a known Forge type role. `body2`, `caption`, and raw font-sizes are rejected.
 4. **Spacing scale** — `spacing_scale` must be `tokens-only`. Freehand pixel/rem plans are rejected.
 5. **Icon existence** — every icon name resolves in `@tylertech/tyler-icons`.
-6. **Composition sanity** — cards must not host `page_title` (would violate card hierarchy). Tables must be composed via `forge-table` + `forge-paginator`, not hand-rolled `<table>`.
+6. **Composition sanity** — a heading with the `page_title` role must not be assigned inside a card region (cards use `section_headings`). A page title above a card belongs in `page_header`. Tables must be composed via `forge-table` + `forge-paginator`, not hand-rolled `<table>`.
+
+Every problem is reported in one response, so fix them all before re-validating. For `page_type: "single-feature"` (a feature inside an existing app shell), `generate_ui_plan` returns only a `main` region.
 
 On failure, the tool returns `{ valid: false, errors: [{ path, message, hint }] }`. Fix the plan and re-validate — do not proceed to markup until valid.
 
@@ -98,7 +101,7 @@ On failure, the tool returns `{ valid: false, errors: [{ path, message, hint }] 
 | `typography.page_title = "body2" is not a heading role` | Pick from `text-heading{1..8}`; card headers use `text-heading3`, page titles `text-heading4`. |
 | `spacing_scale = "custom" is not allowed` | Use `tokens-only`. Freehand pixels are an anti-pattern. |
 | `icon "filter" not found` | Call `find_icons` and use the exact name (e.g. `filter_list`). |
-| `page_title inside forge-card region` | Move the page title to `header` region or a `forge-toolbar` above the card. |
+| `heading role "text-heading4" is the page_title role, but it is assigned inside a card` | Move the page title to a `page_header` region above the card, and give card titles `text-heading3`. |
 
 ## Worked example
 
@@ -109,7 +112,7 @@ On failure, the tool returns `{ valid: false, errors: [{ path, message, hint }] 
 3. Call `validate_ui_plan` — passes.
 4. Call `get_forge_blocks(blockId: "src/blocks/forms/settings-form")` to fetch the concrete markup.
 5. Write the markup, adapting content only.
-6. Call `validate_component_api` for `forge-field`, `forge-select`, `forge-button`, `forge-toolbar`.
+6. Call `validate_markup` once with the markup you wrote.
 7. Deliver.
 
 Any step that fails loops back to the previous step. The plan is the single source of truth for structural decisions the rest of the pipeline depends on.

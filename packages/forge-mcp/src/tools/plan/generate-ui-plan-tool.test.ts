@@ -43,6 +43,35 @@ describe('GenerateUIPlanTool', () => {
     expect(typography.section_headings).toBe('text-heading3');
   });
 
+  describe('single-feature pages', () => {
+    const getSingleFeatureTemplate = async (args: { description: string; page_type_hint?: string }): Promise<any> => {
+      const result = await tool.execute(args);
+      const text = result.content[0].type === 'text' ? result.content[0].text : '';
+      return JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)![1]);
+    };
+
+    it('should return only a main region and no scaffold block for the single-feature hint', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a profile card', page_type_hint: 'single-feature' });
+
+      expect(Object.keys(template.regions)).toEqual(['main']);
+      expect(template.scaffold_block_id).toBeUndefined();
+      expect(template.page_type).toBe('single-feature');
+    });
+
+    it('should detect a description that places the UI inside the existing app shell', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a profile card inside the existing app shell' });
+
+      expect(Object.keys(template.regions)).toEqual(['main']);
+    });
+
+    it('should keep the full shell template for dashboards', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a dashboard', page_type_hint: 'dashboard' });
+
+      expect(Object.keys(template.regions)).toEqual(expect.arrayContaining(['header', 'nav', 'main']));
+      expect(template.scaffold_block_id).toBeDefined();
+    });
+  });
+
   describe('import guidance', () => {
     const getText = async (framework?: string): Promise<string> => {
       const result = await tool.execute({ description: 'a settings form', framework });

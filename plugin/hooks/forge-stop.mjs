@@ -2,13 +2,14 @@
 // Stop hook. Fires when the model tries to end its turn.
 //
 // Purpose: catch turns that wrote Forge markup but never called
-// validate_component_api on it. Post-generation API validation is one of
-// the "always" rules — this hook is the deterministic backstop for it.
+// validated it. Post-generation API validation is one of the "always" rules
+// — this hook is the deterministic backstop for it. validate_markup covers
+// every Forge tag in its `html`; validate_component_api covers one tag.
 //
 // Behavior:
 //   - Scan the transcript back to the last user message.
 //   - Collect every Forge tag written by Edit/Write/MultiEdit this turn.
-//   - Collect every component argument passed to validate_component_api this turn.
+//   - Collect every tag covered by validate_markup / validate_component_api this turn.
 //   - If any tag was written but never validated, block the stop with a
 //     specific list of tags still to validate.
 //   - Cap the loop at 2 rounds via a marker in the transcript so a broken
@@ -22,6 +23,10 @@ import { readFileSync } from 'node:fs';
 const VALIDATE_TOOL_NAMES = new Set([
   'mcp__plugin_forge_forge__validate_component_api',
   'validate_component_api',
+]);
+const MARKUP_VALIDATE_TOOL_NAMES = new Set([
+  'mcp__plugin_forge_forge__validate_markup',
+  'validate_markup',
 ]);
 const WRITE_TOOL_NAMES = new Set(['Edit', 'Write', 'MultiEdit']);
 const FORGE_TAG_RE = /<(forge-[a-z0-9-]+)\b/gi;
@@ -109,12 +114,16 @@ function collectWrittenTags(entry, tagsWritten) {
 function collectValidatedTags(entry, tagsValidated) {
   const toolUses = extractToolUses(entry);
   for (const use of toolUses) {
-    if (!VALIDATE_TOOL_NAMES.has(use.name)) {
-      continue;
-    }
     const input = use.input || {};
-    if (typeof input.component === 'string') {
+    if (VALIDATE_TOOL_NAMES.has(use.name) && typeof input.component === 'string') {
       tagsValidated.add(input.component.toLowerCase());
+    }
+    if (MARKUP_VALIDATE_TOOL_NAMES.has(use.name) && typeof input.html === 'string') {
+      let m;
+      FORGE_TAG_RE.lastIndex = 0;
+      while ((m = FORGE_TAG_RE.exec(input.html)) !== null) {
+        tagsValidated.add(m[1].toLowerCase());
+      }
     }
   }
 }
@@ -218,10 +227,10 @@ function main() {
     [
       // The marker below lets this hook count its own past interventions.
       'forge-stop-hook-block-marker',
-      'Forge validation gate: you wrote Forge markup but did not call validate_component_api for the following tags this turn:',
+      'Forge validation gate: you wrote Forge markup but did not validate the following tags this turn:',
       ...missing.map(t => `  - ${t}`),
       '',
-      'Call validate_component_api once per Forge tag before finishing. Pass the tag as `component` and the properties/attributes/events/methods/slots you used as `apis`.',
+      'Call validate_markup once with the markup you wrote (it checks every Forge tag, attribute, slot, event and icon in one pass), or validate_component_api per tag with the APIs you used.',
     ].join('\n'),
   );
 }

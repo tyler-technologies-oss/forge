@@ -52,3 +52,22 @@ export async function getBlockContent(file: string): Promise<string> {
   }
   return response.text();
 }
+
+const BODY_PATTERN = /<body\b[^>]*>([\s\S]*?)<\/body>/i;
+const LEADING_COMMENT_PATTERN = /^\s*<!--[\s\S]*?-->\s*/;
+
+function dedent(text: string): string {
+  const lines = text.split('\n');
+  const indents = lines.filter(line => line.trim()).map(line => line.match(/^\s*/)![0].length);
+  const indent = indents.length ? Math.min(...indents) : 0;
+  return lines.map(line => line.slice(indent)).join('\n');
+}
+
+/**
+ * Reduce a block's full HTML document to just the component markup: the contents of <body> without the
+ * document shell, harness scripts, stylesheets, or the leading @block metadata comment.
+ */
+export function extractBlockFragment(html: string): string {
+  const body = BODY_PATTERN.exec(html)?.[1] ?? html.replace(LEADING_COMMENT_PATTERN, '');
+  return dedent(body.replace(/^\s*\n/, '').trimEnd()).trim();
+}
