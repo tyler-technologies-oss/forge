@@ -1,11 +1,11 @@
 import '$src/shared';
-import '@tylertech/forge/date-time-field';
-import '@tylertech/forge/date-time-picker';
+import '@tylertech/forge-labs/date-time-field';
+import '@tylertech/forge-labs/date-time-picker';
 import '@tylertech/forge/button';
 import '@tylertech/forge/label-value';
 import './date-time-field.scss';
-import type { IDateTimeFieldChangeEventData, IDateTimeFieldComponent } from '@tylertech/forge/date-time-field';
-import type { IDateTimePickerComponent } from '@tylertech/forge/date-time-picker';
+import type { IDateTimeFieldChangeEventData, IDateTimeFieldComponent } from '@tylertech/forge-labs/date-time-field';
+import type { IDateTimePickerComponent } from '@tylertech/forge-labs/date-time-picker';
 import type { ISelectComponent } from '@tylertech/forge/select';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import type { ITextFieldComponent } from '@tylertech/forge/text-field';

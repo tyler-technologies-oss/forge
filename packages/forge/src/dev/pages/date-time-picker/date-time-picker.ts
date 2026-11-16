@@ -1,8 +1,8 @@
 import '$src/shared';
-import '@tylertech/forge/date-time-picker';
+import '@tylertech/forge-labs/date-time-picker';
 import '@tylertech/forge/button';
 import '@tylertech/forge/label-value';
-import type { IDateTimePickerChangeEventData, IDateTimePickerComponent } from '@tylertech/forge/date-time-picker';
+import type { IDateTimePickerChangeEventData, IDateTimePickerComponent } from '@tylertech/forge-labs/date-time-picker';
 import type { ISelectComponent } from '@tylertech/forge/select';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 
