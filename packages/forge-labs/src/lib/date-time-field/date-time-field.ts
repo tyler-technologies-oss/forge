@@ -4,13 +4,14 @@ import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseLitElement, createToggleElement, setDefaultAria } from '@tylertech/forge/internal';
 import { FIELD_CONSTANTS, IconRegistry, type ITextFieldComponent, toggleState } from '@tylertech/forge';
-import type {
-  DateTimePickerPublicValue,
-  DateTimePickerValue,
-  DateTimePickerValueMode,
-  IDateTimePickerChangeEventData,
-  IDateTimePickerRange,
-  TimeMode
+import {
+  DATE_TIME_PICKER_CONSTANTS,
+  type DateTimePickerPublicValue,
+  type DateTimePickerValue,
+  type DateTimePickerValueMode,
+  type IDateTimePickerChangeEventData,
+  type IDateTimePickerRange,
+  type TimeMode
 } from '../date-time-picker/date-time-picker-constants.js';
 import type { IDateTimePickerComponent } from '../date-time-picker/date-time-picker.js';
 import {
@@ -242,6 +243,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   }
   public set picker(id: string) {
     this.#pickerIdRef = id;
+    this.#pickerRef = null;
     if (this.isConnected) {
       this.#resolvePickerLink();
     }
@@ -254,6 +256,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   }
   public set pickerElement(el: IDateTimePickerComponent | null) {
     this.#detachPickerLink();
+    this.#pickerRef = el;
     this.#pickerEl = el;
     this.#attachPickerLink();
     this.requestUpdate();
@@ -291,6 +294,8 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   #value: DateTimePickerValue = null;
   #pickerIdRef = '';
   #pickerEl: IDateTimePickerComponent | null = null;
+  /** A picker linked by `pickerElement`, kept so the link survives the field being moved. */
+  #pickerRef: IDateTimePickerComponent | null = null;
   #pickerLinkRetryPending = false;
   #hasDate = false;
   #hasFromDate = false;
@@ -417,6 +422,9 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     void customElements.whenDefined('forge-text-field').then(() => this.#syncStructure());
     if (this.#pickerIdRef) {
       this.#resolvePickerLink();
+    } else if (this.#pickerRef && !this.#pickerEl) {
+      this.#pickerEl = this.#pickerRef;
+      this.#attachPickerLink();
     }
   }
 
@@ -976,6 +984,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
     this.#pickerEl.addEventListener('forge-date-time-picker-change', this.#onPickerChange);
     this.#pickerEl.addEventListener('forge-date-time-picker-close', this.#onPickerClose);
+    this.#pickerEl.addEventListener(DATE_TIME_PICKER_CONSTANTS.events.VALUE_SET, this.#onPickerValueSet);
     this._pickerLinked = true;
     // Start closed so a reconnected picker can't strand an open popover.
     this._open = false;
@@ -1022,6 +1031,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
     this.#pickerEl.removeEventListener('forge-date-time-picker-change', this.#onPickerChange);
     this.#pickerEl.removeEventListener('forge-date-time-picker-close', this.#onPickerClose);
+    this.#pickerEl.removeEventListener(DATE_TIME_PICKER_CONSTANTS.events.VALUE_SET, this.#onPickerValueSet);
     // Close before unlinking so no picker is stranded open.
     this.#pickerEl.open = false;
     this.#pickerEl.anchorElement = null;
@@ -1086,6 +1096,22 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     if (detail.complete && detail.source !== 'initial' && !this.#isRangeValue()) {
       this.#setPickerOpen(false);
     }
+  };
+
+  /** Mirrors a value that code set on the picker, without reporting a change, like setting `input.value`. */
+  #onPickerValueSet = (): void => {
+    const next = coerceValue(this.#pickerEl?.value, this.#isRangeValue() ? 'range' : 'single', this.allowSeconds);
+    if (valuesEqual(next, this.#value)) {
+      return;
+    }
+    this.#value = next;
+    this.#setSegmentPresence(next != null);
+    this.#shouldClear = next == null;
+    this.#pickerPartial = false;
+    this._invalid = false;
+    this.#syncMaskDisplay(true);
+    this.#updateFormValueAndValidity();
+    this.requestUpdate();
   };
 
   #onPickerClose = (): void => {
@@ -1489,7 +1515,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   }
 
   #updateFormValueAndValidity(): void {
-    applyFormValue(this.#internals, this.name, this.#value);
+    applyFormValue(this.#internals, this.name, this.#value, this.allowSeconds);
     this.#updateValidity();
   }
 

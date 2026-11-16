@@ -204,8 +204,11 @@ export function valuesEqual(a: DateTimePickerValue, b: DateTimePickerValue): boo
   return false;
 }
 
-/** Publishes the picker value to form submission via `ElementInternals`, using `name.from`/`name.to` for ranges. */
-export function applyFormValue(internals: ElementInternals, name: string, value: DateTimePickerValue): void {
+/**
+ * Publishes the picker value to form submission via `ElementInternals`, as local wall-clock time like a native
+ * `datetime-local` input (`2026-11-10T14:00`). Ranges use `name.from`/`name.to`.
+ */
+export function applyFormValue(internals: ElementInternals, name: string, value: DateTimePickerValue, allowSeconds: boolean): void {
   if (value == null) {
     internals.setFormValue(null);
     return;
@@ -213,13 +216,13 @@ export function applyFormValue(internals: ElementInternals, name: string, value:
   if (isRange(value)) {
     const fd = new FormData();
     const base = name || '';
-    fd.append(`${base}.from`, value.from.toISOString());
-    fd.append(`${base}.to`, value.to.toISOString());
+    fd.append(`${base}.from`, toLocalIsoString(value.from, allowSeconds));
+    fd.append(`${base}.to`, toLocalIsoString(value.to, allowSeconds));
     internals.setFormValue(fd, fd);
     return;
   }
-  const iso = value.toISOString();
-  internals.setFormValue(iso, iso);
+  const local = toLocalIsoString(value, allowSeconds);
+  internals.setFormValue(local, local);
 }
 
 /** Strips sub-minute (or sub-second) precision so equality checks don't churn on stray ms. */
@@ -269,6 +272,10 @@ export function coerceValue(input: unknown, timeMode: TimeMode, allowSeconds: bo
 }
 
 const LOCAL_DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+const LAST_HOUR = 23;
+const LAST_MINUTE = 59;
+const LAST_SECOND = 59;
+const LAST_MILLISECOND = 999;
 const LOCAL_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?$/;
 
 /** Parses a timezone-less ISO string as local time (date-only strings would otherwise parse as UTC). */
@@ -313,6 +320,15 @@ export function parseMaybeDate(input: unknown): Date | null {
     return Number.isNaN(date.getTime()) ? null : date;
   }
   return temporalToDate(input);
+}
+
+/** Parses an upper bound like {@link parseMaybeDate}, except a date-only string covers that whole local day. */
+export function parseUpperBound(input: unknown): Date | null {
+  const bound = parseMaybeDate(input);
+  if (bound && typeof input === 'string' && LOCAL_DATE_ONLY.test(input.trim())) {
+    bound.setHours(LAST_HOUR, LAST_MINUTE, LAST_SECOND, LAST_MILLISECOND);
+  }
+  return bound;
 }
 
 /** Converts a duck-typed `Temporal.PlainDateTime`/`PlainDate` into a local `Date`. */

@@ -1,0 +1,18 @@
+Feature: Typing a date and time into a field linked to a picker
+  The date and time field is where people type a date and time. It is linked to a picker they can open instead.
+  The field and the picker always agree on the value.
+
+  Rule: The field shows the linked picker's value, however it changed
+
+    Scenario: The app sets the picker's value
+      Given a date and time field linked to a picker
+      When the app sets the picker's value to November 10, 2026 at 2:00 PM
+      Then the field shows "11/10/2026 02:00 PM"
+      And the field does not report a change
+
+  Rule: A field keeps its picker when it moves
+
+    Scenario: Moving a field linked by element reference
+      Given a date and time field linked to a picker by element reference
+      When the field is moved to another part of the page
+      Then the field is still linked to the picker

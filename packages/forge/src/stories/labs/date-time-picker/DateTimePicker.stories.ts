@@ -32,9 +32,9 @@ const meta = {
       .step=${args.step}
       .clearButton=${args.clearButton}
       .todayButton=${args.todayButton}
-      .showHeader=${args.showHeader}
+      ?hide-header=${args.hideHeader}
       .summary=${args.summary}
-      .presets=${args.presets}
+      ?no-presets=${args.noPresets}
       @forge-date-time-picker-change=${changeAction}
       @forge-date-time-picker-open=${openAction}
       @forge-date-time-picker-close=${closeAction}>
@@ -60,9 +60,9 @@ const meta = {
         'step',
         'clearButton',
         'todayButton',
-        'showHeader',
+        'hideHeader',
         'summary',
-        'presets'
+        'noPresets'
       ],
       controls: {
         timeMode: {
@@ -100,9 +100,9 @@ const meta = {
     step: 15,
     clearButton: false,
     todayButton: false,
-    showHeader: true,
+    hideHeader: false,
     summary: false,
-    presets: true
+    noPresets: false
   }
 } satisfies Meta;
 
@@ -132,9 +132,7 @@ export const TimeRange: Story = {
 
 export const DateRange: Story = {
   ...standaloneStoryParams,
-  render: () => html`
-    <forge-date-time-picker date-mode="range" time-mode="range" presets @forge-date-time-picker-change=${changeAction}> </forge-date-time-picker>
-  `
+  render: () => html` <forge-date-time-picker date-mode="range" time-mode="range" @forge-date-time-picker-change=${changeAction}> </forge-date-time-picker> `
 };
 
 export const Summary: Story = {

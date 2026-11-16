@@ -23,7 +23,7 @@ const observedAttributes = {
   FIRST_DAY_OF_WEEK: 'first-day-of-week',
   CLEAR_BUTTON: 'clear-button',
   TODAY_BUTTON: 'today-button',
-  SHOW_HEADER: 'show-header',
+  HIDE_HEADER: 'hide-header',
   SHOW_FOOTER: 'show-footer',
   SUMMARY: 'summary',
   SINGLE_LABEL: 'single-label',
@@ -33,7 +33,7 @@ const observedAttributes = {
   OPEN: 'open',
   PLACEMENT: 'placement',
   PERSISTENT: 'persistent',
-  PRESETS: 'presets'
+  NO_PRESETS: 'no-presets'
 } as const;
 
 const attributes = {
@@ -77,7 +77,9 @@ const parts = {
 const events = {
   CHANGE: `${elementName}-change`,
   OPEN: `${elementName}-open`,
-  CLOSE: `${elementName}-close`
+  CLOSE: `${elementName}-close`,
+  /** Non-bubbling notice that code set `value`, so a linked `forge-date-time-field` can mirror it. Not a user change. */
+  VALUE_SET: `${elementName}-value-set`
 } as const;
 
 const defaultValues = {
@@ -90,7 +92,7 @@ const defaultValues = {
   STEP: 15,
   USE_24_HOUR_TIME: false,
   ALLOW_SECONDS: false,
-  SHOW_HEADER: true,
+  HIDE_HEADER: false,
   CLEAR_BUTTON: false,
   TODAY_BUTTON: false
 } as const;

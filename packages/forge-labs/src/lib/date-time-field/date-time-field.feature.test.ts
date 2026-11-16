@@ -1,0 +1,87 @@
+import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber/browser';
+import { expect } from 'vitest';
+import { page } from 'vitest/browser';
+import { at, type IClockTime } from '../../testing/gherkin.js';
+import type { IDateTimePickerComponent } from '../date-time-picker/date-time-picker.js';
+import type { IDateTimeFieldComponent } from './date-time-field.js';
+import { DATE_TIME_FIELD_CONSTANTS } from './date-time-field-constants.js';
+import { defineDateTimeFieldComponent } from './index.js';
+
+defineDateTimeFieldComponent();
+
+const feature = await loadFeature('./date-time-field.feature');
+const PICKER_ID = 'appointment-picker';
+
+let field: IDateTimeFieldComponent;
+let picker: IDateTimePickerComponent;
+let input: HTMLInputElement;
+let changes: Event[];
+
+async function settle(): Promise<void> {
+  for (let pass = 0; pass < 2; pass++) {
+    await Promise.all([field.updateComplete, picker.updateComplete]);
+    await new Promise(resolve => requestAnimationFrame(resolve));
+  }
+}
+
+async function renderLinkedField({ byReference = false } = {}): Promise<void> {
+  field = document.createElement('forge-date-time-field');
+  field.setAttribute('value-mode', 'date');
+  const textField = document.createElement('forge-text-field');
+  const label = Object.assign(document.createElement('label'), { slot: 'label', textContent: 'Appointment' });
+  input = Object.assign(document.createElement('input'), { type: 'text' });
+  textField.append(label, input);
+  field.append(textField);
+
+  picker = document.createElement('forge-date-time-picker');
+  picker.id = PICKER_ID;
+  picker.setAttribute('value-mode', 'date');
+  if (!byReference) {
+    field.setAttribute('picker', PICKER_ID);
+  }
+  document.body.append(field, picker);
+  if (byReference) {
+    field.pickerElement = picker;
+  }
+
+  changes = [];
+  field.addEventListener(DATE_TIME_FIELD_CONSTANTS.events.CHANGE, event => changes.push(event));
+  await settle();
+}
+
+describeFeature(feature, ({ Rule, defineSteps }) => {
+  defineSteps(({ Given, When, Step }) => {
+    Given('a date and time field linked to a picker', () => renderLinkedField());
+    Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
+
+    When("the app sets the picker's value to {calendarDate} at {clockTime}", async (_ctx, date: Date, time: IClockTime) => {
+      picker.value = at(date, time);
+      await settle();
+    });
+    When('the field is moved to another part of the page', async () => {
+      const section = document.createElement('section');
+      document.body.append(section);
+      section.append(field);
+      await settle();
+    });
+
+    Step('the field shows {string}', (_ctx, expected: string) => {
+      expect(input.value).toBe(expected);
+    });
+    Step('the field does not report a change', () => {
+      expect(changes).toHaveLength(0);
+    });
+    Step('the field is still linked to the picker', async () => {
+      expect(field.pickerElement).toBe(picker);
+      await expect.element(page.getByRole('button', { name: 'Toggle date and time picker' })).toBeVisible();
+    });
+  });
+
+  Rule("The field shows the linked picker's value, however it changed", ({ RuleScenario }) => {
+    RuleScenario("The app sets the picker's value", () => {});
+  });
+
+  Rule('A field keeps its picker when it moves', ({ RuleScenario }) => {
+    RuleScenario('Moving a field linked by element reference', () => {});
+  });
+});

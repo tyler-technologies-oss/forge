@@ -18,7 +18,7 @@ export default defineConfig([
   },
   {
     name: 'Test files',
-    files: ['src/lib/**/*.test.ts'],
+    files: ['src/lib/**/*.test.ts', 'src/testing/**/*.ts'],
     rules: {
       '@typescript-eslint/dot-notation': 'off',
       '@typescript-eslint/no-non-null-assertion': 'off'

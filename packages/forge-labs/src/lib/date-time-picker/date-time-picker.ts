@@ -3,6 +3,7 @@ import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import { BaseLitElement, hideWhenEmpty, setDefaultAria } from '@tylertech/forge/internal';
 import {
   CALENDAR_CONSTANTS,
@@ -47,6 +48,7 @@ import {
   isRange,
   mergeDateAndTime,
   parseMaybeDate,
+  parseUpperBound,
   parseTimeString,
   timeFromDate,
   toPublicValue,
@@ -91,7 +93,7 @@ export interface IDateTimePickerComponent extends BaseLitElement {
   firstDayOfWeek: DayOfWeek | undefined;
   clearButton: boolean;
   todayButton: boolean;
-  showHeader: boolean;
+  hideHeader: boolean;
   showFooter: boolean;
   summary: boolean;
   singleLabel: string;
@@ -103,7 +105,7 @@ export interface IDateTimePickerComponent extends BaseLitElement {
   open: boolean;
   persistent: boolean;
   placement: string;
-  presets: boolean;
+  noPresets: boolean;
   slots: ITimeSlot[] | undefined;
   disabledDates: Date[];
   disabledDaysOfWeek: DayOfWeek[];
@@ -188,7 +190,7 @@ export const DATE_TIME_PICKER_TAG_NAME: keyof HTMLElementTagNameMap = DATE_TIME_
  * @csspart footer-start - Inline-start zone of the footer.
  * @csspart footer-center - Center zone of the footer.
  * @csspart footer-end - Inline-end zone of the footer.
- * @csspart presets - The quick-range presets sidebar (only present when `presets` and `date-mode="range"`).
+ * @csspart presets - The quick-range presets sidebar (only present when `date-mode="range"` without `no-presets`).
  * @csspart preset - Each individual preset button inside the presets sidebar.
  * @csspart duration - The muted duration summary text shown below the time inputs when a complete range is selected.
  * @csspart summary - The optional left-side summary panel (only present when `summary` is set).
@@ -240,6 +242,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     this.#syncFromValue(next);
     this.#revealValueDate ||= !!this.#activeFromDate && !isSameDate(previousFromDate, this.#activeFromDate);
     this.requestUpdate();
+    this.dispatchEvent(new CustomEvent(DATE_TIME_PICKER_CONSTANTS.events.VALUE_SET));
   }
 
   /** A single shared time input can't represent an asymmetric range, so align `to` with `from`'s time. */
@@ -309,13 +312,13 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   public allowSeconds = false;
 
   /**
-   * Earliest selectable date+time.
+   * Earliest selectable date+time. A date-only string (`2026-11-10`) starts at local midnight of that day.
    * @attribute min
    */
   @property({ attribute: 'min' }) public min: Date | string | null = null;
 
   /**
-   * Latest selectable date+time.
+   * Latest selectable date+time. A date-only string (`2026-11-20`) includes the whole local day.
    * @attribute max
    */
   @property({ attribute: 'max' }) public max: Date | string | null = null;
@@ -363,11 +366,11 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   @property({ type: Boolean, attribute: 'today-button' }) public todayButton = false;
 
   /**
-   * Forwarded to calendar.
-   * @attribute show-header
-   * @default true
+   * Hides the calendar's month and year header.
+   * @attribute hide-header
+   * @default false
    */
-  @property({ type: Boolean, attribute: 'show-header' }) public showHeader = true;
+  @property({ type: Boolean, attribute: 'hide-header' }) public hideHeader = false;
 
   /**
    * Renders the footer region and its three sub-slots.
@@ -491,12 +494,12 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   @property({ attribute: 'placement' }) public placement = 'bottom-start';
 
   /**
-   * Renders a quick-range presets sidebar (Today, This week, Next 7 days, This month) beside the calendar
+   * Hides the quick-range presets sidebar (Today, This week, Next 7 days, This month) that sits beside the calendar
    * when `date-mode="range"` and `time-mode` is not `slots`.
-   * @attribute presets
-   * @default true
+   * @attribute no-presets
+   * @default false
    */
-  @property({ type: Boolean }) public presets = true;
+  @property({ type: Boolean, attribute: 'no-presets' }) public noPresets = false;
 
   // Mirrors Forge's $phone breakpoint; anchored pickers open as a bottom sheet.
   @state() private _isPhone = false;
@@ -659,7 +662,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
       this.#resolveAnchor();
     }
     this.#handleOpenChange(changed);
-    this.#handleTimeModeChange(changed);
+    this.#handleModeChange(changed);
     this.#handleLocaleOrFormatChange(changed);
     this.#handleSlotConfigChange(changed);
     this.#handleMinMaxChange(changed);
@@ -676,8 +679,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     }
   }
 
-  #handleTimeModeChange(changed: PropertyValues<this>): void {
-    if (!changed.get('timeMode')) {
+  /** Clears the value when what kind of date or time is picked changes, since the old value no longer fits. */
+  #handleModeChange(changed: PropertyValues<this>): void {
+    if (!changed.get('timeMode') && !changed.get('dateMode')) {
       return;
     }
     this.#value = null;
@@ -1012,7 +1016,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   #showsPresets(): boolean {
-    return this.presets && this.dateMode === 'range' && this.timeMode !== 'slots';
+    return !this.noPresets && this.dateMode === 'range' && this.timeMode !== 'slots';
   }
 
   #renderPresets(): TemplateResult {
@@ -1110,10 +1114,10 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
           ?prevent-focus=${!this._calendarFocusable}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
-          .showHeader=${this.showHeader}
+          .showHeader=${!this.hideHeader}
           .value=${calendarValue as any}
-          .min=${this.min as any}
-          .max=${this.max as any}
+          .min=${dateOnly(this.#asDate(this.min))}
+          .max=${dateOnly(parseUpperBound(this.max))}
           .disabledDates=${this.disabledDates}
           .disabledDaysOfWeek=${this.disabledDaysOfWeek}
           .disabledDateBuilder=${this.disableDayCallback}
@@ -1181,7 +1185,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         step=${this.step}
         min=${ifDefined(this.#effectiveMinTime(endpointDate))}
         max=${ifDefined(this.#effectiveMaxTime(endpointDate))}
-        .value=${value ?? ''}
+        .value=${live(value ?? '')}
         @forge-time-picker-change=${(e: Event) => this.#onTimePickerChange(e, which)}>
         <forge-text-field>
           ${label ? html`<label slot="label">${label}</label>` : nothing}
@@ -1301,7 +1305,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
 
   /** `max`'s time-of-day when the endpoint is on `max`'s day. */
   #effectiveMaxTime(endpointDate: Date | null): string | undefined {
-    const max = this.#asDate(this.max);
+    const max = parseUpperBound(this.max);
     if (!max || !endpointDate || !isSameDate(max, endpointDate)) {
       return undefined;
     }
@@ -1489,7 +1493,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   #afterMax(d: Date, bound: Date | string | null): boolean {
-    const max = this.#asDate(bound);
+    const max = parseUpperBound(bound);
     return !!max && d.getTime() > max.getTime();
   }
 
@@ -1504,7 +1508,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   #updateFormValueAndValidity(): void {
-    applyFormValue(this.#internals, this.name, this.#value);
+    applyFormValue(this.#internals, this.name, this.#value, this.allowSeconds);
     this.#updateValidity();
   }
 

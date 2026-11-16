@@ -1652,13 +1652,13 @@ describe('DateTimeField / form association', () => {
     expect(el.form).toBe(wrapper);
   });
 
-  it('should submit an ISO string for a single value', async () => {
+  it('should submit local wall-clock time like datetime-local for a single value', async () => {
     const { el, wrapper } = await renderField({ form: true, attrs: { name: 'appt', 'value-mode': 'date' } });
     const value = new Date(2025, 5, 12, 10, 30);
     el.value = value;
     await settle(el);
     const formValue = new FormData(wrapper as HTMLFormElement).get('appt');
-    expect(formValue).toBe(value.toISOString());
+    expect(formValue).toBe('2025-06-12T10:30');
   });
 
   it('should submit the value when name is set as a property', async () => {
@@ -1667,7 +1667,7 @@ describe('DateTimeField / form association', () => {
     const value = new Date(2025, 5, 12, 10, 30);
     el.value = value;
     await settle(el);
-    expect(new FormData(wrapper as HTMLFormElement).get('appt')).toBe(value.toISOString());
+    expect(new FormData(wrapper as HTMLFormElement).get('appt')).toBe('2025-06-12T10:30');
   });
 
   it('should be valid when disabled even if required and empty', async () => {
@@ -1689,8 +1689,8 @@ describe('DateTimeField / form association', () => {
     el.value = range;
     await settle(el);
     const data = new FormData(wrapper as HTMLFormElement);
-    expect(data.get('appt.from')).toBe(range.from.toISOString());
-    expect(data.get('appt.to')).toBe(range.to.toISOString());
+    expect(data.get('appt.from')).toBe('2025-06-12T09:00');
+    expect(data.get('appt.to')).toBe('2025-06-15T17:00');
   });
 
   it('should not submit the slotted inputs', async () => {

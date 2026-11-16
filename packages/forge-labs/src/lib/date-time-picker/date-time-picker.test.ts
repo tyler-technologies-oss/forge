@@ -1359,7 +1359,7 @@ describe('DateTimePicker / presets sidebar (T-P6)', () => {
   });
 
   it('should not render the presets sidebar when presets attribute is false', async () => {
-    const screen = render(html`<forge-date-time-picker date-mode="range" .presets=${false}></forge-date-time-picker>`);
+    const screen = render(html`<forge-date-time-picker date-mode="range" no-presets></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
     const presetsDiv = el.shadowRoot!.querySelector('[part~="presets"]');
