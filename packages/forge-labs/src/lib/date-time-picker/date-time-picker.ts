@@ -1111,7 +1111,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
           part="calendar"
           mode=${isDateRange ? 'range' : 'single'}
           ?allow-single-date-range=${isDateRange}
-          ?prevent-focus=${!this._calendarFocusable}
+          ?prevent-focus=${this.#isAnchored() && !this._calendarFocusable}
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
           .showHeader=${!this.hideHeader}

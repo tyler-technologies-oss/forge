@@ -58,3 +58,10 @@ Feature: Picking a date and time
       When the app switches the picker to pick a date range
       Then the picker has no value
       And the picker reports that a value is missing
+
+  Rule: People who use a keyboard can reach the days in an inline picker
+
+    Scenario: Tabbing from the calendar header reaches a day
+      Given a date and time picker
+      When the user tabs forward from the "Previous month" button
+      Then a day in the calendar has keyboard focus

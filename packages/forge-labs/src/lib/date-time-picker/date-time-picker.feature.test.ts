@@ -12,6 +12,7 @@ const feature = await loadFeature('./date-time-picker.feature');
 
 let picker: IDateTimePickerComponent;
 let form: HTMLFormElement | undefined;
+let focusedRoles: (string | null)[] = [];
 
 async function settle(): Promise<void> {
   await picker.updateComplete;
@@ -28,6 +29,16 @@ async function renderPicker(attributes: Record<string, string> = {}, { inForm = 
     document.body.append(form);
   }
   await settle();
+}
+
+const TABS_TO_CHECK = 6;
+
+function focusedElement(): Element | null {
+  let element = document.activeElement;
+  while (element?.shadowRoot?.activeElement) {
+    element = element.shadowRoot.activeElement;
+  }
+  return element;
 }
 
 const dayCell = (date: Date): Locator => page.getByRole('gridcell', { name: new RegExp(calendarDayName(date)) });
@@ -49,6 +60,9 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     });
     Given('a date range picker with the {string} attribute', async (_ctx, attribute: string) => {
       await renderPicker({ 'date-mode': 'range', [attribute]: '' });
+    });
+    Given('a date and time picker', async () => {
+      await renderPicker();
     });
     Given('a date range picker', async () => {
       await renderPicker({ 'date-mode': 'range' });
@@ -76,6 +90,14 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
         await settle();
       }
     );
+    When('the user tabs forward from the {string} button', async (_ctx, name: string) => {
+      page.getByRole('button', { name }).element().focus();
+      focusedRoles = [];
+      for (let tab = 0; tab < TABS_TO_CHECK; tab++) {
+        await userEvent.keyboard('{Tab}');
+        focusedRoles.push(focusedElement()?.getAttribute('role') ?? null);
+      }
+    });
     When('the app switches the picker to pick a date range', async () => {
       picker.dateMode = 'range';
       await settle();
@@ -108,6 +130,9 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     Step('the calendar header is not shown', () => {
       expect(page.getByRole('button', { name: 'Previous month' }).elements()).toHaveLength(0);
     });
+    Step('a day in the calendar has keyboard focus', () => {
+      expect(focusedRoles).toContain('gridcell');
+    });
     Step('the picker has no value', () => {
       expect(picker.value).toBeNull();
     });
@@ -133,6 +158,10 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     RuleScenario('Hiding the quick-range presets', () => {});
     RuleScenario('Showing the quick-range presets by default', () => {});
     RuleScenario('Hiding the calendar header', () => {});
+  });
+
+  Rule('People who use a keyboard can reach the days in an inline picker', ({ RuleScenario }) => {
+    RuleScenario('Tabbing from the calendar header reaches a day', () => {});
   });
 
   Rule('Changing what kind of date is picked clears the value', ({ RuleScenario }) => {
