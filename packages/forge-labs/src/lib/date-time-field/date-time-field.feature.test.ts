@@ -1,6 +1,6 @@
 import { describeFeature, loadFeature } from '@amiceli/vitest-cucumber/browser';
-import { expect } from 'vitest';
-import { page } from 'vitest/browser';
+import { expect, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { at, type IClockTime } from '../../testing/gherkin.js';
 import type { IDateTimePickerComponent } from '../date-time-picker/date-time-picker.js';
 import type { IDateTimeFieldComponent } from './date-time-field.js';
@@ -58,6 +58,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
       picker.value = at(date, time);
       await settle();
     });
+    When('the user presses Enter on the {string} button', async (_ctx, name: string) => {
+      page.getByRole('button', { name }).element().focus();
+      await userEvent.keyboard('{Enter}');
+    });
     When('the field is moved to another part of the page', async () => {
       const section = document.createElement('section');
       document.body.append(section);
@@ -71,6 +75,9 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Step('the field does not report a change', () => {
       expect(changes).toHaveLength(0);
     });
+    Step('keyboard focus is inside the picker', async () => {
+      await vi.waitFor(() => expect(picker.matches(':focus-within')).toBe(true));
+    });
     Step('the field is still linked to the picker', async () => {
       expect(field.pickerElement).toBe(picker);
       await expect.element(page.getByRole('button', { name: 'Toggle date and time picker' })).toBeVisible();
@@ -79,6 +86,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
 
   Rule("The field shows the linked picker's value, however it changed", ({ RuleScenario }) => {
     RuleScenario("The app sets the picker's value", () => {});
+  });
+
+  Rule('Opening the picker from the keyboard moves focus into it', ({ RuleScenario }) => {
+    RuleScenario('Pressing Enter on the toggle button', () => {});
   });
 
   Rule('A field keeps its picker when it moves', ({ RuleScenario }) => {

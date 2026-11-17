@@ -16,3 +16,10 @@ Feature: Typing a date and time into a field linked to a picker
       Given a date and time field linked to a picker by element reference
       When the field is moved to another part of the page
       Then the field is still linked to the picker
+
+  Rule: Opening the picker from the keyboard moves focus into it
+
+    Scenario: Pressing Enter on the toggle button
+      Given a date and time field linked to a picker
+      When the user presses Enter on the "Toggle date and time picker" button
+      Then keyboard focus is inside the picker

@@ -1133,6 +1133,11 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
 
   #onToggleClick = (event: Event): void => {
     event.stopPropagation();
+    const fromKeyboard = (event as MouseEvent).detail === 0;
+    if (fromKeyboard && !this._open) {
+      void this.#openAndFocusPicker();
+      return;
+    }
     this.#setPickerOpen(!this._open);
   };
 
