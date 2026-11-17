@@ -10,7 +10,7 @@
 
 ## Reaching into forge
 
-Import from `@tylertech/forge` (public) first. Internals that lab needs come from `@tylertech/forge/internal` (`packages/forge/src/lib/internal/index.ts`). That entry is for first-party packages only and has no semver guarantee, which is safe because lab's tests run against forge source in the same CI. Add an export there only when lab needs a forge internal **unchanged**.
+Import from `@tylertech/forge` (public) first. Internals that lab needs come from `@tylertech/forge/internal` (`packages/forge/src/lib/internal/index.ts`). That entry is for first-party packages only. Lab peers on `@tylertech/forge` with `^`, so its exports stay stable within a forge major: changing or removing one is a breaking change that ships on `next`. Add an export there only when lab needs a forge internal **unchanged**.
 
 When lab needs a forge internal to **behave differently**, fork it into lab instead of changing core: 3.x core changes stay conservative. `src/lib/core/mask/` is that kind of fork. It is the letter-guide mask stack from #1181, and it replaces core's `core/mask` when the date-time components graduate (re-verify `forge-time-picker` then).
 

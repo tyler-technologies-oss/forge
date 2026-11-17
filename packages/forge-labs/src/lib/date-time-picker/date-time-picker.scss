@@ -176,6 +176,22 @@ slot[name='time-label'] {
   @include slot-disabled;
 }
 
+@media (forced-colors: active) {
+  .slot--selected {
+    forced-color-adjust: none;
+    --forge-button-outlined-background: Highlight;
+    --forge-button-outlined-color: HighlightText;
+    --forge-button-outlined-border-color: Highlight;
+  }
+
+  .preset[aria-pressed='true'] {
+    forced-color-adjust: none;
+    --forge-button-filled-background: Highlight;
+    --forge-button-filled-color: HighlightText;
+    --forge-button-color: HighlightText;
+  }
+}
+
 .presets {
   @include presets-container;
 }

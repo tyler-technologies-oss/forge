@@ -39,6 +39,7 @@
       "default": "./package.json"
     }
   },
+  "customElements": "custom-elements.json",
   "files": [
     "esm/",
     "custom-elements.json",
