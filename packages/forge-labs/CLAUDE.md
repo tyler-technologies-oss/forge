@@ -26,6 +26,8 @@ SCSS reaches tokens through `@tylertech/forge-tokens/sass/*` and forge styles th
 
 Lab is versioned `0.<core major>.x` (0.3.x pairs with forge 3.x). Lab changesets are `patch`. A `minor` would mean "pairs with forge 4", and `pnpm lint` fails on one (`scripts/check-changesets.js`). The peer on `@tylertech/forge` is `workspace:^`, so publishing pins it to the forge version released alongside.
 
+**Syncing `main` into `next`:** the sync carries lab at `0.3.x`, which would pair with forge 4. Whoever merges it adds a lab changeset with `FORGE_LABS_CORE_MAJOR_TRANSITION=true` set for `pnpm lint`, and bumps lab to `0.4.0`.
+
 ## Storybook and dev pages
 
 Lab's stories (`packages/forge/src/stories/labs/`) and dev pages live in forge's Storybook and dev app. They resolve `@tylertech/forge-labs` to lab's built `esm/` through `packages/forge/plugins/vite/forge-labs-aliases.ts`, so those turbo tasks depend on `@tylertech/forge-labs#build`.

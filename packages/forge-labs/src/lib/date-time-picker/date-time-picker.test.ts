@@ -47,7 +47,7 @@ function captureChanges(el: IDateTimePickerComponent): IDateTimePickerChangeEven
 }
 
 describe('DateTimePicker / utils', () => {
-  it('parseTimeString accepts 24h, 12h, and rejects garbage', () => {
+  it('should parse 24-hour and 12-hour times and reject garbage when parsing a time string', () => {
     expect(parseTimeString('09:00')).toEqual({ hours: 9, minutes: 0, seconds: 0 });
     expect(parseTimeString('17:45:30')).toEqual({ hours: 17, minutes: 45, seconds: 30 });
     expect(parseTimeString('12:00 AM')).toEqual({ hours: 0, minutes: 0, seconds: 0 });
@@ -58,45 +58,45 @@ describe('DateTimePicker / utils', () => {
     expect(parseTimeString(null)).toBeNull();
   });
 
-  it('buildSlotsFromRange generates inclusive 15-min steps from 09:00 to 10:00', () => {
+  it('should generate inclusive 15-minute steps when building slots from 09:00 to 10:00', () => {
     const slots = buildSlotsFromRange('09:00', '10:00', 15, false);
     expect(slots.map(s => s.value)).toEqual(['09:00', '09:15', '09:30', '09:45', '10:00']);
   });
 
-  it('buildSlotsFromRange returns [] for an inverted range', () => {
+  it('should return no slots when the range is inverted', () => {
     expect(buildSlotsFromRange('10:00', '09:00', 15, false)).toEqual([]);
   });
 
-  it('formatSlotLabel formats 24h and 12h labels', () => {
+  it('should format 24-hour and 12-hour labels when formatting a slot', () => {
     expect(formatSlotLabel('14:30', 'en-US', true, false)).toMatch(/14:30/);
     expect(formatSlotLabel('14:30', 'en-US', false, false)).toMatch(/02:30\s*PM/i);
   });
 
-  it('mergeDateAndTime returns a Date with merged H:M:S', () => {
+  it('should return a date with the merged time when merging a date and time', () => {
     const date = new Date(2025, 5, 12);
     const merged = mergeDateAndTime(date, '10:30');
     expect(merged?.getHours()).toBe(10);
     expect(merged?.getMinutes()).toBe(30);
   });
 
-  it('timeFromDate extracts canonical strings', () => {
+  it('should extract a canonical time string when reading the time from a date', () => {
     expect(timeFromDate(new Date(2025, 0, 1, 7, 5), false)).toBe('07:05');
     expect(timeFromDate(new Date(2025, 0, 1, 7, 5, 9), true)).toBe('07:05:09');
   });
 
-  it('coerceValue accepts ISO strings in single mode', () => {
+  it('should accept ISO strings when coercing a value in single mode', () => {
     const result = coerceValue('2025-06-12T10:30:00', 'single', false);
     expect(result).toBeInstanceOf(Date);
     expect((result as Date).getFullYear()).toBe(2025);
   });
 
-  it('coerceValue accepts {from,to} in range mode', () => {
+  it('should accept a from and to object when coercing a value in range mode', () => {
     const result = coerceValue({ from: new Date(2025, 5, 12, 10, 30), to: new Date(2025, 5, 12, 12, 30) } as IDateTimePickerRange, 'range', false);
     expect(result).not.toBeNull();
     expect((result as IDateTimePickerRange).to.getHours()).toBe(12);
   });
 
-  it('coerceValue strips seconds/ms on a range when allowSeconds is false', () => {
+  it('should strip seconds and milliseconds from a range when allow-seconds is false', () => {
     const result = coerceValue(
       { from: new Date(2025, 5, 12, 10, 30, 45, 123), to: new Date(2025, 5, 12, 12, 30, 59, 999) } as IDateTimePickerRange,
       'range',
@@ -109,12 +109,12 @@ describe('DateTimePicker / utils', () => {
     expect(range.to.getMilliseconds()).toBe(0);
   });
 
-  it('toLocalIsoString formats a local datetime-local string', () => {
+  it('should format a local datetime-local string when converting a date', () => {
     expect(toLocalIsoString(new Date(2025, 5, 12, 9, 5), false)).toBe('2025-06-12T09:05');
     expect(toLocalIsoString(new Date(2025, 5, 12, 9, 5, 7), true)).toBe('2025-06-12T09:05:07');
   });
 
-  it('coerceValue accepts a Temporal.PlainDateTime in single mode', () => {
+  it('should accept a Temporal.PlainDateTime when coercing a value in single mode', () => {
     const result = coerceValue(Temporal.PlainDateTime.from('2025-06-12T10:30'), 'single', false);
     expect(result).toBeInstanceOf(Date);
     expect((result as Date).getHours()).toBe(10);
@@ -152,7 +152,7 @@ describe('DateTimePicker / utils', () => {
 });
 
 describe('DateTimePicker / rendering', () => {
-  it('instantiates with shadow DOM', async () => {
+  it('should instantiate with shadow DOM when created', async () => {
     const screen = render(html`<forge-date-time-picker></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -160,7 +160,7 @@ describe('DateTimePicker / rendering', () => {
     expect(el.shadowRoot!.querySelector('forge-calendar')).not.toBeNull();
   });
 
-  it('renders one forge-time-picker in single mode', async () => {
+  it('should render one forge-time-picker when time mode is single', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -168,7 +168,7 @@ describe('DateTimePicker / rendering', () => {
     expect(el.shadowRoot!.querySelector('[part~="slot-list"]')).toBeNull();
   });
 
-  it('renders two forge-time-pickers in a range input wrapper in range mode', async () => {
+  it('should render two forge-time-pickers in a range input wrapper when time mode is range', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="range"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -176,7 +176,7 @@ describe('DateTimePicker / rendering', () => {
     expect(el.shadowRoot!.querySelector('[part="time-inputs"]')).not.toBeNull();
   });
 
-  it('renders a listbox of slot buttons in slots mode', async () => {
+  it('should render a listbox of slot buttons when time mode is slots', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="slots" min-time="09:00" max-time="10:00" step="15"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -186,7 +186,7 @@ describe('DateTimePicker / rendering', () => {
     expect(options.length).toBe(5);
   });
 
-  it('auto orientation resolves to horizontal for slots and vertical for range', async () => {
+  it('should resolve auto orientation to horizontal for slots and vertical for range when orientation is auto', async () => {
     const screen = render(
       html`<forge-date-time-picker time-mode="slots"></forge-date-time-picker> <forge-date-time-picker time-mode="range"></forge-date-time-picker>`
     );
@@ -198,7 +198,7 @@ describe('DateTimePicker / rendering', () => {
     expect(rangeEl.matches(':state(vertical)')).toBe(true);
   });
 
-  it('explicit orientation overrides auto', async () => {
+  it('should use the explicit orientation when one is set', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="slots" orientation="vertical"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -356,7 +356,7 @@ describe('DateTimePicker / rendering', () => {
     });
   }
 
-  it('hides the header slot when empty and shows it when assigned content', async () => {
+  it('should hide the header slot when it is empty and show it when content is assigned', async () => {
     const screen = render(html`
       <forge-date-time-picker></forge-date-time-picker>
       <forge-date-time-picker><div slot="header">My header</div></forge-date-time-picker>
@@ -370,7 +370,7 @@ describe('DateTimePicker / rendering', () => {
     expect(populatedHeader.style.display).toBe('');
   });
 
-  it('exposes the footer wrapper when show-footer is set and content fills a sub-slot', async () => {
+  it('should expose the footer wrapper when show-footer is set and content fills a sub-slot', async () => {
     const screen = render(
       html`<forge-date-time-picker show-footer>
         <div slot="footer-end">My footer end</div>
@@ -386,7 +386,7 @@ describe('DateTimePicker / rendering', () => {
     expect(getComputedStyle(footerEnd).gridColumnStart).toBe('3');
   });
 
-  it('hides the footer wrapper when show-footer is set without slotted content', async () => {
+  it('should hide the footer wrapper when show-footer is set without slotted content', async () => {
     const screen = render(html`<forge-date-time-picker show-footer></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -394,14 +394,14 @@ describe('DateTimePicker / rendering', () => {
     expect(footer.style.display).toBe('none');
   });
 
-  it('omits the footer wrapper entirely when show-footer is not set', async () => {
+  it('should omit the footer wrapper when show-footer is not set', async () => {
     const screen = render(html`<forge-date-time-picker></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
     expect(el.shadowRoot!.querySelector('[part="footer"]')).toBeNull();
   });
 
-  it('applies mode, orientation, and presentation classes to the root element', async () => {
+  it('should apply mode, orientation, and presentation classes to the root element when rendered', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="single" orientation="vertical"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -415,7 +415,7 @@ describe('DateTimePicker / rendering', () => {
 });
 
 describe('DateTimePicker / selection + events', () => {
-  it('slots mode: clicking a slot fires complete=true when date is preset', async () => {
+  it('should fire complete when a slot is clicked and the date is already set in slots mode', async () => {
     const initial = new Date(2025, 5, 12);
     const screen = render(
       html`<forge-date-time-picker
@@ -442,7 +442,7 @@ describe('DateTimePicker / selection + events', () => {
     expect((last.value as Date).getMinutes()).toBe(30);
   });
 
-  it('consumer-provided slots prop overrides generation', async () => {
+  it('should use the consumer-provided slots when the slots property is set', async () => {
     const customSlots: ITimeSlot[] = [
       { value: '11:00', label: 'Eleven' },
       { value: '13:00', label: 'One PM', disabled: true }
@@ -456,7 +456,7 @@ describe('DateTimePicker / selection + events', () => {
     expect(buttons[1].getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('disabled slot cannot be selected via click', async () => {
+  it('should not select a slot when a disabled slot is clicked', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="slots"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     el.slots = [{ value: '09:00' }, { value: '09:30', disabled: true }];
@@ -470,7 +470,7 @@ describe('DateTimePicker / selection + events', () => {
     expect(slotEvents.length).toBe(0);
   });
 
-  it('switching time-mode clears the value and emits mode-change', async () => {
+  it('should clear the value and emit mode-change when the time mode changes', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     el.value = new Date(2025, 5, 12, 10, 30);
@@ -489,7 +489,7 @@ describe('DateTimePicker / selection + events', () => {
 });
 
 describe('DateTimePicker / min-max enforcement', () => {
-  it('disables slots earlier than min on the min calendar day', async () => {
+  it('should disable slots earlier than min when the active day is the min day', async () => {
     const min = new Date(2025, 5, 12, 9, 30);
     const screen = render(
       html`<forge-date-time-picker
@@ -531,7 +531,7 @@ describe('DateTimePicker / min-max enforcement', () => {
     expect(slot0930.getAttribute('aria-disabled')).toBe('false');
   });
 
-  it('clamps the single time-picker min to the min time-of-day on the boundary day', async () => {
+  it('should clamp the single time-picker min to the min time of day when the active day is the boundary day', async () => {
     const min = new Date(2025, 5, 12, 14, 0);
     const screen = render(
       html`<forge-date-time-picker
@@ -549,7 +549,7 @@ describe('DateTimePicker / min-max enforcement', () => {
 });
 
 describe('DateTimePicker / slot list keyboard nav', () => {
-  it('ArrowDown moves focus to the next slot', async () => {
+  it('should move focus to the next slot when ArrowDown is pressed', async () => {
     const screen = render(
       html`<forge-date-time-picker
         time-mode="slots"
@@ -571,7 +571,7 @@ describe('DateTimePicker / slot list keyboard nav', () => {
     expect(el.shadowRoot!.activeElement).toBe(buttons[1]);
   });
 
-  it('Enter selects the focused slot', async () => {
+  it('should select the focused slot when Enter is pressed', async () => {
     const screen = render(
       html`<forge-date-time-picker
         time-mode="slots"
@@ -592,7 +592,7 @@ describe('DateTimePicker / slot list keyboard nav', () => {
 });
 
 describe('DateTimePicker / form association', () => {
-  it('contributes ISO string to FormData in single mode', async () => {
+  it('should contribute the local date and time to form data when in single mode', async () => {
     const screen = render(
       html`<form>
         <forge-date-time-picker name="meeting"></forge-date-time-picker>
@@ -603,12 +603,10 @@ describe('DateTimePicker / form association', () => {
     el.value = new Date(2025, 5, 12, 10, 30);
     await ready(el);
     const fd = new FormData(form);
-    const value = fd.get('meeting');
-    expect(typeof value).toBe('string');
-    expect(value as string).toContain('2025');
+    expect(fd.get('meeting')).toBe('2025-06-12T10:30');
   });
 
-  it('contributes name.from and name.to in range mode', async () => {
+  it('should contribute name.from and name.to to form data when in range mode', async () => {
     const screen = render(
       html`<form>
         <forge-date-time-picker name="window" time-mode="range"></forge-date-time-picker>
@@ -622,11 +620,11 @@ describe('DateTimePicker / form association', () => {
     } as IDateTimePickerRange;
     await ready(el);
     const fd = new FormData(form);
-    expect(typeof fd.get('window.from')).toBe('string');
-    expect(typeof fd.get('window.to')).toBe('string');
+    expect(fd.get('window.from')).toBe('2025-06-12T10:30');
+    expect(fd.get('window.to')).toBe('2025-06-12T12:30');
   });
 
-  it('required + empty fails validity; with value it passes', async () => {
+  it('should fail validity when required and empty and pass when a value is set', async () => {
     const screen = render(
       html`<form>
         <forge-date-time-picker name="meeting" required></forge-date-time-picker>
@@ -642,7 +640,7 @@ describe('DateTimePicker / form association', () => {
     expect(el.checkValidity()).toBe(true);
   });
 
-  it('range with from > to is invalid (customError)', async () => {
+  it('should report a custom error when the range starts after it ends', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="range" required></forge-date-time-picker>`);
     const el = getEl(screen.container);
     el.value = {
@@ -653,7 +651,7 @@ describe('DateTimePicker / form association', () => {
     expect(el.validity.customError).toBe(true);
   });
 
-  it('formResetCallback clears value', async () => {
+  it('should clear the value when the form is reset', async () => {
     const screen = render(
       html`<form>
         <forge-date-time-picker name="meeting"></forge-date-time-picker>
@@ -671,7 +669,7 @@ describe('DateTimePicker / form association', () => {
 });
 
 describe('DateTimePicker / value modes', () => {
-  it('date mode exposes value as a Date', async () => {
+  it('should expose the value as a Date when value mode is date', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="date" time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -681,7 +679,7 @@ describe('DateTimePicker / value modes', () => {
     expect((el.value as Date).getHours()).toBe(10);
   });
 
-  it('iso mode round-trips a local datetime-local string', async () => {
+  it('should round-trip a local datetime-local string when value mode is iso', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="iso" time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -690,7 +688,7 @@ describe('DateTimePicker / value modes', () => {
     expect(el.value).toBe('2025-06-12T10:30');
   });
 
-  it('temporal mode exposes value as a Temporal.PlainDateTime', async () => {
+  it('should expose the value as a Temporal.PlainDateTime when value mode is temporal', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="temporal" time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -704,7 +702,7 @@ describe('DateTimePicker / value modes', () => {
     expect(value.minute).toBe(30);
   });
 
-  it('temporal mode accepts a Temporal.PlainDateTime as input', async () => {
+  it('should accept a Temporal.PlainDateTime when value mode is temporal', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="temporal" time-mode="single"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -717,7 +715,7 @@ describe('DateTimePicker / value modes', () => {
 });
 
 describe('DateTimePicker / accessibility', () => {
-  it('default render is accessible', async () => {
+  it('should be accessible when rendered with defaults', async () => {
     const screen = render(html`<forge-date-time-picker></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -741,7 +739,7 @@ describe('DateTimePicker / accessibility', () => {
     await expect.element(page.getByRole('button', { name: 'Mes siguiente' })).toBeInTheDocument();
   });
 
-  it('slots mode listbox renders with role and aria-orientation', async () => {
+  it('should render the listbox with a role and aria-orientation when time mode is slots', async () => {
     const screen = render(html`<forge-date-time-picker time-mode="slots" min-time="09:00" max-time="10:00" step="15"></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
@@ -749,7 +747,7 @@ describe('DateTimePicker / accessibility', () => {
     expect(listbox.getAttribute('aria-orientation')).toBe('vertical');
   });
 
-  it('announces complete value changes', async () => {
+  it('should announce the value when a complete value changes', async () => {
     const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
     const screen = render(
       html`<forge-date-time-picker
@@ -772,7 +770,7 @@ describe('DateTimePicker / accessibility', () => {
     announceSpy.mockRestore();
   });
 
-  it('disabled attribute is reflected', async () => {
+  it('should reflect the disabled attribute when disabled is set', async () => {
     const screen = render(html`<forge-date-time-picker disabled></forge-date-time-picker>`);
     const el = getEl(screen.container);
     await ready(el);
