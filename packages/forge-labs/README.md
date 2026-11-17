@@ -27,10 +27,15 @@ defineDateTimePickerComponent();
 
 ## Components
 
-| Component                | Import                                     |
-| ------------------------ | ------------------------------------------ |
+| Component                | Import                                   |
+| ------------------------ | ---------------------------------------- |
 | `forge-date-time-picker` | `@tylertech/forge-labs/date-time-picker` |
 | `forge-date-time-field`  | `@tylertech/forge-labs/date-time-field`  |
+
+## Known limitations
+
+- Lab ships custom elements only. There are no React or Angular adapters: Angular has no `ControlValueAccessor` for the form-associated elements, and React has no JSX typings.
+- Accessible names and live announcements are English-only and can't be overridden yet.
 
 ## Graduation
 
