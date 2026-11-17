@@ -23,3 +23,9 @@ Feature: Typing a date and time into a field linked to a picker
       Given a date and time field linked to a picker
       When the user presses Enter on the "Toggle date and time picker" button
       Then keyboard focus is inside the picker
+
+  Rule: A read-only field does not offer a toggle that does nothing
+
+    Scenario: The toggle button of a read-only field
+      Given a read-only date and time field linked to a picker
+      Then the "Toggle date and time picker" button is disabled

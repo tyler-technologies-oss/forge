@@ -65,3 +65,16 @@ Feature: Picking a date and time
       Given a date and time picker
       When the user tabs forward from the "Previous month" button
       Then a day in the calendar has keyboard focus
+
+  Rule: A read-only picker stays readable with assistive technology
+
+    Scenario: The listed times are not announced as unavailable
+      Given a read-only time slot picker set to November 10, 2026 at 2:00 PM
+      Then no listed time is announced as unavailable
+      And the list of times is announced as read-only
+
+  Rule: A label supplied for the Today button is not replaced
+
+    Scenario: A translated Today button
+      Given a date range picker with a Today button labelled "Hoy"
+      Then the Today button is named "Hoy"

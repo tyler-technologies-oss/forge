@@ -64,6 +64,19 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     Given('a date and time picker', async () => {
       await renderPicker();
     });
+    Given('a read-only time slot picker set to {calendarDate} at {clockTime}', async (_ctx, date: Date, time: IClockTime) => {
+      await renderPicker({ readonly: '', 'time-mode': 'slots' });
+      picker.value = at(date, time);
+      await settle();
+    });
+    Given('a date range picker with a Today button labelled {string}', async (_ctx, label: string) => {
+      picker = document.createElement('forge-date-time-picker');
+      picker.setAttribute('date-mode', 'range');
+      picker.setAttribute('today-button', '');
+      picker.append(Object.assign(document.createElement('span'), { slot: 'today-button-text', textContent: label }));
+      document.body.append(picker);
+      await settle();
+    });
     Given('a date range picker', async () => {
       await renderPicker({ 'date-mode': 'range' });
     });
@@ -133,6 +146,17 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     Step('a day in the calendar has keyboard focus', () => {
       expect(focusedRoles).toContain('gridcell');
     });
+    Step('no listed time is announced as unavailable', () => {
+      const options = page.getByRole('option').elements();
+      expect(options.length).toBeGreaterThan(0);
+      options.forEach(option => expect(option.getAttribute('aria-disabled')).toBe('false'));
+    });
+    Step('the list of times is announced as read-only', async () => {
+      await expect.element(page.getByRole('listbox')).toHaveAttribute('aria-readonly', 'true');
+    });
+    Step('the Today button is named {string}', async (_ctx, name: string) => {
+      await expect.element(page.getByRole('button', { name })).toBeVisible();
+    });
     Step('the picker has no value', () => {
       expect(picker.value).toBeNull();
     });
@@ -162,6 +186,14 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
 
   Rule('People who use a keyboard can reach the days in an inline picker', ({ RuleScenario }) => {
     RuleScenario('Tabbing from the calendar header reaches a day', () => {});
+  });
+
+  Rule('A read-only picker stays readable with assistive technology', ({ RuleScenario }) => {
+    RuleScenario('The listed times are not announced as unavailable', () => {});
+  });
+
+  Rule('A label supplied for the Today button is not replaced', ({ RuleScenario }) => {
+    RuleScenario('A translated Today button', () => {});
   });
 
   Rule('Changing what kind of date is picked clears the value', ({ RuleScenario }) => {

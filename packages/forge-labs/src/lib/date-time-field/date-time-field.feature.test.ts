@@ -24,8 +24,9 @@ async function settle(): Promise<void> {
   }
 }
 
-async function renderLinkedField({ byReference = false } = {}): Promise<void> {
+async function renderLinkedField({ byReference = false, readonly = false } = {}): Promise<void> {
   field = document.createElement('forge-date-time-field');
+  field.readonly = readonly;
   field.setAttribute('value-mode', 'date');
   const textField = document.createElement('forge-text-field');
   const label = Object.assign(document.createElement('label'), { slot: 'label', textContent: 'Appointment' });
@@ -52,6 +53,7 @@ async function renderLinkedField({ byReference = false } = {}): Promise<void> {
 describeFeature(feature, ({ Rule, defineSteps }) => {
   defineSteps(({ Given, When, Step }) => {
     Given('a date and time field linked to a picker', () => renderLinkedField());
+    Given('a read-only date and time field linked to a picker', () => renderLinkedField({ readonly: true }));
     Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
 
     When("the app sets the picker's value to {calendarDate} at {clockTime}", async (_ctx, date: Date, time: IClockTime) => {
@@ -78,6 +80,9 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Step('keyboard focus is inside the picker', async () => {
       await vi.waitFor(() => expect(picker.matches(':focus-within')).toBe(true));
     });
+    Step('the {string} button is disabled', async (_ctx, name: string) => {
+      await expect.element(page.getByRole('button', { name })).toHaveAttribute('disabled');
+    });
     Step('the field is still linked to the picker', async () => {
       expect(field.pickerElement).toBe(picker);
       await expect.element(page.getByRole('button', { name: 'Toggle date and time picker' })).toBeVisible();
@@ -90,6 +95,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
 
   Rule('Opening the picker from the keyboard moves focus into it', ({ RuleScenario }) => {
     RuleScenario('Pressing Enter on the toggle button', () => {});
+  });
+
+  Rule('A read-only field does not offer a toggle that does nothing', ({ RuleScenario }) => {
+    RuleScenario('The toggle button of a read-only field', () => {});
   });
 
   Rule('A field keeps its picker when it moves', ({ RuleScenario }) => {

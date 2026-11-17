@@ -816,7 +816,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
     this.#toggleEl.setAttribute('aria-haspopup', 'dialog');
     this.#toggleEl.setAttribute('aria-expanded', String(this._open));
-    (this.#toggleEl as HTMLElement & { disabled: boolean }).disabled = this.disabled;
+    (this.#toggleEl as HTMLElement & { disabled: boolean }).disabled = this.disabled || this.readonly;
   }
 
   #removeToggle(): void {

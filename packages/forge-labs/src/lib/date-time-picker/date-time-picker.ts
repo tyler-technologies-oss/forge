@@ -958,7 +958,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         ${this.todayButton
           ? html`<forge-button
               part="today-button"
-              aria-label=${ifDefined(this.#showsPresets() ? 'Go to today' : undefined)}
+              aria-label=${ifDefined(this.#todayButtonLabel())}
               ?disabled=${inert}
               @click=${this.#onTodayClick}>
               <slot name="today-button-text">${CALENDAR_CONSTANTS.strings.DEFAULT_TODAY_BUTTON_TEXT}</slot>
@@ -1013,6 +1013,12 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
           : calendarAndTime}
       </div>
     `;
+  }
+
+  /** Distinguishes the Today button from the Today preset, unless the consumer supplies the button's text. */
+  #todayButtonLabel(): string | undefined {
+    const hasCustomText = !!this.querySelector(`[slot="${DATE_TIME_PICKER_CONSTANTS.slots.TODAY_BUTTON_TEXT}"]`);
+    return this.#showsPresets() && !hasCustomText ? 'Go to today' : undefined;
   }
 
   #showsPresets(): boolean {
@@ -1215,6 +1221,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         role="listbox"
         aria-label="Available times"
         aria-orientation="vertical"
+        aria-readonly=${ifDefined(this.readonly ? 'true' : undefined)}
         @keydown=${this.#onSlotListKeydown}
         @click=${this.#onSlotListClick}
         ${focusGroup(this.#slotFocusGroup)}>
@@ -1242,7 +1249,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         aria-disabled=${String(slotIsDisabled)}
         tabindex="-1"
         .value=${slot.value}
-        ?disabled=${this.disabled || this.readonly}>
+        ?disabled=${this.disabled}>
         ${slot.label ?? this.#formatSlotLabel(slot.value, labelFmt)}
       </forge-button>
     `;
