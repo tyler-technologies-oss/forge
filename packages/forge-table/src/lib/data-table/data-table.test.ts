@@ -16,9 +16,9 @@ import {
 import type { CellSelectionRange, CellSelectionState, ColumnFiltersState, SortingState, ColumnVisibilityState } from '@tanstack/lit-table';
 import { CurrencyFormatter, DataSource, NumberFormatter } from '@tylertech/forge-core';
 import { html } from 'lit';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
-import { userEvent } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 import { getTableAccessibility } from '../../testing/accessibility.js';
 import './data-table.js';
 import type { ColumnDef, ColumnFilter, DataTableElement } from './data-table.js';
@@ -1544,6 +1544,40 @@ describe('DataTable', () => {
       const nameIndex = newOrder.indexOf('name');
       const idIndex = newOrder.indexOf('id');
       expect(nameIndex).toBeLessThan(idIndex);
+    });
+
+    it('should animate the columns to their new place when the order changes', async () => {
+      const harness = await createFixture({ reorderable: true });
+
+      harness.element.setColumnOrder(['name', 'id', 'age', 'email']);
+      await harness.element.updateComplete;
+
+      const animatedHeader = harness.getHeaderCellById('name') as HTMLElement;
+      const animatedCell = harness.element.shadowRoot?.querySelector<HTMLElement>('tbody td[data-column-key="name"]');
+      const staticHeader = harness.getHeaderCellById('email') as HTMLElement;
+      expect(animatedHeader.getAnimations().length).toBe(1);
+      expect(animatedCell?.getAnimations().length).toBe(1);
+      expect(staticHeader.getAnimations().length).toBe(0);
+    });
+
+    describe('when the user prefers reduced motion', () => {
+      beforeEach(async () => {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+      });
+
+      afterEach(async () => {
+        await cdp().send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: '' }] });
+      });
+
+      it('should not animate the columns when the order changes', async () => {
+        const harness = await createFixture({ reorderable: true });
+
+        harness.element.setColumnOrder(['name', 'id', 'age', 'email']);
+        await harness.element.updateComplete;
+
+        const headers = Array.from(harness.element.shadowRoot?.querySelectorAll<HTMLElement>('th[data-column-id]') ?? []);
+        expect(headers.flatMap(header => header.getAnimations())).toEqual([]);
+      });
     });
 
     it('should not allow dragging select column', async () => {

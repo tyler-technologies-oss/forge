@@ -28,6 +28,7 @@ export function renderTableFooter<TData extends Row>(
               <th
                 role="columnheader"
                 part="tfoot-cell cell"
+                data-column-key=${header.column.id}
                 colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}
                 style=${styleMap({ width: getColumnWidthStyle(header.column, resizable), ...getPinnedColumnStyle(header.column) })}
                 class=${classMap({ ...getPinnedColumnClasses(header.column), 'empty-footer': header.column.columnDef.footer === undefined })}

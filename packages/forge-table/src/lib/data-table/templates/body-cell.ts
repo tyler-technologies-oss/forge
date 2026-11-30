@@ -63,6 +63,7 @@ export function renderBodyCell<TData extends Row>(
         'group-start': groupStartColumnIds.has(cell.column.id)
       })}
       id=${cell.column.id}
+      data-column-key=${cell.column.id}
       data-row-id=${ifDefined(selectable ? cell.row.id : undefined)}
       data-column-id=${ifDefined(selectable ? cell.column.id : undefined)}
       tabindex=${ifDefined(selectable ? (cell.id === cellSelection.tabStopId ? 0 : -1) : undefined)}

@@ -38,6 +38,7 @@ import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
 import { ColumnRenameController } from './features/column-rename.js';
+import { ColumnReorderAnimator } from './features/column-reorder-animation.js';
 import { DEFAULT_PAGINATION, PaginationController } from './features/pagination.js';
 import { RowClickController } from './features/row-click.js';
 import { getAriaRowCount, getRowIndexing } from './features/row-indexing.js';
@@ -420,6 +421,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #table: LitTable<DataTableFeatures, TData> | null = null;
   #tableContainerRef = createRef<HTMLElement>();
   #columnReorderController: ColumnReorderController<TData> | null = null;
+  readonly #columnReorderAnimator = new ColumnReorderAnimator({
+    getRoot: () => this.shadowRoot,
+    getScrollElement: () => this.#tableContainerRef.value
+  });
   #appliedColumnHeaders: Record<string, string> = {};
   #appliedFilterFns: Readonly<Record<string, number>> = {};
   #appliedGlobalFilter: ResolvedColumnFilter<TData> | undefined;
@@ -459,6 +464,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   public updated(changedProperties: PropertyValues<this>): void {
+    this.#columnReorderAnimator.play();
+
     if (changedProperties.has('columns')) {
       this.dispatchEvent(new CustomEvent(COLUMNS_CHANGE_EVENT, { bubbles: true, composed: true }));
     }
@@ -469,6 +476,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
     if (!this.hasUpdated || changedProperties.has('cellSelection')) {
       this.#hostSemantics.updateRole();
+    }
+
+    if (this.hasUpdated && changedProperties.has('columnOrder') && !changedProperties.has('columns') && !changedProperties.has('reorderable')) {
+      this.#columnReorderAnimator.snapshot();
     }
 
     if (changedProperties.has('columns')) {

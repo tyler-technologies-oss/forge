@@ -78,3 +78,7 @@ export const DATA_TABLE_DEF_KEYS = {
   getSelectionClipboardValue: false,
   onCellRender: true
 } as const satisfies Record<keyof DataTableDef, boolean>;
+
+export const COLUMN_REORDER_ANIMATION_DURATION = 250;
+export const COLUMN_REORDER_ANIMATION_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+export const COLUMN_REORDER_CELL_SELECTOR = '[data-column-id], [data-column-key]';
