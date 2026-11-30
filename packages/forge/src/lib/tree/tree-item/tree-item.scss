@@ -236,3 +236,20 @@ forge-focus-indicator {
     );
   }
 }
+
+//
+// Forced colors
+//
+
+@media (forced-colors: active) {
+  :host([data-drop-before]) .forge-tree-item::before,
+  :host([data-drop-after]) .forge-tree-item::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  :host([data-drop-inside]) .header {
+    outline: #{token(drop-indicator-size)} solid Highlight;
+    outline-offset: calc(#{token(drop-indicator-size)} * -1);
+  }
+}
