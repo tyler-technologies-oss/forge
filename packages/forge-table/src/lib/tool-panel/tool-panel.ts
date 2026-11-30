@@ -109,6 +109,7 @@ export class ToolPanelElement extends LitElement {
         <forge-tree
           class=${hasGroups ? 'column-tree' : 'column-tree no-groups'}
           mode="multiple"
+          dense
           reorderable
           aria-label="Columns"
           @forge-tree-item-select=${this.#onColumnSelect}
