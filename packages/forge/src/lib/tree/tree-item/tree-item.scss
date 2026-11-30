@@ -22,6 +22,11 @@
 .forge-tree-item {
   @include base;
 
+  &.dense {
+    @include dense;
+    @include dense-icons;
+  }
+
   .header {
     @include header;
   }

@@ -162,6 +162,7 @@ describe('Tree', () => {
       const el = screen.container.querySelector('forge-tree') as TreeComponent;
 
       expect(el.accordion).toBe(false);
+      expect(el.dense).toBe(false);
       expect(el.indentLines).toBe(false);
       expect(el.mode).toBe('single');
       expect(el.selectionFollowsFocus).toBe(false);
@@ -1543,6 +1544,35 @@ describe('Tree', () => {
           expect(child2CustomIcon).toBeNull();
         });
       });
+    });
+  });
+
+  describe('dense', () => {
+    const getHeaderHeight = (item: TreeItemComponent): number => item.shadowRoot!.querySelector('.header')!.getBoundingClientRect().height;
+
+    it('should render items with a reduced height when dense', async () => {
+      const screen = render(html`
+        <forge-tree>
+          <forge-tree-item><span>Item</span></forge-tree-item>
+        </forge-tree>
+      `);
+      const tree = screen.container.querySelector('forge-tree') as TreeComponent;
+      const item = screen.container.querySelector('forge-tree-item') as TreeItemComponent;
+      await tree.updateComplete;
+      await item.updateComplete;
+      const regularHeight = getHeaderHeight(item);
+
+      tree.dense = true;
+      await tree.updateComplete;
+      await item.updateComplete;
+
+      expect(getHeaderHeight(item)).toBeLessThan(regularHeight);
+
+      tree.dense = false;
+      await tree.updateComplete;
+      await item.updateComplete;
+
+      expect(getHeaderHeight(item)).toBe(regularHeight);
     });
   });
 

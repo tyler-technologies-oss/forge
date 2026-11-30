@@ -1,5 +1,7 @@
 @use './token-utils' as *;
 @use '@tylertech/forge-tokens/sass/typography';
+@use '../../icon';
+@use '../../open-icon';
 
 @forward './token-utils';
 
@@ -10,6 +12,23 @@
 
 @mixin base {
   @include override(checkbox-color, var(--forge-theme-text-low), value);
+}
+
+@mixin dense {
+  @include override(min-block-size, dense-min-block-size);
+}
+
+@mixin dense-icons {
+  @include icon.provide-theme(
+    (
+      size: #{token(dense-icon-size)}
+    )
+  );
+  @include open-icon.provide-theme(
+    (
+      size: #{token(dense-icon-size)}
+    )
+  );
 }
 
 @mixin header {
