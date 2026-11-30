@@ -47,6 +47,24 @@ export function findColumnTreeNode(nodes: readonly ColumnTreeNode[], id: string)
 }
 
 /**
+ * Keeps the nodes whose label contains the text (ignoring case), the ancestors of those nodes, and all columns of a group whose label matches.
+ * Returns the same nodes when the text is empty.
+ */
+export function filterColumnTree(nodes: readonly ColumnTreeNode[], text: string): ColumnTreeNode[] {
+  const query = text.trim().toLowerCase();
+  if (!query) {
+    return [...nodes];
+  }
+  return nodes.flatMap((node): ColumnTreeNode[] => {
+    if (node.label.toLowerCase().includes(query)) {
+      return [node];
+    }
+    const children = filterColumnTree(node.children, query);
+    return children.length ? [{ ...node, children }] : [];
+  });
+}
+
+/**
  * Moves a node to an index among its siblings, which are the root nodes when `parentId` is `undefined`.
  * Returns the same nodes when the parent is not found.
  */

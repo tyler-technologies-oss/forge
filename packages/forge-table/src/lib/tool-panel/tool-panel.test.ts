@@ -369,6 +369,199 @@ describe('ToolPanelElement', () => {
       });
     });
 
+    describe('search and select all', () => {
+      function getSearchInput(toolPanel: ToolPanelElement): HTMLInputElement {
+        return toolPanel.shadowRoot?.querySelector('.column-search input') as HTMLInputElement;
+      }
+
+      function getSelectAll(toolPanel: ToolPanelElement): HTMLElement & { checked: boolean; indeterminate: boolean; disabled: boolean } {
+        return toolPanel.shadowRoot?.querySelector('.select-all') as HTMLElement & { checked: boolean; indeterminate: boolean; disabled: boolean };
+      }
+
+      async function search(toolPanel: ToolPanelElement, text: string): Promise<void> {
+        const input = getSearchInput(toolPanel);
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await toolPanel.updateComplete;
+      }
+
+      async function clickSelectAll(toolPanel: ToolPanelElement): Promise<void> {
+        const checkbox = getSelectAll(toolPanel);
+        checkbox.checked = !checkbox.checked;
+        checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        await toolPanel.updateComplete;
+      }
+
+      it('should render a search field and a select all checkbox above the tree', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+
+        const tree = toolPanel.shadowRoot?.querySelector('forge-tree') as HTMLElement;
+
+        expect(toolPanel.shadowRoot?.querySelector('.column-search label')?.textContent).toBe('Search columns');
+        expect(getSelectAll(toolPanel).getBoundingClientRect().bottom).toBeLessThanOrEqual(tree.getBoundingClientRect().top);
+      });
+
+      it('should place the select all checkbox in the row of the search field, aligned with the checkboxes of the tree', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+        await getItem(toolPanel, 'id').updateComplete;
+        await frame();
+
+        const checkbox = getSelectAll(toolPanel).shadowRoot?.querySelector('.background') as HTMLElement;
+        const treeCheckbox = getItem(toolPanel, 'id').shadowRoot?.querySelector('.checkbox') as HTMLElement;
+        const searchField = toolPanel.shadowRoot?.querySelector('.column-search') as HTMLElement;
+
+        const box = checkbox.getBoundingClientRect();
+        const icon = treeCheckbox.getBoundingClientRect();
+        const field = searchField.getBoundingClientRect();
+
+        expect(box.width).toBe(icon.width);
+        expect(box.height).toBe(icon.height);
+        expect(box.left).toBe(icon.left);
+        expect(box.right).toBeLessThanOrEqual(field.left);
+        expect(box.top).toBeLessThan(field.bottom);
+        expect(box.bottom).toBeGreaterThan(field.top);
+      });
+
+      it('should keep the select all checkbox aligned with the checkboxes of the tree when there are column groups', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people', columns: GROUPED_COLUMNS });
+        await getItem(toolPanel, 'id').updateComplete;
+        await frame();
+
+        const checkbox = getSelectAll(toolPanel).shadowRoot?.querySelector('.background') as HTMLElement;
+        const treeCheckbox = getItem(toolPanel, 'id').shadowRoot?.querySelector('.checkbox') as HTMLElement;
+
+        expect(checkbox.getBoundingClientRect().left).toBe(treeCheckbox.getBoundingClientRect().left);
+      });
+
+      it('should filter the items by label when text is entered in the search field', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people', columns: GROUPED_COLUMNS });
+
+        await search(toolPanel, 'ema');
+
+        expect(getLabels(toolPanel)).toEqual(['Contact', 'Email']);
+      });
+
+      it('should not change the visibility of any column when searching', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people', columns: GROUPED_COLUMNS });
+        table.hideColumn('email');
+        await toolPanel.updateComplete;
+        const expected = { ...table.columnVisibility };
+
+        await search(toolPanel, 'name');
+        await frame();
+        await search(toolPanel, 'ema');
+        await frame();
+        await search(toolPanel, '');
+        await frame();
+
+        expect(table.columnVisibility).toEqual(expected);
+      });
+
+      it('should show all the columns of a group when the label of the group matches', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people', columns: GROUPED_COLUMNS });
+
+        await search(toolPanel, 'contact');
+
+        expect(getLabels(toolPanel)).toEqual(['Contact', 'Name', 'Email']);
+      });
+
+      it('should show all the items again when the search is cleared', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+
+        await search(toolPanel, 'name');
+        await search(toolPanel, '');
+
+        expect(getLabels(toolPanel)).toEqual(['ID', 'Name']);
+      });
+
+      it('should not allow reordering while searching', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+        const tree = toolPanel.shadowRoot?.querySelector('forge-tree') as HTMLElement & { reorderable: boolean };
+
+        await search(toolPanel, 'name');
+        await tree.updateComplete;
+
+        expect(tree.reorderable).toBe(false);
+      });
+
+      it('should be checked when all the columns are visible', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+
+        expect(getSelectAll(toolPanel).checked).toBe(true);
+        expect(getSelectAll(toolPanel).indeterminate).toBe(false);
+      });
+
+      it('should be indeterminate when only some of the columns are visible', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people' });
+
+        table.hideColumn('name');
+        await toolPanel.updateComplete;
+
+        expect(getSelectAll(toolPanel).checked).toBe(false);
+        expect(getSelectAll(toolPanel).indeterminate).toBe(true);
+      });
+
+      it('should hide all the columns when unchecked', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people' });
+
+        await clickSelectAll(toolPanel);
+
+        expect(table.columnVisibility).toEqual({ id: false, name: false });
+        expect(getSelectAll(toolPanel).checked).toBe(false);
+        expect(getSelectAll(toolPanel).indeterminate).toBe(false);
+      });
+
+      it('should show all the columns when checked', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people' });
+        table.hideColumn('id');
+        table.hideColumn('name');
+        await toolPanel.updateComplete;
+
+        await clickSelectAll(toolPanel);
+
+        expect(table.columnVisibility.id).not.toBe(false);
+        expect(table.columnVisibility.name).not.toBe(false);
+      });
+
+      it('should change all the columns, not only the ones that match the search', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people' });
+
+        await search(toolPanel, 'name');
+        await clickSelectAll(toolPanel);
+
+        expect(table.columnVisibility).toEqual({ id: false, name: false });
+      });
+
+      it('should reflect all the columns, not only the ones that match the search', async () => {
+        const { toolPanel, table } = await createFixture({ tableId: 'people' });
+        table.hideColumn('id');
+        await toolPanel.updateComplete;
+
+        await search(toolPanel, 'name');
+
+        expect(getSelectAll(toolPanel).checked).toBe(false);
+        expect(getSelectAll(toolPanel).indeterminate).toBe(true);
+      });
+
+      it('should not hide a column that is not hideable', async () => {
+        const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', property: 'id', hideable: false }, ...TEST_COLUMNS.slice(1)];
+        const { toolPanel, table } = await createFixture({ tableId: 'people', columns });
+
+        await clickSelectAll(toolPanel);
+
+        expect(table.columnVisibility.id).not.toBe(false);
+        expect(table.columnVisibility.name).toBe(false);
+      });
+
+      it('should stay enabled when no columns match the search', async () => {
+        const { toolPanel } = await createFixture({ tableId: 'people' });
+
+        await search(toolPanel, 'zzz');
+
+        expect(getSelectAll(toolPanel).disabled).toBe(false);
+      });
+    });
+
     describe('reordering', () => {
       it('should reorder the table columns when an item is moved', async () => {
         const { toolPanel, table } = await createFixture({ tableId: 'people', columns: GROUPED_COLUMNS });

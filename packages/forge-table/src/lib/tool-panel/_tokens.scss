@@ -4,5 +4,6 @@
 $tokens: (
   padding: utils.module-val(table-tool-panel, padding, spacing.variable(xsmall)),
   gap: utils.module-val(table-tool-panel, gap, spacing.variable(xsmall)),
+  checkbox-size: utils.module-val(table-tool-panel, checkbox-size, 18px),
   tree-width: utils.module-val(table-tool-panel, tree-width, 240px)
 ) !default;

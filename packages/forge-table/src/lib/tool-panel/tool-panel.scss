@@ -1,3 +1,4 @@
+@use '@tylertech/forge-tokens/sass/spacing';
 @use './token-utils' as *;
 
 :host {
@@ -24,12 +25,43 @@ forge-card {
   gap: #{token(gap)};
 }
 
-.column-tree {
-  inline-size: #{token(tree-width)};
+.column-panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: #{token(gap)};
 }
 
-.column-tree.no-groups {
-  --forge-tree-item-expand-icon-inline-size: 0;
+.column-panel-content.no-groups {
+  --forge-tree-item-expand-icon-inline-size: 0px;
+}
+
+.column-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--forge-tree-item-header-inline-gap, #{spacing.variable(xsmall)});
+  margin-block-start: #{token(padding)};
+  padding-inline: calc(
+      var(--forge-tree-item-padding-inline-start, var(--forge-tree-item-padding-inline, #{spacing.variable(xxsmall)})) +
+        var(--forge-tree-item-expand-icon-inline-size, #{spacing.variable(large)}) + var(--forge-tree-item-header-inline-gap, #{spacing.variable(xsmall)})
+    )
+    #{token(padding)};
+}
+
+.select-all {
+  --forge-checkbox-size: #{token(checkbox-size)};
+  --forge-checkbox-dense-gap: 0;
+
+  flex: none;
+  margin-inline: calc((#{token(checkbox-size)} - var(--forge-checkbox-state-layer-dense-size, 24px)) / 2);
+}
+
+.column-search {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.column-tree {
+  inline-size: #{token(tree-width)};
 }
 
 .tools {
