@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import { html } from 'lit';
 import { userEvent } from 'vitest/browser';
+import { LiveAnnouncer } from '@tylertech/forge-core';
 import { frame } from '../core/utils/utils.js';
 import type { ITreeItemReorderEventData, TreeComponent } from './tree/tree.js';
 import type { TreeItemComponent } from './tree-item/index.js';
@@ -1574,6 +1575,62 @@ describe('Tree', () => {
 
       expect(getHeaderHeight(item)).toBe(regularHeight);
     });
+
+    it('should be dense when the dense attribute is set and not dense when it is removed', async () => {
+      const screen = render(html`
+        <forge-tree>
+          <forge-tree-item><span>Item</span></forge-tree-item>
+        </forge-tree>
+      `);
+      const tree = screen.container.querySelector('forge-tree') as TreeComponent;
+      const item = screen.container.querySelector('forge-tree-item') as TreeItemComponent;
+      await tree.updateComplete;
+      await item.updateComplete;
+      const regularHeight = getHeaderHeight(item);
+
+      tree.setAttribute('dense', '');
+      await tree.updateComplete;
+      await item.updateComplete;
+
+      expect(tree.dense).toBe(true);
+      expect(getHeaderHeight(item)).toBeLessThan(regularHeight);
+
+      tree.removeAttribute('dense');
+      await tree.updateComplete;
+      await item.updateComplete;
+
+      expect(tree.dense).toBe(false);
+      expect(getHeaderHeight(item)).toBe(regularHeight);
+    });
+
+    it('should be dense when the dense attribute is present on initial render', async () => {
+      const screen = render(html`
+        <forge-tree dense>
+          <forge-tree-item><span>Item</span></forge-tree-item>
+        </forge-tree>
+      `);
+      const tree = screen.container.querySelector('forge-tree') as TreeComponent;
+
+      await tree.updateComplete;
+
+      expect(tree.dense).toBe(true);
+    });
+
+    it('should be accessible when dense', async () => {
+      const screen = render(html`
+        <forge-tree dense aria-label="Dense tree">
+          <forge-tree-item .value=${'folder1'}>Folder 1</forge-tree-item>
+          <forge-tree-item .value=${'folder2'}>
+            Folder 2
+            <forge-tree-item slot="children" .value=${'file1'}>File 1</forge-tree-item>
+          </forge-tree-item>
+        </forge-tree>
+      `);
+      const tree = screen.container.querySelector('forge-tree') as TreeComponent;
+      await frame();
+
+      await expect(tree).toBeAccessible();
+    });
   });
 
   describe('reorderable', () => {
@@ -1652,6 +1709,39 @@ describe('Tree', () => {
       tree.reorderable = false;
       await frame();
       expect(getHandle(items[0])).toBeNull();
+    });
+
+    it('should be reorderable when the reorderable attribute is set and not reorderable when it is removed', async () => {
+      const { tree, items } = await createFixture(false);
+
+      tree.setAttribute('reorderable', '');
+      await frame();
+
+      expect(tree.reorderable).toBe(true);
+      expect(getHandle(items[0])).not.toBeNull();
+
+      tree.removeAttribute('reorderable');
+      await frame();
+
+      expect(tree.reorderable).toBe(false);
+      expect(getHandle(items[0])).toBeNull();
+    });
+
+    it('should be accessible when reorderable', async () => {
+      const screen = render(html`
+        <forge-tree reorderable aria-label="Reorderable tree">
+          <forge-tree-item .value=${'folder1'}>Folder 1</forge-tree-item>
+          <forge-tree-item .value=${'folder2'} open>
+            Folder 2
+            <forge-tree-item slot="children" .value=${'file1'}>File 1</forge-tree-item>
+          </forge-tree-item>
+        </forge-tree>
+      `);
+      const tree = screen.container.querySelector('forge-tree') as TreeComponent;
+      await frame();
+      await frame();
+
+      await expect(tree).toBeAccessible();
     });
 
     it('should not toggle selection when clicking the drag handle', async () => {
@@ -1840,6 +1930,10 @@ describe('Tree', () => {
     });
 
     describe('keyboard', () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
       const pressAlt = async (key: 'ArrowUp' | 'ArrowDown'): Promise<void> => {
         await userEvent.keyboard(`{Alt>}{${key}}{/Alt}`);
         await frame();
@@ -1855,6 +1949,40 @@ describe('Tree', () => {
 
         expect(getOrder(tree)).toEqual(['b', 'a', 'c']);
         expect(document.activeElement).toBe(items[0]);
+      });
+
+      it('should announce the new position when an item is moved with the keyboard', async () => {
+        const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+        const { items } = await createFixture();
+        items[1].open = false;
+        await frame();
+        items[0].focus();
+
+        await pressAlt('ArrowDown');
+
+        expect(announceSpy).toHaveBeenCalledWith('A moved to position 2 of 3 at top level', 'polite');
+      });
+
+      it('should announce the new parent when an item is moved into another parent with the keyboard', async () => {
+        const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+        const { items } = await createFixture();
+        items[2].focus();
+
+        await pressAlt('ArrowUp');
+
+        expect(announceSpy).toHaveBeenCalledWith('C moved to position 3 of 3 in B', 'polite');
+      });
+
+      it('should not announce when the move is not possible or is canceled', async () => {
+        const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+        const { tree, items } = await createFixture();
+        tree.addEventListener('forge-tree-item-reorder', evt => evt.preventDefault());
+        items[0].focus();
+
+        await pressAlt('ArrowUp');
+        await pressAlt('ArrowDown');
+
+        expect(announceSpy).not.toHaveBeenCalled();
       });
 
       it('should move the focused item up among its siblings with alt + arrow up', async () => {
