@@ -136,6 +136,8 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         enableResizing: column.resizable ?? true,
         ...(filters.length > 0 && { filterFn: filters[0].filterFn }),
         ...(column.sortFn && { sortFn: column.sortFn }),
+        ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
+        ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
         ...(column.aggregate && { aggregationFn: createAggregationFn(column.aggregate, getRawValueReader(column)) }),
         ...(column.editable
           ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }

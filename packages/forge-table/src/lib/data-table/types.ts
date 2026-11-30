@@ -161,6 +161,16 @@ export interface ColumnDef<TData extends Row = Row> {
    * The function that sorts the column, instead of the one TanStack picks from its values. Passed straight to TanStack, so it needs no registration.
    */
   sortFn?: ColumnSortFn<TData>;
+  /**
+   * Reverses the sort direction of the column, so ascending shows the highest values first. Useful when a lower value is better, such as a ranking.
+   */
+  invertSorting?: boolean;
+  /**
+   * Where rows with an `undefined` value go when sorting the column. `1` (the default) sorts them as the lowest priority and `-1` as the highest, so the
+   * direction of the sort flips them. `'first'` and `'last'` keep them at the start or end whatever the direction. `false` passes them to the sort
+   * function like any other value.
+   */
+  sortUndefined?: false | -1 | 1 | 'first' | 'last';
   stopRowClickPropagation?: boolean;
   columns?: ColumnDef<TData>[];
   align?: ColumnAlign;
