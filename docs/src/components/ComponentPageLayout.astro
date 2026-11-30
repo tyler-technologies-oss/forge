@@ -5,8 +5,7 @@
  * Wraps TabbedPageLayout with component-specific tabs.
  */
 import TabbedPageLayout from "./TabbedPageLayout.astro";
-
-type TabId = "usage" | "api" | "playground" | "accessibility";
+import { getComponentTabs, type ComponentTabId } from "../config/component-tabs";
 
 interface Props {
   title: string;
@@ -14,9 +13,10 @@ interface Props {
   showBadge?: boolean;
   badgeText?: string;
   badgeTheme?: string;
-  currentTab: TabId;
+  currentTab: ComponentTabId;
   slug: string;
   storybookId?: string;
+  hasInstallation?: boolean;
 }
 
 const {
@@ -28,16 +28,10 @@ const {
   currentTab,
   slug,
   storybookId,
+  hasInstallation = false,
 } = Astro.props;
 
-const tabs = [
-  { id: "usage", label: "Usage" },
-  { id: "api", label: "API" },
-  ...(storybookId
-    ? [{ id: "playground", label: "Playground", wide: true }]
-    : []),
-  { id: "accessibility", label: "Accessibility" },
-];
+const tabs = getComponentTabs({ hasInstallation, hasPlayground: Boolean(storybookId) });
 
 const baseUrl = `${import.meta.env.BASE_URL}components`;
 ---

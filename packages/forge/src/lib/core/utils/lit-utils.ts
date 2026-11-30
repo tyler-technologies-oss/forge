@@ -149,27 +149,93 @@ interface HideRefInternal {
   hidden: boolean;
 }
 
+const SLOT_CHANGE_EVENT = 'slotchange';
+
+interface SlotChangeRegistration {
+  /** Re-evaluates visibility. Returns `true` when the host needs to re-render because an observed ref changed. */
+  toggle: () => boolean;
+}
+
+class SlotChangeRegistry {
+  static readonly #registries = new WeakMap<EventTarget, SlotChangeRegistry>();
+
+  readonly #target: EventTarget;
+  readonly #host?: LitElement;
+  readonly #registrations = new Map<EventTarget, SlotChangeRegistration>();
+
+  private constructor(target: EventTarget, host?: LitElement) {
+    this.#target = target;
+    this.#host = host;
+  }
+
+  public static for(target: EventTarget, host?: LitElement): SlotChangeRegistry {
+    let registry = SlotChangeRegistry.#registries.get(target);
+    if (!registry) {
+      registry = new SlotChangeRegistry(target, host);
+      SlotChangeRegistry.#registries.set(target, registry);
+    }
+    return registry;
+  }
+
+  public register(element: EventTarget, registration: SlotChangeRegistration): void {
+    if (this.#registrations.size === 0) {
+      this.#target.addEventListener(SLOT_CHANGE_EVENT, this.#onSlotChange);
+    }
+    this.#registrations.set(element, registration);
+  }
+
+  public unregister(element: EventTarget): void {
+    this.#registrations.delete(element);
+    if (this.#registrations.size === 0) {
+      this.#target.removeEventListener(SLOT_CHANGE_EVENT, this.#onSlotChange);
+    }
+  }
+
+  public requestUpdate(): void {
+    try {
+      this.#host?.requestUpdate();
+    } catch {
+      console.warn('Unable to request update on host element. Ensure that the directive is being used within a LitElement context.');
+    }
+  }
+
+  readonly #onSlotChange = (evt: Event): void => {
+    let needsUpdate = false;
+    for (const node of evt.composedPath()) {
+      if (this.#registrations.get(node)?.toggle()) {
+        needsUpdate = true;
+      }
+    }
+    if (needsUpdate) {
+      this.requestUpdate();
+    }
+  };
+}
+
 class HideWhenEmptyDirective extends AsyncDirective {
   #ref?: HideRef;
+  #element?: HTMLElement;
+  #registry?: SlotChangeRegistry;
+  #hidden?: boolean;
   #isInitialized = false;
 
   public update(part: ElementPart, [ref]: Parameters<this['render']>): void {
-    const refChanged = ref !== this.#ref;
-    if (refChanged) {
-      this.#ref = ref;
-    }
+    this.#ref = ref;
 
     if (this.#isInitialized) {
       return;
     }
-    const element = part.element as HTMLElement;
-    element.addEventListener('slotchange', () => {
-      this.#toggleHidden(element);
-      this.#requestUpdate(part);
-    });
 
-    this.#toggleHidden(element);
-    queueMicrotask(() => this.#requestUpdate(part));
+    const element = part.element as HTMLElement;
+    const host = part.options?.host as LitElement | undefined;
+    this.#element = element;
+    this.#registry = SlotChangeRegistry.for(host?.renderRoot ?? element, host);
+    this.#register();
+
+    this.#toggleHidden();
+    if (ref) {
+      queueMicrotask(() => this.#registry?.requestUpdate());
+    }
     this.#isInitialized = true;
   }
 
@@ -177,30 +243,54 @@ class HideWhenEmptyDirective extends AsyncDirective {
     return noChange;
   }
 
+  public override disconnected(): void {
+    if (this.#element) {
+      this.#registry?.unregister(this.#element);
+    }
+  }
+
+  public override reconnected(): void {
+    this.#register();
+    this.#toggleHidden();
+  }
+
+  #register(): void {
+    if (this.#element) {
+      this.#registry?.register(this.#element, { toggle: () => this.#toggleHidden() });
+    }
+  }
+
   #hasAssignedNodes(element: HTMLElement): boolean {
-    const slots = element.querySelectorAll('slot');
-    return Array.from(slots).some(slot => slot.assignedNodes().length > 0);
+    for (const slot of element.querySelectorAll('slot')) {
+      if (slot.assignedNodes().length > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
-  #toggleHidden(element: HTMLElement): void {
-    const hasAssignedNodes = this.#hasAssignedNodes(element);
-    if (!hasAssignedNodes) {
-      element.style.display = 'none';
-    } else {
-      element.style.removeProperty('display');
+  #toggleHidden(): boolean {
+    const element = this.#element;
+    if (!element) {
+      return false;
     }
 
-    if (this.#ref) {
-      (this.#ref as HideRefInternal).hidden = !hasAssignedNodes;
+    const hidden = !this.#hasAssignedNodes(element);
+    if (hidden !== this.#hidden) {
+      this.#hidden = hidden;
+      if (hidden) {
+        element.style.display = 'none';
+      } else {
+        element.style.removeProperty('display');
+      }
     }
-  }
 
-  #requestUpdate(part: ElementPart): void {
-    try {
-      (part.options?.host as unknown as LitElement).requestUpdate();
-    } catch {
-      console.warn('Unable to request update on host element. Ensure that the directive is being used within a LitElement context.');
+    const ref = this.#ref as HideRefInternal | undefined;
+    if (!ref || ref.hidden === hidden) {
+      return false;
     }
+    ref.hidden = hidden;
+    return true;
   }
 }
 

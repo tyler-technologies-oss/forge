@@ -1,5 +1,5 @@
 import { createContext, provide } from '@lit/context';
-import { tryDefine } from '@tylertech/forge-core';
+import { LiveAnnouncer, tryDefine } from '@tylertech/forge-core';
 import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -63,6 +63,11 @@ interface ITreeDropLocation {
   index: number;
   position: 'before' | 'after' | 'inside';
   target: TreeItemComponent;
+}
+
+interface TreeItemRect {
+  item: TreeItemComponent;
+  rect: DOMRect;
 }
 
 const DROP_EDGE_RATIO = 0.25;
@@ -201,6 +206,12 @@ export class TreeComponent extends LitElement {
   });
   private _draggedItem?: TreeItemComponent;
   private _dropLocation?: ITreeDropLocation | null;
+  private _dropRects?: TreeItemRect[];
+  private _indicatedTarget?: TreeItemComponent;
+  private _indicatedPosition?: ITreeDropLocation['position'];
+  private readonly _invalidateDropRects = (): void => {
+    this._dropRects = undefined;
+  };
   private _lastFocusedItem?: TreeItemComponent;
   private _expandIcon?: HTMLElement;
   private _collapseIcon?: HTMLElement;
@@ -230,6 +241,7 @@ export class TreeComponent extends LitElement {
     super.disconnectedCallback();
     this._expandIconObserver?.disconnect();
     this._collapseIconObserver?.disconnect();
+    this._stopTrackingDropRects();
   }
 
   public willUpdate(_changedProperties: PropertyValues<this>): void {
@@ -502,9 +514,28 @@ export class TreeComponent extends LitElement {
     }
 
     const location = evt.key === 'ArrowDown' ? this._getLocationBelow(target) : this._getLocationAbove(target);
-    if (location) {
-      this._moveItem(target, location.parent, location.index);
+    if (location && this._moveItem(target, location.parent, location.index)) {
+      this._announceMove(target);
     }
+  }
+
+  private _announceMove(item: TreeItemComponent): void {
+    const parent = getParentItem(item);
+    const position = getChildItems(parent ?? this).indexOf(item) + 1;
+    const setSize = getChildItems(parent ?? this).length;
+    const label = this._getItemLabel(item);
+    const parentLabel = parent ? this._getItemLabel(parent) : '';
+    const destination = parent ? (parentLabel ? ` in ${parentLabel}` : ' in parent') : ' at top level';
+    LiveAnnouncer.instance.announce(`${label ? `${label} moved` : 'Moved'} to position ${position} of ${setSize}${destination}`, 'polite');
+  }
+
+  private _getItemLabel(item: TreeItemComponent): string {
+    return Array.from(item.childNodes)
+      .filter(node => node.nodeType === Node.TEXT_NODE || (node instanceof Element && !node.hasAttribute('slot')))
+      .map(node => node.textContent ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 
   private _getLocationAbove(item: TreeItemComponent): ITreeDropLocation | null {
@@ -560,7 +591,27 @@ export class TreeComponent extends LitElement {
       return false;
     }
     this._draggedItem = item;
+    this._startTrackingDropRects();
     return true;
+  }
+
+  private _startTrackingDropRects(): void {
+    this._dropRects = undefined;
+    window.addEventListener('scroll', this._invalidateDropRects, { capture: true, passive: true });
+    window.addEventListener('resize', this._invalidateDropRects, { passive: true });
+  }
+
+  private _stopTrackingDropRects(): void {
+    this._dropRects = undefined;
+    window.removeEventListener('scroll', this._invalidateDropRects, { capture: true });
+    window.removeEventListener('resize', this._invalidateDropRects);
+  }
+
+  private _getDropRects(): TreeItemRect[] {
+    this._dropRects ??= getChildItems(this, true)
+      .map(item => ({ item, rect: getTreeItemHeader(item)?.getBoundingClientRect() }))
+      .filter((entry): entry is TreeItemRect => !!entry.rect && entry.rect.height > 0);
+    return this._dropRects;
   }
 
   private _handleDragLeave(): void {
@@ -570,6 +621,7 @@ export class TreeComponent extends LitElement {
 
   private _handleDragEnd(): void {
     this._draggedItem = undefined;
+    this._stopTrackingDropRects();
     this._dropLocation = undefined;
     this._clearDropIndicator();
   }
@@ -607,10 +659,7 @@ export class TreeComponent extends LitElement {
       return null;
     }
 
-    const visibleItems = getChildItems(this, true)
-      .map(item => ({ item, rect: getTreeItemHeader(item)?.getBoundingClientRect() }))
-      .filter((entry): entry is { item: TreeItemComponent; rect: DOMRect } => !!entry.rect && entry.rect.height > 0);
-    const hovered = visibleItems.find(entry => event.clientY <= entry.rect.bottom);
+    const hovered = this._getDropRects().find(entry => event.clientY <= entry.rect.bottom);
 
     // The pointer is below every item, so drop at the end of the tree
     if (!hovered) {
@@ -648,17 +697,26 @@ export class TreeComponent extends LitElement {
   }
 
   private _showDropIndicator(): void {
-    this._clearDropIndicator();
-
     const item = this._draggedItem;
     const location = this._dropLocation;
-    if (!item || !location || this._isCurrentLocation(item, location)) {
+    const target = item && location && !this._isCurrentLocation(item, location) ? location.target : undefined;
+    const position = target ? location?.position : undefined;
+
+    if (target === this._indicatedTarget && position === this._indicatedPosition) {
       return;
     }
-    location.target.toggleAttribute(`data-drop-${location.position}`, true);
+
+    this._clearDropIndicator();
+    if (target && position) {
+      target.toggleAttribute(`data-drop-${position}`, true);
+      this._indicatedTarget = target;
+      this._indicatedPosition = position;
+    }
   }
 
   private _clearDropIndicator(): void {
+    this._indicatedTarget = undefined;
+    this._indicatedPosition = undefined;
     this.querySelectorAll('[data-drop-before], [data-drop-after], [data-drop-inside]').forEach(el => {
       el.removeAttribute('data-drop-before');
       el.removeAttribute('data-drop-after');

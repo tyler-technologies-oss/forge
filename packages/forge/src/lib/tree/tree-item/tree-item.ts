@@ -17,6 +17,8 @@ import '../../open-icon/index.js';
 
 import styles from './tree-item.scss';
 
+const REORDER_KEY_SHORTCUTS = 'Alt+ArrowUp Alt+ArrowDown';
+
 export type TreeItemCheckboxIcon = 'check_box_outline_blank' | 'check_box' | 'indeterminate_check_box';
 export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed' | 'selected';
 
@@ -33,6 +35,7 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
  *
  * @csspart drag-handle - The drag handle icon shown when the tree is reorderable.
  *
+ * @cssproperty --forge-tree-item-dense-font-size - The font size of the item header when the tree is dense.
  * @cssproperty --forge-tree-item-dense-icon-size - The size of the icons and open icon when the tree is dense.
  * @cssproperty --forge-tree-item-dense-min-block-size - The minimum block size of the item header when the tree is dense.
  * @cssproperty --forge-tree-item-drag-handle-color - The color of the drag handle icon.
@@ -192,7 +195,11 @@ export class TreeItemComponent extends LitElement {
     const rootDisabledChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.disabled !== this._treeContext?.disabled;
     const rootExpandIconChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.expandIcon !== this._treeContext?.expandIcon;
     const rootCollapseIconChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.collapseIcon !== this._treeContext?.collapseIcon;
+    const rootReorderableChanged = changedProperties.has(contextKey) && !!changedProperties.get(contextKey)?.reorderable !== !!this._treeContext?.reorderable;
 
+    if (rootReorderableChanged) {
+      this._setKeyShortcuts();
+    }
     if (modeChanged) {
       this._setDisabled();
       this._setMode();
@@ -360,6 +367,12 @@ export class TreeItemComponent extends LitElement {
     const disabled = this.disabled || !!this._treeContext?.disabled;
     setDefaultAria(this, this._internals, { ariaDisabled: disabled ? 'true' : 'false' });
     toggleState(this._internals, 'disabled', disabled);
+    this._setKeyShortcuts();
+  }
+
+  private _setKeyShortcuts(): void {
+    const reorderable = !!this._treeContext?.reorderable && !this.disabled && !this._treeContext?.disabled;
+    setDefaultAria(this, this._internals, { ariaKeyShortcuts: reorderable ? REORDER_KEY_SHORTCUTS : null });
   }
 
   private _setLoading(): void {

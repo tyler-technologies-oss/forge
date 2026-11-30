@@ -5,6 +5,7 @@ import ContentHeader from "../../components/ContentHeader.astro";
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { getCollection } from "astro:content";
 import { categories, categoryIds } from "../../data/component-categories";
+import { DEFAULT_COMPONENT_TAB } from "../../config/component-tabs";
 
 const headers = import.meta.glob<AstroComponentFactory>(
   "../../content/components/*/header.astro",
@@ -73,7 +74,7 @@ const baseUrl = import.meta.env.BASE_URL;
                 <forge-button-area class="h-full">
                   <a
                     slot="button"
-                    href={`${baseUrl}components/${id}/usage/`}
+                    href={`${baseUrl}components/${id}/${DEFAULT_COMPONENT_TAB}/`}
                     aria-labelledby={`${id}-heading`}
                   />
                   <div class="h-full flex flex-col group-data-[view=list]:flex-row">
@@ -173,6 +174,7 @@ const baseUrl = import.meta.env.BASE_URL;
     input.addEventListener("input", applyFilters);
     document.getElementById("component-filter")?.closest("forge-text-field")?.addEventListener("forge-text-field-clear", applyFilters);
     chipSet.addEventListener("forge-chip-select", applyFilters);
+    input.focus();
   };
 
   document.addEventListener("astro:page-load", initComponentFilter);

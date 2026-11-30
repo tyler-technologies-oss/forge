@@ -18,6 +18,10 @@
   @include override(min-block-size, dense-min-block-size);
 }
 
+@mixin dense-header {
+  font-size: #{token(dense-font-size)};
+}
+
 @mixin dense-icons {
   @include icon.provide-theme(
     (
