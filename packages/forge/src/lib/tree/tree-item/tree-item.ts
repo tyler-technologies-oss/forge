@@ -32,6 +32,8 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
  *
  * @csspart drag-handle - The drag handle icon shown when the tree is reorderable.
  *
+ * @cssproperty --forge-tree-item-dense-icon-size - The size of the icons and open icon when the tree is dense.
+ * @cssproperty --forge-tree-item-dense-min-block-size - The minimum block size of the item header when the tree is dense.
  * @cssproperty --forge-tree-item-drag-handle-color - The color of the drag handle icon.
  * @cssproperty --forge-tree-item-drop-indicator-color - The color of the line shown where a dragged item will be dropped.
  * @cssproperty --forge-tree-item-drop-indicator-size - The thickness of the drop indicator line.
@@ -226,7 +228,7 @@ export class TreeItemComponent extends LitElement {
     return html`
       <div
         part="root"
-        class=${classMap({ 'forge-tree-item': true, interactive, disabled, 'open-disabled': this.openDisabled })}
+        class=${classMap({ 'forge-tree-item': true, interactive, disabled, dense: !!this._treeContext?.dense, 'open-disabled': this.openDisabled })}
         style=${styleMap({ '--_tree-item-level': this.level })}>
         <div part="header" class="header">
           ${!this._leaf ? this._expandIconTemplate() : html`<span class="leaf-spacer"></span>`}

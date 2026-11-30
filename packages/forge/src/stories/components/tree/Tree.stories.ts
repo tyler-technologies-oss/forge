@@ -12,6 +12,7 @@ const meta = {
   render: args => html`
     <forge-tree
       .accordion=${args.accordion}
+      .dense=${args.dense}
       .indentLines=${args.indentLines}
       .mode=${args.mode}
       .reorderable=${args.reorderable}
@@ -109,6 +110,11 @@ const meta = {
             type: 'boolean'
           }
         },
+        dense: {
+          control: {
+            type: 'boolean'
+          }
+        },
         indentLines: {
           control: {
             type: 'boolean'
@@ -140,6 +146,7 @@ const meta = {
   },
   args: {
     accordion: false,
+    dense: false,
     indentLines: false,
     mode: 'single',
     reorderable: false,

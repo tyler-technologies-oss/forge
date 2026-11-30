@@ -37,6 +37,7 @@ export type TreeMode = 'single' | 'multiple' | 'leaf' | 'off'; // | 'multiple-di
 
 export interface ITreeContext {
   collapseIcon?: HTMLElement;
+  dense: boolean;
   disabled: boolean;
   expandIcon?: HTMLElement;
   indentLines: boolean;
@@ -116,6 +117,13 @@ export class TreeComponent extends LitElement {
    * @attribute
    */
   @property({ type: Boolean, attribute: 'selection-follows-focus' }) public selectionFollowsFocus = false;
+
+  /**
+   * Whether to render items with a reduced height.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean }) public dense = false;
 
   /**
    * Whether selecting items is disabled.
@@ -234,6 +242,7 @@ export class TreeComponent extends LitElement {
       this._setDisabled();
     }
     if (
+      _changedProperties.has('dense') ||
       _changedProperties.has('disabled') ||
       _changedProperties.has('indentLines') ||
       _changedProperties.has('mode') ||
@@ -270,6 +279,7 @@ export class TreeComponent extends LitElement {
   private _updateContext(): void {
     this._context = {
       collapseIcon: this._collapseIcon,
+      dense: this.dense,
       disabled: this.disabled,
       expandIcon: this._expandIcon,
       indentLines: this.indentLines,

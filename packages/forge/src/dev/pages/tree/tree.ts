@@ -13,6 +13,7 @@ const trees = document.querySelectorAll('forge-tree');
 const modeSelect = document.getElementById('opt-mode') as HTMLSelectElement;
 const selectionFollowsFocusSwitch = document.getElementById('opt-selection-follows-focus') as ISwitchComponent;
 const accordionSwitch = document.getElementById('opt-accordion') as ISwitchComponent;
+const denseSwitch = document.getElementById('opt-dense') as ISwitchComponent;
 const indentLinesSwitch = document.getElementById('opt-indent-lines') as ISwitchComponent;
 const preventSelectionSwitch = document.getElementById('opt-prevent-selection') as ISwitchComponent;
 const disabledSwitch = document.getElementById('opt-disabled') as ISwitchComponent;
@@ -42,6 +43,12 @@ selectionFollowsFocusSwitch.addEventListener('change', () => {
 accordionSwitch.addEventListener('change', () => {
   trees.forEach(tree => {
     tree.accordion = accordionSwitch.on;
+  });
+});
+
+denseSwitch.addEventListener('change', () => {
+  trees.forEach(tree => {
+    tree.dense = denseSwitch.on;
   });
 });
 
