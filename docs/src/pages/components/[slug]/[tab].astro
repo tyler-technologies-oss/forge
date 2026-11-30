@@ -18,9 +18,15 @@ import { getCollection, getEntry, render, type CollectionEntry } from "astro:con
 
 export async function getStaticPaths() {
   const components = await getCollection("components");
+  const installationIds = new Set((await getCollection("installation")).map(({ id }) => id));
 
   return components.flatMap((component) => {
-    return getComponentTabs(Boolean(component.data.storybookId)).map(({ id }) => ({
+    const availableTabs = getComponentTabs({
+      hasInstallation: installationIds.has(component.id),
+      hasPlayground: Boolean(component.data.storybookId),
+    });
+
+    return availableTabs.map(({ id }) => ({
       params: { slug: component.id, tab: id },
       props: { component, currentTab: id },
     }));
@@ -43,6 +49,11 @@ const AccessibilityContent = accessibilityEntry
   ? (await render(accessibilityEntry)).Content
   : undefined;
 
+const installationEntry = await getEntry("installation", component.id);
+const InstallationContent = installationEntry
+  ? (await render(installationEntry)).Content
+  : undefined;
+
 const { label: currentTabLabel, wide } = getComponentTab(currentTab);
 const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || undefined;
 ---
@@ -56,6 +67,12 @@ const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || u
   <div slot="aside" class="tab-panel" data-tab="usage" class:list={[{ active: currentTab === "usage" }]}>
     <TableOfContents client:load contentSelector="[data-tab='usage'] .mdx-content" />
   </div>
+
+  {InstallationContent && (
+    <div slot="aside" class="tab-panel" data-tab="installation" class:list={[{ active: currentTab === "installation" }]}>
+      <TableOfContents client:load contentSelector="[data-tab='installation'] .mdx-content" />
+    </div>
+  )}
 
   <div slot="aside" class="tab-panel" data-tab="api" class:list={[{ active: currentTab === "api" }]}>
     <TableOfContents
@@ -78,7 +95,8 @@ const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || u
     badgeTheme={status === "deprecated" ? "error" : "warning"}
     currentTab={currentTab}
     slug={component.id}
-    storybookId={storybookId}>
+    storybookId={storybookId}
+    hasInstallation={Boolean(InstallationContent)}>
 
     <div slot="content" class="tab-panels relative">
       <div
@@ -90,6 +108,18 @@ const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || u
           <MdxContent components={mdxComponents} />
         </article>
       </div>
+
+      {InstallationContent && (
+        <div
+          class="tab-panel"
+          data-tab="installation"
+          class:list={[{ active: currentTab === "installation" }]}
+          data-pagefind-ignore={pagefindIgnore("installation")}>
+          <article class="mdx-content text-high">
+            <InstallationContent components={mdxComponents} />
+          </article>
+        </div>
+      )}
 
       <div
         class="tab-panel"
