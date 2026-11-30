@@ -22,13 +22,14 @@ forge-card {
 
   display: flex;
   align-items: stretch;
-  gap: #{token(gap)};
 }
 
 .column-panel-content {
   display: flex;
   flex-direction: column;
   gap: #{token(gap)};
+  padding: 4px;
+  border-inline-end: var(--forge-border-thin) solid var(--forge-theme-outline);
 }
 
 .column-panel-content.no-groups {
@@ -39,16 +40,17 @@ forge-card {
   display: flex;
   align-items: center;
   gap: var(--forge-tree-item-header-inline-gap, #{spacing.variable(xsmall)});
-  margin-block-start: #{token(padding)};
+  margin-block-start: 8px;
   padding-inline: calc(
       var(--forge-tree-item-padding-inline-start, var(--forge-tree-item-padding-inline, #{spacing.variable(xxsmall)})) +
         var(--forge-tree-item-expand-icon-inline-size, #{spacing.variable(large)}) + var(--forge-tree-item-header-inline-gap, #{spacing.variable(xsmall)})
     )
-    #{token(padding)};
+    8px;
 }
 
 .select-all {
-  --forge-checkbox-size: #{token(checkbox-size)};
+  --forge-checkbox-width: 13.5px;
+  --forge-checkbox-height: 13.5px;
   --forge-checkbox-dense-gap: 0;
 
   flex: none;
@@ -56,12 +58,14 @@ forge-card {
 }
 
 .column-search {
+  --forge-icon-size: 18px;
+
   flex: 1;
   min-inline-size: 0;
 }
 
 .column-tree {
-  inline-size: #{token(tree-width)};
+  // inline-size: #{token(tree-width)};
 }
 
 .tools {
