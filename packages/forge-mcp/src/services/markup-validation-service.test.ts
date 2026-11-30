@@ -105,9 +105,10 @@ describe('MarkupValidationService', () => {
 
   it('should flag component CSS custom properties that are not defined', async () => {
     const result = await validate('<forge-button style="--forge-button-background: red; --forge-button-colour: blue"></forge-button>');
+    const cssIssues = result.issues.filter(i => i.kind === 'cssProperty');
 
-    expect(result.issues).toHaveLength(1);
-    expect(result.issues[0]).toMatchObject({ kind: 'cssProperty', name: '--forge-button-colour' });
+    expect(cssIssues).toHaveLength(1);
+    expect(cssIssues[0]).toMatchObject({ rule: 'unknown-css-property', name: '--forge-button-colour' });
   });
 
   it('should verify static icon names and skip bound ones', async () => {

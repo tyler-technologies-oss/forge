@@ -4,13 +4,34 @@ import { getComponentAttributes } from './cem-attributes.js';
 import { ComponentSource } from './component-source.js';
 import { createPositionLocator, parseMarkup, ParsedAttribute, ParsedElement } from './markup-parser.js';
 import { IconVerificationResult } from './icon-search-service.js';
+import { MARKUP_RULES } from './markup-rules.js';
 
 export type MarkupFramework = 'html' | 'angular' | 'react' | 'vue' | 'svelte' | 'lit';
 
-export type MarkupIssueKind = 'tag' | 'attribute' | 'property' | 'event' | 'slot' | 'cssProperty' | 'icon' | 'deprecated';
+export type MarkupIssueKind = 'tag' | 'attribute' | 'property' | 'event' | 'slot' | 'cssProperty' | 'icon' | 'deprecated' | 'rule';
+
+const API_RULE_IDS: Record<Exclude<MarkupIssueKind, 'rule'>, string> = {
+  tag: 'unknown-tag',
+  attribute: 'unknown-attribute',
+  property: 'unknown-property',
+  event: 'unknown-event',
+  slot: 'unknown-slot',
+  cssProperty: 'unknown-css-property',
+  icon: 'unknown-icon',
+  deprecated: 'deprecated'
+};
+
+/** Rule ids for the component API checks; design rules use their `MarkupRuleId`. */
+export const API_ISSUE_RULES: ReadonlySet<string> = new Set(Object.values(API_RULE_IDS));
 
 export interface MarkupIssue {
   kind: MarkupIssueKind;
+  /** Stable id, one per check (e.g. `unknown-attribute`, `no-inline-style`). */
+  rule: string;
+  /** How to fix every issue of this rule; set for design rules. */
+  fix?: string;
+  /** `get_forge_guidance` topic that explains the rule; set for design rules. */
+  topic?: string;
   severity: 'error' | 'warning';
   tag: string;
   name: string;
@@ -33,6 +54,8 @@ export interface MarkupValidationInput {
   source: ComponentSource;
   framework?: MarkupFramework;
   verifyIcons?: IconVerifier;
+  /** Tags that are only registered by their `@tylertech/forge/<name>` subpath import. */
+  subpathOnlyComponents?: readonly string[];
 }
 
 const FORGE_TAG_PREFIX = 'forge-';
@@ -155,6 +178,8 @@ const NATIVE_EVENTS = new Set([
   'transitioncancel'
 ]);
 
+type ApiIssue = Omit<MarkupIssue, 'tag' | 'line' | 'col' | 'rule' | 'kind'> & { kind: Exclude<MarkupIssueKind, 'rule'> };
+
 interface BoundName {
   kind: 'attribute' | 'property' | 'event' | 'ignored';
   name: string;
@@ -235,9 +260,10 @@ const hasBinding = (value: string | undefined): boolean => !!value && /\{\{|\$\{
 /**
  * Validates every `<forge-*>` element in a markup fragment against component metadata in one pass: tag names,
  * attributes and properties, events, slots, component CSS custom properties, and `<forge-icon name>` values.
+ * It also applies the design rules in `markup-rules.ts` to the whole fragment.
  */
 export class MarkupValidationService {
-  public async validate({ html, source, framework = 'html', verifyIcons }: MarkupValidationInput): Promise<MarkupValidationResult> {
+  public async validate({ html, source, framework = 'html', verifyIcons, subpathOnlyComponents = [] }: MarkupValidationInput): Promise<MarkupValidationResult> {
     const locate = createPositionLocator(html);
     const allElements = parseMarkup(html);
     const elements = allElements.filter(element => element.tag.startsWith(FORGE_TAG_PREFIX));
@@ -248,8 +274,8 @@ export class MarkupValidationService {
 
     for (const element of elements) {
       const component = source.getComponent(element.tag);
-      const report = (issue: Omit<MarkupIssue, 'tag' | 'line' | 'col'>, index: number): void => {
-        issues.push({ ...issue, tag: element.tag, ...locate(index) });
+      const report = (issue: ApiIssue, index: number): void => {
+        issues.push({ ...issue, rule: API_RULE_IDS[issue.kind], tag: element.tag, ...locate(index) });
       };
 
       if (!component) {
@@ -275,7 +301,26 @@ export class MarkupValidationService {
     }
 
     for (const element of allElements) {
-      this._checkSlot(element, source, (issue, index) => issues.push({ ...issue, tag: element.parent?.tag ?? element.tag, ...locate(index) }));
+      this._checkSlot(element, source, (issue, index) =>
+        issues.push({ ...issue, rule: API_RULE_IDS[issue.kind], tag: element.parent?.tag ?? element.tag, ...locate(index) })
+      );
+    }
+
+    for (const rule of MARKUP_RULES) {
+      for (const finding of rule.check({ html, elements: allElements, subpathOnlyComponents })) {
+        issues.push({
+          kind: 'rule',
+          rule: rule.id,
+          fix: rule.fix,
+          topic: rule.topic,
+          severity: 'error',
+          tag: finding.tag,
+          name: finding.name,
+          message: finding.message,
+          suggestions: finding.suggestions ?? [],
+          ...locate(finding.index)
+        });
+      }
     }
 
     if (verifyIcons && iconChecks.length > 0) {
@@ -292,7 +337,7 @@ export class MarkupValidationService {
     component: CEMComponentDeclaration;
     framework: MarkupFramework;
     knownEvents: Set<string>;
-    report: (issue: Omit<MarkupIssue, 'tag' | 'line' | 'col'>, index: number) => void;
+    report: (issue: ApiIssue, index: number) => void;
   }): void {
     const { element, attribute, component, framework, knownEvents, report } = context;
     const bound = classifyAttribute(attribute, framework);
@@ -366,7 +411,7 @@ export class MarkupValidationService {
     name: string,
     element: ParsedElement,
     index: number,
-    report: (issue: Omit<MarkupIssue, 'tag' | 'line' | 'col'>, index: number) => void
+    report: (issue: ApiIssue, index: number) => void
   ): void {
     const camelName = name.replace(/-([a-z])/g, (_, char: string) => char.toUpperCase());
     const member = component.members?.find(m => m.kind === 'field' && (m.name === name || m.name === camelName || m.attribute === name));
@@ -388,7 +433,7 @@ export class MarkupValidationService {
     element: ParsedElement,
     attribute: ParsedAttribute,
     component: CEMComponentDeclaration,
-    report: (issue: Omit<MarkupIssue, 'tag' | 'line' | 'col'>, index: number) => void
+    report: (issue: ApiIssue, index: number) => void
   ): void {
     if (!attribute.value) {
       return;
@@ -413,7 +458,7 @@ export class MarkupValidationService {
     }
   }
 
-  private _checkSlot(element: ParsedElement, source: ComponentSource, report: (issue: Omit<MarkupIssue, 'tag' | 'line' | 'col'>, index: number) => void): void {
+  private _checkSlot(element: ParsedElement, source: ComponentSource, report: (issue: ApiIssue, index: number) => void): void {
     const slotAttribute = element.attributes.find(a => a.name === 'slot');
     const parentComponent = element.parent ? source.getComponent(element.parent.tag) : undefined;
     const slotName = slotAttribute?.value?.trim();
@@ -460,6 +505,7 @@ export class MarkupValidationService {
       }
       issues.push({
         kind: 'icon',
+        rule: API_RULE_IDS.icon,
         severity: 'error',
         tag: element.tag,
         name,

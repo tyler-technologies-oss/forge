@@ -42,7 +42,7 @@ export class GetGuidanceTool extends BaseToolHandler<GetGuidanceInput> {
   constructor() {
     super(
       'get_forge_guidance',
-      'Get Forge design system guidance generated from the docs site: component usage rules, design guides (layout, typography, color, spacing), and developer guides (installation, frameworks, theming). Call with no topic for the index of every page, then with a topic such as "components/card" or "design/typography" to read one. Use it for usage rules and design decisions; markup comes from get_forge_blocks and the API from get_component_docs.'
+      'Read Forge guidance from the docs site: component usage rules, design guides (layout, typography, color, spacing) and developer guides (installation, frameworks, theming, icons). Call with no topic for the index.'
     );
   }
 
@@ -56,7 +56,7 @@ export class GetGuidanceTool extends BaseToolHandler<GetGuidanceInput> {
           topic: {
             type: 'string',
             description:
-              'Page to read, as listed in the index: "rules", "anti-patterns", "ui-plan", "components/<name>", "design/<name>", or "development/<name>" (e.g. "development/frameworks/react"). A bare name such as "card" also works when it is unambiguous. Omit to list every page.'
+              'Page to read, e.g. "components/card", "design/typography", "development/frameworks/react" or "rules". A bare name such as "card" works when unambiguous. Omit for the index.'
           }
         },
         required: []

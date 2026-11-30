@@ -9,7 +9,7 @@ Follow these Forge rules and workflow exactly. Read any linked guidance page wit
 
 {{{rules}}}
 {{else}}
-Call `get_forge_guidance(topic: "rules")` first and follow the Forge rules and workflow it returns exactly. If you are building a full application, prototype, or app shell, call `get_forge_blocks(category: "application-layout")` and let the user choose a layout before writing markup.
+Call `get_forge_guidance(topic: "rules")` first and follow the Forge rules and workflow it returns exactly. Then call `plan_forge_ui` once with the scope, features and icons, adapt the blocks it returns, and call `validate_markup` once with the whole page.
 {{/if}}
 
 **Use MCP tools for ALL Tyler Forge information. Never rely on general knowledge or assumptions.**

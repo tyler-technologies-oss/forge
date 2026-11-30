@@ -12,6 +12,7 @@ import {
   buildRulesMd,
   buildLlmsTxt,
   findSubpathOnlyComponents,
+  extractRules,
 } from "./build-forge-skill.mjs";
 
 const url = (p) => `https://forge.tylerdev.io/blocks/v1/${p}`;
@@ -117,6 +118,20 @@ test("cleanMdxBody: renders backtick spans in <Rule> strings as inline code", ()
   const out = cleanMdxBody(body, { file: "test.mdx", slug: "card", lineOffset: 0, examples: [] });
   assert.match(out, /- Set `no-padding` on the card\./);
   assert.doesNotMatch(out, /\\`/);
+});
+
+test("extractRules: collects every Rule block's items by variant, keeping backtick spans", () => {
+  const body = [
+    "## Rules",
+    "",
+    "<Rules>",
+    '  <Rule variant="do" rules={["Use `no-padding` on the card.", "Keep one topic per card."]} />',
+    '  <Rule variant="dont" rules={["Nest cards."]} />',
+    "</Rules>",
+  ].join("\n");
+
+  assert.deepEqual(extractRules(body), { do: ["Use `no-padding` on the card.", "Keep one topic per card."], dont: ["Nest cards."] });
+  assert.deepEqual(extractRules("# No rules here"), { do: [], dont: [] });
 });
 
 test("rewriteSiteLink: links to shipped pages resolve to reference files relative to the source", () => {

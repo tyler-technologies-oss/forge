@@ -3,7 +3,9 @@
 
 // Bundles the published Forge guidance (rules and index) into dist/ so the server still has the
 // rules when the docs site is unreachable. Prefers the live site, then a local docs build.
-import { readFile, writeFile, mkdir } from 'fs/promises';
+// With --local, copies the whole local docs build (references included) instead, so a server run
+// with FORGE_GUIDANCE_SOURCE=bundled serves this branch's guidance without the site.
+import { readFile, writeFile, mkdir, cp, access } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -50,7 +52,15 @@ async function bundleGuidance() {
   }
 }
 
-bundleGuidance().catch(error => {
+async function bundleLocalGuidance() {
+  await access(join(localDocsDir, 'rules.md')).catch(() => {
+    throw new Error(`No local docs build at ${localDocsDir}. Run: mkdir -p docs/dist && (cd docs && node scripts/build-forge-skill.mjs --site)`);
+  });
+  await cp(localDocsDir, outputDir, { recursive: true });
+  console.log(`✓ Bundled the whole guidance tree from the local docs build (${localDocsDir})`);
+}
+
+(process.argv.includes('--local') ? bundleLocalGuidance() : bundleGuidance()).catch(error => {
   console.error('Bundle guidance script failed:', error);
   process.exit(1);
 });

@@ -46,8 +46,12 @@ You can then use the icon in your HTML like so:
 ```html
 <forge-icon name="favorite"></forge-icon>
 <forge-icon name="heart"></forge-icon>
-<forge-icon name="forge-logo"></forge-icon>
+<forge-icon name="forge_logo"></forge-icon>
 ```
+
+**Important:** an icon's `name` is the exact name from the library, which uses underscores (`forge_logo`, `more_vert`), and its ESM export is `tylIcon`
+plus the PascalCase name (`tylIconForgeLogo`, `tylIconMoreVert`). Don't guess names: search the [icon library](https://tylerforge.design/icons/library/) for the exact one.
+An icon that hasn't been registered with `IconRegistry.define()` renders nothing, unless the `external` attribute is set.
 
 If you cannot statically determine the name of the icon to render at build time, you can also use the `external` attribute on the `<forge-icon>` element:
 

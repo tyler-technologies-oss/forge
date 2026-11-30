@@ -7,7 +7,7 @@
 // every Forge tag in its `html`; validate_component_api covers one tag.
 //
 // Behavior:
-//   - Scan the transcript back to the last user message.
+//   - Scan the transcript back to the last user prompt.
 //   - Collect every Forge tag written by Edit/Write/MultiEdit this turn.
 //   - Collect every tag covered by validate_markup / validate_component_api this turn.
 //   - If any tag was written but never validated, block the stop with a
@@ -19,6 +19,7 @@
 // Fail-open on unusable input.
 
 import { readFileSync } from 'node:fs';
+import { loadTurnLines, STOP_BLOCK_MARKER } from './turn.mjs';
 
 const VALIDATE_TOOL_NAMES = new Set([
   'mcp__plugin_forge_forge__validate_component_api',
@@ -47,37 +48,6 @@ function block(message) {
 
 function allow() {
   process.exit(0);
-}
-
-function loadTranscript(transcriptPath) {
-  if (!transcriptPath) {
-    return null;
-  }
-  try {
-    return readFileSync(transcriptPath, 'utf8').split('\n');
-  } catch {
-    return null;
-  }
-}
-
-function findLastUserIdx(lines) {
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i].trim();
-    if (!line) {
-      continue;
-    }
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const role = entry.role || entry.message?.role || entry.type;
-    if (role === 'user' || entry.type === 'user') {
-      return i;
-    }
-  }
-  return -1;
 }
 
 // Pull Forge tags out of Edit/Write/MultiEdit tool_use entries.
@@ -170,21 +140,13 @@ function main() {
     return;
   }
 
-  const transcriptPath = payload.transcript_path || payload.transcriptPath;
-  const lines = loadTranscript(transcriptPath);
-  if (!lines) {
-    allow();
-  }
-
-  const lastUserIdx = findLastUserIdx(lines);
-  const start = lastUserIdx >= 0 ? lastUserIdx : 0;
+  const lines = loadTurnLines(payload.transcript_path || payload.transcriptPath);
 
   const tagsWritten = new Set();
   const tagsValidated = new Set();
   let stopBlocks = 0;
 
-  for (let i = start; i < lines.length; i++) {
-    const line = lines[i];
+  for (const line of lines) {
     if (!line || !line.trim()) {
       continue;
     }
@@ -197,10 +159,7 @@ function main() {
     collectWrittenTags(entry, tagsWritten);
     collectValidatedTags(entry, tagsValidated);
     // Count how many times this hook already blocked in this turn.
-    if (
-      typeof line === 'string' &&
-      line.includes('forge-stop-hook-block-marker')
-    ) {
+    if (line.includes(STOP_BLOCK_MARKER)) {
       stopBlocks++;
     }
   }
@@ -226,11 +185,11 @@ function main() {
   block(
     [
       // The marker below lets this hook count its own past interventions.
-      'forge-stop-hook-block-marker',
+      STOP_BLOCK_MARKER,
       'Forge validation gate: you wrote Forge markup but did not validate the following tags this turn:',
       ...missing.map(t => `  - ${t}`),
       '',
-      'Call validate_markup once with the markup you wrote (it checks every Forge tag, attribute, slot, event and icon in one pass), or validate_component_api per tag with the APIs you used.',
+      'Call validate_markup once with the whole page you wrote. It checks every Forge tag, attribute, slot, event and icon plus the Forge design rules in one pass.',
     ].join('\n'),
   );
 }

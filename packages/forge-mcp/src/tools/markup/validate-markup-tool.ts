@@ -2,13 +2,16 @@ import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getComponentSource } from '../../services/component-source.js';
 import { getIconSearchService } from '../../services/icon-search-service.js';
-import { getMarkupValidationService, MarkupFramework } from '../../services/markup-validation-service.js';
+import { getMarkupValidationService, MarkupFramework, MarkupIssue } from '../../services/markup-validation-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';
+import { getGuidanceRules } from '../../services/guidance-service.js';
 
 const FRAMEWORKS: readonly MarkupFramework[] = ['html', 'angular', 'react', 'vue', 'svelte', 'lit'];
 
 export interface ValidateMarkupInput extends ToolInput {
   html: string;
+  /** Alias for `html`: models often guess this name from the tool's. */
+  markup?: string;
   framework?: MarkupFramework;
   version?: string;
 }
@@ -21,7 +24,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   constructor() {
     super(
       'validate_markup',
-      'Validate every <forge-*> element in a markup fragment in one call: tag names, attributes and properties, events, slots, component CSS custom properties, and <forge-icon name> values. Returns one line per problem with line:column and suggested fixes, or one line when everything is valid. Prefer this over calling validate_component_api once per component. Standard HTML, ARIA and data-* attributes are not checked.'
+      'Validate a whole page or template in one call before finishing: every <forge-*> tag, attribute, property, event, slot, CSS custom property and icon name, plus the Forge design rules (no inline styles, card title heading styles, Forge components instead of styled divs or native tables, real typography styles, icon and subpath imports). Returns every problem at once, grouped by rule with its fix, or one line when valid.'
     );
   }
 
@@ -34,17 +37,16 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
         properties: {
           html: {
             type: 'string',
-            description: 'The markup to validate: an HTML, Angular, React/JSX, Vue, Svelte or Lit template fragment containing <forge-*> elements.'
+            description: 'The whole page or template: HTML, Angular, React/JSX, Vue, Svelte or Lit.'
           },
           framework: {
             type: 'string',
             enum: [...FRAMEWORKS],
-            description: 'Template syntax of the markup (default: html). Controls how bindings such as [prop], (event), :prop and @event are read.'
+            description: 'Template syntax (default: html). Sets how bindings such as [prop], (event), :prop and @event are read.'
           },
           version: {
             type: 'string',
-            description:
-              'Exact @tylertech/forge version to validate against (e.g. "3.24.0"). Defaults to the version installed in the project, then the latest release.'
+            description: 'Exact @tylertech/forge version to check against (e.g. "3.24.0"). Defaults to the installed version, then the latest release.'
           }
         },
         required: ['html']
@@ -53,22 +55,26 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   }
 
   public async execute(args: ValidateMarkupInput): Promise<CallToolResult> {
-    this._validateRequired(args, ['html']);
-    const { html, framework = 'html', version } = args;
+    const html = args.html ?? args.markup;
+    if (typeof html !== 'string') {
+      throw new Error('validate_markup needs the markup itself as a string: validate_markup(html: "<the whole page>"). The server can\'t read files.');
+    }
+    const { framework = 'html', version } = args;
 
     if (!FRAMEWORKS.includes(framework)) {
       throw new Error(`Unsupported framework "${framework}". Use one of: ${FRAMEWORKS.join(', ')}.`);
     }
 
-    const source = await getComponentSource(version);
+    const [source, subpathOnlyComponents] = await Promise.all([getComponentSource(version), getSubpathOnlyComponents()]);
     const result = await this._validationService.validate({
       html,
       source,
       framework,
+      subpathOnlyComponents,
       verifyIcons: names => this._iconSearchService.verifyIcons(names)
     });
 
-    if (result.elementCount === 0) {
+    if (result.elementCount === 0 && result.issues.length === 0) {
       return this._createTextResponse('No <forge-*> elements found in the markup.');
     }
 
@@ -83,12 +89,33 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
       tags: result.tags,
       errors,
       warnings,
-      issues: result.issues,
+      groups: groupByRule(result.issues),
       checkedAgainst: manifestSource ? describeSource(manifestSource) : undefined
     });
 
     return this._createTextResponse(text.trimEnd());
   }
+}
+
+interface RuleGroup {
+  rule: string;
+  fix?: string;
+  topic?: string;
+  issues: MarkupIssue[];
+}
+
+const getSubpathOnlyComponents = async (): Promise<string[]> => (await getGuidanceRules().catch(() => undefined))?.subpathOnlyComponents ?? [];
+
+/** Groups issues by rule, errors first, keeping each group's issues in document order. */
+function groupByRule(issues: MarkupIssue[]): RuleGroup[] {
+  const groups = new Map<string, RuleGroup>();
+  const ordered = [...issues.filter(issue => issue.severity === 'error'), ...issues.filter(issue => issue.severity !== 'error')];
+  for (const issue of ordered) {
+    const group = groups.get(issue.rule) ?? { rule: issue.rule, fix: issue.fix, topic: issue.topic, issues: [] };
+    group.issues.push(issue);
+    groups.set(issue.rule, group);
+  }
+  return [...groups.values()];
 }
 
 function describeSource(source: { packageName: string; version?: string; source: string; isPinned: boolean }): string {

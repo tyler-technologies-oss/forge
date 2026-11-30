@@ -21,7 +21,7 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
   constructor() {
     super(
       'find_icons',
-      'Search Tyler Icons using semantic/fuzzy search with natural language queries, and verify exact icon names. Pass every search in one call with `queries`, and any names you already have in mind with `verify`. Finds the closest matching icons by name and keywords.'
+      'Search Tyler Icons by keyword and verify exact names, all in one call: `queries` for searches, `verify` for names. plan_forge_ui already verifies the icons you pass it.'
     );
   }
 
@@ -34,28 +34,27 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
         properties: {
           query: {
             type: 'string',
-            description: 'Space-separated search terms to find matching icons (e.g., "user profile", "arrow left", "check mark")'
+            description: 'One search, e.g. "arrow left".'
           },
           queries: {
             type: 'array',
             items: { type: 'string' },
-            description: 'Several searches in one call (e.g., ["location place", "star favorite", "restaurant food"]). Results are grouped per query.'
+            description: 'Several searches, e.g. ["location", "favorite"]. Results are grouped per query.'
           },
           verify: {
             type: 'array',
             items: { type: 'string' },
-            description:
-              'Exact icon names to check without searching (e.g., ["person", "location_on"]). Reports found / not found, with close matches for missing names.'
+            description: 'Exact names to check, e.g. ["person", "location_on"]. Missing names get close matches.'
           },
           limit: {
             type: 'number',
-            description: 'Maximum number of results per query (default: 10)',
+            description: 'Maximum results per query (default 10).',
             minimum: 1,
             maximum: MAX_LIMIT
           },
           include_usage: {
             type: 'boolean',
-            description: 'Append import, registration and markup snippets for the returned icons (default: false).'
+            description: 'Also return the import and registration code (default false).'
           }
         },
         required: []

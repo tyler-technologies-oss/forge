@@ -69,7 +69,7 @@ describe('GetBlocksTool', () => {
       const toolDef = tool.getTool();
 
       expect(toolDef.name).toBe('get_forge_blocks');
-      expect(toolDef.description).toContain('Forge UI code blocks');
+      expect(toolDef.description).toContain('plan_forge_ui');
       expect(toolDef.inputSchema.properties).toHaveProperty('query');
       expect(toolDef.inputSchema.properties).toHaveProperty('blockId');
       expect(toolDef.inputSchema.properties).toHaveProperty('category');

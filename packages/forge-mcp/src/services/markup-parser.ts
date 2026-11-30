@@ -9,6 +9,10 @@ export interface ParsedElement {
   index: number;
   attributes: ParsedAttribute[];
   parent?: ParsedElement;
+  /** Offset just after the opening tag. */
+  contentStart: number;
+  /** Offset of the closing tag, or of the end of the markup when it is never closed. Equals contentStart for void elements. */
+  contentEnd: number;
 }
 
 const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -120,6 +124,7 @@ export function parseMarkup(html: string): ParsedElement[] {
         const name = close[1].toLowerCase();
         const matchIndex = stack.map(e => e.tag).lastIndexOf(name);
         if (matchIndex !== -1) {
+          stack.slice(matchIndex).forEach(unclosed => (unclosed.contentEnd = lt));
           stack.length = matchIndex;
         }
       }
@@ -135,7 +140,7 @@ export function parseMarkup(html: string): ParsedElement[] {
 
     const tag = open[1].toLowerCase();
     const { attributes, end, selfClosing } = parseAttributes(html, lt + open[0].length);
-    const element: ParsedElement = { tag, index: lt, attributes, parent: stack[stack.length - 1] };
+    const element: ParsedElement = { tag, index: lt, attributes, parent: stack[stack.length - 1], contentStart: end, contentEnd: end };
     elements.push(element);
     i = end;
 
@@ -145,8 +150,10 @@ export function parseMarkup(html: string): ParsedElement[] {
     if (RAW_TEXT_ELEMENTS.has(tag)) {
       const closeIndex = html.toLowerCase().indexOf(`</${tag}`, i);
       i = closeIndex === -1 ? html.length : closeIndex;
+      element.contentEnd = i;
       continue;
     }
+    element.contentEnd = html.length;
     stack.push(element);
   }
 

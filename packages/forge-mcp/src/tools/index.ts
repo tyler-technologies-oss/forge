@@ -64,47 +64,57 @@ import { ValidateMarkupTool } from './markup/validate-markup-tool.js';
 // Plan tools
 import { GenerateUIPlanTool } from './plan/generate-ui-plan-tool.js';
 import { ValidateUIPlanTool } from './plan/validate-ui-plan-tool.js';
+import { PlanForgeUITool } from './plan/plan-forge-ui-tool.js';
 
 // Guidance tools
 import { GetGuidanceTool } from './guidance/get-guidance-tool.js';
 
+/** Tools replaced by plan_forge_ui, validate_markup, find_components and get_forge_guidance, kept for plugins that still call them. */
+export const LEGACY_TOOL_NAMES = [
+  'generate_ui_plan',
+  'validate_ui_plan',
+  'list_components',
+  'validate_component_api',
+  'get_usage_guide',
+  'setup_framework',
+  'setup_icons',
+  'setup_typography'
+] as const;
+
+/** `FORGE_MCP_LEGACY_TOOLS=false` drops the legacy tools; any other value, or none, keeps them. */
+export const isLegacyToolsEnabled = (env: NodeJS.ProcessEnv = process.env): boolean => env.FORGE_MCP_LEGACY_TOOLS?.trim().toLowerCase() !== 'false';
+
+export interface ToolRegistryOptions {
+  legacyTools?: boolean;
+}
+
 /**
  * Create and configure the default tool registry with all available tools
  */
-export function createToolRegistry(): ToolRegistry {
+export function createToolRegistry({ legacyTools = isLegacyToolsEnabled() }: ToolRegistryOptions = {}): ToolRegistry {
   const registry = new ToolRegistry();
 
-  // Register component tools
-  registry.register(new ComponentDocumentationTool());
-  registry.register(new ListComponentsTool());
+  registry.register(new PlanForgeUITool(), { cacheResults: false });
+  registry.register(new GetBlocksTool());
   registry.register(new SearchComponentsTool());
-  registry.register(new ValidateComponentApiTool());
-
-  // Register design system tools
-  registry.register(new DesignTokensTool());
-  registry.register(new TypographySetupTool());
-  registry.register(new IconsGuideTool());
+  registry.register(new ComponentDocumentationTool());
   registry.register(new FindIconsTool());
-
-  // Register usage and setup tools
-  registry.register(new UsageGuideTool());
-  registry.register(new FrameworkSetupTool());
-
-  // Register migration tools
+  registry.register(new ValidateMarkupTool());
+  // Guidance comes live from the docs site, so its results aren't cached for the process.
+  registry.register(new GetGuidanceTool(), { cacheResults: false });
+  registry.register(new DesignTokensTool());
   registry.register(new VersionMigrationTool());
 
-  // Register blocks tools
-  registry.register(new GetBlocksTool());
-
-  // Register markup tools
-  registry.register(new ValidateMarkupTool());
-
-  // Register plan tools
-  registry.register(new ValidateUIPlanTool());
-
-  // Register guidance tools. Their content comes live from the docs site, so results aren't cached for the process.
-  registry.register(new GetGuidanceTool(), { cacheResults: false });
-  registry.register(new GenerateUIPlanTool(), { cacheResults: false });
+  if (legacyTools) {
+    registry.register(new GenerateUIPlanTool(), { cacheResults: false });
+    registry.register(new ValidateUIPlanTool());
+    registry.register(new ListComponentsTool());
+    registry.register(new ValidateComponentApiTool());
+    registry.register(new UsageGuideTool());
+    registry.register(new FrameworkSetupTool());
+    registry.register(new IconsGuideTool());
+    registry.register(new TypographySetupTool());
+  }
 
   return registry;
 }

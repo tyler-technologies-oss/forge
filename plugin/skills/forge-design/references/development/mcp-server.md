@@ -90,12 +90,12 @@ Removing the marketplace also uninstalls the plugin, so the last command reinsta
 
 #### Why the plugin over the MCP server alone
 
-The MCP server (`@tylertech/forge-mcp`) is fully standalone and works with any MCP client — it exposes tools like `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, `validate_markup`, and `validate_component_api` with no dependency on the skill or hooks. It's the grounding data source for Forge components, blocks, and design tokens.
+The MCP server (`@tylertech/forge-mcp`) is fully standalone and works with any MCP client — it exposes tools like `plan_forge_ui`, `get_forge_blocks` and `validate_markup` with no dependency on the skill or hooks. It's the grounding data source for Forge components, blocks, and design tokens.
 
 The Claude Code plugin adds two more pieces on top of that server:
 
-- **The `forge-design` skill** — a workflow/ruleset (not a standalone knowledge base) that tells the agent when to call `get_forge_blocks`, `generate_ui_plan`, `validate_ui_plan`, and `validate_markup`, and enforces rules like "start from a block" and "never write Forge markup from memory."
-- **Enforcement hooks** — a `PreToolUse` hook blocks any `Edit`/`Write` containing `<forge-*>` markup unless a `get_forge_blocks` call (and, for larger compositions, a passing `validate_ui_plan` call) already happened earlier in the same turn. A `Stop` hook blocks the turn from ending if any Forge tag was written but never checked with `validate_markup` or `validate_component_api`.
+- **The `forge-design` skill** — a workflow/ruleset (not a standalone knowledge base) that tells the agent when to call `plan_forge_ui`, `get_forge_blocks` and `validate_markup`, and enforces rules like "start from a block" and "never write Forge markup from memory."
+- **Enforcement hooks** — a `PreToolUse` hook blocks any `Edit`/`Write` containing `<forge-*>` markup unless a `plan_forge_ui` call (or, for a single component, a `get_forge_blocks` call) already happened earlier in the same turn. A `Stop` hook blocks the turn from ending if any Forge tag was written but never checked with `validate_markup`, which also enforces the Forge design rules.
 
 Because the hooks scan the transcript specifically for MCP tool-call names, they only work when the MCP server is present — installing the skill without the MCP server would make it actively harmful (it would deadlock every Forge markup write, since the required tool calls could never appear). The plugin installs all three pieces together so this can't happen, which is why it's the recommended path for Claude Code specifically.
 
@@ -268,14 +268,15 @@ Learn more about MCP prompts [here](https://modelcontextprotocol.io/specificatio
 
 The MCP server provides these key capabilities:
 
-- **Blocks**: `get_forge_blocks` — pre-built UI patterns showing components working together; call this before writing any Forge markup
-- **Component Discovery**: `list_components`, `find_components`, `get_component_docs`, `find_icons`
-- **UI Planning**: `generate_ui_plan`, `validate_ui_plan` — plan and validate larger compositions before generating markup
-- **Design System Access**: `get_design_tokens`, `setup_typography`, `setup_icons`
-- **Framework Integration**: `setup_framework` for Angular, React, Vue, etc.
+- **Planning**: `plan_forge_ui` — one call with the scope, features and icons returns the matching blocks with their code, each component's do/don't rules, verified icons and the imports
+- **Blocks**: `get_forge_blocks` — fetch one block by id, or find blocks for one component
+- **Validation**: `validate_markup` — checks a whole page in one call: every Forge tag, attribute, slot, event and icon, plus the design rules (inline styles, heading styles, Forge components over styled divs and native tables)
+- **Component Discovery**: `find_components`, `get_component_docs`, `find_icons`
+- **Guidance**: `get_forge_guidance` — any docs page, including installation, framework, icon and typography setup
+- **Design System Access**: `get_design_tokens`
 - **Migration Guidance**: `get_version_migration_guide`
-- **Validation**: `validate_markup` (a whole markup fragment in one call), `validate_component_api` (one component, optionally against a specific `@tylertech/forge` version)
-- **Usage Guidance**: `get_usage_guide`
+
+Older plugins also use `generate_ui_plan`, `validate_ui_plan`, `list_components`, `validate_component_api`, `get_usage_guide` and the `setup_*` tools. The server still provides them, but the current plugin hides them with `FORGE_MCP_LEGACY_TOOLS=false`.
 
 ## Best Practices
 

@@ -25,6 +25,8 @@ set of classes that can be used to apply the Forge typography styles to your con
 @use '@tylertech/forge/dist/typography/forge-typography';
 ```
 
+If you aren't using Sass, import the compiled CSS from your JavaScript entry point instead (`import '@tylertech/forge/dist/typography/forge-typography.css';`), or link it from your HTML. The global `forge.css` stylesheet already includes these typography styles.
+
 Note: When loading this stylesheet, default styles will be automatically applied to the `<body>` element to set the `body2` style
 (16px), the page default. `body1` is the smaller 14px style.
 
@@ -38,6 +40,8 @@ drive which semantic HTML element you use.
 
 For example, you can create an `<h1>` that uses the `heading6` style, and that is perfectly valid. You do not need to need to use a matching
 semantic heading element for each typography class.
+
+Forge doesn't style bare `<h1>`-`<h6>` elements, so always add a typography class to every heading. `<h1 class="forge-typography--heading4">` is valid and recommended.
 
 ## Scale
 

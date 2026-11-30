@@ -31,9 +31,16 @@ export interface GuidanceManifest {
   development: GuidancePage[];
 }
 
+export interface ComponentRules {
+  do: string[];
+  dont: string[];
+}
+
 export interface GuidanceRules {
   schemaVersion: number;
   subpathOnlyComponents: string[];
+  /** Do/Don't rules from each component's docs page, keyed by tag name. Absent in guidance published before it was added. */
+  componentRules?: Record<string, ComponentRules>;
 }
 
 interface CacheEntry {
@@ -78,8 +85,12 @@ function refresh(path: string, timeoutMs: number): Promise<string> {
 
 const isBundledFile = (path: string): path is BundledGuidanceFile => (BUNDLED_GUIDANCE_FILES as readonly string[]).includes(path);
 
+/** `FORGE_GUIDANCE_SOURCE=bundled` serves only the guidance bundled at build time (`build:staging` bundles the whole tree) and never fetches. */
+export const isBundledGuidanceOnly = (): boolean => process.env.FORGE_GUIDANCE_SOURCE?.trim().toLowerCase() === 'bundled';
+
 async function readBundledGuidance(path: string): Promise<string | null> {
-  if (!isBundledFile(path)) {
+  const bundledOnly = isBundledGuidanceOnly();
+  if (!isBundledFile(path) && !(bundledOnly && !path.split('/').includes('..'))) {
     return null;
   }
   // dist/services/ → dist/bundled-guidance/
@@ -96,6 +107,14 @@ async function readBundledGuidance(path: string): Promise<string | null> {
  * @throws Error when the file can't be fetched and has no bundled copy
  */
 export async function getGuidanceFile(path: string): Promise<string> {
+  if (isBundledGuidanceOnly()) {
+    const bundled = await readBundledGuidance(path);
+    if (bundled === null) {
+      throw new Error(`Forge guidance ${path} is not in the bundled guidance (FORGE_GUIDANCE_SOURCE=bundled).`);
+    }
+    return bundled;
+  }
+
   const cached = _cache.get(path);
   if (cached) {
     if (Date.now() - cached.fetchedAt > CACHE_TTL_MS) {
@@ -120,7 +139,7 @@ export async function getGuidanceFile(path: string): Promise<string> {
 /** Parses a versioned JSON guidance file, using the bundled copy when the live one is a newer schema than this server reads. */
 async function getGuidanceJson<T extends { schemaVersion: number }>(path: BundledGuidanceFile): Promise<T> {
   const parsed = JSON.parse(await getGuidanceFile(path)) as T;
-  if (parsed.schemaVersion <= SUPPORTED_SCHEMA_VERSION) {
+  if (parsed.schemaVersion <= SUPPORTED_SCHEMA_VERSION || isBundledGuidanceOnly()) {
     return parsed;
   }
   const bundled = await readBundledGuidance(path);

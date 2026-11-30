@@ -1,6 +1,14 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
-import { BlockInfo, BlocksManifest, extractBlockFragment, getBlocksManifest, getBlockContent } from '../../services/blocks-manifest-service.js';
+import {
+  BlockInfo,
+  BlocksManifest,
+  extractBlockFragment,
+  filterBlocksByCategory,
+  getBlocksManifest,
+  getBlockContent,
+  searchBlocks
+} from '../../services/blocks-manifest-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';
 
 export interface GetBlocksInput extends ToolInput {
@@ -16,7 +24,6 @@ export interface GetBlocksInput extends ToolInput {
 type BlockFormat = 'fragment' | 'full';
 
 const BLOCK_FORMATS: readonly BlockFormat[] = ['fragment', 'full'];
-const RELEVANCE_CUTOFF_RATIO = 0.75;
 
 export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
   private _templateEngine = getTemplateEngine();
@@ -24,7 +31,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
   constructor() {
     super(
       'get_forge_blocks',
-      'Get Forge UI code blocks - pre-built patterns and examples that demonstrate correct Forge component usage. Use this FIRST before generating any Forge UI code to ensure accurate patterns. Can list/search blocks or fetch specific block content.'
+      'Search or fetch Forge blocks, the pre-built markup that Forge UI starts from. For a page or feature, call plan_forge_ui instead. Use this to fetch one block by blockId (such as an alternative plan_forge_ui listed) or to find blocks for one component.'
     );
   }
 
@@ -37,36 +44,32 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
         properties: {
           query: {
             type: 'string',
-            description:
-              'Describe the UI functionality you need (e.g., "form with validation", "data table with sorting", "user profile card"). Searches block descriptions to find matching functionality. Results are ranked by relevance - top results may be usable directly, while lower-ranked results can serve as starting points.'
+            description: 'What the UI does, e.g. "data table with sorting". Results are ranked, and weak matches are dropped.'
           },
           blockId: {
             type: 'string',
-            description: 'Specific block ID to fetch the full HTML content for (e.g., "src/blocks/forms/login").'
+            description: 'Block id to fetch, e.g. "forms/login/login".'
           },
           category: {
             type: 'string',
-            description: 'Filter blocks by category (e.g., "forms", "tables", "application-layout").'
+            description: 'Only blocks in this category, e.g. "forms" or "application-layout".'
           },
           component: {
             type: 'string',
-            description:
-              'Filter blocks by Forge component usage. Returns all blocks that use the specified component (e.g., "forge-card", "forge-table", "forge-button"). Use this to see how a component is used across different contexts and patterns.'
+            description: 'Only blocks that use this tag, e.g. "forge-card".'
           },
           limit: {
             type: 'number',
-            description: 'Maximum number of blocks to return when listing (default: 20).'
+            description: 'Maximum blocks listed (default 20).'
           },
           format: {
             type: 'string',
             enum: [...BLOCK_FORMATS],
-            description:
-              'Shape of the code returned for blockId or include_code. "fragment" (default) is only the component markup from <body>; "full" is the complete HTML document including head, scripts and the @block metadata comment.'
+            description: '"fragment" (default): the markup inside <body>. "full": the whole HTML document.'
           },
           include_code: {
             type: 'boolean',
-            description:
-              'With query, also return the code of the best-matching block in the same response, saving a second call. Use when you expect the top result to be what you need.'
+            description: "With query, also return the top match's code."
           }
         },
         required: []
@@ -127,9 +130,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
     const scores = new Map<string, number>();
 
     if (category) {
-      const normalize = (s: string): string => s.toLowerCase().replace(/[\s_-]+/g, '-');
-      const wanted = normalize(category);
-      blocks = blocks.filter(b => b.category && normalize(b.category) === wanted);
+      blocks = filterBlocksByCategory(blocks, category);
     }
 
     if (component) {
@@ -138,18 +139,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
     }
 
     if (query) {
-      const searchTerms = query
-        .toLowerCase()
-        .split(/[\s-_]+/)
-        .filter(t => t.length > 1);
-
-      const scored = blocks
-        .map(block => ({ block, score: this._calculateRelevanceScore(block, searchTerms) }))
-        .filter(({ score }) => score > 0)
-        .sort((a, b) => b.score - a.score);
-
-      const cutoff = (scored[0]?.score ?? 0) * RELEVANCE_CUTOFF_RATIO;
-      const relevant = scored.filter(({ score }) => score >= cutoff);
+      const relevant = searchBlocks(blocks, query);
       relevant.forEach(({ block, score }) => scores.set(block.id, score));
       blocks = relevant.map(({ block }) => block);
     }
@@ -178,132 +168,5 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
     });
 
     return this._createTextResponse(rendered);
-  }
-
-  /**
-   * Calculate a relevance score for a block based on search terms.
-   * Heavily weights description matches to surface blocks with matching functionality.
-   */
-  private _calculateRelevanceScore(block: BlockInfo, searchTerms: string[]): number {
-    let score = 0;
-    const nameLower = block.name.toLowerCase();
-    const descLower = block.description.toLowerCase();
-    const tagsLower = block.tags.map(t => t.toLowerCase());
-
-    // Tokenize description for word-level matching
-    const descWords = descLower.split(/[\s,.\-_()]+/).filter(w => w.length > 2);
-
-    for (const term of searchTerms) {
-      // Name matches (moderate weight - helps with direct lookups)
-      if (nameLower.includes(term)) {
-        score += 10;
-        // Exact word match in name bonus
-        if (nameLower.split(/[\s\-_]+/).includes(term)) {
-          score += 5;
-        }
-      }
-
-      // Description matches (HEAVILY weighted - this is where functionality is described)
-      if (descLower.includes(term)) {
-        score += 25; // High base score for description match
-
-        // Exact word match in description (not just substring)
-        if (descWords.includes(term)) {
-          score += 15; // Bonus for exact word match
-        }
-
-        // Functional keyword bonus - terms that indicate core functionality
-        const functionalKeywords = [
-          'form',
-          'table',
-          'list',
-          'card',
-          'modal',
-          'dialog',
-          'menu',
-          'nav',
-          'search',
-          'filter',
-          'sort',
-          'edit',
-          'delete',
-          'create',
-          'add',
-          'upload',
-          'download',
-          'export',
-          'import',
-          'login',
-          'auth',
-          'submit',
-          'validate',
-          'input',
-          'select',
-          'checkbox',
-          'radio',
-          'toggle',
-          'pagination',
-          'grid',
-          'layout',
-          'header',
-          'footer',
-          'sidebar',
-          'panel',
-          'tab',
-          'accordion',
-          'dropdown',
-          'button',
-          'icon',
-          'notification',
-          'alert',
-          'toast',
-          'badge',
-          'avatar',
-          'profile',
-          'settings',
-          'dashboard',
-          'chart',
-          'graph',
-          'data',
-          'display',
-          'empty',
-          'loading',
-          'error',
-          'success',
-          'warning',
-          'info'
-        ];
-        if (functionalKeywords.includes(term)) {
-          score += 10; // Extra bonus for core functional terms
-        }
-      }
-
-      // Tag matches (good weight - tags indicate features/capabilities)
-      for (const tag of tagsLower) {
-        if (tag.includes(term)) {
-          score += 15;
-          // Exact tag match bonus
-          if (tag === term) {
-            score += 10;
-          }
-        }
-      }
-    }
-
-    // Multi-term match bonus: reward blocks that match multiple search terms
-    const matchedTerms = searchTerms.filter(term => nameLower.includes(term) || descLower.includes(term) || tagsLower.some(t => t.includes(term)));
-    if (matchedTerms.length > 1) {
-      score += matchedTerms.length * 8; // Bonus per additional matched term
-    }
-
-    // Coverage bonus: if most/all search terms match, this is likely a great fit
-    const coverageRatio = matchedTerms.length / searchTerms.length;
-    if (coverageRatio >= 0.75) {
-      score += 20; // Strong coverage bonus
-    } else if (coverageRatio >= 0.5) {
-      score += 10; // Moderate coverage bonus
-    }
-
-    return score;
   }
 }
