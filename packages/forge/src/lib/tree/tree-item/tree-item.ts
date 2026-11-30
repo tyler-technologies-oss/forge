@@ -6,6 +6,7 @@ import { property, queryAssignedNodes, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
+import { hideWhenEmpty } from '../../core/utils/lit-utils.js';
 import { toggleState } from '../../core/utils/utils.js';
 import { IconRegistry } from '../../icon/index.js';
 import { ITreeContext, TREE_CONTEXT } from '../tree/index.js';
@@ -126,7 +127,7 @@ export class TreeItemComponent extends LitElement {
   @state() private _hasSlottedCollapseIcon = false;
   @state() private _checkboxIcon: TreeItemCheckboxIcon = 'check_box_outline_blank';
 
-  @queryAssignedNodes({ slot: 'children', flatten: true }) private _children: NodeListOf<HTMLElement>;
+  @queryAssignedNodes({ slot: 'children', flatten: true }) private _children!: NodeListOf<HTMLElement>;
 
   private _internals: ElementInternals;
 
@@ -243,24 +244,24 @@ export class TreeItemComponent extends LitElement {
                 aria-hidden="true"
                 draggable=${disabled ? 'false' : 'true'}></forge-icon>`
             : nothing}
-          <div class="start">
+          <div class="start" ${hideWhenEmpty()}>
             <slot name="start"></slot>
           </div>
           <div class="content" part="content">
             <slot></slot>
           </div>
-          <div class="end">
+          <div class="end" ${hideWhenEmpty()}>
             <slot name="end"></slot>
           </div>
           ${hideHeaderStateLayer ? nothing : html`<forge-state-layer></forge-state-layer>`}
           <forge-focus-indicator target=":host" focus-mode="focus" inward></forge-focus-indicator>
         </div>
         <div role="group" class="children" part="children">
-          <div class="children-header" part="children-header">
+          <div class="children-header" part="children-header" ${hideWhenEmpty()}>
             <slot name="children-header"></slot>
           </div>
           <slot name="children" @slotchange="${this._detectChildren}"></slot>
-          <div class="children-footer" part="children-footer">
+          <div class="children-footer" part="children-footer" ${hideWhenEmpty()}>
             <slot name="children-footer"></slot>
           </div>
         </div>
