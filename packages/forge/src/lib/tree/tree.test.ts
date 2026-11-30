@@ -1699,6 +1699,45 @@ describe('Tree', () => {
       expect(getHandle(items[0])).toBeNull();
     });
 
+    it('should expose the reorder keyboard shortcuts on items when reorderable', async () => {
+      const { items, children } = await createFixture();
+
+      expect(items[0].getAttribute('aria-keyshortcuts')).toBe('Alt+ArrowUp Alt+ArrowDown');
+      expect(children[0].getAttribute('aria-keyshortcuts')).toBe('Alt+ArrowUp Alt+ArrowDown');
+    });
+
+    it('should not expose the reorder keyboard shortcuts when not reorderable', async () => {
+      const { items } = await createFixture(false);
+
+      expect(items[0].hasAttribute('aria-keyshortcuts')).toBe(false);
+    });
+
+    it('should add and remove the reorder keyboard shortcuts when reorderable changes', async () => {
+      const { tree, items } = await createFixture(false);
+
+      tree.reorderable = true;
+      await frame();
+      expect(items[0].getAttribute('aria-keyshortcuts')).toBe('Alt+ArrowUp Alt+ArrowDown');
+
+      tree.reorderable = false;
+      await frame();
+      expect(items[0].hasAttribute('aria-keyshortcuts')).toBe(false);
+    });
+
+    it('should not expose the reorder keyboard shortcuts on disabled items', async () => {
+      const { tree, items } = await createFixture();
+
+      items[0].disabled = true;
+      await frame();
+      expect(items[0].hasAttribute('aria-keyshortcuts')).toBe(false);
+      expect(items[1].getAttribute('aria-keyshortcuts')).toBe('Alt+ArrowUp Alt+ArrowDown');
+
+      items[0].disabled = false;
+      tree.disabled = true;
+      await frame();
+      expect(items[0].hasAttribute('aria-keyshortcuts')).toBe(false);
+    });
+
     it('should add and remove drag handles when reorderable changes', async () => {
       const { tree, items } = await createFixture(false);
 
