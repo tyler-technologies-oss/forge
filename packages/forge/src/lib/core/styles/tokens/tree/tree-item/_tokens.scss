@@ -14,6 +14,7 @@ $tokens: (
   // Size and shape
   min-block-size: utils.module-val(tree-item, min-block-size, spacing.variable(xlarge)),
   dense-min-block-size: utils.module-val(tree-item, dense-min-block-size, spacing.variable(large)),
+  dense-font-size: utils.module-val(tree-item, dense-font-size, 0.875rem),
   dense-icon-size: utils.module-val(tree-item, dense-icon-size, 18px),
   shape: utils.module-val(tree-item, shape, shape.variable(medium)),
   expand-icon-inline-size: utils.module-val(tree-item, expand-icon-inline-size, spacing.variable(large)),

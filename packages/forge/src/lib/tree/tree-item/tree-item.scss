@@ -25,6 +25,10 @@
   &.dense {
     @include dense;
     @include dense-icons;
+
+    .header {
+      @include dense-header;
+    }
   }
 
   .header {

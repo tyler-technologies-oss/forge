@@ -33,6 +33,7 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
  *
  * @csspart drag-handle - The drag handle icon shown when the tree is reorderable.
  *
+ * @cssproperty --forge-tree-item-dense-font-size - The font size of the item header when the tree is dense.
  * @cssproperty --forge-tree-item-dense-icon-size - The size of the icons and open icon when the tree is dense.
  * @cssproperty --forge-tree-item-dense-min-block-size - The minimum block size of the item header when the tree is dense.
  * @cssproperty --forge-tree-item-drag-handle-color - The color of the drag handle icon.
