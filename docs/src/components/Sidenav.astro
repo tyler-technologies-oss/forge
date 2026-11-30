@@ -92,6 +92,7 @@ const navigation = buildNavigation();
     attributes: true,
     attributeFilter: ["data-forge-theme"],
   });
+  document.addEventListener("forge-theme-toggle-update", syncThemeMenus);
   syncThemeMenus();
 
   const TOOLTIP_DELAY_MS = 300;
