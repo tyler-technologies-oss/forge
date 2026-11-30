@@ -158,27 +158,11 @@ const sectionIcons = Object.fromEntries(
     return pagefindLoader;
   };
 
-  const COMPONENT_TAB_PATTERN = /^(.*\/components\/[^/]+)\/(?:usage|api|accessibility|playground)\/?$/;
-  const COMPONENT_TAB_TITLE_PATTERN = / - (?:Usage|API|Accessibility|Playground)$/;
-
-  /** Always links to the page level, never a heading anchor or a component tab other than usage. */
+  /** Component tabs are folded into the default tab's page at index time, so every result is already page level. */
   const toHit = (page: PagefindPage): SearchHit => {
-    const withoutHash = page.url.split("#")[0].replace(COMPONENT_TAB_PATTERN, "$1/usage");
-    const pageUrl = withoutHash.endsWith("/") ? withoutHash : `${withoutHash}/`;
-    const title = (page.meta.title ?? page.url).replace(COMPONENT_TAB_TITLE_PATTERN, "");
+    const url = page.url.endsWith("/") ? page.url : `${page.url}/`;
     const icon = sectionIcons[page.meta.section ?? DEFAULT_SECTION] ?? FALLBACK_ICON;
-    return { title, url: pageUrl, excerpt: page.excerpt, icon };
-  };
-
-  const dedupeHits = (hits: SearchHit[]): SearchHit[] => {
-    const seen = new Set<string>();
-    return hits.filter(({ url }) => {
-      if (seen.has(url)) {
-        return false;
-      }
-      seen.add(url);
-      return true;
-    });
+    return { title: page.meta.title ?? page.url, url, excerpt: page.excerpt, icon };
   };
 
   const titleRank = (title: string, query: string): number => {
@@ -303,7 +287,7 @@ const sectionIcons = Object.fromEntries(
       return;
     }
 
-    hits = rankHits(dedupeHits(pages.map(toHit)), query).slice(0, MAX_RESULTS);
+    hits = rankHits(pages.map(toHit), query).slice(0, MAX_RESULTS);
     renderResults();
     showStatus(hits.length ? null : STATUS.noResults(query));
     if (announcer) {

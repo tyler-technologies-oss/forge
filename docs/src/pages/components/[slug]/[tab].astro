@@ -7,28 +7,29 @@ import ComingSoon from "../../../components/docs/ComingSoon.astro";
 import { mdxComponents } from "../../../components/docs/mdx-components";
 import TableOfContents from "../../../components/docs/TableOfContents.svelte";
 import { getComponentApi, statusLabels } from "../../../data/components";
+import {
+  DEFAULT_COMPONENT_TAB,
+  getComponentTab,
+  getComponentTabs,
+  isComponentTabIndexed,
+  type ComponentTabId,
+} from "../../../config/component-tabs";
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
-
-type TabId = "usage" | "api" | "playground" | "accessibility";
 
 export async function getStaticPaths() {
   const components = await getCollection("components");
 
   return components.flatMap((component) => {
-    const tabs: TabId[] = component.data.storybookId
-      ? ["usage", "api", "playground", "accessibility"]
-      : ["usage", "api", "accessibility"];
-
-    return tabs.map((tab) => ({
-      params: { slug: component.id, tab },
-      props: { component, currentTab: tab },
+    return getComponentTabs(Boolean(component.data.storybookId)).map(({ id }) => ({
+      params: { slug: component.id, tab: id },
+      props: { component, currentTab: id },
     }));
   });
 }
 
 interface Props {
   component: CollectionEntry<"components">;
-  currentTab: TabId;
+  currentTab: ComponentTabId;
 }
 
 const { component, currentTab } = Astro.props;
@@ -42,16 +43,16 @@ const AccessibilityContent = accessibilityEntry
   ? (await render(accessibilityEntry)).Content
   : undefined;
 
-function formatTabLabel(tab: string): string {
-  return tab === "api" ? "API" : tab.charAt(0).toUpperCase() + tab.slice(1);
-}
+const { label: currentTabLabel, wide } = getComponentTab(currentTab);
+const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || undefined;
 ---
 
 <BaseLayout
-  title={`${title} - ${formatTabLabel(currentTab)}`}
+  title={`${title} - ${currentTabLabel}`}
+  searchTitle={title}
   description={description}
-  wide={currentTab === "playground"}
-  searchable={currentTab !== "playground"}>
+  wide={wide}
+  searchable={currentTab === DEFAULT_COMPONENT_TAB}>
   <div slot="aside" class="tab-panel" data-tab="usage" class:list={[{ active: currentTab === "usage" }]}>
     <TableOfContents client:load contentSelector="[data-tab='usage'] .mdx-content" />
   </div>
@@ -84,7 +85,7 @@ function formatTabLabel(tab: string): string {
         class="tab-panel"
         data-tab="usage"
         class:list={[{ active: currentTab === "usage" }]}
-        data-pagefind-ignore={currentTab !== "usage" || undefined}>
+        data-pagefind-ignore={pagefindIgnore("usage")}>
         <article class="mdx-content text-high">
           <MdxContent components={mdxComponents} />
         </article>
@@ -94,7 +95,7 @@ function formatTabLabel(tab: string): string {
         class="tab-panel"
         data-tab="api"
         class:list={[{ active: currentTab === "api" }]}
-        data-pagefind-ignore={currentTab !== "api" || undefined}>
+        data-pagefind-ignore={pagefindIgnore("api")}>
         {api ? (
           <ApiReference api={api} source={source} />
         ) : (
@@ -103,7 +104,7 @@ function formatTabLabel(tab: string): string {
       </div>
 
       {storybookId && (
-        <div class="tab-panel" data-tab="playground" class:list={[{ active: currentTab === "playground" }]} data-pagefind-ignore>
+        <div class="tab-panel" data-tab="playground" class:list={[{ active: currentTab === "playground" }]} data-pagefind-ignore={pagefindIgnore("playground")}>
           <StorybookEmbed
             storyId={storybookId}
             height={playgroundHeight}
@@ -116,7 +117,7 @@ function formatTabLabel(tab: string): string {
         class="tab-panel"
         data-tab="accessibility"
         class:list={[{ active: currentTab === "accessibility" }]}
-        data-pagefind-ignore={currentTab !== "accessibility" || undefined}>
+        data-pagefind-ignore={pagefindIgnore("accessibility")}>
         {AccessibilityContent ? (
           <article class="mdx-content text-high">
             <AccessibilityContent components={mdxComponents} />

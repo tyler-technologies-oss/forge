@@ -10,6 +10,8 @@ import "../styles/dark-theme.scss";
 
 interface Props {
   title: string;
+  /** Overrides the title shown in search results, when the page title carries extra context like a tab name. */
+  searchTitle?: string;
   description?: string;
   /**
    * Drops the 960px content cap for pages that need the full body width
@@ -30,6 +32,7 @@ interface Props {
 
 const {
   title,
+  searchTitle = title,
   description = "Forge Design System Documentation",
   wide = false,
   flush = false,
@@ -332,7 +335,7 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
                 data-scroll-body
                 data-flush={flush || undefined}
                 data-pagefind-body={searchable || undefined}
-                data-pagefind-meta={`title:${title}`}>
+                data-pagefind-meta={`title:${searchTitle}`}>
                 <slot />
               </div>
             </forge-scaffold>
