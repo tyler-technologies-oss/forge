@@ -35,6 +35,8 @@ export const GLOBAL_FILTER_FN_CHANGE_EVENT = 'forge-data-table-global-filter-fn-
 export const COLUMNS_CHANGE_EVENT = 'forge-data-table-columns-change';
 export const COLUMN_VISIBILITY_EVENT = 'forge-data-table-column-visibility';
 export const COLUMN_ORDER_EVENT = 'forge-data-table-column-order';
+export const SORT_EVENT = 'forge-data-table-sort';
+export const SORT_CONFIG_CHANGE_EVENT = 'forge-data-table-sort-config-change';
 
 export const AUTO_SCROLL_EDGE_SIZE = 32;
 export const AUTO_SCROLL_MAX_SPEED = 24;

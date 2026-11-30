@@ -44,11 +44,20 @@ interface Fixture {
   table: DataTableElement<TestData>;
 }
 
-async function createFixture(options: { tableId?: string; columns?: ColumnDef<TestData>[] } = {}): Promise<Fixture> {
-  const { tableId, columns = TEST_COLUMNS } = options;
+async function createFixture(
+  options: { tableId?: string; columns?: ColumnDef<TestData>[]; sortable?: boolean; multiSort?: boolean; maxMultiSortColCount?: number } = {}
+): Promise<Fixture> {
+  const { tableId, columns = TEST_COLUMNS, sortable = false, multiSort = true, maxMultiSortColCount } = options;
   const screen = await render(html`
     <forge-data-table-tool-panel table=${tableId ?? ''}></forge-data-table-tool-panel>
-    <forge-data-table id="people" .columns=${columns} .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
+    <forge-data-table
+      id="people"
+      .columns=${columns}
+      .sortable=${sortable}
+      .multiSort=${multiSort}
+      .maxMultiSortColCount=${maxMultiSortColCount}
+      .dataSource=${new DataSource<TestData>(() => TEST_DATA)}>
+    </forge-data-table>
   `);
   const toolPanel = screen.container.querySelector('forge-data-table-tool-panel') as ToolPanelElement;
   const table = screen.container.querySelector('forge-data-table') as DataTableElement<TestData>;
@@ -635,8 +644,387 @@ describe('ToolPanelElement', () => {
     });
   });
 
+  describe('sorting', () => {
+    const SORT_COLUMNS: ColumnDef<TestData>[] = [
+      { id: 'id', header: 'ID', property: 'id' },
+      { id: 'name', header: 'Name', property: 'name' },
+      { id: 'city', header: 'City', property: 'city' },
+      { id: 'actions', header: 'Actions', template: () => '' }
+    ];
+
+    async function createSortFixture(options: Parameters<typeof createFixture>[0] = {}): Promise<Fixture> {
+      return createFixture({ tableId: 'people', columns: SORT_COLUMNS, sortable: true, ...options });
+    }
+
+    function getSortItems(toolPanel: ToolPanelElement): HTMLElement[] {
+      return Array.from(toolPanel.shadowRoot?.querySelectorAll<HTMLElement>('.sort-item') ?? []);
+    }
+
+    function getSortLabels(toolPanel: ToolPanelElement): string[] {
+      return getSortItems(toolPanel).map(item => item.querySelector('.sort-label')?.textContent?.trim() ?? '');
+    }
+
+    function getSortButton(toolPanel: ToolPanelElement, label: string, kind: 'direction' | 'clear'): HTMLElement {
+      const item = getSortItems(toolPanel).find(candidate => candidate.querySelector('.sort-label')?.textContent?.trim() === label) as HTMLElement;
+      return item.querySelector<HTMLElement>(`[id^="sort-${kind}"]`) as HTMLElement;
+    }
+
+    function getAddButton(toolPanel: ToolPanelElement): HTMLElement & { disabled: boolean } {
+      return toolPanel.shadowRoot?.querySelector('.add-sort') as HTMLElement & { disabled: boolean };
+    }
+
+    function getAddMenuLabels(toolPanel: ToolPanelElement): string[] {
+      const items = toolPanel.shadowRoot?.querySelectorAll('forge-dropdown-menu forge-dropdown-menu-item') ?? [];
+      return Array.from(items).map(item => item.textContent?.trim() ?? '');
+    }
+
+    async function addColumn(toolPanel: ToolPanelElement, label: string): Promise<void> {
+      const items = Array.from(toolPanel.shadowRoot?.querySelectorAll<HTMLElement>('forge-dropdown-menu forge-dropdown-menu-item') ?? []);
+      items.find(item => item.textContent?.trim() === label)?.click();
+      await toolPanel.updateComplete;
+    }
+
+    it('should not render a sorting section when the table is not sortable', async () => {
+      const { toolPanel } = await createSortFixture({ sortable: false });
+
+      expect(toolPanel.shadowRoot?.querySelector('.sorting')).toBeNull();
+    });
+
+    it('should not render a sorting section when no table is connected', async () => {
+      const { toolPanel } = await createFixture();
+
+      expect(toolPanel.shadowRoot?.querySelector('.sorting')).toBeNull();
+    });
+
+    it('should render a sorting section below the column tree when the table is sortable', async () => {
+      const { toolPanel } = await createSortFixture();
+
+      const tree = toolPanel.shadowRoot?.querySelector('forge-tree') as HTMLElement;
+      const section = toolPanel.shadowRoot?.querySelector('.sorting') as HTMLElement;
+
+      expect(section).not.toBeNull();
+      expect(section.textContent).toContain('Sorting');
+      expect(tree.nextElementSibling).toBe(section);
+    });
+
+    it('should list only the columns that the table is sorted by', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      await toolPanel.updateComplete;
+
+      expect(getSortLabels(toolPanel)).toEqual(['Name']);
+    });
+
+    it('should not list any items when the table is not sorted', async () => {
+      const { toolPanel } = await createSortFixture();
+
+      expect(getSortItems(toolPanel)).toHaveLength(0);
+    });
+
+    it('should list the columns in order of priority', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'city', desc: false },
+        { id: 'id', desc: true },
+        { id: 'name', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+
+      expect(getSortLabels(toolPanel)).toEqual(['City', 'ID', 'Name']);
+    });
+
+    it('should follow sorting done through the table', async () => {
+      const { toolPanel, table } = await createSortFixture();
+
+      table.setSorting([{ id: 'id', desc: false }]);
+      await toolPanel.updateComplete;
+      expect(getSortLabels(toolPanel)).toEqual(['ID']);
+
+      table.setSorting([]);
+      await toolPanel.updateComplete;
+      expect(getSortLabels(toolPanel)).toEqual([]);
+    });
+
+    it('should show the direction of the sort on the direction button', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'name', desc: false },
+        { id: 'city', desc: true }
+      ]);
+      await toolPanel.updateComplete;
+
+      expect(getSortButton(toolPanel, 'Name', 'direction').querySelector('forge-icon')?.getAttribute('name')).toBe('arrow_upward');
+      expect(getSortButton(toolPanel, 'City', 'direction').querySelector('forge-icon')?.getAttribute('name')).toBe('arrow_downward');
+    });
+
+    it('should change the direction of the sort when the direction button is clicked', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'name', desc: false },
+        { id: 'city', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+
+      getSortButton(toolPanel, 'Name', 'direction').click();
+      await toolPanel.updateComplete;
+
+      expect(table.sorting).toEqual([
+        { id: 'name', desc: true },
+        { id: 'city', desc: false }
+      ]);
+      expect(getSortButton(toolPanel, 'Name', 'direction').querySelector('forge-icon')?.getAttribute('name')).toBe('arrow_downward');
+
+      getSortButton(toolPanel, 'Name', 'direction').click();
+      await toolPanel.updateComplete;
+
+      expect(table.sorting[0]).toEqual({ id: 'name', desc: false });
+    });
+
+    it('should sort the rows when the direction changes', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      await toolPanel.updateComplete;
+
+      getSortButton(toolPanel, 'Name', 'direction').click();
+      await table.updateComplete;
+
+      const names = Array.from(table.shadowRoot?.querySelectorAll('tbody tr td[data-column-key="name"]') ?? []).map(cell => cell.textContent?.trim());
+      expect(names).toEqual(['Bob', 'Alice']);
+    });
+
+    it('should clear the sort of a column when its clear button is clicked, keeping the priority of the others', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'city', desc: false },
+        { id: 'id', desc: true },
+        { id: 'name', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+
+      getSortButton(toolPanel, 'ID', 'clear').click();
+      await toolPanel.updateComplete;
+
+      expect(table.sorting).toEqual([
+        { id: 'city', desc: false },
+        { id: 'name', desc: false }
+      ]);
+      expect(getSortLabels(toolPanel)).toEqual(['City', 'Name']);
+    });
+
+    it('should name the buttons after the column', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      await toolPanel.updateComplete;
+
+      expect(getSortButton(toolPanel, 'Name', 'direction').getAttribute('aria-label')).toBe('Name: sorted ascending. Sort descending');
+      expect(getSortButton(toolPanel, 'Name', 'clear').getAttribute('aria-label')).toBe('Clear Name sort');
+    });
+
+    it('should render a button to add a column below the list', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      await toolPanel.updateComplete;
+
+      const list = toolPanel.shadowRoot?.querySelector('.sort-list') as HTMLElement;
+      const button = getAddButton(toolPanel);
+
+      expect(button.textContent?.trim()).toBe('Add column');
+      expect(list.nextElementSibling).toBe(button);
+    });
+
+    it('should offer only the sortable columns that are not sorted in the add menu', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      await toolPanel.updateComplete;
+
+      expect(getAddMenuLabels(toolPanel)).toEqual(['ID', 'City']);
+    });
+
+    it('should add the chosen column to the end of the sort ascending', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: true }]);
+      await toolPanel.updateComplete;
+
+      await addColumn(toolPanel, 'ID');
+
+      expect(table.sorting).toEqual([
+        { id: 'name', desc: true },
+        { id: 'id', desc: false }
+      ]);
+      expect(getSortLabels(toolPanel)).toEqual(['Name', 'ID']);
+      expect(getAddMenuLabels(toolPanel)).toEqual(['City']);
+    });
+
+    it('should disable the add button when every sortable column is sorted', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'id', desc: false },
+        { id: 'name', desc: false },
+        { id: 'city', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+    });
+
+    it('should enable the add button again when a sort is cleared', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'id', desc: false },
+        { id: 'name', desc: false },
+        { id: 'city', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+
+      getSortButton(toolPanel, 'City', 'clear').click();
+      await toolPanel.updateComplete;
+
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+    });
+
+    it('should disable the add button when the table reaches its maximum number of sorted columns', async () => {
+      const { toolPanel, table } = await createSortFixture({ maxMultiSortColCount: 2 });
+      table.setSorting([{ id: 'id', desc: false }]);
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+
+      await addColumn(toolPanel, 'Name');
+
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+    });
+
+    it('should disable the add button once a column is sorted when multi sort is off', async () => {
+      const { toolPanel, table } = await createSortFixture({ multiSort: false });
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+
+      table.setSorting([{ id: 'id', desc: false }]);
+      await toolPanel.updateComplete;
+
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+    });
+
+    it('should not offer columns that cannot be sorted', async () => {
+      const { toolPanel } = await createSortFixture();
+
+      expect(getAddMenuLabels(toolPanel)).toEqual(['ID', 'Name', 'City']);
+    });
+
+    it('should not offer column groups', async () => {
+      const { toolPanel } = await createSortFixture({ columns: GROUPED_COLUMNS });
+
+      expect(getAddMenuLabels(toolPanel)).toEqual(['ID', 'Name', 'Email', 'City']);
+    });
+
+    it('should show the sorting section when the table becomes sortable', async () => {
+      const { toolPanel, table } = await createSortFixture({ sortable: false });
+
+      table.sortable = true;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+
+      expect(toolPanel.shadowRoot?.querySelector('.sorting')).not.toBeNull();
+    });
+
+    it('should hide the sorting section when the table stops being sortable', async () => {
+      const { toolPanel, table } = await createSortFixture();
+
+      table.sortable = false;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+
+      expect(toolPanel.shadowRoot?.querySelector('.sorting')).toBeNull();
+    });
+
+    it('should restore the sorted items when the table becomes sortable again', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'name', desc: false }]);
+      table.sortable = false;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+      table.sortable = true;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+
+      expect(getSortLabels(toolPanel)).toEqual(['Name']);
+    });
+
+    it('should disable the add button when multi sort is turned off with a column sorted', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([{ id: 'id', desc: false }]);
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+
+      table.multiSort = false;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+      expect(getSortLabels(toolPanel)).toEqual(['ID']);
+    });
+
+    it('should enable the add button when multi sort is turned on', async () => {
+      const { toolPanel, table } = await createSortFixture({ multiSort: false });
+      table.setSorting([{ id: 'id', desc: false }]);
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+
+      table.multiSort = true;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+    });
+
+    it('should follow changes to the maximum number of sorted columns', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      table.setSorting([
+        { id: 'id', desc: false },
+        { id: 'name', desc: false }
+      ]);
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+
+      table.maxMultiSortColCount = 2;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(true);
+
+      table.maxMultiSortColCount = undefined;
+      await table.updateComplete;
+      await toolPanel.updateComplete;
+      expect(getAddButton(toolPanel).disabled).toBe(false);
+    });
+
+    it('should emit the sort event when the sort changes', async () => {
+      const { toolPanel, table } = await createSortFixture();
+      const events: unknown[] = [];
+      table.addEventListener('forge-data-table-sort', evt => events.push(evt.detail));
+
+      await addColumn(toolPanel, 'Name');
+
+      expect(events).toEqual([[{ id: 'name', desc: false }]]);
+    });
+
+    it('should reflect a sort made by clicking a column header', async () => {
+      const { toolPanel, table } = await createSortFixture();
+
+      table.shadowRoot?.querySelector<HTMLElement>('th[data-column-id="city"] .cell-content')?.click();
+      await toolPanel.updateComplete;
+
+      expect(getSortLabels(toolPanel)).toEqual(['City']);
+    });
+  });
+
   it('should be accessible', async () => {
     const { toolPanel } = await createFixture();
+
+    await expect(toolPanel).toBeAccessible();
+  });
+
+  it('should be accessible with a sorting section', async () => {
+    const { toolPanel, table } = await createFixture({ tableId: 'people', sortable: true });
+    table.setSorting([{ id: 'name', desc: true }]);
+    await toolPanel.updateComplete;
 
     await expect(toolPanel).toBeAccessible();
   });

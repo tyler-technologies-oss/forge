@@ -5,6 +5,7 @@ export interface ColumnTreeNode {
   id: string;
   label: string;
   hideable: boolean;
+  sortable: boolean;
   children: ColumnTreeNode[];
 }
 
@@ -22,7 +23,8 @@ export function buildColumnTree<TData extends Row>(
     if (children.length && !hasHeader) {
       return children;
     }
-    return [{ id, label: hasHeader ? (column.header as string) : id, hideable: column.hideable !== false, children }];
+    const sortable = !hasChildColumns(column) && !!(column.property || column.format);
+    return [{ id, label: hasHeader ? (column.header as string) : id, hideable: column.hideable !== false, sortable, children }];
   });
 
   return columnOrder.length ? sortByOrder(nodes, columnOrder) : nodes;

@@ -30,7 +30,17 @@ import {
   prependSelectColumn,
   resolveColumnId
 } from './columns/column-utils.js';
-import { COLUMNS_CHANGE_EVENT, DATA_TABLE_DEF_KEYS, DEFAULT_COLUMN_WIDTH, FETCH_SKIP, FETCH_TAKE, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from './constants.js';
+import {
+  COLUMNS_CHANGE_EVENT,
+  DATA_TABLE_DEF_KEYS,
+  DEFAULT_COLUMN_WIDTH,
+  FETCH_SKIP,
+  FETCH_TAKE,
+  GROUPS_COLUMN_ID,
+  SELECT_COLUMN_ID,
+  SORT_CONFIG_CHANGE_EVENT,
+  SORT_EVENT
+} from './constants.js';
 import { ColumnReorderController } from './controllers/column-reorder-controller.js';
 import { ColumnVisibilityController } from './controllers/column-visibility-controller.js';
 import { CellRenderController } from './features/cell-render.js';
@@ -469,6 +479,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     if (changedProperties.has('columns')) {
       this.dispatchEvent(new CustomEvent(COLUMNS_CHANGE_EVENT, { bubbles: true, composed: true }));
     }
+
+    if (changedProperties.has('sortable') || changedProperties.has('multiSort') || changedProperties.has('maxMultiSortColCount')) {
+      this.dispatchEvent(new CustomEvent(SORT_CONFIG_CHANGE_EVENT, { bubbles: true, composed: true }));
+    }
   }
 
   public willUpdate(changedProperties: PropertyValues<this>): void {
@@ -758,9 +772,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #onSort(updaterOrValue: Updater<SortingState>): void {
     this._sorting = typeof updaterOrValue === 'function' ? updaterOrValue(this._sorting) : updaterOrValue;
-    if (this.manualSort) {
-      this.dispatchEvent(new CustomEvent('forge-data-table-sort', { detail: this._sorting, bubbles: true, composed: true }));
-    }
+    this.dispatchEvent(new CustomEvent(SORT_EVENT, { detail: this._sorting, bubbles: true, composed: true }));
   }
 
   #onGroupingChange(updaterOrValue: Updater<GroupingState>): void {
@@ -827,6 +839,23 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   public setColumnOrder(columnOrder: ColumnOrderState): void {
     this.#onColumnOrderChange(columnOrder);
+  }
+
+  /**
+   * The columns the table is sorted by, in order of priority.
+   */
+  public get sorting(): SortingState {
+    return this._sorting;
+  }
+
+  /**
+   * Sets the columns the table is sorted by, in order of priority. Emits `forge-data-table-sort`.
+   *
+   * Unlike the column headers and the column menu, it does not check `maxMultiSortColCount` or whether the columns can be sorted.
+   * @param {SortingState} sorting - The sort of each column, by ID, with `desc` for a descending sort.
+   */
+  public setSorting(sorting: SortingState): void {
+    this.#onSort(sorting);
   }
 
   /**
@@ -937,6 +966,7 @@ declare global {
 
   interface HTMLElementEventMap {
     'forge-data-table-sort': CustomEvent<SortingState>;
+    'forge-data-table-sort-config-change': CustomEvent<void>;
     'forge-data-table-filter': CustomEvent<ColumnFiltersState>;
     'forge-data-table-global-filter': CustomEvent<string>;
     'forge-data-table-global-filter-fn-change': CustomEvent<GlobalFilterFnChangeEventDetail<any>>;

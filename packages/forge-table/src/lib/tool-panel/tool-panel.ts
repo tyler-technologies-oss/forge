@@ -1,11 +1,20 @@
 import { IconRegistry, type ITreeItemReorderEventData, type TreeItemComponent } from '@tylertech/forge';
-import { tylIconFilterList, tylIconSearch, tylIconViewColumn } from '@tylertech/tyler-icons';
+import type { IDropdownMenuItemSelectEventData } from '@tylertech/forge/dropdown-menu';
+import {
+  tylIconAdd,
+  tylIconArrowDownward,
+  tylIconArrowUpward,
+  tylIconClose,
+  tylIconFilterList,
+  tylIconSearch,
+  tylIconViewColumn
+} from '@tylertech/tyler-icons';
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { map } from 'lit/directives/map.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { COLUMN_ORDER_EVENT, COLUMN_VISIBILITY_EVENT, COLUMNS_CHANGE_EVENT } from '../data-table/constants.js';
+import { COLUMN_ORDER_EVENT, COLUMN_VISIBILITY_EVENT, COLUMNS_CHANGE_EVENT, SORT_CONFIG_CHANGE_EVENT, SORT_EVENT } from '../data-table/constants.js';
 import type { DataTableElement } from '../data-table/data-table.js';
 import {
   buildColumnTree,
@@ -18,9 +27,13 @@ import {
 } from './column-tree.js';
 import { TOOL_PANEL_DEFAULT_TOOL, TOOL_PANEL_TAG_NAME, TOOL_PANEL_TOOL_ICONS, TOOL_PANEL_TOOL_LABELS, TOOL_PANEL_TOOLS } from './constants.js';
 
+import '@tylertech/forge/button';
 import '@tylertech/forge/card';
 import '@tylertech/forge/checkbox';
+import '@tylertech/forge/dropdown-menu';
+import '@tylertech/forge/dropdown-menu/dropdown-menu-item';
 import '@tylertech/forge/icon';
+import '@tylertech/forge/icon-button';
 import '@tylertech/forge/tabs';
 import '@tylertech/forge/text-field';
 import '@tylertech/forge/tooltip';
@@ -34,6 +47,7 @@ import styles from './tool-panel.scss';
  * Renders a card with a vertical tab bar of icon tabs, one for each tool: columns and filters. The columns tab controls a tab panel, to the left of the
  * tab bar, that holds a tree of the table's columns; it is the active tab at first. The tree nests the columns of a column group under it, and its checkboxes show and hide the columns: checking or unchecking a group does
  * so for all of its columns. Above the tree, a search field filters the items by label and a checkbox shows or hides all the columns, whatever the search. Reordering the items, which is off while searching, reorders the columns within their group; a column can't be moved out of its group or into another one.
+ * Below the tree, while the table is `sortable`, a sorting section lists the columns the table is sorted by, in order of priority. Each item has a button that shows and changes the direction of the sort and a button that clears it, and a button below the list adds a column to the sort through a menu.
  * Connect a data table by setting `table` to its id, or by assigning the element to `tableElement`.
  *
  * @tag forge-data-table-tool-panel
@@ -41,7 +55,7 @@ import styles from './tool-panel.scss';
 @customElement(TOOL_PANEL_TAG_NAME)
 export class ToolPanelElement extends LitElement {
   static {
-    IconRegistry.define([tylIconFilterList, tylIconSearch, tylIconViewColumn]);
+    IconRegistry.define([tylIconAdd, tylIconArrowDownward, tylIconArrowUpward, tylIconClose, tylIconFilterList, tylIconSearch, tylIconViewColumn]);
   }
 
   public static override styles = unsafeCSS(styles);
@@ -153,8 +167,81 @@ export class ToolPanelElement extends LitElement {
               node => this.#renderColumnNode(node, table)
             )}
           </forge-tree>
+          ${this.#renderSorting(table, fullTree)}
         </div>
       </forge-tab-panel>
+    `;
+  }
+
+  #renderSorting(table: DataTableElement<any>, tree: readonly ColumnTreeNode[]): TemplateResult | typeof nothing {
+    const sortableNodes = tree.flatMap(getLeafNodes).filter(({ sortable }) => sortable);
+    if (!table.sortable || !sortableNodes.length) {
+      return nothing;
+    }
+    const nodesById = new Map(sortableNodes.map(node => [node.id, node]));
+    const sorted = table.sorting.flatMap(({ id, desc }) => {
+      const node = nodesById.get(id);
+      return node ? [{ node, desc }] : [];
+    });
+    const sortedIds = new Set(sorted.map(({ node }) => node.id));
+    const available = sortableNodes.filter(({ id }) => !sortedIds.has(id));
+    const maxCount = table.multiSort ? (table.maxMultiSortColCount ?? Number.POSITIVE_INFINITY) : 1;
+    return html`
+      <div class="sorting" role="group" aria-labelledby="sorting-heading">
+        <div class="sorting-heading" id="sorting-heading">Sorting</div>
+        ${sorted.length
+          ? html`
+              <ol class="sort-list" aria-labelledby="sorting-heading">
+                ${repeat(
+                  sorted,
+                  ({ node }) => node.id,
+                  ({ node, desc }, index) => this.#renderSortItem(node, desc, index)
+                )}
+              </ol>
+            `
+          : nothing}
+        <forge-button id="add-sort-button" class="add-sort" variant="text" dense ?disabled=${!available.length || sorted.length >= maxCount}>
+          <forge-icon slot="start" name="add"></forge-icon>
+          Add column
+        </forge-button>
+        <forge-dropdown-menu dense trigger="add-sort-button">
+          ${repeat(
+            available,
+            ({ id }) => id,
+            ({ id, label }) => html`
+              <forge-dropdown-menu-item .value=${id} @forge-dropdown-menu-item-select=${this.#onAddSort}>${label}</forge-dropdown-menu-item>
+            `
+          )}
+        </forge-dropdown-menu>
+      </div>
+    `;
+  }
+
+  #renderSortItem(node: ColumnTreeNode, desc: boolean, index: number): TemplateResult {
+    const direction = desc ? 'descending' : 'ascending';
+    const otherDirection = desc ? 'ascending' : 'descending';
+    return html`
+      <li class="sort-item">
+        <span class="sort-label">${node.label}</span>
+        <forge-icon-button
+          id=${`sort-direction-${index}`}
+          density="small"
+          shape="squared"
+          aria-label=${`${node.label}: sorted ${direction}. Sort ${otherDirection}`}
+          @click=${() => this.#onToggleSortDirection(node.id)}>
+          <forge-icon .name=${desc ? 'arrow_downward' : 'arrow_upward'}></forge-icon>
+        </forge-icon-button>
+        <forge-tooltip placement="top">${desc ? 'Descending' : 'Ascending'}</forge-tooltip>
+        <forge-icon-button
+          id=${`sort-clear-${index}`}
+          density="small"
+          shape="squared"
+          aria-label=${`Clear ${node.label} sort`}
+          @click=${() => this.#onClearSort(node.id)}>
+          <forge-icon name="close"></forge-icon>
+        </forge-icon-button>
+        <forge-tooltip placement="top">Clear sort</forge-tooltip>
+      </li>
     `;
   }
 
@@ -182,6 +269,24 @@ export class ToolPanelElement extends LitElement {
     const table = this.tableElement;
     return table ? buildColumnTree(table.columns, table.columnOrder) : [];
   }
+
+  #onToggleSortDirection(id: string): void {
+    const table = this.tableElement;
+    table?.setSorting(table.sorting.map(sort => (sort.id === id ? { ...sort, desc: !sort.desc } : sort)));
+  }
+
+  #onClearSort(id: string): void {
+    const table = this.tableElement;
+    table?.setSorting(table.sorting.filter(sort => sort.id !== id));
+  }
+
+  #onAddSort = (evt: CustomEvent<IDropdownMenuItemSelectEventData>): void => {
+    const table = this.tableElement;
+    const id = String(evt.detail.value);
+    if (table && !table.sorting.some(sort => sort.id === id)) {
+      table.setSorting([...table.sorting, { id, desc: false }]);
+    }
+  };
 
   #onColumnSearch = (evt: Event): void => {
     this._columnSearch = (evt.target as HTMLInputElement).value;
@@ -243,10 +348,14 @@ export class ToolPanelElement extends LitElement {
     this.#observedTable?.removeEventListener(COLUMNS_CHANGE_EVENT, this.#onTableColumnsChange);
     this.#observedTable?.removeEventListener(COLUMN_VISIBILITY_EVENT, this.#onTableColumnsChange);
     this.#observedTable?.removeEventListener(COLUMN_ORDER_EVENT, this.#onTableColumnsChange);
+    this.#observedTable?.removeEventListener(SORT_EVENT, this.#onTableColumnsChange);
+    this.#observedTable?.removeEventListener(SORT_CONFIG_CHANGE_EVENT, this.#onTableColumnsChange);
     this.#observedTable = table ?? undefined;
     table?.addEventListener(COLUMNS_CHANGE_EVENT, this.#onTableColumnsChange);
     table?.addEventListener(COLUMN_VISIBILITY_EVENT, this.#onTableColumnsChange);
     table?.addEventListener(COLUMN_ORDER_EVENT, this.#onTableColumnsChange);
+    table?.addEventListener(SORT_EVENT, this.#onTableColumnsChange);
+    table?.addEventListener(SORT_CONFIG_CHANGE_EVENT, this.#onTableColumnsChange);
   }
 
   #onTableColumnsChange = (): void => this.requestUpdate();
