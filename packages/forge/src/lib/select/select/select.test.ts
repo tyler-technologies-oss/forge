@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
-import { html } from 'lit';
+import { html, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { userEvent } from 'vitest/browser';
 import { getShadowElement } from '@tylertech/forge-core';
@@ -1103,9 +1103,14 @@ describe('Select', () => {
       const harness = await createTypeaheadFixture();
 
       harness.element.focus();
-      await harness.pressKey('b');
-      await new Promise(resolve => setTimeout(resolve, 350));
-      await harness.pressKey('b');
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      try {
+        await harness.pressKey('b');
+        vi.runAllTimers();
+        await harness.pressKey('b');
+      } finally {
+        vi.useRealTimers();
+      }
 
       expect(harness.element.value).toBe('blackberry');
     });
@@ -1119,6 +1124,35 @@ describe('Select', () => {
       await harness.pressKey('a');
 
       expect(harness.element.value).toBe('blackberry');
+    });
+
+    it('should keep the current option when it still matches a multi-character prefix', async () => {
+      const harness = await createTypeaheadFixture({
+        options: html`
+          <forge-option value="banana">Banana</forge-option>
+          <forge-option value="blackberry">Blackberry</forge-option>
+          <forge-option value="blueberry">Blueberry</forge-option>
+        `
+      });
+      harness.element.value = 'banana';
+      await frame();
+
+      harness.element.focus();
+      await harness.pressKey('b');
+      expect(harness.element.value).toBe('blackberry');
+
+      await harness.pressKey('l');
+      expect(harness.element.value).toBe('blackberry');
+    });
+
+    it('should not change the value when typing while a closed multiple select is focused', async () => {
+      const harness = await createTypeaheadFixture({ multiple: true });
+
+      harness.element.focus();
+      await harness.pressKey('b');
+
+      expect(harness.element.value).toEqual([]);
+      expect(harness.element.open).toBe(false);
     });
 
     it('should highlight the next matching option without selecting it when the same character is typed repeatedly while open', async () => {
@@ -1558,16 +1592,20 @@ async function createFixture({
   return new SelectHarness(el);
 }
 
-async function createTypeaheadFixture({ multiple, showSelectAll }: Pick<SelectFixtureConfig, 'multiple' | 'showSelectAll'> = {}): Promise<SelectHarness> {
-  const screen = render(html`
-    <forge-select label="Fruit" ?multiple=${multiple} ?show-select-all=${showSelectAll}>
-      <forge-option value="apple">Apple</forge-option>
-      <forge-option value="banana">Banana</forge-option>
-      <forge-option value="blueberry" disabled>Blueberry</forge-option>
-      <forge-option value="blackberry">Blackberry</forge-option>
-      <forge-option value="cherry">Cherry</forge-option>
-    </forge-select>
-  `);
+const DEFAULT_TYPEAHEAD_OPTIONS = html`
+  <forge-option value="apple">Apple</forge-option>
+  <forge-option value="banana">Banana</forge-option>
+  <forge-option value="blueberry" disabled>Blueberry</forge-option>
+  <forge-option value="blackberry">Blackberry</forge-option>
+  <forge-option value="cherry">Cherry</forge-option>
+`;
+
+async function createTypeaheadFixture({
+  multiple,
+  showSelectAll,
+  options = DEFAULT_TYPEAHEAD_OPTIONS
+}: Pick<SelectFixtureConfig, 'multiple' | 'showSelectAll'> & { options?: TemplateResult } = {}): Promise<SelectHarness> {
+  const screen = render(html`<forge-select label="Fruit" ?multiple=${multiple} ?show-select-all=${showSelectAll}>${options}</forge-select>`);
   const el = screen.container.querySelector('forge-select') as ISelectComponent;
   return new SelectHarness(el);
 }
