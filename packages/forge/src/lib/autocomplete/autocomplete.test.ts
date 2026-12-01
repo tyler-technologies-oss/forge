@@ -1895,6 +1895,29 @@ describe('AutocompleteComponent', () => {
         expect(harness.component.value).toBe(DEFAULT_FILTER_OPTIONS[2].value);
         expect(harness.getListItems().length).toBe(DEFAULT_FILTER_OPTIONS.length);
       });
+
+      it('should keep the selected value and label when preserving a value the new filtered groups do not contain', async () => {
+        const selected = DEFAULT_FILTER_OPTIONS[2];
+        const harness = await createFixture({
+          filter: () => [{ text: 'All', options: DEFAULT_FILTER_OPTIONS }]
+        });
+
+        harness.triggerDropdownClick();
+        await frame();
+        harness.clickListItem(2);
+        await frame();
+
+        const onUnhandledRejection = vi.fn();
+        window.addEventListener('unhandledrejection', onUnhandledRejection);
+        harness.component.filter = () => [{ text: 'New', options: [{ label: 'New', value: 'new' }] }];
+        harness.component.forceFilter({ preserveValue: true });
+        await frame();
+        window.removeEventListener('unhandledrejection', onUnhandledRejection);
+
+        expect(onUnhandledRejection).not.toHaveBeenCalled();
+        expect(harness.input.value).toBe(selected.label);
+        expect(harness.component.value).toBe(selected.value);
+      });
     });
   });
 
