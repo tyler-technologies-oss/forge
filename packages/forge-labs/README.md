@@ -36,6 +36,7 @@ defineDateTimePickerComponent();
 
 - Lab ships custom elements only. There are no React or Angular adapters: Angular has no `ControlValueAccessor` for the form-associated elements, and React has no JSX typings.
 - Accessible names and live announcements are English-only and can't be overridden yet.
+- In right-to-left pages the masked time field shows its parts in a different visual order, for example `AM 09:00` for `09:00 AM`. The value is not affected.
 
 ## Graduation
 
