@@ -1946,3 +1946,57 @@ describe('DateTimePicker / review round 2', () => {
     expect((el.value as Date).getHours()).toBe(10);
   });
 });
+
+describe('DateTimePicker / preset styling hooks', () => {
+  const PRESETS_GAP_HOOK = '--forge-date-time-picker-presets-gap';
+  const SLOT_SHAPE_HOOK = '--forge-date-time-picker-slot-shape';
+
+  async function renderRangePicker(style: string): Promise<IDateTimePickerComponent> {
+    const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="range" time-mode="single" style=${style}></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    return el;
+  }
+
+  function getPresetShape(el: IDateTimePickerComponent): string {
+    return getComputedStyle(getPresetButton(el, 'Today')).getPropertyValue('--forge-button-shape').trim();
+  }
+
+  it('should space the presets by the presets-gap token', async () => {
+    const el = await renderRangePicker(`${PRESETS_GAP_HOOK}: 11px`);
+    const presets = el.shadowRoot!.querySelector<HTMLElement>('[part="presets"]')!;
+    expect(getComputedStyle(presets).rowGap).toBe('11px');
+  });
+
+  it('should space the presets by 2px when the presets-gap token is not set', async () => {
+    const el = await renderRangePicker('');
+    const presets = el.shadowRoot!.querySelector<HTMLElement>('[part="presets"]')!;
+    expect(getComputedStyle(presets).rowGap).toBe('2px');
+  });
+
+  it('should round the presets by the slot-shape token', async () => {
+    const el = await renderRangePicker(`${SLOT_SHAPE_HOOK}: 5px`);
+    expect(getPresetShape(el)).toBe('5px');
+  });
+
+  it('should round the presets by the global full shape when the slot-shape token is not set', async () => {
+    const el = await renderRangePicker('--forge-shape-full: 7px');
+    expect(getPresetShape(el)).toContain('7px');
+  });
+
+  it('should round the presets in the phone bottom sheet by the slot-shape token', async () => {
+    await page.viewport(390, 800);
+    const screen = render(html`
+      <div>
+        <button id="anchor">Open</button>
+        <forge-date-time-picker value-mode="date" date-mode="range" time-mode="single" style="${SLOT_SHAPE_HOOK}: 5px"></forge-date-time-picker>
+      </div>
+    `);
+    const el = getEl(screen.container);
+    await el.updateComplete;
+    el.anchorElement = screen.container.querySelector('button')!;
+    el.open = true;
+    await ready(el);
+    expect(getPresetShape(el)).toBe('5px');
+  });
+});

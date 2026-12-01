@@ -272,7 +272,7 @@
 @mixin presets-container {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: #{token(presets-gap)};
   min-width: 140px;
   margin-inline-end: #{token(body-gap)};
   align-self: stretch;
@@ -410,7 +410,6 @@
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    --forge-button-shape: 999px;
     --forge-button-background: #{token(slot-hover-background)};
   }
 
