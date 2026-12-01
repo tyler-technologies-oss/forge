@@ -1,4 +1,4 @@
-import { COMPONENT_NAME_PREFIX } from '@tylertech/forge';
+const COMPONENT_NAME_PREFIX = 'forge-';
 import type { DateTimePickerPublicValue } from '../date-time-picker/date-time-picker-constants.js';
 
 const elementName: keyof HTMLElementTagNameMap = `${COMPONENT_NAME_PREFIX}date-time-field`;

@@ -5,18 +5,9 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { BaseLitElement, hideWhenEmpty, setDefaultAria } from '@tylertech/forge/internal';
-import {
-  CALENDAR_CONSTANTS,
-  createFocusGroupRef,
-  DateRange,
-  focusGroup,
-  type ICalendarComponent,
-  type ICalendarDateSelectEventData,
-  type IPopoverToggleEventData,
-  isSameDate,
-  locateElementById,
-  toggleState
-} from '@tylertech/forge';
+import { CALENDAR_CONSTANTS, type ICalendarComponent, type ICalendarDateSelectEventData } from '@tylertech/forge/calendar';
+import { createFocusGroupRef, focusGroup, isSameDate, locateElementById, toggleState } from '@tylertech/forge/core';
+import type { IPopoverToggleEventData } from '@tylertech/forge/popover';
 import {
   DATE_TIME_PICKER_CONSTANTS,
   type CalendarDisabledDateBuilder,
@@ -1111,9 +1102,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
 
   #renderCalendarSection(): TemplateResult {
     const isDateRange = this.dateMode === 'range' && this.timeMode !== 'slots';
-    const calendarValue = isDateRange
-      ? new DateRange({ from: this.#activeFromDate ?? undefined, to: this.#activeToDate ?? undefined })
-      : (this.#activeFromDate ?? undefined);
+    const calendarValue = isDateRange ? { from: this.#activeFromDate ?? undefined, to: this.#activeToDate ?? undefined } : (this.#activeFromDate ?? undefined);
     return html`
       <div part="calendar-section" class="calendar-section">
         <forge-calendar

@@ -1,5 +1,7 @@
 import type { Temporal } from 'temporal-polyfill';
-import { type CalendarDisabledDateBuilder, COMPONENT_NAME_PREFIX, type DayOfWeek } from '@tylertech/forge';
+import type { CalendarDisabledDateBuilder, DayOfWeek } from '@tylertech/forge/calendar';
+
+const COMPONENT_NAME_PREFIX = 'forge-';
 
 const elementName: keyof HTMLElementTagNameMap = `${COMPONENT_NAME_PREFIX}date-time-picker`;
 

@@ -12,6 +12,26 @@ export default defineConfig([
     }
   },
   {
+    name: 'Shipped source files',
+    files: ['src/lib/**/*.ts'],
+    ignores: ['src/lib/**/*.test.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@tylertech/forge',
+              allowTypeImports: true,
+              message:
+                '@tylertech/forge declares no sideEffects, so its root barrel puts all of forge in a consumer bundle. Import from a subpath such as @tylertech/forge/calendar or @tylertech/forge/core.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     name: 'JavaScript files',
     files: ['**/*.js', '**/*.mjs'],
     extends: [tylerPlugin.configs.recommended]

@@ -1,12 +1,10 @@
 import { defineCustomElement } from '@tylertech/forge-core';
-import {
-  defineBottomSheetComponent,
-  defineButtonComponent,
-  defineCalendarComponent,
-  definePopoverComponent,
-  defineTextFieldComponent,
-  defineTimePickerComponent
-} from '@tylertech/forge';
+import { defineBottomSheetComponent } from '@tylertech/forge/bottom-sheet';
+import { defineButtonComponent } from '@tylertech/forge/button';
+import { defineCalendarComponent } from '@tylertech/forge/calendar';
+import { definePopoverComponent } from '@tylertech/forge/popover';
+import { defineTextFieldComponent } from '@tylertech/forge/text-field';
+import { defineTimePickerComponent } from '@tylertech/forge/time-picker';
 import { DateTimePickerComponent } from './date-time-picker.js';
 
 export * from './date-time-picker.js';

@@ -3,7 +3,10 @@ import { tylIconInsertInvitation } from '@tylertech/tyler-icons';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseLitElement, createToggleElement, setDefaultAria } from '@tylertech/forge/internal';
-import { FIELD_CONSTANTS, IconRegistry, type ITextFieldComponent, toggleState } from '@tylertech/forge';
+import { FIELD_CONSTANTS } from '@tylertech/forge/field';
+import { IconRegistry } from '@tylertech/forge/icon';
+import type { ITextFieldComponent } from '@tylertech/forge/text-field';
+import { toggleState } from '@tylertech/forge/core';
 import {
   DATE_TIME_PICKER_CONSTANTS,
   type DateTimePickerPublicValue,
