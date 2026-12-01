@@ -167,6 +167,12 @@ persistMaskSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   standaloneField.persistMask = detail;
 });
 
+const showDurationSwitch = document.getElementById('opt-show-duration') as ISwitchComponent;
+showDurationSwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  field.showDuration = detail;
+  standaloneField.showDuration = detail;
+});
+
 // Apply a text-field control's value to both demo fields as they type.
 function bindFieldText(id: string, apply: (field: IDateTimeFieldComponent, value: string) => void): void {
   const input = document.getElementById(id) as HTMLInputElement;

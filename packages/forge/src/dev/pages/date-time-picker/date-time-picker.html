@@ -17,6 +17,16 @@ include('./src/partials/page.ejs', {
       },
       {
         type: 'select',
+        label: 'Date mode',
+        id: 'opt-date-mode',
+        defaultValue: 'single',
+        options: [
+          { label: 'Single', value: 'single' },
+          { label: 'Range (shows quick presets unless Time mode is Slots)', value: 'range' }
+        ]
+      },
+      {
+        type: 'select',
         label: 'Orientation',
         id: 'opt-orientation',
         defaultValue: 'auto',
@@ -61,6 +71,9 @@ include('./src/partials/page.ejs', {
       { type: 'switch', label: 'Show time label', id: 'opt-time-label' },
       { type: 'switch', label: 'Required', id: 'opt-required' },
       { type: 'switch', label: 'Disabled', id: 'opt-disabled' },
+      { type: 'switch', label: 'Readonly', id: 'opt-readonly' },
+      { type: 'switch', label: 'No presets', id: 'opt-no-presets' },
+      { type: 'switch', label: 'Hide header', id: 'opt-hide-header' },
       { type: 'switch', label: 'Clear button', id: 'opt-clear-button' },
       { type: 'switch', label: 'Today button', id: 'opt-today-button' }
     ]

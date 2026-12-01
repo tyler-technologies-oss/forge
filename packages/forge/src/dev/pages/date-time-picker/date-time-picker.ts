@@ -74,6 +74,11 @@ timeModeSelect.addEventListener('change', () => {
   updateFooterVisibility();
 });
 
+const dateModeSelect = document.getElementById('opt-date-mode') as ISelectComponent;
+dateModeSelect.addEventListener('change', () => {
+  picker.dateMode = dateModeSelect.value as 'single' | 'range';
+});
+
 const orientationSelect = document.getElementById('opt-orientation') as ISelectComponent;
 orientationSelect.addEventListener('change', () => {
   picker.orientation = orientationSelect.value as 'auto' | 'horizontal' | 'vertical';
@@ -128,6 +133,21 @@ requiredSwitch.addEventListener('forge-switch-change', ({ detail }) => {
 const disabledSwitch = document.getElementById('opt-disabled') as ISwitchComponent;
 disabledSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   picker.disabled = detail;
+});
+
+const readonlySwitch = document.getElementById('opt-readonly') as ISwitchComponent;
+readonlySwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  picker.readonly = detail;
+});
+
+const noPresetsSwitch = document.getElementById('opt-no-presets') as ISwitchComponent;
+noPresetsSwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  picker.noPresets = detail;
+});
+
+const hideHeaderSwitch = document.getElementById('opt-hide-header') as ISwitchComponent;
+hideHeaderSwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  picker.hideHeader = detail;
 });
 
 const clearButtonSwitch = document.getElementById('opt-clear-button') as ISwitchComponent;
