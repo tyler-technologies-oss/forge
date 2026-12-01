@@ -74,13 +74,19 @@ It ships in its own package, `@tylertech/forge-rich-text-editor`, so apps that d
 
 Slot `forge-rte-standard-tools` into the editor. An editor with nothing slotted keeps text but supports no formatting.
 
-<Example description="A rich text editor with the standard formatting tools." />
+<Example
+  description="A rich text editor with the standard formatting tools."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/demo/demo.html"
+/>
 
 ## Composed toolbar
 
 To place the toolbar apart from the content, for a fixed toolbar or a custom layout, wrap them in `forge-rich-text-context` instead of using `forge-rich-text-editor`. Put the tools in a `forge-rich-text-toolbar`, which gives them the toolbar role, an accessible name from its `label`, and a single tab stop, and add a `forge-rich-text-content` for the editing area. `forge-rich-text-context` takes the same properties and events as the editor.
 
-<Example description="A toolbar and content area laid out separately inside forge-rich-text-context." />
+<Example
+  description="A toolbar and content area laid out separately inside forge-rich-text-context."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/composed-toolbar/composed-toolbar.html"
+/>
 
 ## Output formats
 
@@ -88,13 +94,19 @@ To place the toolbar apart from the content, for a fixed toolbar or a custom lay
 
 The `content` property accepts either an HTML string or a document; the `content` attribute only accepts HTML. Documents are stricter: one mark the editor has no feature for discards the whole document, while HTML just loses that formatting. The editor reports a discarded document through its `error` event, with `context: 'Invalid document content'`. Load a document into an editor with the same features as the one that saved it.
 
-<Example description="The editor's content as a ProseMirror document, HTML and Markdown, updating as you type." />
+<Example
+  description="The editor's content as a ProseMirror document, HTML and Markdown, updating as you type."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/output-formats/output-formats.html"
+/>
 
 ## Renderer
 
 `forge-rich-text-renderer` displays saved content read-only, with no toolbar. Its `content` property only takes a ProseMirror document. To display HTML, convert it first with `toRichTextDocument(html)`.
 
-<Example description="Saved content displayed read-only with forge-rich-text-renderer." />
+<Example
+  description="Saved content displayed read-only with forge-rich-text-renderer."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/renderer/renderer.html"
+/>
 
 The renderer has `role="article"` unless you set another role. Give it an `aria-label` or `aria-labelledby` when there's more than one on the page.
 
@@ -102,7 +114,10 @@ The renderer has `role="article"` unless you set another role. Give it an `aria-
 
 `forge-rte-link` adds a link tool that opens a popover for the URL. Dangerous protocols such as `javascript:` are always rejected, in typed and pasted links. With `auto-protocol`, a URL with no protocol gets `https://`. Links open in a new tab with `rel="noopener noreferrer nofollow"`.
 
-<Example description="An editor with the link tool. Select text, then use the link button to add a URL." />
+<Example
+  description="An editor with the link tool. Select text, then use the link button to add a URL."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/links/links.html"
+/>
 
 ## Character limits
 
@@ -110,25 +125,37 @@ The renderer has `role="article"` unless you set another role. Give it an `aria-
 
 Content set through `content` loads even when it's over the limit. The editor then shows `error-message` and reports `{ isValid, errors }` through its `validation` event, which you can use to block a form submission.
 
-<Example description="An editor with a 500 character limit and character and word counts." />
+<Example
+  description="An editor with a 500 character limit and character and word counts."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/character-limits/character-limits.html"
+/>
 
 ## Disabled
 
 `disabled` dims the whole editor, and the content can't be edited or selected.
 
-<Example description="A disabled rich text editor." />
+<Example
+  description="A disabled rich text editor."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/disabled/disabled.html"
+/>
 
 ## Read-only
 
 `readonly` keeps the content selectable and copyable, and only dims the toolbar. Use it for content users may need to read or quote. In a composed layout, `--forge-rich-text-toolbar-readonly-opacity` sets how much `forge-rich-text-toolbar` is dimmed.
 
-<Example description="A read-only rich text editor." />
+<Example
+  description="A read-only rich text editor."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/read-only/read-only.html"
+/>
 
 ## Form integration
 
 The editor isn't a native form control, so it isn't included in `FormData` and a form reset doesn't clear it. Read its value on submit with `toJSON()` or `toHTML()`, and clear it on reset by setting `content` to an empty string. See <a href={`${import.meta.env.BASE_URL}developing/forms/`}>Forms</a> for validation patterns.
 
-<Example description="A form that reads the editor's content on submit and clears it on reset." />
+<Example
+  description="A form that reads the editor's content on submit and clears it on reset."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/form-integration/form-integration.html"
+/>
 
 ## Pasting and sanitization
 
