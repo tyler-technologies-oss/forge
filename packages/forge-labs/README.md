@@ -36,6 +36,7 @@ defineDateTimePickerComponent();
 
 - Lab ships custom elements only. There are no React or Angular adapters: Angular has no `ControlValueAccessor` for the form-associated elements, and React has no JSX typings.
 - Accessible names and live announcements are English-only and can't be overridden yet.
+- With the default `value-mode="temporal"`, a browser without native `Temporal` loads `temporal-polyfill/global`, which installs `Temporal` on the page. Use `value-mode="date"` or `"iso"` to avoid it.
 - In right-to-left pages the masked time field shows its parts in a different visual order, for example `AM 09:00` for `09:00 AM`. The value is not affected.
 
 ## Graduation

@@ -19,6 +19,7 @@ describe('temporal loader', () => {
   });
 
   it('should resolve without loading the polyfill when Temporal already exists', async () => {
+    vi.stubGlobal('Temporal', fakeTemporal());
     const { ensureTemporal, getTemporal } = await importFreshLoader();
     const load = vi.fn(() => Promise.resolve());
     expect(getTemporal()).toBeDefined();

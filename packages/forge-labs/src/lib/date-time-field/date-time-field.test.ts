@@ -937,6 +937,15 @@ describe('DateTimeField / error text', () => {
 });
 
 describe('DateTimeField / duration', () => {
+  it('should format the duration in the field locale', async () => {
+    const { el, textField } = await renderField({ dateMode: 'range', timeMode: 'range', attrs: { 'value-mode': 'date', locale: 'de' } });
+    el.value = RANGE();
+    await settle(el);
+    const [duration] = getSupportText(textField, 'support-text-end');
+    expect(duration.textContent).toMatch(/3\s*Tag/);
+    expect(duration.textContent).toMatch(/8\s*Stunde/);
+  });
+
   it('should show the duration in the end support text for a complete range', async () => {
     const { el, textField } = await renderField({ dateMode: 'range', timeMode: 'range', attrs: { 'value-mode': 'date' } });
     el.value = RANGE();
@@ -2606,8 +2615,8 @@ describe('DateTimeField / review fixes', () => {
     getToggle(textField)!.click();
     await settle(el, picker);
     await userEvent.click(inputs[0]);
-    await wait(100);
     await settle(el, picker);
+    await frame();
     expect(picker!.open).toBe(true);
     expect(el.open).toBe(true);
   });

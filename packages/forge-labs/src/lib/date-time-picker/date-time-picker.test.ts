@@ -2147,6 +2147,22 @@ describe('DateTimePicker / accessibility in more states', () => {
     await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
   });
 
+  it('should be accessible with time slots when the selected time is unavailable', async () => {
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        min-time="09:00"
+        max-time="10:00"
+        step="30"
+        .value=${new Date(2025, 5, 12, 9, 30) as any}
+        .disableSlotCallback=${(_date: Date, slot: ITimeSlot) => slot.value === '09:30'}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+
+    await expectAccessible(el);
+  });
+
   it('should expose a single named dialog when anchored on a phone', async () => {
     await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
     await renderAnchored('time-mode=slots');
@@ -2363,5 +2379,99 @@ describe('DateTimePicker / unavailable times after the value changes', () => {
     await ready(el);
 
     expect(events).toHaveLength(0);
+  });
+});
+
+describe('DateTimePicker / configuration reaches what renders', () => {
+  const CLOSE_WINDOW_MS = 400;
+  const SLOT_WINDOW = 'time-mode="slots" min-time="09:00" max-time="10:00" step="30"';
+
+  function slotLabels(el: IDateTimePickerComponent): string[] {
+    return Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')).map(option => option.textContent!.trim());
+  }
+
+  it('should label the time slots in 12-hour time by default', async () => {
+    const screen = render(
+      html`<forge-date-time-picker value-mode="date" time-mode="slots" min-time="09:00" max-time="10:00" step="30"></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+
+    expect(slotLabels(el)).toEqual(['09:00 AM', '09:30 AM', '10:00 AM']);
+  });
+
+  it('should label the time slots in 24-hour time when use-24-hour-time is set', async () => {
+    const screen = render(
+      html`<forge-date-time-picker value-mode="date" time-mode="slots" min-time="13:00" max-time="14:00" step="30" use-24-hour-time></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+
+    expect(slotLabels(el)).toEqual(['13:00', '13:30', '14:00']);
+  });
+
+  it('should label the time slots in the picker locale', async () => {
+    const screen = render(
+      html`<forge-date-time-picker value-mode="date" time-mode="slots" min-time="13:00" max-time="14:00" step="30" locale="ja-JP"></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+
+    expect(slotLabels(el).join(' ')).not.toMatch(/\bPM\b/);
+    expect(slotLabels(el)).toHaveLength(3);
+  });
+
+  it('should name the single time input by single-label', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" time-mode="single" single-label="Meeting time"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+
+    await expect.element(page.getByRole('combobox', { name: 'Meeting time' })).toBeVisible();
+  });
+
+  it('should name the range time inputs by from-label and to-label', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" time-mode="range" from-label="Arrive" to-label="Depart"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+
+    await expect.element(page.getByRole('combobox', { name: 'Arrive' })).toBeVisible();
+    await expect.element(page.getByRole('combobox', { name: 'Depart' })).toBeVisible();
+  });
+
+  async function renderAnchoredWith(attributes: string): Promise<{ el: IDateTimePickerComponent; outside: HTMLButtonElement }> {
+    await page.viewport(800, 600);
+    const host = document.createElement('div');
+    host.innerHTML = `<button id="anchor">Open</button><button id="outside">Outside</button><forge-date-time-picker value-mode="date" ${SLOT_WINDOW} ${attributes}></forge-date-time-picker>`;
+    document.body.append(host);
+    const el = host.querySelector('forge-date-time-picker') as IDateTimePickerComponent;
+    await el.updateComplete;
+    el.anchorElement = host.querySelector('#anchor') as HTMLElement;
+    el.open = true;
+    await ready(el);
+    return { el, outside: host.querySelector('#outside') as HTMLButtonElement };
+  }
+
+  it('should place the popover where placement says', async () => {
+    const { el } = await renderAnchoredWith('placement="top-end"');
+
+    expect((el.shadowRoot!.querySelector('forge-popover') as HTMLElement & { placement: string }).placement).toBe('top-end');
+  });
+
+  it('should close when a click lands outside', async () => {
+    const { el, outside } = await renderAnchoredWith('');
+
+    await userEvent.click(outside);
+
+    await vi.waitFor(() => expect(el.open).toBe(false));
+  });
+
+  it('should stay open when a click lands outside and the picker is persistent', async () => {
+    const { el, outside } = await renderAnchoredWith('persistent');
+
+    await userEvent.click(outside);
+    // A picker that is not persistent closes within this time, as the previous test shows.
+    await new Promise(resolve => setTimeout(resolve, CLOSE_WINDOW_MS));
+
+    expect(el.open).toBe(true);
   });
 });
