@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { render } from 'vitest-browser-lit';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { html, type LitElement } from 'lit';
 import 'temporal-polyfill/global';
 import type { Temporal } from 'temporal-polyfill';
@@ -2757,6 +2757,30 @@ describe('DateTimeField / custom states', () => {
     el.timeMode = 'slots';
     await settle(el);
     expect(el.matches(':state(range)')).toBe(false);
+  });
+});
+
+describe('DateTimeField / opening the phone sheet', () => {
+  it('should move focus into the picker when a tap on the toggle opens the phone sheet', async () => {
+    await page.viewport(390, 800);
+    const { el, textField, picker } = await renderField({ picker: true });
+
+    await userEvent.click(getToggle(textField)!);
+
+    await vi.waitFor(() => expect(el.open).toBe(true));
+    await vi.waitFor(() => expect(picker!.matches(':focus-within')).toBe(true));
+  });
+
+  it('should leave focus in the input when a click on the toggle opens the popover on a desktop', async () => {
+    await page.viewport(800, 600);
+    const { el, textField, inputs, picker } = await renderField({ picker: true });
+    inputs[0].focus();
+
+    await userEvent.click(getToggle(textField)!);
+
+    await vi.waitFor(() => expect(el.open).toBe(true));
+    await settle(el, picker);
+    expect(document.activeElement).toBe(inputs[0]);
   });
 });
 

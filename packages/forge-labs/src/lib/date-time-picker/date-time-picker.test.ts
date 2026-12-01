@@ -2163,6 +2163,24 @@ describe('DateTimePicker / accessibility in more states', () => {
     await expectAccessible(el);
   });
 
+  it('should give the phone bottom sheet a close button that closes it', async () => {
+    await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
+    const { el } = await renderAnchored('time-mode=slots');
+    await animationsFinished();
+
+    await userEvent.click(page.getByRole('button', { name: 'Close' }));
+
+    await vi.waitFor(() => expect(el.open).toBe(false));
+  });
+
+  it('should not add a close button to the desktop popover', async () => {
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+    await renderAnchored('time-mode=slots');
+    await animationsFinished();
+
+    expect(page.getByRole('button', { name: 'Close' }).elements()).toHaveLength(0);
+  });
+
   it('should expose a single named dialog when anchored on a phone', async () => {
     await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
     await renderAnchored('time-mode=slots');

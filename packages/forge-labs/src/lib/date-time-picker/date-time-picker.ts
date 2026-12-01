@@ -54,6 +54,8 @@ import {
   toPublicValue,
   valuesEqual
 } from './date-time-picker-utils.js';
+import { IconRegistry } from '@tylertech/forge/icon';
+import { tylIconClose } from '@tylertech/tyler-icons';
 import { ensureTemporal } from './temporal-loader.js';
 
 import styles from './date-time-picker.scss';
@@ -570,6 +572,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   constructor() {
     super();
     this.#internals = this.attachInternals();
+    IconRegistry.define(tylIconClose);
   }
 
   public get form(): HTMLFormElement | null {
@@ -682,6 +685,10 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   public override willUpdate(changed: PropertyValues<this>): void {
     // Crossing the phone breakpoint replaces the popover with a bottom sheet or back, which drops the focused node.
     if ((changed as Map<PropertyKey, unknown>).has('_isPhone') && this.hasUpdated && this.open && this.matches(':focus-within')) {
+      this.#refocusAfterLayoutChange = true;
+    }
+    // A full-screen modal sheet has to take focus however it was opened, or the page behind it keeps the keyboard.
+    if (changed.has('open') && this.open && this._isPhone && this.#isAnchored()) {
       this.#refocusAfterLayoutChange = true;
     }
     if (changed.has('anchor') || (this.anchor && !this.#resolvedAnchor?.isConnected)) {
@@ -902,6 +909,17 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     this.open = false;
   };
 
+  // The phone sheet fills the screen and a touch screen has no Escape key, so it needs its own way out.
+  #renderSheetBar(): TemplateResult {
+    return html`
+      <div part="sheet-bar" class="sheet-bar">
+        <forge-icon-button part="close-button" type="button" aria-label="Close" @click=${this.#onLightDismiss}>
+          <forge-icon name="close"></forge-icon>
+        </forge-icon-button>
+      </div>
+    `;
+  }
+
   #renderCard(): TemplateResult {
     const resolvedOrientation = this.#resolveOrientation();
     const overlayMode = this.#isAnchored();
@@ -921,7 +939,8 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         class=${classMap(classes)}
         role=${ifDefined(overlayMode && !sheet ? 'dialog' : undefined)}
         aria-label=${ifDefined(overlayMode && !sheet ? 'Date and time picker' : undefined)}>
-        ${this.summary ? this.#renderSummary() : nothing} ${this.summary ? html`<div class="content">${content}</div>` : content}
+        ${sheet ? this.#renderSheetBar() : nothing} ${this.summary ? this.#renderSummary() : nothing}
+        ${this.summary ? html`<div class="content">${content}</div>` : content}
       </div>
     `;
   }

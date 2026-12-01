@@ -378,6 +378,12 @@
   display: flex;
   flex-direction: column;
 
+  .sheet-bar {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .body {
     flex: 1 1 auto;
     min-height: 0;
