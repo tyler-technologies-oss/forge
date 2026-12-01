@@ -176,6 +176,10 @@ slot[name='time-label'] {
   @include slot-disabled;
 }
 
+.slot--selected.slot--disabled {
+  @include slot-selected-disabled;
+}
+
 @media (forced-colors: active) {
   .slot--selected {
     forced-color-adjust: none;

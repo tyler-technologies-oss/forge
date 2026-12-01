@@ -149,7 +149,9 @@ export const DATE_TIME_PICKER_TAG_NAME: keyof HTMLElementTagNameMap = DATE_TIME_
  * @cssproperty --forge-date-time-picker-gap - Gap between header/body/footer.
  * @cssproperty --forge-date-time-picker-body-gap - Gap between calendar and time area.
  * @cssproperty --forge-date-time-picker-slot-list-gap - Gap between slot pills.
- * @cssproperty --forge-date-time-picker-presets-gap - Gap between quick date range presets.
+ * @cssproperty --forge-date-time-picker-presets-gap - Gap between quick date range presets in the popover layout.
+ * @cssproperty --forge-date-time-picker-separator-gap - Gap between neighboring controls in a row, including the presets row in the phone bottom sheet layout.
+ * @cssproperty --forge-date-time-picker-preset-background - Background of the quick date range presets in the phone bottom sheet layout.
  * @cssproperty --forge-date-time-picker-slot-shape - Slot and preset pill border-radius.
  * @cssproperty --forge-date-time-picker-slot-background - Slot pill background.
  * @cssproperty --forge-date-time-picker-slot-selected-background - Selected slot background.

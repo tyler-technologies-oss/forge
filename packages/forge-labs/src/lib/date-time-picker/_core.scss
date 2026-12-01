@@ -350,6 +350,12 @@
   text-decoration: line-through;
 }
 
+// A selected time that becomes unavailable keeps its selection marks and its unavailable text.
+@mixin slot-selected-disabled {
+  --forge-button-outlined-background: #{token(slot-selected-background)};
+  --forge-button-outlined-border-color: #{token(slot-selected-outline-color)};
+}
+
 @mixin disabled-host {
   pointer-events: none;
 }
@@ -410,7 +416,7 @@
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    --forge-button-background: #{token(slot-hover-background)};
+    --forge-button-background: #{token(preset-background)};
   }
 
   .body-main {

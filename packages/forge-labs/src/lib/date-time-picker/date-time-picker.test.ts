@@ -1984,6 +1984,26 @@ describe('DateTimePicker / preset styling hooks', () => {
     expect(getPresetShape(el)).toContain('7px');
   });
 
+  it('should color the presets in the phone bottom sheet by the preset-background token', async () => {
+    await page.viewport(390, 800);
+    const screen = render(html`
+      <div>
+        <button id="anchor">Open</button>
+        <forge-date-time-picker
+          value-mode="date"
+          date-mode="range"
+          time-mode="single"
+          style="--forge-date-time-picker-preset-background: rgb(1, 2, 3)"></forge-date-time-picker>
+      </div>
+    `);
+    const el = getEl(screen.container);
+    await el.updateComplete;
+    el.anchorElement = screen.container.querySelector('button')!;
+    el.open = true;
+    await ready(el);
+    expect(getComputedStyle(getPresetButton(el, 'Today')).getPropertyValue('--forge-button-background').trim()).toBe('rgb(1, 2, 3)');
+  });
+
   it('should round the presets in the phone bottom sheet by the slot-shape token', async () => {
     await page.viewport(390, 800);
     const screen = render(html`
@@ -2150,5 +2170,32 @@ describe('DateTimePicker / host role', () => {
     const el = getEl(screen.container);
     await ready(el);
     expect(el.getAttribute('role')).toBe('region');
+  });
+});
+
+describe('DateTimePicker / selected time that becomes unavailable', () => {
+  const BORDER_COLOR = '--forge-button-outlined-border-color';
+
+  it('should keep the selected time looking selected when it is unavailable', async () => {
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        min-time="09:00"
+        max-time="10:00"
+        step="30"
+        .value=${new Date(2025, 5, 12, 9, 30) as any}
+        .disableSlotCallback=${(_date: Date, slot: ITimeSlot) => slot.value === '09:00' || slot.value === '09:30'}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    const selectedUnavailable = getSlotButton(el, '09:30 AM');
+    const unselectedUnavailable = getSlotButton(el, '09:00 AM');
+
+    expect(selectedUnavailable.getAttribute('aria-selected')).toBe('true');
+    expect(selectedUnavailable.getAttribute('aria-disabled')).toBe('true');
+    expect(unselectedUnavailable.getAttribute('aria-disabled')).toBe('true');
+    expect(getComputedStyle(selectedUnavailable).getPropertyValue(BORDER_COLOR)).not.toBe(
+      getComputedStyle(unselectedUnavailable).getPropertyValue(BORDER_COLOR)
+    );
   });
 });
