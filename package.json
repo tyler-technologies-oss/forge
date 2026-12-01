@@ -52,5 +52,10 @@
     "playwright": "catalog:",
     "prettier": "catalog:",
     "turbo": "^2.9.14"
+  },
+  "intent": {
+    "skills": [
+      "*"
+    ]
   }
 }
