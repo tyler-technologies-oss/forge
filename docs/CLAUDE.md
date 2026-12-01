@@ -54,7 +54,9 @@ The user runs the dev server themselves. Never start or stop it to verify change
 
 ## Forge components & icons
 
-Components and icons used in pages must be registered in `src/scripts/forge-components.ts`: side-effect imports for components (`@tylertech/forge/button`, `@tylertech/forge/app-layout`) and `IconRegistry.define([...])` for icons from `@tylertech/tyler-icons`.
+Components and icons used in pages must be registered in `src/scripts/forge-components.ts`: side-effect imports for components (`@tylertech/forge/button`, `@tylertech/forge/app-layout`) and `IconRegistry.define([...])` for icons from `@tylertech/tyler-icons`. The exception is `@tylertech/forge-rich-text-editor`, which bundles Tiptap: the same file imports it only on pages that render one of its elements.
+
+The API tab reads the custom elements manifests of `@tylertech/forge` and `@tylertech/forge-rich-text-editor` (`src/data/components.ts`). A page documenting several elements lists the others in its `apiElements` and `apiElementSummary` frontmatter.
 
 ## Styling
 

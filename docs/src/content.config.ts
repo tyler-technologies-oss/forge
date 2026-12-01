@@ -17,6 +17,17 @@ const componentsCollection = defineCollection({
     storybookId: z.string().optional(),
     playgroundHeight: z.string().optional(),
     figmaUrl: z.string().url().optional(),
+    // More elements for the API tab, by slug (tag name without `forge-`).
+    // `apiElements` get a full reference after the page's own element;
+    // `apiElementSummary` lists elements with little API in one table.
+    apiElements: z.array(z.string()).optional(),
+    apiElementSummary: z
+      .object({
+        title: z.string(),
+        description: z.string().optional(),
+        elements: z.array(z.string()),
+      })
+      .optional(),
   }),
 });
 
