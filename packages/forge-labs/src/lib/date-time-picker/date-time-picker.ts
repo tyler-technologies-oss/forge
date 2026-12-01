@@ -963,11 +963,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     return html`
       <div part="date-actions" class="date-actions">
         ${this.todayButton
-          ? html`<forge-button
-              part="today-button"
-              aria-label=${ifDefined(this.#todayButtonLabel())}
-              ?disabled=${inert}
-              @click=${this.#onTodayClick}>
+          ? html`<forge-button part="today-button" aria-label=${ifDefined(this.#todayButtonLabel())} ?disabled=${inert} @click=${this.#onTodayClick}>
               <slot name="today-button-text">${CALENDAR_CONSTANTS.strings.DEFAULT_TODAY_BUTTON_TEXT}</slot>
             </forge-button>`
           : nothing}

@@ -64,9 +64,8 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Given('a required date and time field linked to a picker', () => renderLinkedField({ required: true }));
     Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
 
-    Given(
-      'a date and time field linked to a picker by element reference, with a developer\'s {string} button that opens a menu',
-      (_ctx, name: string) => renderLinkedField({ byReference: true, ownMenuButton: name })
+    Given("a date and time field linked to a picker by element reference, with a developer's {string} button that opens a menu", (_ctx, name: string) =>
+      renderLinkedField({ byReference: true, ownMenuButton: name })
     );
 
     When('the app checks the field for errors', async () => {
