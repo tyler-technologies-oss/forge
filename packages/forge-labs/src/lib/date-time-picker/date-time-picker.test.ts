@@ -2621,3 +2621,61 @@ describe('DateTimePicker / locking and calendar configuration', () => {
     expect(((el.value as IDateTimePickerRange).from as Date).getDay()).toBe(1);
   });
 });
+
+describe('DateTimePicker / time input settings', () => {
+  const JUNE_10 = new Date(2025, 5, 10, 9, 0, 30);
+
+  async function renderPicker(attributes: string, configure?: (el: IDateTimePickerComponent) => void): Promise<IDateTimePickerComponent> {
+    const host = document.createElement('div');
+    host.innerHTML = `<forge-date-time-picker value-mode="date" time-mode="single" ${attributes}></forge-date-time-picker>`;
+    document.body.append(host);
+    const el = getEl(host);
+    el.value = JUNE_10 as any;
+    configure?.(el);
+    await ready(el);
+    return el;
+  }
+
+  const timePicker = (el: IDateTimePickerComponent): HTMLElement => el.shadowRoot!.querySelector('forge-time-picker') as HTMLElement;
+  const timeInput = (el: IDateTimePickerComponent): HTMLInputElement => el.shadowRoot!.querySelector('forge-time-picker input') as HTMLInputElement;
+
+  it('should pass step to the time input', async () => {
+    const el = await renderPicker('step="5"');
+
+    expect(timePicker(el).getAttribute('step')).toBe('5');
+  });
+
+  it('should show seconds in the time input when allow-seconds is set', async () => {
+    const withSeconds = await renderPicker('allow-seconds');
+    const without = await renderPicker('');
+
+    expect(timeInput(withSeconds).value).toMatch(/09:00:30/);
+    expect(timeInput(without).value).not.toMatch(/:30/);
+  });
+
+  it('should limit the time input to the maximum on the last allowed day only', async () => {
+    const el = await renderPicker('', picker => {
+      picker.max = new Date(2025, 5, 10, 17, 0) as any;
+    });
+    expect(timePicker(el).getAttribute('max')).toBe('17:00');
+
+    el.value = new Date(2025, 5, 9, 9, 0) as any;
+    await ready(el);
+
+    expect(timePicker(el).hasAttribute('max')).toBe(false);
+  });
+
+  it('should show an AM or PM badge in 12-hour time and none in 24-hour time', async () => {
+    const twelve = await renderPicker('');
+    const twentyFour = await renderPicker('use-24-hour-time');
+
+    expect(twelve.shadowRoot!.querySelector('.meridiem-badge')!.textContent!.trim()).toBe('AM');
+    expect(twentyFour.shadowRoot!.querySelector('.meridiem-badge')).toBeNull();
+  });
+
+  it('should name a time input that has no label Time', async () => {
+    const el = await renderPicker('single-label=""');
+
+    expect(timeInput(el).getAttribute('aria-label')).toBe('Time');
+  });
+});

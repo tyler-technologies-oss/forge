@@ -2760,6 +2760,25 @@ describe('DateTimeField / custom states', () => {
   });
 });
 
+describe('DateTimeField / settings changed after the picker is linked', () => {
+  it('should pass a later min, max, persistent and popover placement on to the linked picker', async () => {
+    const { el, picker } = await renderField({ picker: true });
+    const min = new Date(2025, 5, 1);
+    const max = new Date(2025, 5, 30);
+
+    el.min = min;
+    el.max = max;
+    el.persistent = true;
+    el.popoverPlacement = 'top-end';
+    await settle(el, picker);
+
+    expect(picker!.min).toBe(min);
+    expect(picker!.max).toBe(max);
+    expect(picker!.persistent).toBe(true);
+    expect(picker!.placement).toBe('top-end');
+  });
+});
+
 describe('DateTimeField / opening the phone sheet', () => {
   it('should move focus into the picker when a tap on the toggle opens the phone sheet', async () => {
     await page.viewport(390, 800);
