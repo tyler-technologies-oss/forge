@@ -3,6 +3,7 @@ import ora from 'ora';
 import { buildCem } from './build-cem.js';
 import { buildEsm } from './build-esm.js';
 import { buildTypes } from './build-types.js';
+import { checkForgeImports } from './check-forge-imports.js';
 
 const startTime = Date.now();
 
@@ -28,6 +29,7 @@ await step('Cleaning', async () => {
 await step('Generating CEM', buildCem);
 await step('Building', buildEsm);
 await step('Generating types', buildTypes);
+await step('Checking forge imports', checkForgeImports);
 
 const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
 ora().succeed(`Build complete in ${elapsed}s`);

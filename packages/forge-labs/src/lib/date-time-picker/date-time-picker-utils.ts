@@ -8,7 +8,7 @@ import type {
   ITimeSlot,
   TimeMode
 } from './date-time-picker-constants.js';
-import { isSameDate } from '@tylertech/forge/core';
+import { isSameDate } from '@tylertech/forge/internal';
 import { getTemporal } from './temporal-loader.js';
 
 const SLOT_REFERENCE_YEAR = 2000;

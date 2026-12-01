@@ -1,4 +1,5 @@
-import { FormFieldComponentDelegate, type IBaseComponentDelegateConfig, type IFormFieldComponentDelegateOptions } from '@tylertech/forge/core';
+import type { IBaseComponentDelegateConfig, IFormFieldComponentDelegateOptions } from '@tylertech/forge/core';
+import { FormFieldComponentDelegate } from '@tylertech/forge/internal';
 import { type ITextFieldComponent, type ITextFieldComponentDelegateConfig, TextFieldComponentDelegate } from '@tylertech/forge/text-field';
 import type { DateTimePickerPublicValue } from '../date-time-picker/date-time-picker-constants.js';
 import { DATE_TIME_FIELD_CONSTANTS, type IDateTimeFieldChangeEventData } from './date-time-field-constants.js';

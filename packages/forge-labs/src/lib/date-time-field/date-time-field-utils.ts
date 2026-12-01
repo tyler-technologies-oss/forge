@@ -1,5 +1,5 @@
 import { parseTimeString } from '../date-time-picker/date-time-picker-utils.js';
-import { parseDateString, tryCoerceTimeString } from '@tylertech/forge/core';
+import { parseDateString, tryCoerceTimeString } from '@tylertech/forge/internal';
 import { DEFAULT_DATE_MASK_FORMAT } from '../core/mask/date-input-mask.js';
 import { getDateTimeMaskFormat } from '../core/mask/date-time-input-mask.js';
 import { getTimeMaskFormat } from '../core/mask/time-input-mask.js';

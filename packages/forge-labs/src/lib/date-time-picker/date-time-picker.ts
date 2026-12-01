@@ -5,9 +5,17 @@ import { classMap } from 'lit/directives/class-map.js';
 import { guard } from 'lit/directives/guard.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
-import { BaseLitElement, hideWhenEmpty, setDefaultAria } from '@tylertech/forge/internal';
+import {
+  BaseLitElement,
+  createFocusGroupRef,
+  focusGroup,
+  hideWhenEmpty,
+  isSameDate,
+  locateElementById,
+  setDefaultAria,
+  toggleState
+} from '@tylertech/forge/internal';
 import { CALENDAR_CONSTANTS, type ICalendarComponent, type ICalendarDateSelectEventData } from '@tylertech/forge/calendar';
-import { createFocusGroupRef, focusGroup, isSameDate, locateElementById, toggleState } from '@tylertech/forge/core';
 import type { IPopoverToggleEventData } from '@tylertech/forge/popover';
 import {
   DATE_TIME_PICKER_CONSTANTS,
