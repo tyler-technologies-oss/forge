@@ -1175,6 +1175,37 @@ describe('Select', () => {
       expect(harness.element.value).toBe('lima');
     });
 
+    it('should skip dividers when cycling through matching options while closed', async () => {
+      const harness = await createTypeaheadFixture({ options: html`` });
+      harness.element.options = DIVIDER_TYPEAHEAD_OPTIONS;
+      await frame();
+
+      harness.element.focus();
+      await harness.pressKey('b');
+      await harness.pressKey('b');
+      expect(harness.element.value).toBe('blackberry');
+
+      await harness.pressKey('b');
+      expect(harness.element.value).toBe('banana');
+    });
+
+    it('should highlight the matching option after a divider while open', async () => {
+      const harness = await createTypeaheadFixture({ options: html`` });
+      harness.element.options = DIVIDER_TYPEAHEAD_OPTIONS;
+      await frame();
+
+      await harness.clickElement(harness.element);
+      await harness.popoverToggleAnimation;
+
+      const listItems = harness.getListItems();
+      await harness.pressKey('b');
+      expect(harness.element.getAttribute('aria-activedescendant')).toBe(listItems[1].querySelector('button')?.id);
+
+      await harness.pressKey('b');
+      expect(harness.element.getAttribute('aria-activedescendant')).toBe(listItems[2].querySelector('button')?.id);
+      expect(harness.element.value).toBeUndefined();
+    });
+
     it('should highlight the next matching option without selecting it when the same character is typed repeatedly while open', async () => {
       const harness = await createTypeaheadFixture();
 
@@ -1619,6 +1650,14 @@ const DEFAULT_TYPEAHEAD_OPTIONS = html`
   <forge-option value="blackberry">Blackberry</forge-option>
   <forge-option value="cherry">Cherry</forge-option>
 `;
+
+const DIVIDER_TYPEAHEAD_OPTIONS: ISelectOption[] = [
+  { label: 'Apple', value: 'apple' },
+  { label: 'Banana', value: 'banana' },
+  { label: '', value: '', divider: true },
+  { label: 'Blackberry', value: 'blackberry' },
+  { label: 'Cherry', value: 'cherry' }
+];
 
 async function createTypeaheadFixture({
   multiple,

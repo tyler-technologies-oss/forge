@@ -755,13 +755,13 @@ export abstract class BaseSelectCore<T extends IBaseSelectAdapter> extends ListD
     if (this._open) {
       this._adapter.highlightActiveOption(this._adjustIndexToDropdown(optionIndex));
     } else if (!this._multiple) {
-      this._onSelect(this._flatOptions[optionIndex], optionIndex, false);
+      this._onSelect(this._nonDividerOptions[optionIndex], optionIndex, false);
     }
   }
 
   private _getTypeaheadCurrentIndex(): number {
     if (!this._open) {
-      return this._multiple ? -1 : this._flatOptions.findIndex(o => this._selectedValues.includes(o.value));
+      return this._multiple ? -1 : this._nonDividerOptions.findIndex(o => this._selectedValues.includes(o.value));
     }
     const dropdownIndex = this._adapter.getActiveOptionIndex();
     if (dropdownIndex === -1 || (this._showSelectAll && this._multiple && dropdownIndex === 0)) {
@@ -771,11 +771,11 @@ export abstract class BaseSelectCore<T extends IBaseSelectAdapter> extends ListD
   }
 
   private _findTypeaheadMatchIndex(prefix: string, startIndex: number): number {
-    const options = this._flatOptions;
+    const options = this._nonDividerOptions;
     for (let offset = 0; offset < options.length; offset++) {
       const index = (Math.max(startIndex, 0) + offset) % options.length;
-      const { disabled, divider, label } = options[index];
-      if (!disabled && !divider && label.trim().toLowerCase().startsWith(prefix)) {
+      const { disabled, label } = options[index];
+      if (!disabled && label.trim().toLowerCase().startsWith(prefix)) {
         return index;
       }
     }
