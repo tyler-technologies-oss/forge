@@ -1,3 +1,4 @@
+import type {} from '@vitest/browser-playwright';
 import { cdp } from 'vitest/browser';
 
 const MOVEMENT_PROPERTIES = ['transform', 'translate', 'scale', 'rotate', 'height', 'width', 'grid-template-rows', 'grid-template-columns'];
