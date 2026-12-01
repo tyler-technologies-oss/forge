@@ -17,14 +17,14 @@ export function getTemporal(): TemporalNamespace | undefined {
 /**
  * Lazily loads `temporal-polyfill` (installing the global `Temporal`) exactly once, caching the
  * import promise. Resolves immediately when `Temporal` already exists. A failed load is not cached
- * so a later call can retry.
+ * so a later call can retry. `load` stands in for the polyfill import so the caching can be tested.
  */
-export function ensureTemporal(): Promise<void> {
+export function ensureTemporal(load: () => Promise<unknown> = () => import('temporal-polyfill/global')): Promise<void> {
   if (getTemporal()) {
     return Promise.resolve();
   }
   if (!temporalLoad) {
-    temporalLoad = import('temporal-polyfill/global')
+    temporalLoad = load()
       .then(() => undefined)
       .catch(() => {
         temporalLoad = null;
