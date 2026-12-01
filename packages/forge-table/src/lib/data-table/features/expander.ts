@@ -6,7 +6,6 @@ import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { renderExpandToggle } from '../templates/expand-toggle.js';
 import type { Row } from '../types.js';
-import { getCellRole } from './cell-selection.js';
 import { isFromInteractiveContent } from './row-click.js';
 import { getExpanderButtonId, getRowMeta } from './row-meta.js';
 
@@ -166,8 +165,8 @@ export function renderRowDetail<TData extends Row>(host: ExpandableHost<TData>, 
       : html`<slot name=${getExpandedSlotName(row)}></slot>`;
 
   return html`
-    <tr role="row" part="body-tr tr detail-tr">
-      <td role=${getCellRole(host.cellSelection)} part="body-cell cell detail-cell" colspan=${row.getVisibleCells().length}>
+    <tr part="body-tr tr detail-tr">
+      <td part="body-cell cell detail-cell" colspan=${row.getVisibleCells().length}>
         <div class="expanded-content">${content}</div>
       </td>
     </tr>

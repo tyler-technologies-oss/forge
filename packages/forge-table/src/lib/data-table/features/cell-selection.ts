@@ -6,8 +6,6 @@ import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
 import { CellSelectionAutoScroller, type AutoScrollInsets } from './cell-selection-autoscroll.js';
 
-export const getCellRole = (cellSelection: boolean): 'cell' | 'gridcell' => (cellSelection ? 'gridcell' : 'cell');
-
 export interface CellSelectionControllerOptions<TData extends Row> {
   getTable: () => LitTable<DataTableFeatures, TData> | null;
   getScrollElement: () => HTMLElement | undefined;

@@ -1,6 +1,6 @@
 import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import '../data-table.js';
 import type { ColumnDef, DataTableElement } from '../data-table.js';
@@ -42,13 +42,10 @@ interface FixtureOptions {
 }
 
 class RowIndexingHarness {
-  constructor(
-    public readonly element: DataTableElement<TestRow>,
-    private readonly _internals: () => ElementInternals | undefined
-  ) {}
+  constructor(public readonly element: DataTableElement<TestRow>) {}
 
-  public get ariaRowCount(): string | null | undefined {
-    return this._internals()?.ariaRowCount;
+  public get ariaRowCount(): string | null {
+    return this.element.shadowRoot?.querySelector('table')?.getAttribute('aria-rowcount') ?? null;
   }
 
   public get tableContainer(): HTMLElement {
@@ -87,8 +84,6 @@ class RowIndexingHarness {
   }
 }
 
-let capturedInternals: ElementInternals | undefined;
-
 async function createFixture({
   rows = createRows(100),
   columns = COLUMNS,
@@ -113,26 +108,10 @@ async function createFixture({
     (element.shadowRoot?.querySelector('.table-container') as HTMLElement).style.height = `${CONTAINER_HEIGHT}px`;
     await settle(element);
   }
-  return new RowIndexingHarness(element, () => capturedInternals);
+  return new RowIndexingHarness(element);
 }
 
 describe('DataTable row indexing', () => {
-  beforeEach(() => {
-    capturedInternals = undefined;
-    const attachInternals = HTMLElement.prototype.attachInternals;
-    vi.spyOn(HTMLElement.prototype, 'attachInternals').mockImplementation(function (this: HTMLElement) {
-      const internals = attachInternals.call(this);
-      if (this.localName === 'forge-data-table') {
-        capturedInternals = internals;
-      }
-      return internals;
-    });
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it('should not set aria-rowcount or aria-rowindex when every row is rendered', async () => {
     const harness = await createFixture({ rows: createRows(5) });
 

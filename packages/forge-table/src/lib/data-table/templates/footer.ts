@@ -19,14 +19,13 @@ export function renderTableFooter<TData extends Row>(
     return nothing;
   }
 
-  return html`<tfoot role="rowgroup">
+  return html`<tfoot>
     ${table.getFooterGroups().map(
       (footerGroup, footerRowPosition) => html`
-        <tr role="row" part="tfoot-tr tr" aria-rowindex=${ifDefined(getFooterRowIndex(rowIndexing, footerRowPosition))}>
+        <tr part="tfoot-tr tr" aria-rowindex=${ifDefined(getFooterRowIndex(rowIndexing, footerRowPosition))}>
           ${footerGroup.headers.map(
             header => html`
               <th
-                role="columnheader"
                 part="tfoot-cell cell"
                 data-column-key=${header.column.id}
                 colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}

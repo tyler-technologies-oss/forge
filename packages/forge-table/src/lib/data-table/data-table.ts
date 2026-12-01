@@ -17,6 +17,7 @@ import {
 } from '@tanstack/lit-table';
 import type { DataSource } from '@tylertech/forge-core';
 import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { createRef, ref } from 'lit/directives/ref.js';
@@ -451,6 +452,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #appliedFilterFns: Readonly<Record<string, number>> = {};
   #appliedGlobalFilter: ResolvedColumnFilter<TData> | undefined;
   readonly #hostSemantics: HostSemantics;
+  #labelledByElements: ReadonlyArray<Element> | null = null;
+  #describedByElements: ReadonlyArray<Element> | null = null;
   readonly #virtualization = new RowVirtualization<TData>(this, () => this.#tableContainerRef.value);
   readonly #columnVisibilityController = new ColumnVisibilityController<TData>(this, {
     selectColumnId: SELECT_COLUMN_ID,
@@ -485,6 +488,30 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     new ExpandedSlotController(this);
   }
 
+  /**
+   * Elements that label the table. Forwarded to the inner `<table>`, because the role is not on the host.
+   */
+  public override get ariaLabelledByElements(): ReadonlyArray<Element> | null {
+    return this.#labelledByElements;
+  }
+
+  public override set ariaLabelledByElements(elements: ReadonlyArray<Element> | null) {
+    this.#labelledByElements = elements;
+    this.requestUpdate();
+  }
+
+  /**
+   * Elements that describe the table. Forwarded to the inner `<table>`, because the role is not on the host.
+   */
+  public override get ariaDescribedByElements(): ReadonlyArray<Element> | null {
+    return this.#describedByElements;
+  }
+
+  public override set ariaDescribedByElements(elements: ReadonlyArray<Element> | null) {
+    this.#describedByElements = elements;
+    this.requestUpdate();
+  }
+
   public updated(changedProperties: PropertyValues<this>): void {
     this.#columnReorderAnimator.play();
 
@@ -499,10 +526,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public willUpdate(changedProperties: PropertyValues<this>): void {
     this.#hostSemantics.updateStates(changedProperties);
-
-    if (!this.hasUpdated || changedProperties.has('cellSelection')) {
-      this.#hostSemantics.updateRole();
-    }
 
     if (this.hasUpdated && changedProperties.has('columnOrder') && !changedProperties.has('columns') && !changedProperties.has('reorderable')) {
       this.#columnReorderAnimator.snapshot();
@@ -614,7 +637,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#table = table;
     this.#cellSelection.updateTabStop(table);
     const rowIndexing = getRowIndexing(this, table);
-    this.#hostSemantics.updateRowCount(rowIndexing && getAriaRowCount(rowIndexing));
 
     return html`
       <div class="table-container" ${ref(this.#tableContainerRef)}>
@@ -634,10 +656,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
             striped: this.striped,
             virtualized: this.virtualized
           })}
-          role="presentation"
+          role=${ifDefined(this.cellSelection ? 'grid' : undefined)}
+          aria-multiselectable=${ifDefined(this.cellSelection ? 'true' : undefined)}
+          aria-rowcount=${ifDefined(rowIndexing && getAriaRowCount(rowIndexing))}
+          .ariaLabelledByElements=${this.#labelledByElements}
+          .ariaDescribedByElements=${this.#describedByElements}
           style=${styleMap(getColumnSizeStyles(table, this.resizable))}>
           ${renderColumnGroup(table, this.resizable)}
-          <thead role="rowgroup">
+          <thead>
             ${renderTableHeader({
               host: this,
               table,

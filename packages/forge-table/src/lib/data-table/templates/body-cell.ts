@@ -12,7 +12,7 @@ import { formatAttribute } from '../directives/format-attribute.js';
 import { lightDomRender } from '../directives/light-dom-render.js';
 import type { CellRenderController } from '../features/cell-render.js';
 import { getCellSlotName, removeTemplateSlotElement, type CellSlotController } from '../features/cell-slot.js';
-import { getCellRole, type CellSelectionController } from '../features/cell-selection.js';
+import type { CellSelectionController } from '../features/cell-selection.js';
 import { getPinnedColumnClasses, getPinnedColumnStyle } from '../features/column-pinning.js';
 import { getColumnWidthStyle } from '../features/column-sizing.js';
 import { getGroupLabelCell, renderGroupCheckbox, renderGroupRowCell } from '../features/row-grouping.js';
@@ -44,7 +44,6 @@ export function renderBodyCell<TData extends Row>(
   const isGroupLabel = cell.row.getIsGrouped() && getGroupLabelCell(cell.row)?.id === cell.id;
   return html`
     <${tag}
-      role=${headerColumn ? 'rowheader' : getCellRole(host.cellSelection)}
       scope=${ifDefined(headerColumn ? 'row' : undefined)}
       part="body-cell cell"
       style=${styleMap({ width: getColumnWidthStyle(cell.column, host.resizable), ...getPinnedColumnStyle(cell.column) })}

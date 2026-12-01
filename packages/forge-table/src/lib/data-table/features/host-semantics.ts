@@ -19,29 +19,15 @@ const CUSTOM_STATE_RULES: readonly CustomStateRule[] = [
 ];
 
 /**
- * Keeps the host's `role`, `aria-multiselectable`, `aria-rowcount` and custom states in sync with its properties.
+ * Keeps the host's custom states in sync with its properties.
  */
 export class HostSemantics {
   readonly #host: DataTableElement<any>;
   readonly #internals: ElementInternals;
-  #managedRole: string | undefined;
 
   constructor(host: DataTableElement<any>, internals: ElementInternals) {
     this.#host = host;
     this.#internals = internals;
-  }
-
-  public updateRole(): void {
-    const role = this.#host.getAttribute('role');
-    if (role === null || role === this.#managedRole) {
-      this.#managedRole = this.#host.cellSelection ? 'grid' : 'table';
-      this.#host.setAttribute('role', this.#managedRole);
-    }
-    this.#internals.ariaMultiSelectable = this.#host.cellSelection ? 'true' : null;
-  }
-
-  public updateRowCount(rowCount: number | undefined): void {
-    this.#internals.ariaRowCount = rowCount === undefined ? null : String(rowCount);
   }
 
   public updateStates(changedProperties: ReadonlyMap<PropertyKey, unknown>): void {

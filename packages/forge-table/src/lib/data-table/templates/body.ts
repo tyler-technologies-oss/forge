@@ -5,7 +5,6 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
-import { getCellRole } from '../features/cell-selection.js';
 import { CLICKABLE_CLASS, getRowClickHandler, hasRowClickAction } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
 import { getBodyRowIndex, type RowIndexing } from '../features/row-indexing.js';
@@ -31,7 +30,6 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
   if (!table.getRowModel().rows.length) {
     return renderEmptyState({
       colSpan: Math.max(table.getVisibleLeafColumns().length, 1),
-      cellRole: getCellRole(host.cellSelection),
       filtered,
       onClearFilters: () => {
         table.setColumnFilters([]);
@@ -57,7 +55,7 @@ function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: Tanstac
 function renderTableBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
   const { host, table } = context;
   const groupStartColumnIds = getGroupStartColumnIds(table);
-  return html`<tbody class="standard-tbody" role="rowgroup">
+  return html`<tbody class="standard-tbody">
     ${repeat(
       table.getRowModel().rows,
       row => row.id,
@@ -65,7 +63,6 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
         const { name, nameId } = getRowMeta(context, row);
         return html`
           <tr
-            role="row"
             id=${nameId}
             aria-label=${name}
             aria-rowindex=${ifDefined(getBodyRowIndex(context.rowIndexing, position))}
@@ -98,7 +95,6 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
   const groupStartColumnIds = getGroupStartColumnIds(table);
 
   return html`<tbody
-    role="rowgroup"
     class="virtualized-tbody"
     style=${styleMap({
       position: 'relative',
@@ -112,7 +108,6 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
         const { name, nameId } = getRowMeta(context, row);
         return html`
           <tr
-            role="row"
             id=${nameId}
             aria-label=${name}
             aria-rowindex=${ifDefined(getBodyRowIndex(context.rowIndexing, item.index))}

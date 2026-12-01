@@ -40,7 +40,7 @@ export function renderTableHeader<TData extends Row>(context: HeaderContext<TDat
   const groupStartColumnIds = getGroupStartColumnIds(context.table);
   return html`${headerGroups.map(
     (headerGroup, position) => html`
-      <tr role="row" part="head-tr tr" aria-rowindex=${ifDefined(getHeaderRowIndex(context.rowIndexing, position))}>
+      <tr part="head-tr tr" aria-rowindex=${ifDefined(getHeaderRowIndex(context.rowIndexing, position))}>
         ${headerGroup.headers.map(header => renderHeaderCell(context, header, headerGroup, headerGroups, groupStartColumnIds))}
       </tr>
     `
@@ -97,7 +97,7 @@ function renderHeaderCell<TData extends Row>(
   return html`
     <th
       id=${getColumnHeaderId(column.id)}
-      role="columnheader"
+      scope=${isGroupHeader ? 'colgroup' : 'col'}
       part="head-cell cell"
       colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}
       aria-sort=${ifDefined(host.sortable && sortDirection ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined)}

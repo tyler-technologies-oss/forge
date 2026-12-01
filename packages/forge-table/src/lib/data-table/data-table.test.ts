@@ -526,23 +526,11 @@ describe('DataTable', () => {
       });
     });
 
-    it('should use the name and description given by aria-labelledby and aria-describedby on the host', async () => {
-      const screen = await render(html`
-        <h2 id="title">People</h2>
-        <p id="note">Sorted by name.</p>
-        <forge-data-table
-          aria-labelledby="title"
-          aria-describedby="note"
-          .columns=${TEST_COLUMNS}
-          .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
-      `);
-      await settle(screen.container.querySelector('forge-data-table') as DataTableElement<TestData>);
+    it('should not set a role on the host', async () => {
+      const harness = await createFixture();
 
-      await vi.waitFor(async () => {
-        const { name, description } = await getTableAccessibility();
-        expect(name).toBe('People');
-        expect(description).toBe('Sorted by name.');
-      });
+      expect(harness.element.hasAttribute('role')).toBe(false);
+      expect(harness.element.shadowRoot?.querySelector('table')?.getAttribute('role')).toBeNull();
     });
 
     it('should use the name and description given by ariaLabelledByElements and ariaDescribedByElements on the host', async () => {
@@ -1105,7 +1093,7 @@ describe('DataTable', () => {
 
       const rowHeaders = getRowHeaders(harness);
       expect(rowHeaders).toHaveLength(harness.bodyRows.length);
-      expect(rowHeaders.every(cell => cell.getAttribute('scope') === 'row' && cell.getAttribute('role') === 'rowheader')).toBe(true);
+      expect(rowHeaders.every(cell => cell.getAttribute('scope') === 'row')).toBe(true);
       expect(harness.bodyRows[0].querySelectorAll('td')).toHaveLength(1);
     });
 
