@@ -1,5 +1,4 @@
-import './context-root.js';
-import { createContext } from '@lit/context';
+import { ContextRoot, createContext } from '@lit/context';
 import { Editor } from '@tiptap/core';
 import type { DocumentType, NodeType, TextType } from '@tiptap/core';
 import { IRichTextEditorFeature } from './features/rich-text-editor-feature.js';
@@ -133,3 +132,19 @@ export function isEditorEditable(context: EditorContext): boolean {
  * and consumed by sub-components
  */
 export const editorContext = createContext<EditorContext>('forge-rich-text-editor-context');
+
+const EDITOR_CONTEXT_PROVIDERS = 'forge-rich-text-context, forge-rich-text-editor';
+const editorContextRoot = new ContextRoot();
+
+/**
+ * Attaches a context root to the element's nearest editor or context, so the element still gets
+ * the editor context when it upgrades before that ancestor does: when the package loads after the
+ * markup is in the page, or the features entry point loads before the core one. Call it before
+ * `super.connectedCallback()`, which is when the element requests the context.
+ */
+export function attachEditorContextRoot(element: HTMLElement): void {
+  const provider = element.closest(EDITOR_CONTEXT_PROVIDERS);
+  if (provider) {
+    editorContextRoot.attach(provider as HTMLElement);
+  }
+}
