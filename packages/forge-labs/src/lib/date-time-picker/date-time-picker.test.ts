@@ -2195,6 +2195,21 @@ describe('DateTimePicker / accessibility in more states', () => {
     expect(page.getByRole('dialog', { name: 'Date and time picker' }).elements()).toHaveLength(1);
   });
 
+  it.each([
+    ['phone', PHONE_VIEWPORT],
+    ['desktop', DESKTOP_VIEWPORT]
+  ])('should name the dialog after the label the app gave the picker on a %s', async (_name, viewport) => {
+    await page.viewport(viewport.width, viewport.height);
+    const { el } = await renderAnchored('time-mode=slots aria-label=Check-in');
+    await animationsFinished();
+    expect(page.getByRole('dialog', { name: 'Check-in' }).elements()).toHaveLength(1);
+
+    el.setAttribute('aria-label', 'Check-out');
+    await el.updateComplete;
+    await animationsFinished();
+    expect(page.getByRole('dialog', { name: 'Check-out' }).elements()).toHaveLength(1);
+  });
+
   it('should be accessible with a date range, time inputs and presets', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="range" time-mode="range"></forge-date-time-picker>`);
     const el = getEl(screen.container);
@@ -2677,5 +2692,385 @@ describe('DateTimePicker / time input settings', () => {
     const el = await renderPicker('single-label=""');
 
     expect(timeInput(el).getAttribute('aria-label')).toBe('Time');
+  });
+});
+
+describe('DateTimePicker / slot list typeahead', () => {
+  async function renderSlots(): Promise<IDateTimePickerComponent> {
+    const screen = render(
+      html`<forge-date-time-picker time-mode="slots" value-mode="date" use-24-hour-time min-time="08:00" max-time="12:00" step="30"></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    return el;
+  }
+
+  const focusedSlot = (el: IDateTimePickerComponent): string | undefined => (el.shadowRoot!.activeElement as HTMLElement | null)?.textContent?.trim();
+
+  it('should move focus to the slot that matches the digits typed', async () => {
+    const el = await renderSlots();
+    getSlotButton(el, '08:00').focus();
+
+    await userEvent.keyboard('1');
+    await userEvent.keyboard('1');
+    await userEvent.keyboard('3');
+
+    expect(focusedSlot(el)).toBe('11:30');
+  });
+
+  it('should start a new search after a pause in typing', async () => {
+    const el = await renderSlots();
+    getSlotButton(el, '08:00').focus();
+    await userEvent.keyboard('1');
+    await userEvent.keyboard('1');
+    expect(focusedSlot(el)).toBe('11:00');
+
+    await new Promise(resolve => setTimeout(resolve, 1100));
+    await userEvent.keyboard('0');
+    await userEvent.keyboard('9');
+
+    expect(focusedSlot(el)).toBe('09:00');
+  });
+
+  it('should keep focus where it is when no slot matches the digits typed', async () => {
+    const el = await renderSlots();
+    getSlotButton(el, '09:30').focus();
+
+    await userEvent.keyboard('7');
+
+    expect(focusedSlot(el)).toBe('09:30');
+  });
+
+  it('should ignore letters typed in the slot list', async () => {
+    const el = await renderSlots();
+    getSlotButton(el, '09:30').focus();
+
+    await userEvent.keyboard('a');
+
+    expect(focusedSlot(el)).toBe('09:30');
+  });
+
+  it('should move through the slots with the arrow, Home and End keys', async () => {
+    const el = await renderSlots();
+    getSlotButton(el, '09:00').focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    expect(focusedSlot(el)).toBe('09:30');
+    await userEvent.keyboard('{End}');
+    expect(focusedSlot(el)).toBe('12:00');
+    await userEvent.keyboard('{Home}');
+    expect(focusedSlot(el)).toBe('08:00');
+  });
+});
+
+describe('DateTimePicker / form restore and disable', () => {
+  it('should restore a single value from a string state', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+
+    el.formStateRestoreCallback('2025-06-12T10:30');
+    await ready(el);
+
+    expect(el.value).toEqual(new Date(2025, 5, 12, 10, 30));
+  });
+
+  it('should restore a range from form data keyed by the name', async () => {
+    const screen = render(html`<forge-date-time-picker name="stay" date-mode="range" time-mode="range" value-mode="date"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    const state = new FormData();
+    state.set('stay.from', '2025-06-12T09:00');
+    state.set('stay.to', '2025-06-15T17:00');
+
+    el.formStateRestoreCallback(state);
+    await ready(el);
+
+    expect(el.value).toEqual({ from: new Date(2025, 5, 12, 9, 0), to: new Date(2025, 5, 15, 17, 0) });
+  });
+
+  it('should leave the value alone when there is no state to restore', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" .value=${new Date(2025, 5, 12, 10, 30)}></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+
+    el.formStateRestoreCallback(null);
+
+    expect(el.value).toEqual(new Date(2025, 5, 12, 10, 30));
+  });
+
+  it('should become disabled when a surrounding fieldset is disabled', async () => {
+    const screen = render(
+      html`<form>
+        <fieldset><forge-date-time-picker></forge-date-time-picker></fieldset>
+      </form>`
+    );
+    const el = getEl(screen.container);
+    const fieldset = screen.container.querySelector('fieldset') as HTMLFieldSetElement;
+    await ready(el);
+
+    fieldset.disabled = true;
+    await ready(el);
+    expect(el.disabled).toBe(true);
+
+    fieldset.disabled = false;
+    await ready(el);
+    expect(el.disabled).toBe(false);
+  });
+});
+
+describe('DateTimePicker / validity', () => {
+  async function renderWith(attributes: string, value: unknown): Promise<IDateTimePickerComponent> {
+    const screen = render(html`<forge-date-time-picker value-mode="date" min-time="00:00" max-time="23:00"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    for (const pair of attributes.split(' ').filter(Boolean)) {
+      const [name, val = ''] = pair.split('=');
+      el.setAttribute(name, val);
+    }
+    el.value = value as never;
+    await ready(el);
+    return el;
+  }
+
+  it('should flag rangeOverflow when a single value is after max', async () => {
+    const el = await renderWith('max=2025-06-12T17:00', new Date(2025, 5, 12, 18, 0));
+
+    expect(el.validity.rangeOverflow).toBe(true);
+    expect(el.validity.rangeUnderflow).toBe(false);
+  });
+
+  it('should flag rangeUnderflow when a single value is before min', async () => {
+    const el = await renderWith('min=2025-06-12T09:00', new Date(2025, 5, 12, 8, 0));
+
+    expect(el.validity.rangeUnderflow).toBe(true);
+    expect(el.validity.rangeOverflow).toBe(false);
+  });
+
+  it('should be valid on the last day of a date-only max', async () => {
+    const el = await renderWith('max=2025-06-12', new Date(2025, 5, 12, 14, 0));
+
+    expect(el.validity.rangeOverflow).toBe(false);
+  });
+
+  it.each([
+    ['from', { from: new Date(2025, 5, 14, 9, 0), to: new Date(2025, 5, 14, 10, 0) }],
+    ['to', { from: new Date(2025, 5, 12, 9, 0), to: new Date(2025, 5, 14, 10, 0) }]
+  ])('should flag rangeOverflow when the range %s is after max', async (_end, value) => {
+    const el = await renderWith('max=2025-06-13T00:00 date-mode=range time-mode=range', value);
+
+    expect(el.validity.rangeOverflow).toBe(true);
+  });
+
+  it('should flag rangeUnderflow when the range end is before min', async () => {
+    const el = await renderWith('min=2025-06-13T00:00 date-mode=range time-mode=range', {
+      from: new Date(2025, 5, 14, 9, 0),
+      to: new Date(2025, 5, 12, 10, 0)
+    });
+
+    expect(el.validity.rangeUnderflow).toBe(true);
+  });
+
+  it('should flag a custom error when the selected slot becomes unavailable', async () => {
+    let blocked = '';
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        value-mode="date"
+        min-time="09:00"
+        max-time="10:00"
+        step="30"
+        .disableSlotCallback=${(_date: Date, slot: ITimeSlot) => slot.value === blocked}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    el.value = new Date(2025, 5, 12, 9, 30);
+    await ready(el);
+    expect(el.validity.customError).toBe(false);
+
+    blocked = '09:30';
+    el.value = new Date(2025, 5, 12, 9, 30);
+    el.disableSlotCallback = (_date: Date, slot: ITimeSlot) => slot.value === blocked;
+    await ready(el);
+
+    expect(el.validity.customError).toBe(true);
+    expect(el.validationMessage).toBe('Selected time is unavailable.');
+  });
+});
+
+describe('DateTimePicker / announcements', () => {
+  async function renderSingle(attributes: string): Promise<IDateTimePickerComponent> {
+    const screen = render(
+      html`<forge-date-time-picker time-mode="slots" value-mode="date" min-time="09:00" max-time="10:00" step="30"></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    for (const pair of attributes.split(' ').filter(Boolean)) {
+      const [name, val = ''] = pair.split('=');
+      el.setAttribute(name, val);
+    }
+    el.value = new Date(2026, 5, 12) as never;
+    await ready(el);
+    return el;
+  }
+
+  it('should announce that the date and time were cleared after a value was announced', async () => {
+    const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+    const screen = render(
+      html`<forge-date-time-picker time-mode="single" clear-button value-mode="date" .value=${new Date(2026, 5, 12, 9, 30)}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    getEl(screen.container).value = new Date(2026, 5, 13, 9, 30);
+    await ready(el);
+    el.shadowRoot!.querySelector<HTMLElement>('forge-time-picker')!.dispatchEvent(
+      new CustomEvent('forge-time-picker-change', { detail: '10:00', bubbles: true, composed: true })
+    );
+    await ready(el);
+    announceSpy.mockClear();
+
+    el.shadowRoot!.querySelector<HTMLElement>('[part="clear-button"]')!.click();
+    await ready(el);
+
+    expect(announceSpy).toHaveBeenCalledWith('Date and time cleared.', 'polite');
+    announceSpy.mockRestore();
+  });
+
+  it('should announce the time in 24-hour form when use-24-hour-time is set', async () => {
+    const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+    const el = await renderSingle('use-24-hour-time');
+    announceSpy.mockClear();
+
+    getSlotButton(el, '09:30').click();
+    await ready(el);
+
+    expect(announceSpy).toHaveBeenCalledWith(expect.stringMatching(/09:30(?!\s?[AP]M)/), 'polite');
+    announceSpy.mockRestore();
+  });
+
+  it('should announce in the picker locale', async () => {
+    const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce');
+    const el = await renderSingle('locale=de-DE use-24-hour-time');
+    announceSpy.mockClear();
+
+    getSlotButton(el, '09:30').click();
+    await ready(el);
+
+    expect(announceSpy).toHaveBeenCalledWith(expect.stringContaining('Juni'), 'polite');
+    announceSpy.mockRestore();
+  });
+
+  it.each([
+    [false, /9:30:00\sAM/, false],
+    [true, /9:30:00\sAM/, true]
+  ])('should include seconds in the announcement only when asked (%s)', (_label, pattern, expected) => {
+    const text = buildAnnouncement(new Date(2026, 5, 12, 9, 30, 0), 'en-US', false, expected);
+
+    expect(pattern.test(text)).toBe(expected);
+  });
+
+  it('should announce a cleared value as cleared', () => {
+    expect(buildAnnouncement(null, 'en-US', false, false)).toBe('Date and time cleared.');
+  });
+});
+
+describe('DateTimePicker / seconds and Temporal input', () => {
+  it('should keep seconds when merging a date with a time string', () => {
+    const merged = mergeDateAndTime(new Date(2025, 5, 12), '09:30:45');
+
+    expect(merged).toEqual(new Date(2025, 5, 12, 9, 30, 45));
+  });
+
+  it('should keep seconds when coercing an ISO string', () => {
+    expect(coerceValue('2025-06-12T09:30:45', 'single', true)).toEqual(new Date(2025, 5, 12, 9, 30, 45));
+  });
+
+  it('should drop seconds when coercing an ISO string and seconds are not allowed', () => {
+    expect(coerceValue('2025-06-12T09:30:45', 'single', false)).toEqual(new Date(2025, 5, 12, 9, 30, 0));
+  });
+
+  it('should read the year, month and day of a Temporal.PlainDateTime', () => {
+    const value = coerceValue(Temporal.PlainDateTime.from('2025-03-04T05:06:07'), 'single', true);
+
+    expect(value).toEqual(new Date(2025, 2, 4, 5, 6, 7));
+  });
+
+  it('should submit seconds in the form value when allow-seconds is set', async () => {
+    const screen = render(
+      html`<form>
+        <forge-date-time-picker name="when" value-mode="date" allow-seconds .value=${new Date(2025, 5, 12, 9, 30, 45)}></forge-date-time-picker>
+      </form>`
+    );
+    const form = screen.container.querySelector('form') as HTMLFormElement;
+    await ready(getEl(screen.container));
+
+    expect(new FormData(form).get('when')).toBe('2025-06-12T09:30:45');
+  });
+
+  it('should submit the range start with seconds when allow-seconds is set', async () => {
+    const screen = render(
+      html`<form>
+        <forge-date-time-picker
+          name="stay"
+          value-mode="date"
+          date-mode="range"
+          time-mode="range"
+          allow-seconds
+          .value=${{ from: new Date(2025, 5, 12, 9, 30, 15), to: new Date(2025, 5, 13, 17, 0, 5) }}></forge-date-time-picker>
+      </form>`
+    );
+    const form = screen.container.querySelector('form') as HTMLFormElement;
+    await ready(getEl(screen.container));
+
+    const data = new FormData(form);
+    expect(data.get('stay.from')).toBe('2025-06-12T09:30:15');
+    expect(data.get('stay.to')).toBe('2025-06-13T17:00:05');
+  });
+});
+
+describe('DateTimePicker / read-only and clearing', () => {
+  it('should disable the Today and Clear buttons when read-only', async () => {
+    const screen = render(html`<forge-date-time-picker today-button clear-button readonly></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+
+    expect(el.shadowRoot!.querySelector('[part="today-button"]')!.hasAttribute('disabled')).toBe(true);
+    expect(el.shadowRoot!.querySelector('[part="clear-button"]')!.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('should clear a date that was picked without a time', async () => {
+    const screen = render(html`<forge-date-time-picker clear-button value-mode="date"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    const events = captureChanges(el);
+    el.shadowRoot!.querySelector('forge-calendar')!.dispatchEvent(
+      new CustomEvent('forge-calendar-date-select', { detail: { date: new Date(2026, 5, 12), selected: false, type: 'date' }, bubbles: true, composed: true })
+    );
+    await ready(el);
+    events.length = 0;
+
+    el.shadowRoot!.querySelector<HTMLElement>('[part="clear-button"]')!.click();
+    await ready(el);
+
+    expect(events.at(-1)?.source).toBe('clear');
+    expect(events.at(-1)?.date).toBeNull();
+  });
+
+  it('should deselect the date when the selected day is picked again', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    const events = captureChanges(el);
+    const select = (selected: boolean): void => {
+      el.shadowRoot!.querySelector('forge-calendar')!.dispatchEvent(
+        new CustomEvent('forge-calendar-date-select', { detail: { date: new Date(2026, 5, 12), selected, type: 'date' }, bubbles: true, composed: true })
+      );
+    };
+
+    select(false);
+    await ready(el);
+    expect(events.at(-1)?.date).toEqual(new Date(2026, 5, 12));
+
+    select(true);
+    await ready(el);
+    expect(events.at(-1)?.date).toBeNull();
   });
 });

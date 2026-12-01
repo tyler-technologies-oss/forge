@@ -60,6 +60,7 @@ import { ensureTemporal } from './temporal-loader.js';
 
 import styles from './date-time-picker.scss';
 
+const DEFAULT_DIALOG_LABEL = 'Date and time picker';
 const TIME_MODES: readonly TimeMode[] = ['single', 'range', 'slots'];
 
 const CALENDAR_SECTION_HEIGHT_PROPERTY = '--_calendar-section-height';
@@ -137,6 +138,7 @@ export const DATE_TIME_PICKER_TAG_NAME: keyof HTMLElementTagNameMap = DATE_TIME_
  *
  * @fires {CustomEvent<void>} forge-date-time-picker-open - Fires when the overlay opens.
  * @fires {CustomEvent<void>} forge-date-time-picker-close - Fires when the overlay closes.
+ * @fires {CustomEvent<void>} forge-date-time-picker-value-set - Fires when the app sets `value`. Does not bubble and does not fire for user changes.
  * @fires {CustomEvent<IDateTimePickerChangeEventData>} forge-date-time-picker-change
  *  Fires whenever any part of the selection changes. `complete: true` only when all
  *  required parts (date + time, or date + from/to in range mode) are set.
@@ -225,6 +227,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
 
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = DATE_TIME_PICKER_TAG_NAME;
+
+  @property({ attribute: 'aria-label' })
+  private _hostAriaLabel: string | null = null;
 
   /**
    * Selection mode.
@@ -627,11 +632,15 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     }
   }
 
+  #dialogLabel(): string {
+    return this._hostAriaLabel || DEFAULT_DIALOG_LABEL;
+  }
+
   public override connectedCallback(): void {
     super.connectedCallback();
     setDefaultAria(this, this.#internals, { role: 'group' }, { setAttribute: false });
     if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) {
-      setDefaultAria(this, this.#internals, { ariaLabel: 'Date and time picker' });
+      setDefaultAria(this, this.#internals, { ariaLabel: DEFAULT_DIALOG_LABEL });
     }
     this.#syncFromValue(this.#value);
     this.#updateFormValueAndValidity();
@@ -707,8 +716,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
       this._calendarFocusable = false;
     }
     if (changed.has('open') && changed.get('open') !== undefined) {
-      const eventName = this.open ? DATE_TIME_PICKER_CONSTANTS.events.OPEN : DATE_TIME_PICKER_CONSTANTS.events.CLOSE;
-      this.dispatchEvent(new CustomEvent(eventName, { bubbles: true, composed: true }));
+      this.dispatchEvent(
+        new CustomEvent(this.open ? DATE_TIME_PICKER_CONSTANTS.events.OPEN : DATE_TIME_PICKER_CONSTANTS.events.CLOSE, { bubbles: true, composed: true })
+      );
     }
   }
 
@@ -834,7 +844,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         <forge-bottom-sheet
           mode="inline-modal"
           fullscreen
-          aria-label="Date and time picker"
+          aria-label=${this.#dialogLabel()}
           ?open=${this.open}
           ?persistent=${this.persistent}
           @forge-bottom-sheet-close=${this.#onLightDismiss}>
@@ -938,7 +948,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
         part="root"
         class=${classMap(classes)}
         role=${ifDefined(overlayMode && !sheet ? 'dialog' : undefined)}
-        aria-label=${ifDefined(overlayMode && !sheet ? 'Date and time picker' : undefined)}>
+        aria-label=${ifDefined(overlayMode && !sheet ? this.#dialogLabel() : undefined)}>
         ${sheet ? this.#renderSheetBar() : nothing} ${this.summary ? this.#renderSummary() : nothing}
         ${this.summary ? html`<div class="content">${content}</div>` : content}
       </div>

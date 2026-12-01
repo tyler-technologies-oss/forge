@@ -26,8 +26,9 @@ export function ensureTemporal(load: () => Promise<unknown> = () => import('temp
   if (!temporalLoad) {
     temporalLoad = load()
       .then(() => undefined)
-      .catch(() => {
+      .catch((error: unknown) => {
         temporalLoad = null;
+        console.warn('forge-date-time: the Temporal polyfill failed to load, so values stay ISO strings until it loads.', error);
       });
   }
   return temporalLoad;

@@ -74,6 +74,18 @@ describe('temporal loader', () => {
     expect(getTemporal()).toBeDefined();
   });
 
+  it('should warn that values stay ISO strings when the polyfill fails to load', async () => {
+    vi.stubGlobal('Temporal', undefined);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { ensureTemporal } = await importFreshLoader();
+
+    await ensureTemporal(() => Promise.reject(new Error('network down')));
+
+    expect(warn).toHaveBeenCalledOnce();
+    expect(String(warn.mock.calls[0][0])).toContain('ISO');
+    warn.mockRestore();
+  });
+
   it('should load the real polyfill by default when Temporal is missing', async () => {
     vi.stubGlobal('Temporal', undefined);
     const { ensureTemporal, getTemporal } = await importFreshLoader();
