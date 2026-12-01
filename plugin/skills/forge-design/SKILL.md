@@ -128,6 +128,7 @@ Each reference below is a separate file under `references/`. Load only the ones 
 - [Listbox](references/components/listbox.md) — Listboxes display a persistent list of options from which users select one or more.
 - [Quantity Field](references/components/quantity-field.md) — The quantity field pairs a numeric input with increment and decrement buttons so users can adjust a quantity with a click or by typing.
 - [Radio](references/components/radio.md) — The Forge Radio component is used to create a form input where only one out of a set of values should be selected.
+- [Rich Text Editor](references/components/rich-text-editor.md) — Rich text editor provides a WYSIWYG editing surface for formatted text, and a read-only renderer for displaying it.
 - [Select](references/components/select.md) — Select components are comboboxes that present a list of options to users for single or multi-selection.
 - [Slider](references/components/slider.md) — Sliders allow users to make selections from a range of values.
 - [Switch](references/components/switch.md) — Switches toggle the state of a single setting on or off.
