@@ -2,6 +2,7 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ComponentPageLayout from "../../../components/ComponentPageLayout.astro";
 import ApiReference from "../../../components/ApiReference.astro";
+import ApiElementSummary from "../../../components/ApiElementSummary.astro";
 import StorybookEmbed from "../../../components/StorybookEmbed.astro";
 import ComingSoon from "../../../components/docs/ComingSoon.astro";
 import { mdxComponents } from "../../../components/docs/mdx-components";
@@ -39,9 +40,21 @@ interface Props {
 }
 
 const { component, currentTab } = Astro.props;
-const { title, description, status, source, storybookId, playgroundHeight } = component.data;
+const { title, description, status, source, storybookId, playgroundHeight, apiElements = [], apiElementSummary } =
+  component.data;
 
 const api = getComponentApi(component.id);
+
+const requireApi = (slug: string) => {
+  const elementApi = getComponentApi(slug);
+  if (!elementApi) {
+    throw new Error(`${component.id}/usage.mdx lists "${slug}" for the API tab, but no package declares <forge-${slug}>`);
+  }
+  return elementApi;
+};
+const elementApis = api ? [api, ...apiElements.map(requireApi)] : [];
+const summaryApis = apiElementSummary?.elements.map(requireApi) ?? [];
+const hasMultipleElements = elementApis.length > 1 || summaryApis.length > 0;
 const { Content: MdxContent } = await render(component);
 
 const accessibilityEntry = await getEntry("accessibility", component.id);
@@ -78,8 +91,8 @@ const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || u
     <TableOfContents
       client:load
       contentSelector=".api-content"
-      selector="[slot='title']"
-      levels={[3]}
+      selector={hasMultipleElements ? "[data-api-element]" : "[slot='title']"}
+      levels={hasMultipleElements ? [2] : [3]}
     />
   </div>
 
@@ -126,7 +139,25 @@ const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || u
         data-tab="api"
         class:list={[{ active: currentTab === "api" }]}
         data-pagefind-ignore={pagefindIgnore("api")}>
-        {api ? (
+        {api && hasMultipleElements ? (
+          <div class="flex flex-col gap-xlarge api-content">
+            {elementApis.map((elementApi) => (
+              <section class="flex flex-col gap-medium">
+                <h2 id={`api-${elementApi.tagName}`} data-api-element class="text-heading4 m-0">
+                  {elementApi.tagName}
+                </h2>
+                <ApiReference api={elementApi} source={source} idPrefix={elementApi.tagName} />
+              </section>
+            ))}
+            {apiElementSummary && (
+              <ApiElementSummary
+                title={apiElementSummary.title}
+                description={apiElementSummary.description}
+                apis={summaryApis}
+              />
+            )}
+          </div>
+        ) : api ? (
           <ApiReference api={api} source={source} />
         ) : (
           <ComingSoon icon="code" label="API" />

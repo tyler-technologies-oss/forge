@@ -1,11 +1,13 @@
 /**
  * Component API data auto-generated from Custom Elements Manifest (CEM).
  *
- * The CEM is read at build time from @tylertech/forge and transformed
- * into a documentation-friendly format. No manual API data maintenance required.
+ * The CEMs are read at build time from @tylertech/forge and
+ * @tylertech/forge-rich-text-editor and transformed into a documentation-friendly
+ * format. No manual API data maintenance required.
  */
 
 import forgeCem from "@tylertech/forge/custom-elements.json";
+import richTextEditorCem from "@tylertech/forge-rich-text-editor/custom-elements.json";
 
 // ============================================================================
 // Public API Types (used by documentation components)
@@ -71,12 +73,11 @@ export interface ComponentApi {
   tagName: string;
   summary?: string;
   /**
-   * The first path segment after `src/lib/` in the CEM module path — the
-   * subpath used to side-effect-import the component. `src/lib/button/button.ts`
-   * becomes `"button"`, which the docs page combines with the package
-   * (`@tylertech/forge`) to render the import snippet.
+   * The module specifier that side-effect-imports the component, rendered as
+   * the API tab's import snippet: `@tylertech/forge/button`, or
+   * `@tylertech/forge-rich-text-editor/features` for a rich text editor feature.
    */
-  importSubpath?: string;
+  importPath?: string;
   attributes?: ComponentAttribute[];
   properties?: ComponentProperty[];
   propsAndAttrs?: ComponentPropAttr[];
@@ -202,15 +203,42 @@ function extractImportSubpath(modulePath: string | undefined): string | undefine
   return match?.[1];
 }
 
+interface CemSource {
+  cem: CustomElementsManifest;
+  /** Maps a CEM module path to the specifier that registers its element. */
+  importPath: (modulePath: string) => string | undefined;
+}
+
+const RICH_TEXT_EDITOR_PACKAGE = "@tylertech/forge-rich-text-editor";
+
+const CEM_SOURCES: CemSource[] = [
+  {
+    cem: forgeCem as CustomElementsManifest,
+    importPath: (modulePath) => {
+      const subpath = extractImportSubpath(modulePath);
+      return subpath ? `@tylertech/forge/${subpath}` : undefined;
+    },
+  },
+  {
+    // The core elements register from the package root, and the `forge-rte-*`
+    // tools from `/features`.
+    cem: richTextEditorCem as CustomElementsManifest,
+    importPath: (modulePath) =>
+      modulePath.startsWith("src/lib/features/")
+        ? `${RICH_TEXT_EDITOR_PACKAGE}/features`
+        : RICH_TEXT_EDITOR_PACKAGE,
+  },
+];
+
 /** Transforms a CEM declaration into our ComponentApi format */
 function transformCemToApi(
   declaration: CemDeclaration,
-  modulePath?: string
+  importPath?: string
 ): ComponentApi {
   const api: ComponentApi = {
     tagName: declaration.tagName!,
     summary: declaration.summary,
-    importSubpath: extractImportSubpath(modulePath),
+    importPath,
   };
 
   if (declaration.attributes?.length) {
@@ -288,18 +316,22 @@ function transformCemToApi(
   return api;
 }
 
-/** Builds a slug-keyed map of all component APIs from the CEM */
+/** Builds a slug-keyed map of all component APIs from the CEMs */
 function buildComponentApis(): Record<string, ComponentApi> {
   const apis: Record<string, ComponentApi> = {};
-  const cem = forgeCem as CustomElementsManifest;
 
-  for (const module of cem.modules) {
-    if (!module.declarations) continue;
+  for (const { cem, importPath } of CEM_SOURCES) {
+    for (const module of cem.modules) {
+      if (!module.declarations) continue;
 
-    for (const declaration of module.declarations) {
-      if (declaration.tagName && declaration.kind === "class") {
-        const slug = declaration.tagName.replace("forge-", "");
-        apis[slug] = transformCemToApi(declaration, module.path);
+      for (const declaration of module.declarations) {
+        if (declaration.tagName && declaration.kind === "class") {
+          const slug = declaration.tagName.replace("forge-", "");
+          if (apis[slug]) {
+            throw new Error(`Two packages declare <${declaration.tagName}>`);
+          }
+          apis[slug] = transformCemToApi(declaration, importPath(module.path));
+        }
       }
     }
   }

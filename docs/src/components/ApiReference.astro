@@ -23,19 +23,20 @@ import { Code } from "astro:components";
 interface Props {
   api: ComponentApi;
   source?: "core" | "block";
+  /** Prefixes the section ids, so several references can share a page. */
+  idPrefix?: string;
 }
 
-const { api, source = "core" } = Astro.props;
+const { api, source = "core", idPrefix } = Astro.props;
 
 /**
  * Derive the side-effect import snippet shown at the top of the API tab.
- * `source` comes from the MDX frontmatter (`core` → `@tylertech/forge`,
- * `block` ships without an import); `importSubpath` comes from the
- * CEM module path. `block` components ship without an import — we skip.
+ * `source` comes from the MDX frontmatter; `block` components ship without
+ * an import, so we skip. `importPath` comes from the CEM module path.
  */
 function buildImportSnippet(): string | undefined {
-  if (source === "block" || !api.importSubpath) return undefined;
-  return `import "@tylertech/forge/${api.importSubpath}";`;
+  if (source === "block" || !api.importPath) return undefined;
+  return `import "${api.importPath}";`;
 }
 
 const importSnippet = buildImportSnippet();
@@ -285,7 +286,8 @@ const badgeClass =
 const wrappingBadgeClass = `${badgeClass} [--forge-badge-height:auto]`;
 
 function sectionId(sectionTitle: string): string {
-  return `api-section-${sectionTitle.replace(/\s+/g, "-").toLowerCase()}`;
+  const id = `api-section-${sectionTitle.replace(/\s+/g, "-").toLowerCase()}`;
+  return idPrefix ? `${idPrefix}-${id}` : id;
 }
 ---
 
