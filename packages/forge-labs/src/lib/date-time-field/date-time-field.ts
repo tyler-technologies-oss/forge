@@ -322,6 +322,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   #writtenInputAttributes = new Map<HTMLInputElement, Map<string, string | null>>();
   #forwardedTextFieldState: Partial<Record<'disabled' | 'required' | 'invalid', boolean>> = {};
   #toggleWasDisabled = false;
+  #writtenToggleDisabled = false;
   #toggleOriginalPopupAttributes = new Map<string, string | null>();
   #textFieldObserver: MutationObserver | null = null;
   #toggleEl: HTMLElement | null = null;
@@ -800,6 +801,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
         this.#toggleEl = authored;
         this.#createdToggle = false;
         this.#toggleWasDisabled = (authored as HTMLElement & { disabled: boolean }).disabled;
+        this.#writtenToggleDisabled = this.#toggleWasDisabled;
         this.#toggleOriginalPopupAttributes = new Map(TOGGLE_POPUP_ATTRIBUTES.map(name => [name, authored.getAttribute(name)]));
       } else {
         const toggle = createToggleElement('insert_invitation');
@@ -816,7 +818,13 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
     this.#toggleEl.setAttribute('aria-haspopup', 'dialog');
     this.#toggleEl.setAttribute('aria-expanded', String(this._open));
-    (this.#toggleEl as HTMLElement & { disabled: boolean }).disabled = this.disabled || this.readonly;
+    // A value other than the one written here means the consumer changed the toggle, and that is its new own state.
+    const toggle = this.#toggleEl as HTMLElement & { disabled: boolean };
+    if (toggle.disabled !== this.#writtenToggleDisabled) {
+      this.#toggleWasDisabled = toggle.disabled;
+    }
+    this.#writtenToggleDisabled = this.#toggleWasDisabled || this.disabled || this.readonly;
+    toggle.disabled = this.#writtenToggleDisabled;
   }
 
   #removeToggle(): void {

@@ -708,6 +708,49 @@ describe('DateTimeField / cleanup and restoration', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('should keep a consumer toggle disabled while the field is enabled', async () => {
+    const { el, textField } = await renderField({
+      picker: true,
+      textFieldContent: host => {
+        const consumerToggle = document.createElement('forge-icon-button');
+        consumerToggle.slot = 'end';
+        consumerToggle.setAttribute('aria-label', 'Menu');
+        consumerToggle.disabled = true;
+        host.append(consumerToggle);
+      }
+    });
+    const toggle = getToggle(textField) as HTMLElement & { disabled: boolean };
+    await settle(el);
+    expect(toggle.disabled).toBe(true);
+
+    el.disabled = true;
+    await settle(el);
+    el.disabled = false;
+    await settle(el);
+
+    expect(toggle.disabled).toBe(true);
+  });
+
+  it('should follow a consumer who enables their toggle after the field connects', async () => {
+    const { el, textField } = await renderField({
+      picker: true,
+      textFieldContent: host => {
+        const consumerToggle = document.createElement('forge-icon-button');
+        consumerToggle.slot = 'end';
+        consumerToggle.setAttribute('aria-label', 'Menu');
+        consumerToggle.disabled = true;
+        host.append(consumerToggle);
+      }
+    });
+    const toggle = getToggle(textField) as HTMLElement & { disabled: boolean };
+
+    toggle.disabled = false;
+    el.requestUpdate();
+    await settle(el);
+
+    expect(toggle.disabled).toBe(false);
+  });
+
   it('should give a consumer toggle its own popup attributes back when the field is disconnected', async () => {
     const { el, textField } = await renderField({
       picker: true,
