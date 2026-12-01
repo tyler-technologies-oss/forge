@@ -24,6 +24,7 @@ import {
   mergeDateAndTime,
   parseMaybeDate,
   parseTimeString,
+  parseUpperBound,
   toPublicValue,
   valuesEqual
 } from '../date-time-picker/date-time-picker-utils.js';
@@ -129,6 +130,7 @@ const MANAGED_INPUT_ATTRIBUTES = [
 const TOGGLE_POPUP_ATTRIBUTES = ['aria-haspopup', 'aria-expanded'] as const;
 
 let errorTextId = 0;
+let pickerIdCounter = 0;
 
 /**
  * @tag forge-date-time-field
@@ -757,9 +759,20 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
     write('aria-haspopup', linked ? 'dialog' : null);
     write('aria-expanded', linked ? String(this._open) : null);
-    write('aria-controls', linked && this.#pickerEl?.id ? this.#pickerEl.id : null);
+    write('aria-controls', linked ? this.#pickerId() : null);
     const describedBy = [this.#originalInputAttributes.get(input)?.get('aria-describedby'), this.#errorTextEl?.id].filter(Boolean).join(' ');
     write('aria-describedby', describedBy || null);
+  }
+
+  #pickerId(): string | null {
+    const picker = this.#pickerEl;
+    if (!picker) {
+      return null;
+    }
+    if (!picker.id) {
+      picker.id = `forge-date-time-picker-${++pickerIdCounter}`;
+    }
+    return picker.id;
   }
 
   // Two inputs can't share the label, so each gets a start/end name.
@@ -1641,7 +1654,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   }
 
   #violatesMax(): boolean {
-    const max = this.#asDate(this.max);
+    const max = this.#asDate(this.max, parseUpperBound);
     if (!max) {
       return false;
     }
@@ -1652,13 +1665,12 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     return isRange(v) && (v.from.getTime() > max.getTime() || v.to.getTime() > max.getTime());
   }
 
-  #asDate(input: Date | string | null): Date | null {
+  #asDate(input: Date | string | null, parse: (input: unknown) => Date | null = parseMaybeDate): Date | null {
     if (input instanceof Date) {
       return Number.isNaN(input.getTime()) ? null : input;
     }
     if (typeof input === 'string' && input) {
-      // Date-only strings parse as local midnight.
-      return parseMaybeDate(input);
+      return parse(input);
     }
     return null;
   }

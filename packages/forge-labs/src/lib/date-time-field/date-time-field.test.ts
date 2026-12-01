@@ -814,6 +814,31 @@ describe('DateTimeField / toggle and separator', () => {
     expect(getToggle(textField)).not.toBeNull();
   });
 
+  it('should point aria-controls at a picker linked by reference that has no id', async () => {
+    const { el, wrapper, inputs } = await renderField();
+    const picker = document.createElement('forge-date-time-picker');
+    wrapper.append(picker);
+    el.pickerElement = picker;
+    await settle(el, picker);
+
+    const controlled = inputs[0].getAttribute('aria-controls');
+
+    expect(controlled).toBeTruthy();
+    expect(document.getElementById(controlled!)).toBe(picker);
+  });
+
+  it('should be accessible when open with a picker linked by reference that has no id', async () => {
+    const { el, wrapper, textField } = await renderField();
+    const picker = document.createElement('forge-date-time-picker');
+    wrapper.append(picker);
+    el.pickerElement = picker;
+    await settle(el, picker);
+    getToggle(textField)!.click();
+    await settle(el, picker);
+    await new Promise(resolve => setTimeout(resolve, 400));
+    await expect(el).toBeAccessible();
+  });
+
   it('should add a hidden-from-assistive-tech separator after the start input when there are two inputs', async () => {
     const { textField, inputs } = await renderField({ dateMode: 'range', timeMode: 'range', labelPosition: 'block-start' });
     const separator = inputs[0].nextElementSibling as HTMLElement;
@@ -1609,6 +1634,23 @@ describe('DateTimeField / min and max', () => {
     el.value = new Date(2025, 5, 11, 23, 59);
     await settle(el);
     expect(el.validity.rangeUnderflow).toBe(true);
+  });
+
+  it('should allow a time on the last day of a date-only max', async () => {
+    const { el } = await renderField({ attrs: { 'value-mode': 'date', max: '2025-06-12' } });
+    el.value = new Date(2025, 5, 12, 14, 0);
+    await settle(el);
+    expect(el.validity.rangeOverflow).toBe(false);
+    el.value = new Date(2025, 5, 13, 0, 0);
+    await settle(el);
+    expect(el.validity.rangeOverflow).toBe(true);
+  });
+
+  it('should allow a range ending on the last day of a date-only max', async () => {
+    const { el } = await renderField({ dateMode: 'range', timeMode: 'range', attrs: { 'value-mode': 'date', max: '2025-06-13' } });
+    el.value = { from: new Date(2025, 5, 12, 9, 0), to: new Date(2025, 5, 13, 17, 0) };
+    await settle(el);
+    expect(el.validity.rangeOverflow).toBe(false);
   });
 
   it('should flag rangeOverflow when a range end is after max', async () => {
