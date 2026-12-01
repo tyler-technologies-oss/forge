@@ -84,6 +84,11 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
       page.getByRole('button', { name }).element().focus();
       await userEvent.keyboard('{Enter}');
     });
+    When('the user opens the picker with the Down Arrow key', async () => {
+      input.focus();
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(picker.matches(':focus-within')).toBe(true));
+    });
     When('the field is moved to another part of the page', async () => {
       const section = document.createElement('section');
       document.body.append(section);
@@ -91,6 +96,13 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
       await settle();
     });
 
+    Step('the user presses Escape', async () => {
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(field.open).toBe(false));
+    });
+    Step("keyboard focus is in the field's input", async () => {
+      await vi.waitFor(() => expect(document.activeElement).toBe(input));
+    });
     Step('the field shows {string}', (_ctx, expected: string) => {
       expect(input.value).toBe(expected);
     });
@@ -131,6 +143,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
 
   Rule('A validation error is announced without moving focus', ({ RuleScenario }) => {
     RuleScenario('Checking a required field that is empty', () => {});
+  });
+
+  Rule('Closing the picker from the keyboard returns focus to the field', ({ RuleScenario }) => {
+    RuleScenario('Pressing Escape inside the picker', () => {});
   });
 
   Rule('A read-only field does not offer a toggle that does nothing', ({ RuleScenario }) => {

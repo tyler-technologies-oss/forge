@@ -1125,12 +1125,23 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     this.requestUpdate();
   };
 
+  // A picker that closes itself (Escape, light dismiss) is hidden before the browser moves focus, so :focus-within is already false here.
+  #pickerHasFocus(): boolean {
+    const picker = this.#pickerEl;
+    const active = (picker?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+    return !!picker && !!active && (active === picker || picker.contains(active));
+  }
+
   #onPickerClose = (): void => {
     if (!this._open) {
       return;
     }
+    const restoreFocus = this.#pickerHasFocus();
     this._open = false;
     this.open = false;
+    if (restoreFocus) {
+      this.#endpointInputs()[0]?.focus();
+    }
     this.#clearPickerPartial();
     this.dispatchEvent(new CustomEvent(DATE_TIME_FIELD_CONSTANTS.events.CLOSE, { bubbles: true, composed: true }));
   };

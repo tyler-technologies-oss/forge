@@ -38,6 +38,14 @@ Feature: Typing a date and time into a field linked to a picker
       When the app checks the field for errors
       Then an alert says "Please select a date and time."
 
+  Rule: Closing the picker from the keyboard returns focus to the field
+
+    Scenario: Pressing Escape inside the picker
+      Given a date and time field linked to a picker
+      When the user opens the picker with the Down Arrow key
+      And the user presses Escape
+      Then keyboard focus is in the field's input
+
   Rule: A read-only field does not offer a toggle that does nothing
 
     Scenario: The toggle button of a read-only field

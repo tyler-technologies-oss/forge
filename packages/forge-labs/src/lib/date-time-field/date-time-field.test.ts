@@ -2675,6 +2675,49 @@ describe('DateTimeField / custom states', () => {
   });
 });
 
+describe('DateTimeField / focus after the picker closes', () => {
+  it('should return focus to the input when Escape closes the picker from inside', async () => {
+    const { el, inputs, picker } = await renderField({ picker: true });
+    inputs[0].focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(picker!.matches(':focus-within')).toBe(true));
+
+    await userEvent.keyboard('{Escape}');
+
+    await vi.waitFor(() => expect(el.open).toBe(false));
+    await vi.waitFor(() => expect(document.activeElement).toBe(inputs[0]));
+  });
+
+  it('should return focus to the input when the picker closes itself while it holds focus', async () => {
+    const { el, inputs, picker } = await renderField({ picker: true });
+    inputs[0].focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(picker!.matches(':focus-within')).toBe(true));
+
+    picker!.open = false;
+    await wait(300);
+
+    expect(el.open).toBe(false);
+    expect(document.activeElement).toBe(inputs[0]);
+  });
+
+  it('should leave focus on the control that was clicked when the picker closes from an outside click', async () => {
+    const { el, inputs, picker, wrapper } = await renderField({ picker: true });
+    const outside = document.createElement('button');
+    outside.textContent = 'Outside';
+    outside.style.cssText = 'position: fixed; right: 0; bottom: 0;';
+    wrapper.append(outside);
+    inputs[0].focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(picker!.matches(':focus-within')).toBe(true));
+
+    await userEvent.click(outside);
+
+    await vi.waitFor(() => expect(el.open).toBe(false));
+    expect(document.activeElement).toBe(outside);
+  });
+});
+
 describe('DateTimeField / accessibility', () => {
   // Label transitions pass through colors that fail contrast until they finish.
   async function animationsFinished(): Promise<void> {
