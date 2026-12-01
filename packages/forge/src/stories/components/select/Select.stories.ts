@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { action } from 'storybook/actions';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
-import { GLOBAL_THEME_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs, standaloneStoryParams } from '../../utils.js';
+import { GLOBAL_THEME_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { storyStyles } from '../../decorators.js';
 
@@ -122,34 +122,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const LabelAbove: Story = {
-  ...standaloneStoryParams,
-  args: {
-    labelPosition: 'block-start'
-  }
-};
-
-export const LabelInline: Story = {
-  ...standaloneStoryParams,
-  args: {
-    labelPosition: 'inline-start'
-  }
-};
-
-export const Multiple: Story = {
-  ...standaloneStoryParams,
-  args: {
-    multiple: true
-  }
-};
-
-export const SelectAll: Story = {
-  parameters: {
-    controls: { disable: true }
-  },
-  args: {
-    multiple: true,
-    showSelectAll: true
-  }
-};

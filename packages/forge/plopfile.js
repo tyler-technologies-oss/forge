@@ -43,7 +43,7 @@ export default function (plop) {
       {
         type: 'confirm',
         name: 'hasStory',
-        message: 'Do you want to create Storybook docs?',
+        message: 'Do you want to create a Storybook demo (used by the docs site playground)?',
         default: true
       }
     ],
@@ -168,7 +168,7 @@ export default function (plop) {
 
   // Scaffold out a new storybook page for a component
   plop.setGenerator('story', {
-    description: 'Create a new Storybook page for a component',
+    description: 'Create a new Storybook demo for a component',
     prompts: [
       {
         type: 'input',

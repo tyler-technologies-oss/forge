@@ -1,6 +1,5 @@
-import { html } from 'lit';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
-import { customElementStoryRenderer, generateCustomElementArgTypes, standaloneStoryParams } from '../../utils.js';
+import { customElementStoryRenderer, generateCustomElementArgTypes } from '../../utils.js';
 
 import '@tylertech/forge/linear-progress';
 
@@ -30,13 +29,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Determinate: Story = {
-  ...standaloneStoryParams,
-  render: () => html` <forge-linear-progress determinate progress="0.5" aria-label="Linear progress demo"></forge-linear-progress> `
-};
-
-export const Buffer: Story = {
-  ...standaloneStoryParams,
-  render: () => html` <forge-linear-progress determinate progress="0.33" buffer="0.66" aria-label="Linear progress buffer demo"></forge-linear-progress> `
-};

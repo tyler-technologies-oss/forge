@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
-import { generateCustomElementArgTypes, getCssVariableArgs, standaloneStoryParams } from '../../utils.js';
+import { generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import '@tylertech/forge/stepper';
@@ -69,21 +69,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Vertical: Story = {
-  ...standaloneStoryParams,
-  render: args => html`
-    <forge-stepper vertical="true">
-      <forge-step>Step 1</forge-step>
-      <forge-step>
-        Step 2
-        <span slot="optional">Optional</span>
-      </forge-step>
-      <forge-step>
-        <div slot="expansion-content">Expansion Content</div>
-        ${args.vertical ? 'Expand me' : 'Step 3'}
-      </forge-step>
-      <forge-step>Step 4</forge-step>
-    </forge-stepper>
-  `
-};

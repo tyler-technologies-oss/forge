@@ -1,12 +1,11 @@
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
-import { customElementStoryRenderer, generateCustomElementArgTypes, standaloneStoryParams } from '../../utils.js';
+import { customElementStoryRenderer, generateCustomElementArgTypes } from '../../utils.js';
 import { SortDirection, type IColumnConfiguration, type ITableComponent, type ITableSortEventData, type ITableFilterEventData } from '@tylertech/forge/table';
 import { TextFieldComponentDelegate } from '@tylertech/forge/text-field';
 
 import '@tylertech/forge/table';
 import '@tylertech/forge/text-field';
-import { html } from 'lit';
 
 const component = 'forge-table';
 
@@ -155,40 +154,4 @@ export const Demo: Story = {
       }
     }
   }
-};
-
-export const CSSOnly: Story = {
-  ...standaloneStoryParams,
-  render: () => html`
-    <table class="forge-data-table">
-      <thead>
-        <tr>
-          <th>Column 1</th>
-          <th>Column 2</th>
-          <th>Column 3</th>
-          <th>Column 4</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Row 1, Col 1</td>
-          <td>Row 1, Col 2</td>
-          <td>Row 1, Col 3</td>
-          <td>Row 1, Col 4</td>
-        </tr>
-        <tr>
-          <td>Row 2, Col 1</td>
-          <td>Row 2, Col 2</td>
-          <td>Row 2, Col 3</td>
-          <td>Row 2, Col 4</td>
-        </tr>
-        <tr>
-          <td>Row 3, Col 1</td>
-          <td>Row 3, Col 2</td>
-          <td>Row 3, Col 3</td>
-          <td>Row 3, Col 4</td>
-        </tr>
-      </tbody>
-    </table>
-  `
 };
