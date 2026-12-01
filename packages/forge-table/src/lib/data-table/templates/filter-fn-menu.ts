@@ -1,4 +1,6 @@
+import '@tylertech/forge/divider';
 import '@tylertech/forge/dropdown-menu';
+import '@tylertech/forge/dropdown-menu/dropdown-menu-item';
 import '@tylertech/forge/dropdown-menu/dropdown-menu-item-radio';
 import '@tylertech/forge/icon';
 import '@tylertech/forge/icon-button';
@@ -8,6 +10,7 @@ import { IconRegistry } from '@tylertech/forge';
 import { tylIconFilterList } from '@tylertech/tyler-icons';
 import { html, nothing, TemplateResult } from 'lit';
 import type { ColumnFilterFnController } from '../features/filter-fn.js';
+import { hasFacets, renderFacetMenuItems } from '../features/faceting-menu.js';
 import { getFilterLabel } from '../features/filter-fn.js';
 import { getColumnHeaderTextId } from '../features/row-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -16,16 +19,26 @@ import type { Row } from '../types.js';
 IconRegistry.define(tylIconFilterList);
 
 /**
- * A menu button for choosing between the filter functions of a column. Renders nothing unless the column has more than one.
+ * Whether a column has a filter menu: it has more than one filter function to choose between, or facets.
+ */
+export const hasFilterMenu = <TData extends Row>(column: Column<DataTableFeatures, TData>, controller: ColumnFilterFnController<TData>): boolean =>
+  controller.getFilters(column).length > 1 || hasFacets(column);
+
+/**
+ * A menu button for choosing between the filter functions of a column, with the column's facets under them and a Clear item (enabled while
+ * the column is filtered) at the end. Renders nothing unless the column
+ * has more than one filter function or facets.
  */
 export function renderFilterFnMenu<TData extends Row>(
   column: Column<DataTableFeatures, TData>,
   controller: ColumnFilterFnController<TData>
 ): TemplateResult | typeof nothing {
-  const filters = controller.getFilters(column);
-  if (filters.length < 2) {
+  if (!hasFilterMenu(column, controller)) {
     return nothing;
   }
+
+  const filters = controller.getFilters(column);
+  const hasFilterFns = filters.length > 1;
 
   const buttonId = `filter-fn-button-${column.id}`;
   const activeIndex = controller.getActiveIndex(column);
@@ -33,20 +46,27 @@ export function renderFilterFnMenu<TData extends Row>(
     <forge-icon-button
       class="filter-fn-button"
       id=${buttonId}
-      aria-label="Filter type"
+      aria-label=${hasFilterFns ? 'Filter type' : 'Facets'}
       aria-labelledby="${buttonId} ${getColumnHeaderTextId(column.id)}"
       dense
       shape="squared">
       <forge-open-icon name="filter_list"></forge-open-icon>
     </forge-icon-button>
     <forge-dropdown-menu class="filter-fn-menu" trigger=${buttonId} dense>
-      ${filters.map(
-        (filter, index) => html`
-          <forge-dropdown-menu-item-radio name="filter-fn-${column.id}" ?checked=${index === activeIndex} @click=${() => controller.select(column, index)}>
-            ${getFilterLabel(filter, index)}
-          </forge-dropdown-menu-item-radio>
-        `
-      )}
+      ${hasFilterFns
+        ? filters.map(
+            (filter, index) => html`
+              <forge-dropdown-menu-item-radio name="filter-fn-${column.id}" ?checked=${index === activeIndex} @click=${() => controller.select(column, index)}>
+                ${getFilterLabel(filter, index)}
+              </forge-dropdown-menu-item-radio>
+            `
+          )
+        : nothing}
+      ${hasFilterFns && hasFacets(column) ? html`<forge-divider></forge-divider>` : nothing} ${renderFacetMenuItems(column, controller)}
+      <forge-divider></forge-divider>
+      <forge-dropdown-menu-item class="filter-clear" ?disabled=${!column.getIsFiltered()} @click=${() => column.setFilterValue(undefined)}>
+        Clear
+      </forge-dropdown-menu-item>
     </forge-dropdown-menu>
   `;
 }

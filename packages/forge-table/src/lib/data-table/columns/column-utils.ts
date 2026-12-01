@@ -15,6 +15,7 @@ import { Formatter } from '@tylertech/forge-core';
 import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { createAggregationFn, formatAggregationValue } from '../features/aggregation.js';
+import { createUniqueValuesFn, resolveColumnFacet, withBucketFilter } from '../features/faceting.js';
 import { resolveColumnFilters } from '../features/filter-fn.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
 import { createCellEditablePredicate, inputCell } from '../templates/input-cell.js';
@@ -72,6 +73,22 @@ function mapFooter<TData extends Row>(column: ColumnDef<TData>): TanstackColumnD
   };
 }
 
+function getAccessorFn<TData extends Row>(column: ColumnDef<TData>): ((row: TData, index: number) => unknown) | undefined {
+  const { format, property } = column;
+  if (format instanceof Formatter) {
+    return row => format.format(row[property as keyof TData]);
+  }
+  return format ? (row, index = 0) => (format as CustomFormatter<TData>)(row, index) : undefined;
+}
+
+function getValueReader<TData extends Row>(column: ColumnDef<TData>): (row: TData, index: number) => unknown {
+  return getAccessorFn(column) ?? (row => row[column.property as keyof TData]);
+}
+
+function getBucketReader<TData extends Row>(column: ColumnDef<TData>): (row: TData, index: number) => unknown {
+  return column.property ? row => row[column.property as keyof TData] : getValueReader(column);
+}
+
 function getStaticCellSelection<TData extends Row>({ enableCellSelection, stopRowClickPropagation, editable }: ColumnDef<TData>): false | undefined {
   if (enableCellSelection === undefined) {
     return stopRowClickPropagation || editable ? false : undefined;
@@ -84,7 +101,8 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
     const indexPath = [...parentIndices, index];
     const columnId = resolveColumnId(column, indexPath);
     const isParent = hasChildColumns(column);
-    const filters = resolveColumnFilters(column.filter);
+    const facet = isParent ? undefined : resolveColumnFacet(column.facet);
+    const filters = withBucketFilter(resolveColumnFilters(column.filter), facet, getBucketReader(column));
 
     const baseColumn = {
       id: columnId,
@@ -99,6 +117,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         cellSlot: column.useTemplateSlot,
         dataType: column.dataType,
         filters: filters.length ? filters : undefined,
+        facet,
         stopRowClickPropagation: column.stopRowClickPropagation,
         reorderable: column.reorderable,
         renamable: column.renamable,
@@ -127,12 +146,8 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
       const leafColumn = {
         ...baseColumn,
         accessorKey: column.property,
-        accessorFn:
-          column.format instanceof Formatter
-            ? (row: TData) => (column.format as Formatter<unknown, unknown>).format(row[column.property as keyof TData])
-            : column.format
-              ? (row: TData, i: number = 0) => (column.format as CustomFormatter<TData>)(row, i)
-              : undefined,
+        accessorFn: getAccessorFn(column),
+        ...(facet && { getUniqueValues: createUniqueValuesFn(facet, facet.buckets.length ? getBucketReader(column) : getValueReader(column)) }),
         enableResizing: column.resizable ?? true,
         ...(filters.length > 0 && { filterFn: filters[0].filterFn }),
         ...(column.sortFn && { sortFn: column.sortFn }),

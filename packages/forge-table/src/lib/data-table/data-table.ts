@@ -52,6 +52,7 @@ import { ColumnReorderAnimator } from './features/column-reorder-animation.js';
 import { DEFAULT_PAGINATION, PaginationController } from './features/pagination.js';
 import { RowClickController } from './features/row-click.js';
 import { getAriaRowCount, getRowIndexing } from './features/row-indexing.js';
+import { getColumnFacets, getGlobalFacets, type ColumnFacets, type FacetSource } from './features/faceting.js';
 import { ColumnFilterFnController } from './features/filter-fn.js';
 import { GlobalFilter } from './features/global-filter.js';
 import { getColumnSizeStyles } from './features/column-sizing.js';
@@ -100,6 +101,7 @@ export { linkCell, type LinkCellOptions, type LinkCellType } from './templates/l
 export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOptions } from './templates/badge-cell.js';
 export { meterCell, type MeterCellOptions } from './templates/meter-cell.js';
 export type { CellSelectionRange, CellSelectionState, SelectCellRangeOptions } from '@tanstack/lit-table';
+export type { ColumnFacet, ColumnFacetOption, ColumnFacets, FacetBucket, FacetSort, FacetSource, FacetValue } from './features/faceting.js';
 export type {
   CellRenderFn,
   ColumnAggregation,
@@ -228,6 +230,15 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   @property({ attribute: false })
   public filter: ColumnFilterOption<TData> | ColumnFilterOption<TData>[] | undefined;
+
+  /**
+   * Supplies the facets of columns, for the ones the table cannot compute from its rows, such as the facets of a server (custom faceting).
+   *
+   * `uniqueValues(columnId)` returns the values with their counts and `minMaxValues(columnId)` the range, each `undefined` to leave that column
+   * to the table. It is read whenever facets are, so it can return the latest response. The id of the global facets is `__global__`.
+   */
+  @property({ attribute: false })
+  public facetSource: FacetSource | undefined;
 
   /**
    * Controls whether the table is sorted manually or automatically.
@@ -569,6 +580,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       enableColumnFilters: this.filterable,
       manualFiltering: this.manualFilter,
       onColumnFiltersChange: updaterOrValue => this.#onFilter(updaterOrValue),
+      meta: { facetSource: this.facetSource },
       globalFilterFn: this.#globalFiltering.activeFilter?.filterFn ?? 'auto',
       onGlobalFilterChange: updaterOrValue => this.#globalFiltering.set(updaterOrValue),
       enableRowSelection: this.rowSelection !== 'off',
@@ -928,6 +940,28 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       return;
     }
     printDocument(buildPrintDocument(this.#table, title));
+  }
+
+  /**
+   * The facets of a column: the rows the other filters leave (the column's own filter is left out), its unique values with their counts (its buckets,
+   * when it has them) and the smallest and largest value. They are TanStack's faceted row model, unique values and min/max values, or what
+   * `facetSource` supplies. Works for any column, whether or not it has a `facet` (which only shows them in the filter menu).
+   *
+   * Returns `undefined` before the first render or for a column that does not exist.
+   * @param {string} columnId - The id of the column.
+   */
+  public getColumnFacets(columnId: string): ColumnFacets<TData> | undefined {
+    const column = this.#table?.getColumn(columnId);
+    return column && getColumnFacets(column);
+  }
+
+  /**
+   * The facets across every column that takes part in global filtering, with the column filters applied and the global filter left out.
+   *
+   * Returns `undefined` before the first render.
+   */
+  public getGlobalFacets(): ColumnFacets<TData> | undefined {
+    return this.#table ? getGlobalFacets(this.#table) : undefined;
   }
 
   /**

@@ -54,6 +54,7 @@ export const DATA_TABLE_DEF_KEYS = {
   multiSortKey: false,
   filterable: false,
   filter: true,
+  facetSource: true,
   manualSort: false,
   manualFilter: false,
   striped: false,

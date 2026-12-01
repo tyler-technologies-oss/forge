@@ -9,7 +9,7 @@ import type { ColumnFilterFnController } from '../features/filter-fn.js';
 import { getColumnHeaderTextId } from '../features/row-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { DataType, ResolvedColumnFilter, Row } from '../types.js';
-import { renderFilterFnMenu } from './filter-fn-menu.js';
+import { hasFilterMenu, renderFilterFnMenu } from './filter-fn-menu.js';
 
 const maskedInputs = new WeakSet<HTMLInputElement>();
 
@@ -26,7 +26,7 @@ const getSizeStyle = (size?: string): string | typeof nothing => (size ? `min-in
 const getLabelledBy = (fieldId: string, columnId: string): string => `${fieldId} ${getColumnHeaderTextId(columnId)}`;
 
 export function renderFilterContainer<TData extends Row>(column: Column<DataTableFeatures, TData>, filterFn: ColumnFilterFnController<TData>): TemplateResult {
-  const hasMenu = filterFn.getFilters(column).length > 1;
+  const hasMenu = hasFilterMenu(column, filterFn);
   return html`<div class=${hasMenu ? 'filter-container has-filter-fn-menu' : 'filter-container'}>
     ${renderFilterField(column, filterFn.getActiveFilter(column))}${renderFilterFnMenu(column, filterFn)}
   </div>`;

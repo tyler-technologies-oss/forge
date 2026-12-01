@@ -417,6 +417,12 @@ table.filterable {
     --forge-open-icon-size: 18px;
   }
 
+  .facet-count {
+    color: #{theme.variable(text-medium)};
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: #{spacing.variable(medium)};
+  }
+
   .range-filter-container {
     display: flex;
     gap: #{spacing.variable(xsmall)};

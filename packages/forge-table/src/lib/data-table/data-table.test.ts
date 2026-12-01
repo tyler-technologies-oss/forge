@@ -2358,6 +2358,57 @@ describe('DataTable', () => {
       ]);
     });
 
+    describe('clear item', () => {
+      const getClearItem = (harness: DataTableHarness): HTMLElement | null => harness.shadowRoot.querySelector('.filter-fn-menu .filter-clear');
+
+      it('should show a clear item after the filter functions', async () => {
+        const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
+
+        const menu = harness.shadowRoot.querySelector('.filter-fn-menu') as HTMLElement;
+        expect(getClearItem(harness)?.textContent?.trim()).toBe('Clear');
+        expect(menu.lastElementChild).toBe(getClearItem(harness));
+      });
+
+      it('should disable the clear item while the column is not filtered', async () => {
+        const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
+
+        expect(getClearItem(harness)?.hasAttribute('disabled')).toBe(true);
+      });
+
+      it('should enable the clear item while the column is filtered', async () => {
+        const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
+
+        await harness.typeIntoFilter(1, 'Ali');
+
+        expect(getClearItem(harness)?.hasAttribute('disabled')).toBe(false);
+      });
+
+      it('should clear the filter of the column when it is selected', async () => {
+        const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
+        await harness.typeIntoFilter(1, 'Ali');
+        expect(harness.bodyRows.length).toBe(1);
+
+        getClearItem(harness)?.click();
+        await settle(harness.element);
+
+        expect(harness.bodyRows.length).toBe(3);
+        expect(harness.filterInputs[1].value).toBe('');
+        expect(getClearItem(harness)?.hasAttribute('disabled')).toBe(true);
+      });
+
+      it('should keep the chosen filter function when the filter is cleared', async () => {
+        const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
+        getMenuItems(harness)[1].click();
+        await settle(harness.element);
+        await harness.typeIntoFilter(1, 'Alice');
+
+        getClearItem(harness)?.click();
+        await settle(harness.element);
+
+        expect(getMenuItems(harness).map(item => (item as HTMLElement & { checked: boolean }).checked)).toEqual([false, true]);
+      });
+    });
+
     it('should check the first filter function by default', async () => {
       const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true });
 

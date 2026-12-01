@@ -1,6 +1,7 @@
 import type { AggregationFnDef, Cell, Column, ColumnOrderState, ColumnVisibilityState, FilterFn, RowData, SortFn } from '@tanstack/lit-table';
 import type { DataSource, Formatter } from '@tylertech/forge-core';
 import type { BuiltInColumnAggregation } from './features/aggregation.js';
+import type { ColumnFacetOption, FacetSource, ResolvedColumnFacet } from './features/faceting.js';
 import type { DataTableFeatures } from './table-features.js';
 import type { CellEditablePredicate } from './templates/input-cell.js';
 
@@ -13,6 +14,7 @@ export type DataType = 'string' | 'number' | 'date' | 'time' | 'boolean' | 'arra
 export interface ColumnDefMeta {
   dataType?: DataType;
   filters?: ResolvedColumnFilter<any>[];
+  facet?: ResolvedColumnFacet<any>;
   cellSlot?: boolean;
   stopRowClickPropagation?: boolean;
   reorderable?: boolean;
@@ -158,6 +160,11 @@ export interface ColumnDef<TData extends Row = Row> {
   dataType?: DataType;
   filter?: ColumnFilterOption<TData> | ColumnFilterOption<TData>[];
   /**
+   * Shows the column's facets (its unique values with their counts, and its range) in the filter menu, under the filter functions, computed from the
+   * rows that the other filters leave. `true` uses the defaults, an object configures them, including `buckets` that group the values. Needs `filterable`.
+   */
+  facet?: ColumnFacetOption<TData>;
+  /**
    * The function that sorts the column, instead of the one TanStack picks from its values. Passed straight to TanStack, so it needs no registration.
    */
   sortFn?: ColumnSortFn<TData>;
@@ -204,6 +211,7 @@ export interface DataTableDef<TData extends Row = Row> {
   multiSortKey?: MultiSortKey;
   filterable?: boolean;
   filter?: ColumnFilterOption<TData> | ColumnFilterOption<TData>[];
+  facetSource?: FacetSource;
   manualSort?: boolean;
   manualFilter?: boolean;
   striped?: boolean;

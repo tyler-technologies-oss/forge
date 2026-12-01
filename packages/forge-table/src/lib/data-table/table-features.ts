@@ -1,6 +1,7 @@
 /* eslint-disable camelcase -- TanStack exports its built-in sort functions with underscores */
 import {
   cellSelectionFeature,
+  columnFacetingFeature,
   columnFilteringFeature,
   columnGroupingFeature,
   columnOrderingFeature,
@@ -9,6 +10,7 @@ import {
   columnSizingFeature,
   columnVisibilityFeature,
   createExpandedRowModel,
+  createFacetedRowModel,
   createFilteredRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
@@ -26,11 +28,13 @@ import {
   tableFeatures
 } from '@tanstack/lit-table';
 import { dataTableAggregationFns } from './features/aggregation.js';
+import { dataTableFacetedMinMaxValues, dataTableFacetedUniqueValues, type DataTableMeta } from './features/faceting.js';
 import { dataTableFilterFns } from './features/filter-fn.js';
 import type { ColumnDefMeta } from './types.js';
 
 export const dataTableFeatures = tableFeatures({
   cellSelectionFeature,
+  columnFacetingFeature,
   columnFilteringFeature,
   columnGroupingFeature,
   columnOrderingFeature,
@@ -45,6 +49,9 @@ export const dataTableFeatures = tableFeatures({
   rowSelectionFeature,
   rowSortingFeature,
   expandedRowModel: createExpandedRowModel(),
+  facetedRowModel: createFacetedRowModel(),
+  facetedUniqueValues: dataTableFacetedUniqueValues,
+  facetedMinMaxValues: dataTableFacetedMinMaxValues,
   filteredRowModel: createFilteredRowModel(),
   groupedRowModel: createGroupedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
@@ -56,7 +63,8 @@ export const dataTableFeatures = tableFeatures({
     datetime: sortFn_datetime,
     text: sortFn_text
   },
-  columnMeta: metaHelper<ColumnDefMeta>()
+  columnMeta: metaHelper<ColumnDefMeta>(),
+  tableMeta: metaHelper<DataTableMeta>()
 });
 
 export type DataTableFeatures = typeof dataTableFeatures;
