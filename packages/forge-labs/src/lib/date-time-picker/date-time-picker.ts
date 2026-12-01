@@ -2,6 +2,7 @@ import { CUSTOM_ELEMENT_NAME_PROPERTY, LiveAnnouncer } from '@tylertech/forge-co
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { guard } from 'lit/directives/guard.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { BaseLitElement, hideWhenEmpty, setDefaultAria } from '@tylertech/forge/internal';
@@ -1104,7 +1105,10 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
 
   #renderCalendarSection(): TemplateResult {
     const isDateRange = this.dateMode === 'range' && this.timeMode !== 'slots';
-    const calendarValue = isDateRange ? { from: this.#activeFromDate ?? undefined, to: this.#activeToDate ?? undefined } : (this.#activeFromDate ?? undefined);
+    const from = this.#activeFromDate ?? undefined;
+    const to = this.#activeToDate ?? undefined;
+    const min = dateOnly(this.#asDate(this.min));
+    const max = dateOnly(parseUpperBound(this.max));
     return html`
       <div part="calendar-section" class="calendar-section">
         <forge-calendar
@@ -1115,12 +1119,12 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
           ?disabled=${this.disabled}
           ?readonly=${this.readonly}
           .showHeader=${!this.hideHeader}
-          .value=${calendarValue as any}
-          .min=${dateOnly(this.#asDate(this.min))}
-          .max=${dateOnly(parseUpperBound(this.max))}
-          .disabledDates=${this.disabledDates}
-          .disabledDaysOfWeek=${this.disabledDaysOfWeek}
-          .disabledDateBuilder=${this.disableDayCallback}
+          .value=${guard([isDateRange, from?.getTime(), to?.getTime()], () => (isDateRange ? { from, to } : from) as any)}
+          .min=${guard([min?.getTime()], () => min)}
+          .max=${guard([max?.getTime()], () => max)}
+          .disabledDates=${guard([this.disabledDates, ...this.disabledDates.map(date => date?.getTime?.() ?? date)], () => this.disabledDates)}
+          .disabledDaysOfWeek=${guard([this.disabledDaysOfWeek, ...this.disabledDaysOfWeek], () => this.disabledDaysOfWeek)}
+          .disabledDateBuilder=${guard([this.disableDayCallback], () => this.disableDayCallback)}
           locale=${ifDefined(this.locale)}
           first-day-of-week=${ifDefined(this.firstDayOfWeek as number | undefined)}
           @forge-calendar-date-select=${this.#onCalendarSelect}>

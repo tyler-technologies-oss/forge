@@ -2199,3 +2199,66 @@ describe('DateTimePicker / selected time that becomes unavailable', () => {
     );
   });
 });
+
+describe('DateTimePicker / calendar updates', () => {
+  it('should not revisit the calendar days when an unrelated property changes', async () => {
+    const disableDay = vi.fn(() => false);
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        .min=${new Date(2025, 5, 1) as any}
+        .max=${new Date(2025, 5, 30) as any}
+        .value=${new Date(2025, 5, 12, 9, 0) as any}
+        .disableDayCallback=${disableDay}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    expect(disableDay).toHaveBeenCalled();
+    disableDay.mockClear();
+
+    el.required = true;
+    await ready(el);
+
+    expect(disableDay).not.toHaveBeenCalled();
+  });
+
+  it('should revisit the calendar days when a date is added to the disabled dates in place', async () => {
+    const disableDay = vi.fn(() => false);
+    const disabledDates = [new Date(2025, 5, 3)];
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        .value=${new Date(2025, 5, 12, 9, 0) as any}
+        .disabledDates=${disabledDates}
+        .disableDayCallback=${disableDay}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    disableDay.mockClear();
+
+    disabledDates.push(new Date(2025, 5, 4));
+    el.requestUpdate();
+    await ready(el);
+
+    expect(disableDay).toHaveBeenCalled();
+  });
+
+  it('should revisit the calendar days when the minimum changes', async () => {
+    const disableDay = vi.fn(() => false);
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        .min=${new Date(2025, 5, 1) as any}
+        .value=${new Date(2025, 5, 12, 9, 0) as any}
+        .disableDayCallback=${disableDay}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    disableDay.mockClear();
+
+    el.min = new Date(2025, 5, 5) as any;
+    await ready(el);
+
+    expect(disableDay).toHaveBeenCalled();
+  });
+});
