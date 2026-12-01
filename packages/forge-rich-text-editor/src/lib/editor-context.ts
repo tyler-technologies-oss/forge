@@ -1,3 +1,4 @@
+import './context-root.js';
 import { createContext } from '@lit/context';
 import { Editor } from '@tiptap/core';
 import type { DocumentType, NodeType, TextType } from '@tiptap/core';
