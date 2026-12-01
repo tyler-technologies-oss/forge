@@ -5,42 +5,128 @@ import type { ColumnFacetOption, FacetSort, FacetSource, ResolvedColumnFacet } f
 import type { DataTableFeatures } from './table-features.js';
 import type { CellEditablePredicate } from './templates/input-cell.js';
 
+/**
+ * The horizontal alignment of a column's content: `start` and `end` follow the writing direction.
+ */
 export type ColumnAlign = 'start' | 'center' | 'end';
 
+/**
+ * The side of the table a column is pinned (made sticky) to: `start` or `end` of the inline axis.
+ */
 export type ColumnPin = 'start' | 'end';
 
+/**
+ * The kind of values a column holds. It picks the field that filters the column (a text input, number mask, date picker or time input).
+ */
 export type DataType = 'string' | 'number' | 'date' | 'time' | 'boolean' | 'array';
 
+/**
+ * The data the table keeps on each TanStack column definition (`columnDef.meta`), mapped from a `ColumnDef` by the table. Templates and
+ * features read it instead of the original `ColumnDef`. It is internal to the table and not meant to be set by consumers.
+ */
 export interface ColumnDefMeta {
+  /**
+   * The data type of the column, which decides the filter field it renders.
+   */
   dataType?: DataType;
+  /**
+   * The resolved filters of the column. The first is the default, and the filter function menu only shows when there is more than one.
+   */
   filters?: ResolvedColumnFilter<any>[];
+  /**
+   * The resolved faceting options of the column. Its presence makes the column's filter menu list facets.
+   */
   facet?: ResolvedColumnFacet;
+  /**
+   * The order of the column's facets.
+   */
   facetSort?: FacetSort;
+  /**
+   * Whether the column renders its cells through a slot (`ColumnDef.useTemplateSlot`).
+   */
   cellSlot?: boolean;
+  /**
+   * Whether clicks on the column's cells are kept from reaching the row click handler.
+   */
   stopRowClickPropagation?: boolean;
+  /**
+   * Whether the column can be reordered.
+   */
   reorderable?: boolean;
+  /**
+   * Whether the column's header can be renamed.
+   */
   renamable?: boolean;
+  /**
+   * Whether the column's body cells render as row headers (`<th scope="row">`).
+   */
   headerColumn?: boolean;
+  /**
+   * The alignment of the column's content.
+   */
   align?: ColumnAlign;
+  /**
+   * The attribute that carries the column's format, set on its cells so they can be styled by it.
+   */
   formatAttribute?: string;
+  /**
+   * Whether the footer cell shows the column's aggregate (the column has an `aggregate` and its footer is not a string).
+   */
   aggregated?: boolean;
+  /**
+   * The aggregation of the column.
+   */
   aggregate?: ColumnAggregation<any>;
+  /**
+   * The formatter run over the column's aggregate (each end of an `extent` range) before it is shown.
+   */
   aggregateFormatter?: Formatter<unknown, unknown>;
+  /**
+   * Decides whether a cell of the column is editable.
+   */
   canEdit?: CellEditablePredicate;
+  /**
+   * Whether the column's cells can be selected, or a function that decides per cell. When set it wins over the table's setting.
+   */
   enableCellSelection?: boolean | EnableCellSelectionFn<any, any>;
+  /**
+   * The callback run after each of the column's body cells renders.
+   */
   onCellRender?: CellRenderFn<any, any>;
 }
 
+/**
+ * The shape of a row of data. Any object, as in TanStack's `RowData`.
+ */
 export type Row = RowData;
 
+/**
+ * How rows can be selected: `off` disables selection, `single` allows one row, and `multiple` allows any number.
+ */
 export type RowSelectionType = 'off' | 'single' | 'multiple';
 
+/**
+ * How a column's values are aggregated for its footer and group rows: the name of a built-in aggregation (such as `sum`) or a TanStack
+ * aggregation function definition.
+ */
 export type ColumnAggregation<TData extends Row = Row> = BuiltInColumnAggregation | AggregationFnDef<DataTableFeatures, TData>;
 
+/**
+ * The kinds of field a filter can render in the column header.
+ */
 export type FilterFieldType = 'text' | 'select' | 'range';
 
+/**
+ * An option of a `select` filter field.
+ */
 export interface FilterFieldOption {
+  /**
+   * The value the filter receives when the option is chosen.
+   */
   value: unknown;
+  /**
+   * The text shown for the option.
+   */
   label: string;
 }
 
@@ -84,7 +170,13 @@ export interface ColumnFilter<TData extends Row = Row> {
    * The filter function, or the name it was registered under with `registerFilterFns`.
    */
   filterFn: ColumnFilterFn<TData> | string;
+  /**
+   * The name of the filter in the filter function menu.
+   */
   label?: string;
+  /**
+   * The configuration of the field that filters with this function.
+   */
   field?: FilterFieldConfig;
 }
 
@@ -98,26 +190,67 @@ export type ColumnFilterOption<TData extends Row = Row> = ColumnFilter<TData> | 
  */
 export type ColumnSortFn<TData extends Row = Row> = SortFn<DataTableFeatures, TData>;
 
+/**
+ * A `ColumnFilter` whose `filterFn` has been resolved from a registered name to the function itself.
+ */
 export type ResolvedColumnFilter<TData extends Row = Row> = ColumnFilter<TData> & { filterFn: ColumnFilterFn<TData> };
 
+/**
+ * The detail of the `forge-data-table-filter-fn-change` event, dispatched when a filter function is chosen for a column.
+ */
 export interface FilterFnChangeEventDetail<TData extends Row = Row> {
+  /**
+   * The id of the column whose filter function changed.
+   */
   columnId: string;
+  /**
+   * The filter function that was chosen.
+   */
   filterFn: ColumnFilterFn<TData>;
+  /**
+   * The index of the chosen filter function in the column's list of filters.
+   */
   index: number;
 }
 
+/**
+ * The detail of the `forge-data-table-global-filter-fn-change` event, dispatched when the global filter's function is chosen or its list is set.
+ */
 export interface GlobalFilterFnChangeEventDetail<TData extends Row = Row> {
   /**
    * The filter function now used by the global filter, or `undefined` when the table's `filter` has none and the default applies.
    */
   filterFn: ColumnFilterFn<TData> | undefined;
+  /**
+   * The index of the filter function in the table's list of filters.
+   */
   index: number;
 }
 
+/**
+ * Builds the text of a column's footer cell.
+ * @param props.property The `property` of the column.
+ * @param props.data The data of the table's rows.
+ * @param props.aggregate The column's aggregate, when it has an `aggregate` set.
+ * @returns The footer text.
+ */
 export type FooterCallback<TData extends Row = Row> = (props: { property: string; data: TData[]; aggregate?: unknown }) => string;
 
+/**
+ * Builds a cell's value from its row, instead of reading a property of it.
+ * @param row The row's data.
+ * @param index The index of the row.
+ * @returns The value to show.
+ */
 export type CustomFormatter<TData extends Row = Row, TResult = unknown> = (row: TData, index: number) => TResult;
 
+/**
+ * Builds the content of a body cell.
+ * @param props.row The row's data.
+ * @param props.column The TanStack column of the cell.
+ * @param props.cell The TanStack cell.
+ * @returns The cell's content, as markup or an element.
+ */
 export type TemplateFn<TData extends Row = Row, TValue = unknown> = (props: {
   row: TData;
   column: Column<DataTableFeatures, TData>;
@@ -131,34 +264,93 @@ export type TemplateFn<TData extends Row = Row, TValue = unknown> = (props: {
  */
 export type CellRenderFn<TData extends Row = Row, TValue = unknown> = (props: Parameters<TemplateFn<TData, TValue>>[0] & { element: HTMLElement }) => void;
 
+/**
+ * Decides whether a cell can be selected, when cell selection is on.
+ * @param cell The TanStack cell.
+ * @returns Whether the cell is selectable.
+ */
 export type EnableCellSelectionFn<TData extends Row = Row, TValue = unknown> = (cell: Cell<DataTableFeatures, TData, TValue>) => boolean;
 
+/**
+ * The definition of a column (or of a column group, when it has `columns`).
+ */
 export interface ColumnDef<TData extends Row = Row> {
+  /**
+   * The unique id of the column.
+   */
   id?: string;
+  /**
+   * The text of the column's header.
+   */
   header?: string;
+  /**
+   * The content of the column's footer: a string, or a function that builds it. Without a string, a column that has an `aggregate` shows it.
+   */
   footer?: string | FooterCallback<TData>;
+  /**
+   * How the column's values are aggregated, for its footer and for group rows: a built-in name such as `'sum'`, or a TanStack aggregation function.
+   */
   aggregate?: ColumnAggregation<TData>;
+  /**
+   * Whether the column can be grouped by from its menu. Set it to `false` to opt a column out (it only applies when the table is `groupable`).
+   */
   groupable?: boolean;
   /**
    * Whether the column takes part in global filtering (`DataTableElement.globalFilter()`). Set it to `false` to leave the column out. By default a column
    * takes part when its first non-empty value is a string or a number; `true` also includes a column with other values, such as an array.
    */
   canGlobalFilter?: boolean;
+  /**
+   * The name of the property of a row that holds the column's value.
+   */
   property?: string & keyof TData;
+  /**
+   * Whether the column is hidden.
+   */
   hidden?: boolean;
+  /**
+   * Whether the user can hide the column. Set it to `false` to keep the column always visible.
+   */
   hideable?: boolean;
+  /**
+   * Whether the user can resize the column.
+   */
   resizable?: boolean;
+  /**
+   * Whether the user can reorder the column.
+   */
   reorderable?: boolean;
+  /**
+   * Whether the user can rename the column's header (it needs a string `header`).
+   */
   renamable?: boolean;
   /**
    * Renders the column's body cells as row headers (`<th scope="row">`) that name their row, instead of data cells.
    */
   headerColumn?: boolean;
+  /**
+   * The initial width of the column, in pixels.
+   */
   width?: number;
+  /**
+   * Turns the column's value into what the cell shows: a Forge `Formatter` that formats the property's value, or a function that builds it from the whole row.
+   */
   format?: Formatter<unknown, unknown> | CustomFormatter<TData>;
+  /**
+   * A custom template of the column's cells: a string of markup, or a function that builds the content.
+   */
   template?: string | TemplateFn;
+  /**
+   * Renders the content of `template` in the light DOM, projected into the cell through a named slot, instead of in the shadow DOM.
+   */
   useTemplateSlot?: boolean;
+  /**
+   * The kind of values the column holds, which picks its filter field. Without it, it is inferred from the first non-empty value of the column.
+   */
   dataType?: DataType;
+  /**
+   * The ways to filter the column. With more than one the first is the default, and a menu lets the user choose between them.
+   */
   filter?: ColumnFilterOption<TData> | ColumnFilterOption<TData>[];
   /**
    * Returns the values that a row counts for, like TanStack's `getUniqueValues` column option, which it is passed to. They are what the column's facets
@@ -194,14 +386,29 @@ export interface ColumnDef<TData extends Row = Row> {
    * function like any other value.
    */
   sortUndefined?: false | -1 | 1 | 'first' | 'last';
+  /**
+   * Keeps clicks on the column's cells from triggering the row click, such as when the cells hold interactive content.
+   */
   stopRowClickPropagation?: boolean;
+  /**
+   * The child columns of a column group. A column with `columns` is a group: it only renders a header over its children.
+   */
   columns?: ColumnDef<TData>[];
+  /**
+   * The alignment of the column's content.
+   */
   align?: ColumnAlign;
+  /**
+   * Pins the column to the `start` or `end` of the table so it stays in view while scrolling. On a column group, it applies to its children.
+   */
   pin?: ColumnPin;
   /**
    * Renders an input in the column's cells. A function decides per row, from the row's data, whether its cell is editable.
    */
   editable?: boolean | ((row: TData) => boolean);
+  /**
+   * Whether the column's cells can be selected (a function decides per cell), when cell selection is on. It wins over the table's `enableCellSelection`.
+   */
   enableCellSelection?: boolean | EnableCellSelectionFn<TData>;
   /**
    * Called after each of the column's body cells renders, to modify the cell's DOM in place. Takes precedence over the table's `onCellRender`.
@@ -209,49 +416,169 @@ export interface ColumnDef<TData extends Row = Row> {
   onCellRender?: CellRenderFn<TData>;
 }
 
+/**
+ * The modifier key that, held while clicking a column header, adds the column to the sort instead of replacing it.
+ */
 export type MultiSortKey = 'shift' | 'ctrl' | 'meta' | 'alt';
 
 /**
  * The complete configuration of a data table. Every field mirrors the property of the same name on the element.
  */
 export interface DataTableDef<TData extends Row = Row> {
+  /**
+   * The source of the table's rows. The table fetches it whenever it is set.
+   */
   dataSource?: DataSource<TData>;
+  /**
+   * The definitions of the table's columns.
+   */
   columns?: ColumnDef<any>[];
+  /**
+   * The visibility of the columns by id.
+   */
   columnVisibility?: ColumnVisibilityState;
+  /**
+   * The order of the columns, as a list of column ids.
+   */
   columnOrder?: ColumnOrderState;
+  /**
+   * Whether columns can be resized.
+   */
   resizable?: boolean;
+  /**
+   * Whether columns can be sorted.
+   */
   sortable?: boolean;
+  /**
+   * Whether more than one column can be sorted at once.
+   */
   multiSort?: boolean;
+  /**
+   * The maximum number of columns that can be sorted at once.
+   */
   maxMultiSortColCount?: number;
+  /**
+   * Whether a column can be removed from a multi sort.
+   */
   multiSortRemove?: boolean;
+  /**
+   * The modifier key that adds a column to the sort when clicking its header.
+   */
   multiSortKey?: MultiSortKey;
+  /**
+   * Whether columns can be filtered. It shows the filter fields in the column headers.
+   */
   filterable?: boolean;
+  /**
+   * The functions of the global filter (`globalFilter()`), with the same API as `ColumnDef.filter`. The first is the default.
+   */
   filter?: ColumnFilterOption<TData> | ColumnFilterOption<TData>[];
+  /**
+   * Supplies custom facets, such as from a server, in place of the ones the table counts itself.
+   */
   facetSource?: FacetSource;
+  /**
+   * Whether sorting is left to the consumer, who sorts the data in response to the sort event. The table does not sort the rows itself.
+   */
   manualSort?: boolean;
+  /**
+   * Whether filtering is left to the consumer, who filters the data in response to the filter events. The table does not filter the rows itself.
+   */
   manualFilter?: boolean;
+  /**
+   * Whether alternating rows have a different background.
+   */
   striped?: boolean;
+  /**
+   * Whether rows are highlighted when hovered.
+   */
   hover?: boolean;
+  /**
+   * Whether the table uses the compact, denser row height.
+   */
   compact?: boolean;
+  /**
+   * Whether cells have borders.
+   */
   bordered?: boolean;
+  /**
+   * How rows can be selected.
+   */
   rowSelection?: RowSelectionType;
+  /**
+   * Whether cells can be selected, as ranges, independently of row selection.
+   */
   cellSelection?: boolean;
+  /**
+   * Whether cells can be selected (a function decides per cell), while `cellSelection` is on. A column's `enableCellSelection` wins over it.
+   */
   enableCellSelection?: boolean | EnableCellSelectionFn<any, any>;
+  /**
+   * Whether columns can be reordered.
+   */
   reorderable?: boolean;
+  /**
+   * Whether rows react to clicks: selecting, expanding or activating the row's default action.
+   */
   allowRowClick?: boolean;
+  /**
+   * Whether rows can be expanded to show their sub rows or detail content.
+   */
   expandable?: boolean;
+  /**
+   * Whether the column menu offers grouping by a column.
+   */
   groupable?: boolean;
+  /**
+   * The ids of the columns the rows are grouped by, in order.
+   */
   grouping?: string[];
+  /**
+   * Whether the grouped columns are shown as a single "Groups" column instead of each in its own column.
+   */
   singleGroupColumn?: boolean;
+  /**
+   * Whether only the rows in view are rendered, to keep large tables fast.
+   */
   virtualized?: boolean;
+  /**
+   * Whether rows are split into pages, which a `forge-paginator` in the `paginator` slot controls.
+   */
   paginate?: boolean;
+  /**
+   * Whether the table is loading. The body shows placeholder skeleton rows instead of the data.
+   */
   busy?: boolean;
+  /**
+   * Whether the header stays in view while the body scrolls.
+   */
   stickyHeader?: boolean;
+  /**
+   * Whether the footer stays in view while the body scrolls.
+   */
   stickyFooter?: boolean;
+  /**
+   * Returns the accessible name of a row. By default it is `Row N`.
+   */
   getRowName?: (row: TData, index: number) => string;
+  /**
+   * Returns the sub rows of a row, which are shown when the row is expanded.
+   */
   getSubRows?: (row: TData, index: number) => ReadonlyArray<TData> | undefined;
+  /**
+   * Returns whether a row has detail content, so it can be expanded to show it.
+   */
   getRowHasDetail?: (row: TData, index: number) => boolean;
+  /**
+   * Returns the element shown in a row's detail when it is expanded.
+   */
   getRowDetail?: (row: TData, index: number) => HTMLElement;
+  /**
+   * Turns the selected cell ranges, as a `[region][row][column]` grid of values, into the text copied to the clipboard. By default it is CSV.
+   */
   getSelectionClipboardValue?: (data: unknown[][][]) => string;
+  /**
+   * Called after each body cell renders, to modify the cell's DOM in place. A column's own `onCellRender` takes precedence.
+   */
   onCellRender?: CellRenderFn<any, any>;
 }
