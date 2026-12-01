@@ -12,8 +12,8 @@ Feature: Typing a date and time into a field linked to a picker
 
   Rule: A field keeps its picker when it moves
 
-    Scenario: Moving a field linked by element reference
-      Given a date and time field linked to a picker by element reference
+    Scenario: Moving a field that the app linked to a picker
+      Given a date and time field that the app linked to a picker
       When the field is moved to another part of the page
       Then the field is still linked to the picker
 
@@ -27,7 +27,7 @@ Feature: Typing a date and time into a field linked to a picker
   Rule: A field gives back the toggle button a developer supplied
 
     Scenario: Unlinking the picker from a field that has the developer's own toggle button
-      Given a date and time field linked to a picker by element reference, with a developer's "Menu" button that opens a menu
+      Given a date and time field that the app linked to a picker, with the app's own "Menu" button that opens a menu
       When the app unlinks the picker from the field
       Then the "Menu" button opens a menu again
 

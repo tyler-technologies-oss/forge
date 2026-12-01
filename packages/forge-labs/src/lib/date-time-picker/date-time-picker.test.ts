@@ -2066,7 +2066,13 @@ describe('DateTimePicker / accessibility in more states', () => {
   const DESKTOP_VIEWPORT = { width: 800, height: 600 };
   const PHONE_VIEWPORT = { width: 390, height: 800 };
 
-  // Label and state-layer transitions pass through colors that fail contrast until they finish.
+  // Label, scrim and state-layer transitions pass through colors that fail contrast until they settle, so an
+  // axe run waits for the animations and then retries; a real violation still fails when the timeout runs out.
+  async function expectAccessible(el: IDateTimePickerComponent): Promise<void> {
+    await animationsFinished();
+    await vi.waitFor(async () => expect(el).toBeAccessible(), { timeout: 3000 });
+  }
+
   async function animationsFinished(): Promise<void> {
     const MAX_PASSES = 10;
     for (let pass = 0; pass < MAX_PASSES; pass++) {
@@ -2102,15 +2108,13 @@ describe('DateTimePicker / accessibility in more states', () => {
   it('should be accessible when anchored and open with time slots', async () => {
     await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
     const { el } = await renderAnchored('time-mode=slots');
-    await animationsFinished();
-    await expect(el).toBeAccessible();
+    await expectAccessible(el);
   });
 
   it('should be accessible when anchored and open as a phone bottom sheet', async () => {
     await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
     const { el } = await renderAnchored('time-mode=slots');
-    await animationsFinished();
-    await expect(el).toBeAccessible();
+    await expectAccessible(el);
   });
 
   it('should expose a single named dialog when anchored on a phone', async () => {
@@ -2132,8 +2136,7 @@ describe('DateTimePicker / accessibility in more states', () => {
     const el = getEl(screen.container);
     await ready(el);
     expect(el.shadowRoot!.querySelectorAll('[part="preset"]').length).toBeGreaterThan(0);
-    await animationsFinished();
-    await expect(el).toBeAccessible();
+    await expectAccessible(el);
   });
 
   it('should be accessible when the range ends before it starts', async () => {
@@ -2144,8 +2147,7 @@ describe('DateTimePicker / accessibility in more states', () => {
     await ready(el);
     el.reportValidity();
     await ready(el);
-    // The labels change color when the range becomes invalid and pass through low contrast first.
-    await vi.waitFor(async () => expect(el).toBeAccessible(), { timeout: 3000 });
+    await expectAccessible(el);
   });
 
   it('should give the start and end time inputs different accessible names in range time mode', async () => {

@@ -62,9 +62,9 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Given('a date and time field linked to a picker', () => renderLinkedField());
     Given('a read-only date and time field linked to a picker', () => renderLinkedField({ readonly: true }));
     Given('a required date and time field linked to a picker', () => renderLinkedField({ required: true }));
-    Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
+    Given('a date and time field that the app linked to a picker', () => renderLinkedField({ byReference: true }));
 
-    Given("a date and time field linked to a picker by element reference, with a developer's {string} button that opens a menu", (_ctx, name: string) =>
+    Given("a date and time field that the app linked to a picker, with the app's own {string} button that opens a menu", (_ctx, name: string) =>
       renderLinkedField({ byReference: true, ownMenuButton: name })
     );
 
@@ -154,6 +154,6 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
   });
 
   Rule('A field keeps its picker when it moves', ({ RuleScenario }) => {
-    RuleScenario('Moving a field linked by element reference', () => {});
+    RuleScenario('Moving a field that the app linked to a picker', () => {});
   });
 });

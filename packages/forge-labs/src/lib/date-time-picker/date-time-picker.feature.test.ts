@@ -58,8 +58,8 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     Given('a date and time range picker named {string} in a form', async (_ctx, name: string) => {
       await renderPicker({ name, 'date-mode': 'range', 'time-mode': 'range' }, { inForm: true });
     });
-    Given('a date range picker with the {string} attribute', async (_ctx, attribute: string) => {
-      await renderPicker({ 'date-mode': 'range', [attribute]: '' });
+    Given('a date range picker with the quick ranges turned off', async () => {
+      await renderPicker({ 'date-mode': 'range', 'no-presets': '' });
     });
     Given('a date and time picker', async () => {
       await renderPicker();
@@ -80,8 +80,8 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     Given('a date range picker', async () => {
       await renderPicker({ 'date-mode': 'range' });
     });
-    Given('a date and time picker with the {string} attribute', async (_ctx, attribute: string) => {
-      await renderPicker({ [attribute]: '' });
+    Given('a date and time picker with the calendar header turned off', async () => {
+      await renderPicker({ 'hide-header': '' });
     });
     Given('a required date and time picker set to {calendarDate} at {clockTime}', async (_ctx, date: Date, time: IClockTime) => {
       await renderPicker({ required: '' });
@@ -178,7 +178,7 @@ describeFeature(feature, ({ Background, Rule, AfterEachScenario, defineSteps }) 
     RuleScenario('Submitting a date and time range', () => {});
   });
 
-  Rule('Markup can turn off the quick-range presets and the calendar header', ({ RuleScenario }) => {
+  Rule('The quick-range presets and the calendar header can be turned off', ({ RuleScenario }) => {
     RuleScenario('Hiding the quick-range presets', () => {});
     RuleScenario('Showing the quick-range presets by default', () => {});
     RuleScenario('Hiding the calendar header', () => {});

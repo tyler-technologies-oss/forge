@@ -37,10 +37,10 @@ Feature: Picking a date and time
       Then the form submits "trip.from" as "2026-11-10T09:00"
       And the form submits "trip.to" as "2026-11-12T17:30"
 
-  Rule: Markup can turn off the quick-range presets and the calendar header
+  Rule: The quick-range presets and the calendar header can be turned off
 
     Scenario: Hiding the quick-range presets
-      Given a date range picker with the "no-presets" attribute
+      Given a date range picker with the quick ranges turned off
       Then no quick-range presets are shown
 
     Scenario: Showing the quick-range presets by default
@@ -48,7 +48,7 @@ Feature: Picking a date and time
       Then the "Today" quick-range preset is shown
 
     Scenario: Hiding the calendar header
-      Given a date and time picker with the "hide-header" attribute
+      Given a date and time picker with the calendar header turned off
       Then the calendar header is not shown
 
   Rule: Changing what kind of date is picked clears the value

@@ -2715,10 +2715,9 @@ describe('DateTimeField / focus after the picker closes', () => {
     await vi.waitFor(() => expect(picker!.matches(':focus-within')).toBe(true));
 
     picker!.open = false;
-    await wait(300);
 
-    expect(el.open).toBe(false);
-    expect(document.activeElement).toBe(inputs[0]);
+    await vi.waitFor(() => expect(el.open).toBe(false));
+    await vi.waitFor(() => expect(document.activeElement).toBe(inputs[0]));
   });
 
   it('should leave focus on the control that was clicked when the picker closes from an outside click', async () => {
