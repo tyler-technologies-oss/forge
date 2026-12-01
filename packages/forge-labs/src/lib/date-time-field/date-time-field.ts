@@ -27,7 +27,7 @@ import {
   toPublicValue,
   valuesEqual
 } from '../date-time-picker/date-time-picker-utils.js';
-import { ensureTemporal } from '../date-time-picker/temporal-loader.js';
+import { ensureTemporal, getTemporal } from '../date-time-picker/temporal-loader.js';
 import { DateInputMask, DEFAULT_DATE_MASK } from '../core/mask/date-input-mask.js';
 import { TimeInputMask } from '../core/mask/time-input-mask.js';
 import { DateTimeInputMask } from '../core/mask/date-time-input-mask.js';
@@ -417,7 +417,9 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     this.addEventListener('focusout', this.#onFocusOut);
     this.#updateFormValueAndValidity();
     if (this.valueMode === 'temporal') {
-      void ensureTemporal().then(() => this.requestUpdate());
+      // Nothing renders from Temporal, so only a polyfill that was missing changes what a re-render could show.
+      const polyfillMissing = !getTemporal();
+      void ensureTemporal().then(() => polyfillMissing && this.requestUpdate());
     }
     void customElements.whenDefined('forge-text-field').then(() => this.#syncStructure());
     if (this.#pickerIdRef) {
@@ -819,12 +821,12 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     this.#toggleEl.setAttribute('aria-haspopup', 'dialog');
     this.#toggleEl.setAttribute('aria-expanded', String(this._open));
     // A value other than the one written here means the consumer changed the toggle, and that is its new own state.
-    const toggle = this.#toggleEl as HTMLElement & { disabled: boolean };
-    if (toggle.disabled !== this.#writtenToggleDisabled) {
-      this.#toggleWasDisabled = toggle.disabled;
+    const toggleButton = this.#toggleEl as HTMLElement & { disabled: boolean };
+    if (toggleButton.disabled !== this.#writtenToggleDisabled) {
+      this.#toggleWasDisabled = toggleButton.disabled;
     }
     this.#writtenToggleDisabled = this.#toggleWasDisabled || this.disabled || this.readonly;
-    toggle.disabled = this.#writtenToggleDisabled;
+    toggleButton.disabled = this.#writtenToggleDisabled;
   }
 
   #removeToggle(): void {

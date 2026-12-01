@@ -54,7 +54,7 @@ import {
   toPublicValue,
   valuesEqual
 } from './date-time-picker-utils.js';
-import { ensureTemporal } from './temporal-loader.js';
+import { ensureTemporal, getTemporal } from './temporal-loader.js';
 
 import styles from './date-time-picker.scss';
 
@@ -631,7 +631,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     if (this.valueMode !== 'temporal') {
       return;
     }
-    void ensureTemporal().then(() => this.requestUpdate());
+    // Nothing renders from Temporal, so only a polyfill that was missing changes what a re-render could show.
+    const polyfillMissing = !getTemporal();
+    void ensureTemporal().then(() => polyfillMissing && this.requestUpdate());
   }
 
   /** Moves focus to the calendar's selected date (or today), e.g. when a linked field opens the picker from the keyboard. */

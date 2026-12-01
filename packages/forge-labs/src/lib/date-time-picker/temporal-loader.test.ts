@@ -88,3 +88,40 @@ describe('public value before and after the polyfill loads', () => {
     expect(String(toPublicValue(NOON, 'temporal', false))).toBe('temporal:2025-06-12T12:30:00');
   });
 });
+
+describe('components that warm the polyfill', () => {
+  type Tag = 'forge-date-time-picker' | 'forge-date-time-field';
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  async function updatesAfterConnecting(tag: Tag, valueMode: 'temporal' | 'iso'): Promise<number> {
+    await import('./index.js');
+    await import('../date-time-field/index.js');
+    const element = document.createElement(tag);
+    element.setAttribute('value-mode', valueMode);
+    const performUpdate = vi.spyOn(element as unknown as { performUpdate: () => void }, 'performUpdate');
+    document.body.append(element);
+    await (element as unknown as { updateComplete: Promise<boolean> }).updateComplete;
+    await new Promise(resolve => setTimeout(resolve, 50));
+    element.remove();
+    return performUpdate.mock.calls.length;
+  }
+
+  it.each(['forge-date-time-picker', 'forge-date-time-field'] as const)(
+    'should not update %s again for the polyfill when Temporal already exists',
+    async tag => {
+      const withoutTemporal = await updatesAfterConnecting(tag, 'iso');
+
+      expect(await updatesAfterConnecting(tag, 'temporal')).toBe(withoutTemporal);
+    }
+  );
+
+  it.each(['forge-date-time-picker', 'forge-date-time-field'] as const)('should update %s again once a missing polyfill has loaded', async tag => {
+    const withoutTemporal = await updatesAfterConnecting(tag, 'iso');
+    vi.stubGlobal('Temporal', undefined);
+
+    expect(await updatesAfterConnecting(tag, 'temporal')).toBeGreaterThan(withoutTemporal);
+  });
+});
