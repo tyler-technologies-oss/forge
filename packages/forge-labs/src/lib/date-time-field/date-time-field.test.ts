@@ -496,6 +496,26 @@ describe('DateTimeField / ARIA', () => {
     expect(el.getAttribute('aria-label')).toBe('Custom name');
   });
 
+  it('should keep a group name the consumer sets after the field connects', async () => {
+    const { el, textField } = await renderField({ label: 'Before' });
+    el.setAttribute('aria-label', 'Appointment time');
+    const support = Object.assign(document.createElement('span'), { slot: 'support-text', textContent: 'Help' });
+    textField.append(support);
+    textField.querySelector('label')!.textContent = 'After';
+    await settle(el);
+    expect(el.getAttribute('aria-label')).toBe('Appointment time');
+  });
+
+  it('should keep a role the consumer sets on the field', async () => {
+    const { el } = await renderField({ attrs: { role: 'region', 'aria-label': 'Appointment' } });
+    expect(el.getAttribute('role')).toBe('region');
+  });
+
+  it('should give the field the group role when the consumer sets none', async () => {
+    const { el } = await renderField();
+    expect(el.getAttribute('role')).toBe('group');
+  });
+
   it('should rename the group when the label text changes', async () => {
     const { el, textField } = await renderField({ label: 'Before' });
     textField.querySelector('label')!.textContent = 'After';

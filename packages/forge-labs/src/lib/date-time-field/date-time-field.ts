@@ -311,8 +311,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   #masks = new Map<HTMLInputElement, IEndpointMaskEntry>();
   #shouldClear = false;
   #pickerPartial = false;
-  #authorNamedGroup = false;
-  #groupNameResolved = false;
+  #writtenGroupLabel: string | null = null;
   #coercingSegments = false;
   #applyingGuide = false;
   #warnedSlotsRange = false;
@@ -412,12 +411,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    // Only on first connect, before our own default name exists.
-    if (!this.#groupNameResolved) {
-      this.#groupNameResolved = true;
-      this.#authorNamedGroup = this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby');
-    }
-    setDefaultAria(this, this.#internals, { role: 'group' });
+    setDefaultAria(this, this.#internals, { role: 'group' }, { setAttribute: false });
     this.addEventListener('invalid', this.#onInvalid);
     this.addEventListener('focusin', this.#onFocusIn);
     this.addEventListener('focusout', this.#onFocusOut);
@@ -888,11 +882,14 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     }
   }
 
+  // Any aria-label other than the one written here belongs to the consumer, even if added after connect.
   #updateGroupLabel(): void {
-    if (this.#authorNamedGroup) {
+    const current = this.getAttribute('aria-label');
+    if (this.hasAttribute('aria-labelledby') || (current !== null && current !== this.#writtenGroupLabel)) {
       return;
     }
-    setDefaultAria(this, this.#internals, { ariaLabel: this.#labelText() || 'Date and time' });
+    this.#writtenGroupLabel = this.#labelText() || 'Date and time';
+    setDefaultAria(this, this.#internals, { ariaLabel: this.#writtenGroupLabel });
   }
 
   // An inset label acts as its own placeholder.

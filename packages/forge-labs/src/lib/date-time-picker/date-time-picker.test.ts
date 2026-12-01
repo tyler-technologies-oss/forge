@@ -2122,3 +2122,19 @@ describe('DateTimePicker / accessibility in more states', () => {
     await expect.element(page.getByRole('combobox', { name: 'End time' })).toBeVisible();
   });
 });
+
+describe('DateTimePicker / host role', () => {
+  it('should give the picker the group role when the consumer sets none', async () => {
+    const screen = render(html`<forge-date-time-picker></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    expect(el.getAttribute('role')).toBe('group');
+  });
+
+  it('should keep a role the consumer sets on the picker', async () => {
+    const screen = render(html`<forge-date-time-picker role="region" aria-label="Appointment"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    expect(el.getAttribute('role')).toBe('region');
+  });
+});

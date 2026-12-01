@@ -597,7 +597,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    setDefaultAria(this, this.#internals, { role: 'group' });
+    setDefaultAria(this, this.#internals, { role: 'group' }, { setAttribute: false });
     if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) {
       setDefaultAria(this, this.#internals, { ariaLabel: 'Date and time picker' });
     }
