@@ -1968,6 +1968,12 @@ describe('DateTimePicker / preset styling hooks', () => {
     expect(getComputedStyle(presets).rowGap).toBe('11px');
   });
 
+  it('should size the presets column by the presets-min-width token', async () => {
+    const el = await renderRangePicker('--forge-date-time-picker-presets-min-width: 180px');
+    const presets = el.shadowRoot!.querySelector<HTMLElement>('[part="presets"]')!;
+    expect(getComputedStyle(presets).minWidth).toBe('180px');
+  });
+
   it('should space the presets by 2px when the presets-gap token is not set', async () => {
     const el = await renderRangePicker('');
     const presets = el.shadowRoot!.querySelector<HTMLElement>('[part="presets"]')!;

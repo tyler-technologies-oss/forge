@@ -12,6 +12,7 @@ $tokens: (
   gap: utils.module-val(date-time-picker, gap, spacing.variable(medium)),
   body-gap: utils.module-val(date-time-picker, body-gap, spacing.variable(small)),
   presets-gap: utils.module-val(date-time-picker, presets-gap, spacing.variable(xxxsmall)),
+  presets-min-width: utils.module-val(date-time-picker, presets-min-width, 140px),
   // Summary panel
   summary-background: utils.module-val(date-time-picker, summary-background, theme.variable(primary)),
   summary-color: utils.module-val(date-time-picker, summary-color, theme.variable(on-primary)),

@@ -149,22 +149,39 @@ export const DATE_TIME_PICKER_TAG_NAME: keyof HTMLElementTagNameMap = DATE_TIME_
  * @slot today-button-text - Text for the Today button.
  * @slot clear-button-text - Text for the Clear button.
  *
+ * @cssproperty --forge-date-time-picker-color - Text color.
  * @cssproperty --forge-date-time-picker-summary-background - Summary panel background color.
  * @cssproperty --forge-date-time-picker-summary-color - Summary panel text color.
  * @cssproperty --forge-date-time-picker-summary-width - Summary panel width.
  * @cssproperty --forge-date-time-picker-summary-padding - Summary panel padding.
+ * @cssproperty --forge-date-time-picker-summary-secondary-opacity - Opacity of the secondary text in the summary panel.
+ * @cssproperty --forge-date-time-picker-calendar-max-width - Calendar max width.
+ * @cssproperty --forge-date-time-picker-time-field-height - Height of the time input fields.
+ * @cssproperty --forge-date-time-picker-section-gap - Gap between sections inside the time area.
+ * @cssproperty --forge-date-time-picker-time-label-color - Color of the time area label.
+ * @cssproperty --forge-date-time-picker-disabled-opacity - Opacity of the picker when it is disabled.
  * @cssproperty --forge-date-time-picker-background - Background color.
  * @cssproperty --forge-date-time-picker-padding - Content padding.
  * @cssproperty --forge-date-time-picker-gap - Gap between header/body/footer.
  * @cssproperty --forge-date-time-picker-body-gap - Gap between calendar and time area.
  * @cssproperty --forge-date-time-picker-slot-list-gap - Gap between slot pills.
  * @cssproperty --forge-date-time-picker-presets-gap - Gap between quick date range presets in the popover layout.
+ * @cssproperty --forge-date-time-picker-presets-min-width - Minimum width of the quick date range presets column in the popover layout.
  * @cssproperty --forge-date-time-picker-separator-gap - Gap between neighboring controls in a row, including the presets row in the phone bottom sheet layout.
  * @cssproperty --forge-date-time-picker-preset-background - Background of the quick date range presets in the phone bottom sheet layout.
  * @cssproperty --forge-date-time-picker-slot-shape - Slot and preset pill border-radius.
  * @cssproperty --forge-date-time-picker-slot-background - Slot pill background.
  * @cssproperty --forge-date-time-picker-slot-selected-background - Selected slot background.
  * @cssproperty --forge-date-time-picker-slot-selected-color - Selected slot text color.
+ * @cssproperty --forge-date-time-picker-slot-selected-outline-color - Selected slot outline color.
+ * @cssproperty --forge-date-time-picker-slot-color - Slot pill text color.
+ * @cssproperty --forge-date-time-picker-slot-outline-color - Slot pill outline color.
+ * @cssproperty --forge-date-time-picker-slot-outline-width - Slot pill outline width.
+ * @cssproperty --forge-date-time-picker-slot-padding-block - Slot pill block padding.
+ * @cssproperty --forge-date-time-picker-slot-padding-inline - Slot pill inline padding.
+ * @cssproperty --forge-date-time-picker-slot-disabled-background - Unavailable slot background.
+ * @cssproperty --forge-date-time-picker-slot-disabled-color - Unavailable slot text color.
+ * @cssproperty --forge-date-time-picker-slot-disabled-outline-color - Unavailable slot outline color.
  * @cssproperty --forge-date-time-picker-slot-list-max-height - Slot list max height before scrolling. Side-by-side layouts default to the calendar's height.
  * @cssproperty --forge-date-time-picker-slot-list-width - Slot list width. Defaults to the widest slot side-by-side, and to the calendar's width when stacked.
  *
