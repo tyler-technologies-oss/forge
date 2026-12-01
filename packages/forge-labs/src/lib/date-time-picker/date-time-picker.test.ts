@@ -2264,3 +2264,54 @@ describe('DateTimePicker / calendar updates', () => {
     expect(disableDay).toHaveBeenCalled();
   });
 });
+
+describe('DateTimePicker / unavailable times after the value changes', () => {
+  const twelfthOnly = (date: Date, slot: ITimeSlot): boolean => date.getDate() === 12 && slot.value === '09:30';
+
+  async function renderSlots(value: Date): Promise<IDateTimePickerComponent> {
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        min-time="09:00"
+        max-time="10:00"
+        step="30"
+        .value=${value as any}
+        .disableSlotCallback=${twelfthOnly}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+    return el;
+  }
+
+  it('should enable a time that was unavailable when the value moves to a day it is available', async () => {
+    const el = await renderSlots(new Date(2025, 5, 12, 9, 0));
+    expect(getSlotButton(el, '09:30 AM').getAttribute('aria-disabled')).toBe('true');
+
+    el.value = new Date(2025, 5, 13, 9, 0) as any;
+    await ready(el);
+
+    expect(getSlotButton(el, '09:30 AM').getAttribute('aria-disabled')).toBe('false');
+  });
+
+  it('should disable a time that was available when the value moves to a day it is unavailable', async () => {
+    const el = await renderSlots(new Date(2025, 5, 13, 9, 0));
+    expect(getSlotButton(el, '09:30 AM').getAttribute('aria-disabled')).toBe('false');
+
+    el.value = new Date(2025, 5, 12, 9, 0) as any;
+    await ready(el);
+
+    expect(getSlotButton(el, '09:30 AM').getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('should not select a time that became unavailable after the value moved when it is clicked', async () => {
+    const el = await renderSlots(new Date(2025, 5, 13, 9, 0));
+    el.value = new Date(2025, 5, 12, 9, 0) as any;
+    await ready(el);
+    const events = captureChanges(el);
+
+    getSlotButton(el, '09:30 AM').click();
+    await ready(el);
+
+    expect(events).toHaveLength(0);
+  });
+});

@@ -1437,6 +1437,8 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   #syncFromValue(value: DateTimePickerValue): void {
+    // Which times are unavailable depends on the active date.
+    this.#disabledSlotCache = null;
     if (value == null) {
       this.#activeFromDate = null;
       this.#activeToDate = null;
