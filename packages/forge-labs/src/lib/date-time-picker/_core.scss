@@ -350,9 +350,10 @@
   text-decoration: line-through;
 }
 
-// A selected time that becomes unavailable keeps its selection marks and its unavailable text.
+// A selected time that becomes unavailable keeps its selection marks and readable text; the line-through still says it is unavailable.
 @mixin slot-selected-disabled {
   --forge-button-outlined-background: #{token(slot-selected-background)};
+  --forge-button-outlined-color: #{token(slot-selected-color)};
   --forge-button-outlined-border-color: #{token(slot-selected-outline-color)};
 }
 

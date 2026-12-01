@@ -2200,6 +2200,26 @@ describe('DateTimePicker / selected time that becomes unavailable', () => {
       getComputedStyle(unselectedUnavailable).getPropertyValue(BORDER_COLOR)
     );
   });
+
+  it('should keep the selected time readable on its selected background when it is unavailable', async () => {
+    const screen = render(
+      html`<forge-date-time-picker
+        time-mode="slots"
+        min-time="09:00"
+        max-time="10:00"
+        step="30"
+        style="--forge-date-time-picker-slot-selected-color: rgb(1, 2, 3); --forge-date-time-picker-slot-disabled-color: rgb(9, 9, 9)"
+        .value=${new Date(2025, 5, 12, 9, 30) as any}
+        .disableSlotCallback=${(_date: Date, slot: ITimeSlot) => slot.value === '09:00' || slot.value === '09:30'}></forge-date-time-picker>`
+    );
+    const el = getEl(screen.container);
+    await ready(el);
+
+    const textColor = (label: string): string => getComputedStyle(getSlotButton(el, label)).getPropertyValue('--forge-button-outlined-color').trim();
+
+    expect(textColor('09:30 AM')).toBe('rgb(1, 2, 3)');
+    expect(textColor('09:00 AM')).toBe('rgb(9, 9, 9)');
+  });
 });
 
 describe('DateTimePicker / calendar updates', () => {

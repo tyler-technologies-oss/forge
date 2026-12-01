@@ -181,7 +181,8 @@ slot[name='time-label'] {
 }
 
 @media (forced-colors: active) {
-  .slot--selected {
+  .slot--selected,
+  .slot--selected.slot--disabled {
     forced-color-adjust: none;
     --forge-button-outlined-background: Highlight;
     --forge-button-outlined-color: HighlightText;
