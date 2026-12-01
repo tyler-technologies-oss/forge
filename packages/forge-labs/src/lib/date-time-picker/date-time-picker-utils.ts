@@ -376,6 +376,24 @@ const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 
+interface IDurationFormatter {
+  format: (val: Record<string, number>) => string;
+}
+type DurationFormatType = new (locale: string | undefined, opts: { style: string }) => IDurationFormatter;
+
+const durationFormatters = new Map<string | undefined, IDurationFormatter>();
+
+/** Constructing an `Intl.DurationFormat` is costly and it runs on every range render and keystroke, so reuse one per locale. */
+function durationFormatterFor(locale: string | undefined): IDurationFormatter {
+  let formatter = durationFormatters.get(locale);
+  if (!formatter) {
+    const DurationFormatCtor = (Intl as unknown as { DurationFormat: DurationFormatType }).DurationFormat;
+    formatter = new DurationFormatCtor(locale, { style: 'long' });
+    durationFormatters.set(locale, formatter);
+  }
+  return formatter;
+}
+
 /** Formats the duration between two dates, or `''` when `to <= from`. */
 export function formatDuration(from: Date, to: Date, locale?: string): string {
   const ms = to.getTime() - from.getTime();
@@ -396,9 +414,7 @@ export function formatDuration(from: Date, to: Date, locale?: string): string {
   const minutes = Math.floor((remainder % MS_PER_HOUR) / MS_PER_MINUTE);
 
   if (typeof (Intl as { DurationFormat?: unknown }).DurationFormat === 'function') {
-    type DurationFormatType = new (locale: string | undefined, opts: { style: string }) => { format: (val: Record<string, number>) => string };
-    const DurationFormatCtor = (Intl as unknown as { DurationFormat: DurationFormatType }).DurationFormat;
-    const fmt = new DurationFormatCtor(locale, { style: 'long' });
+    const fmt = durationFormatterFor(locale);
     const value: Record<string, number> = {};
     if (days > 0) {
       value.days = days;

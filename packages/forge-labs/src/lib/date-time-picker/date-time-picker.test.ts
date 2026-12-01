@@ -2475,3 +2475,35 @@ describe('DateTimePicker / configuration reaches what renders', () => {
     expect(el.open).toBe(true);
   });
 });
+
+describe('formatDuration / formatter reuse', () => {
+  type DurationFormatClass = new (locale?: string, options?: object) => unknown;
+
+  it('should construct one duration formatter per locale however often it formats', () => {
+    const intl = Intl as unknown as { DurationFormat?: DurationFormatClass };
+    const Native = intl.DurationFormat;
+    if (!Native) {
+      return;
+    }
+    let constructed = 0;
+    intl.DurationFormat = class extends (Native as new (...args: unknown[]) => object) {
+      constructor(...args: unknown[]) {
+        constructed++;
+        super(...args);
+      }
+    } as unknown as DurationFormatClass;
+    try {
+      const from = new Date(2025, 5, 12, 9, 0);
+      const to = new Date(2025, 5, 12, 11, 30);
+
+      const first = formatDuration(from, to, 'sv-SE');
+      formatDuration(from, to, 'sv-SE');
+      formatDuration(from, to, 'sv-SE');
+
+      expect(first).toBeTruthy();
+      expect(constructed).toBe(1);
+    } finally {
+      intl.DurationFormat = Native;
+    }
+  });
+});
