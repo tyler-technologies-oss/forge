@@ -1,0 +1,63 @@
+<!--
+  @block Rich Text Editor — Output Formats
+  @type component
+  @description The same editor content read back as a ProseMirror document, HTML and Markdown, updating as you type.
+  @tags rich-text-editor, output-formats, tojson, tohtml, tomarkdown, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Rich Text Editor — Output Formats</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="flex flex-col gap-medium">
+  <forge-rich-text-editor
+    id="output-formats-editor"
+    content="<h2>Sample document</h2><p>A paragraph with <strong>bold</strong> and <em>italic</em> text.</p><ul><li><p>Bullet item one</p></li><li><p>Bullet item two</p></li></ul>">
+    <forge-rte-standard-tools></forge-rte-standard-tools>
+  </forge-rich-text-editor>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-medium">
+    <section class="flex flex-col gap-xsmall min-w-0">
+      <h2 class="forge-typography--label2">toJSON()</h2>
+      <pre
+        id="output-formats-json"
+        class="m-0 p-small max-h-[300px] overflow-auto rounded-lg border border-outline bg-surface-container-low font-mono text-xs whitespace-pre-wrap break-words"></pre>
+    </section>
+    <section class="flex flex-col gap-xsmall min-w-0">
+      <h2 class="forge-typography--label2">toHTML()</h2>
+      <pre
+        id="output-formats-html"
+        class="m-0 p-small max-h-[300px] overflow-auto rounded-lg border border-outline bg-surface-container-low font-mono text-xs whitespace-pre-wrap break-words"></pre>
+    </section>
+    <section class="flex flex-col gap-xsmall min-w-0">
+      <h2 class="forge-typography--label2">toMarkdown()</h2>
+      <pre
+        id="output-formats-markdown"
+        class="m-0 p-small max-h-[300px] overflow-auto rounded-lg border border-outline bg-surface-container-low font-mono text-xs whitespace-pre-wrap break-words"></pre>
+    </section>
+  </div>
+</div>
+<script type="module" src="/blocks/v1/components/rich-text-editor/output-formats/output-formats.js"></script>
+  </body>
+</html>

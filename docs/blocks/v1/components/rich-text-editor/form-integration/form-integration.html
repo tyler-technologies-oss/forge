@@ -1,0 +1,62 @@
+<!--
+  @block Rich Text Editor — Form Integration
+  @type component
+  @description A form that reads the editor's value on submit with toHTML() and toJSON(), since the editor isn't a native form control.
+  @tags rich-text-editor, form-integration, form, submit, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Rich Text Editor — Form Integration</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <form id="form-integration-form" class="flex flex-col gap-medium max-w-[800px]">
+  <forge-text-field>
+    <label slot="label" for="form-integration-title">Document title</label>
+    <input type="text" id="form-integration-title" name="title" required />
+  </forge-text-field>
+
+  <div class="flex flex-col gap-xsmall">
+    <span class="forge-typography--label2">Content</span>
+    <forge-rich-text-editor id="form-integration-editor" max-length="1000" show-character-count>
+      <forge-rte-standard-tools></forge-rte-standard-tools>
+      <forge-rte-divider></forge-rte-divider>
+      <forge-rte-code></forge-rte-code>
+      <forge-rte-link></forge-rte-link>
+    </forge-rich-text-editor>
+  </div>
+
+  <div class="flex justify-end gap-small">
+    <forge-button type="reset" variant="outlined">Reset</forge-button>
+    <forge-button type="submit" variant="raised">Submit</forge-button>
+  </div>
+
+  <pre
+    id="form-integration-output"
+    class="m-0 p-small rounded-lg border border-outline bg-surface-container-low font-mono text-xs whitespace-pre-wrap break-words">
+Submit to see the extracted values.</pre
+  >
+</form>
+<script type="module" src="/blocks/v1/components/rich-text-editor/form-integration/form-integration.js"></script>
+  </body>
+</html>
