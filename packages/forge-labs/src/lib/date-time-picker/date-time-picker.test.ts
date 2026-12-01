@@ -2093,6 +2093,20 @@ describe('DateTimePicker / accessibility in more states', () => {
     await expect(el).toBeAccessible();
   });
 
+  it('should expose a single named dialog when anchored on a phone', async () => {
+    await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
+    await renderAnchored('time-mode=slots');
+    await animationsFinished();
+    expect(page.getByRole('dialog', { name: 'Date and time picker' }).elements()).toHaveLength(1);
+  });
+
+  it('should expose a single named dialog when anchored on a desktop', async () => {
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+    await renderAnchored('time-mode=slots');
+    await animationsFinished();
+    expect(page.getByRole('dialog', { name: 'Date and time picker' }).elements()).toHaveLength(1);
+  });
+
   it('should be accessible with a date range, time inputs and presets', async () => {
     const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="range" time-mode="range"></forge-date-time-picker>`);
     const el = getEl(screen.container);

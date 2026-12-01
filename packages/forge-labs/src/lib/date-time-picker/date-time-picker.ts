@@ -880,8 +880,8 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
       <div
         part="root"
         class=${classMap(classes)}
-        role=${ifDefined(overlayMode ? 'dialog' : undefined)}
-        aria-label=${ifDefined(overlayMode ? 'Date and time picker' : undefined)}>
+        role=${ifDefined(overlayMode && !sheet ? 'dialog' : undefined)}
+        aria-label=${ifDefined(overlayMode && !sheet ? 'Date and time picker' : undefined)}>
         ${this.summary ? this.#renderSummary() : nothing} ${this.summary ? html`<div class="content">${content}</div>` : content}
       </div>
     `;
