@@ -34,6 +34,16 @@ export function getGroupDataRows<TData extends Row>(row: GroupingRow<TData>): Gr
 }
 
 /**
+ * The value a group row is grouped by, read from its first data row: the column's value, or the first value of its `getUniqueValues`.
+ *
+ * TanStack's `row.groupingValue` is the group's key, the value as text, and `row.getValue()` of a group row is the column's value of the first
+ * row, which is not the group's value when the column has its own `getUniqueValues`.
+ */
+export function getGroupValue<TData extends Row>(row: GroupingRow<TData>): unknown {
+  return getGroupDataRows(row)[0]?.getGroupingValue(row.groupingColumnId ?? '');
+}
+
+/**
  * Counts the data rows in a group, including the rows of any nested groups.
  */
 export function countGroupDataRows<TData extends Row>(row: GroupingRow<TData>): number {
@@ -85,7 +95,7 @@ export function setGroupSelected<TData extends Row>(table: Table<DataTableFeatur
 export function getGroupRowName<TData extends Row>(table: Table<DataTableFeatures, TData>, row: GroupingRow<TData>): string {
   const columnId = row.groupingColumnId ?? '';
   const header = table.getColumn(columnId)?.columnDef.header;
-  const label = getGroupLabel(row.getValue(columnId));
+  const label = getGroupLabel(getGroupValue(row));
   return `${typeof header === 'string' && header.length > 0 ? header : columnId}: ${label}`;
 }
 
@@ -178,7 +188,7 @@ export function renderGroupCheckbox<TData extends Row>(table: Table<DataTableFea
 
 function renderGroupCell<TData extends Row>(row: GroupingRow<TData>, indented: boolean): TemplateResult {
   const expanded = row.getIsExpanded();
-  const label = getGroupLabel(row.getValue(row.groupingColumnId ?? ''));
+  const label = getGroupLabel(getGroupValue(row));
 
   return html`
     <div

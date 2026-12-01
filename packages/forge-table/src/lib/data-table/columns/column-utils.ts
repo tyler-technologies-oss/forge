@@ -15,7 +15,7 @@ import { Formatter } from '@tylertech/forge-core';
 import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { createAggregationFn, formatAggregationValue } from '../features/aggregation.js';
-import { createUniqueValuesFn, resolveColumnFacet, withBucketFilter } from '../features/faceting.js';
+import { createDefaultUniqueValuesFn, resolveColumnFacet } from '../features/faceting.js';
 import { resolveColumnFilters } from '../features/filter-fn.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
 import { createCellEditablePredicate, inputCell } from '../templates/input-cell.js';
@@ -85,10 +85,6 @@ function getValueReader<TData extends Row>(column: ColumnDef<TData>): (row: TDat
   return getAccessorFn(column) ?? (row => row[column.property as keyof TData]);
 }
 
-function getBucketReader<TData extends Row>(column: ColumnDef<TData>): (row: TData, index: number) => unknown {
-  return column.property ? row => row[column.property as keyof TData] : getValueReader(column);
-}
-
 function getStaticCellSelection<TData extends Row>({ enableCellSelection, stopRowClickPropagation, editable }: ColumnDef<TData>): false | undefined {
   if (enableCellSelection === undefined) {
     return stopRowClickPropagation || editable ? false : undefined;
@@ -102,7 +98,8 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
     const columnId = resolveColumnId(column, indexPath);
     const isParent = hasChildColumns(column);
     const facet = isParent ? undefined : resolveColumnFacet(column.facet);
-    const filters = withBucketFilter(resolveColumnFilters(column.filter), facet, getBucketReader(column));
+    const filters = resolveColumnFilters(column.filter);
+    const getUniqueValues = column.getUniqueValues ?? (facet ? createDefaultUniqueValuesFn(getValueReader(column)) : undefined);
 
     const baseColumn = {
       id: columnId,
@@ -118,6 +115,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         dataType: column.dataType,
         filters: filters.length ? filters : undefined,
         facet,
+        facetSort: column.facetSort,
         stopRowClickPropagation: column.stopRowClickPropagation,
         reorderable: column.reorderable,
         renamable: column.renamable,
@@ -147,7 +145,8 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...baseColumn,
         accessorKey: column.property,
         accessorFn: getAccessorFn(column),
-        ...(facet && { getUniqueValues: createUniqueValuesFn(facet, facet.buckets.length ? getBucketReader(column) : getValueReader(column)) }),
+        ...(getUniqueValues && { getUniqueValues }),
+        ...(column.getUniqueValues && { getGroupingValue: (row: TData, rowIndex: number) => column.getUniqueValues?.(row, rowIndex)[0] }),
         enableResizing: column.resizable ?? true,
         ...(filters.length > 0 && { filterFn: filters[0].filterFn }),
         ...(column.sortFn && { sortFn: column.sortFn }),

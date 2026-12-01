@@ -1,7 +1,7 @@
 import type { AggregationFnDef, Cell, Column, ColumnOrderState, ColumnVisibilityState, FilterFn, RowData, SortFn } from '@tanstack/lit-table';
 import type { DataSource, Formatter } from '@tylertech/forge-core';
 import type { BuiltInColumnAggregation } from './features/aggregation.js';
-import type { ColumnFacetOption, FacetSource, ResolvedColumnFacet } from './features/faceting.js';
+import type { ColumnFacetOption, FacetSort, FacetSource, ResolvedColumnFacet } from './features/faceting.js';
 import type { DataTableFeatures } from './table-features.js';
 import type { CellEditablePredicate } from './templates/input-cell.js';
 
@@ -14,7 +14,8 @@ export type DataType = 'string' | 'number' | 'date' | 'time' | 'boolean' | 'arra
 export interface ColumnDefMeta {
   dataType?: DataType;
   filters?: ResolvedColumnFilter<any>[];
-  facet?: ResolvedColumnFacet<any>;
+  facet?: ResolvedColumnFacet;
+  facetSort?: FacetSort;
   cellSlot?: boolean;
   stopRowClickPropagation?: boolean;
   reorderable?: boolean;
@@ -160,10 +161,25 @@ export interface ColumnDef<TData extends Row = Row> {
   dataType?: DataType;
   filter?: ColumnFilterOption<TData> | ColumnFilterOption<TData>[];
   /**
-   * Shows the column's facets (its unique values with their counts, and its range) in the filter menu, under the filter functions, computed from the
-   * rows that the other filters leave. `true` uses the defaults, an object configures them, including `buckets` that group the values. Needs `filterable`.
+   * Returns the values that a row counts for, like TanStack's `getUniqueValues` column option, which it is passed to. They are what the column's facets
+   * list and count (compared with `===`, so return primitives, and each value at most once per row), and what a row is grouped by: a grouped row goes
+   * into the group of the first value, and a row without any has the empty group. Bucketing is just returning the bucket, such as the date range
+   * that a date falls in. By default the facets use the column's value (each item of an array, dates as their time), without empty ones, and
+   * grouping uses the column's value.
    */
-  facet?: ColumnFacetOption<TData>;
+  getUniqueValues?: (row: TData, index: number) => unknown[];
+  /**
+   * Shows the column's facets in the filter menu, under the filter functions: its unique values (see `getUniqueValues`) with the number of rows that
+   * have each, counted over the rows that the other filters, and the column's own filter function, leave. Choosing values keeps the rows that have
+   * any of them, together with the filter function. `true` uses the defaults and an object configures them. Needs `filterable`.
+   */
+  facet?: ColumnFacetOption;
+  /**
+   * The order of the column's facets: `'count'` (the default) lists the values that most rows have first, `'name'` sorts them by name (numbers and dates by
+   * their value, everything else by its text), and a function compares two facet values (`{ value, label, count }`) like the one of `Array.prototype.sort`.
+   * Values that compare equal, by count or with a comparator that returns 0, are ordered by name or the order they were first seen in.
+   */
+  facetSort?: FacetSort;
   /**
    * The function that sorts the column, instead of the one TanStack picks from its values. Passed straight to TanStack, so it needs no registration.
    */

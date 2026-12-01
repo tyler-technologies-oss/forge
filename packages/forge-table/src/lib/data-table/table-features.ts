@@ -10,8 +10,6 @@ import {
   columnSizingFeature,
   columnVisibilityFeature,
   createExpandedRowModel,
-  createFacetedRowModel,
-  createFilteredRowModel,
   createGroupedRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -28,7 +26,8 @@ import {
   tableFeatures
 } from '@tanstack/lit-table';
 import { dataTableAggregationFns } from './features/aggregation.js';
-import { dataTableFacetedMinMaxValues, dataTableFacetedUniqueValues, type DataTableMeta } from './features/faceting.js';
+import { dataTableFacetedRowModel, dataTableFilteredRowModel } from './features/facet-filter.js';
+import { dataTableFacetedUniqueValues, type DataTableMeta } from './features/faceting.js';
 import { dataTableFilterFns } from './features/filter-fn.js';
 import type { ColumnDefMeta } from './types.js';
 
@@ -49,10 +48,9 @@ export const dataTableFeatures = tableFeatures({
   rowSelectionFeature,
   rowSortingFeature,
   expandedRowModel: createExpandedRowModel(),
-  facetedRowModel: createFacetedRowModel(),
+  facetedRowModel: dataTableFacetedRowModel,
   facetedUniqueValues: dataTableFacetedUniqueValues,
-  facetedMinMaxValues: dataTableFacetedMinMaxValues,
-  filteredRowModel: createFilteredRowModel(),
+  filteredRowModel: dataTableFilteredRowModel,
   groupedRowModel: createGroupedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
   sortedRowModel: createSortedRowModel(),

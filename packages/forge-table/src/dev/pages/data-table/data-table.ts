@@ -24,7 +24,7 @@ import {
   ratingCell,
   registerFilterFns
 } from '@tylertech/forge-table';
-import type { ColumnAggregation, ColumnDef, DataTableElement, FacetBucket, RowSelectionType } from '@tylertech/forge-table';
+import type { ColumnAggregation, ColumnDef, DataTableElement, RowSelectionType } from '@tylertech/forge-table';
 import { IconRegistry } from '@tylertech/forge';
 import { tylIconDelete, tylIconEdit, tylIconStar } from '@tylertech/tyler-icons';
 
@@ -99,26 +99,51 @@ registerFilterFns({
 const textFilterFns = [filterFn_includesString, filterFn_startsWith, filterFn_equals, filterFn_empty];
 const numberFilterFns = [filterFn_equals, filterFn_greaterThan, filterFn_lessThan, filterFn_inNumberRange];
 
-const salaryBuckets: FacetBucket[] = [
-  { key: 'under-60k', label: 'Under $60,000', max: 60_000 },
-  { key: '60k-100k', label: '$60,000 - $99,999', min: 60_000, max: 100_000 },
-  { key: '100k-plus', label: '$100,000 and over', min: 100_000 }
-];
+const BONUS_RATE_LOW = 0.05;
+const BONUS_RATE_HIGH = 0.1;
+const SALARY_LOW = 60_000;
+const SALARY_HIGH = 100_000;
+const RECENT_HIRE_YEAR = 2024;
+const NEW_HIRE_YEAR = 2020;
 
-const bonusRateBuckets: FacetBucket[] = [
-  { key: 'under-5', label: 'Under 5%', max: 0.05 },
-  { key: '5-to-10', label: '5% - 9.9%', min: 0.05, max: 0.1 },
-  { key: '10-plus', label: '10% and over', min: 0.1 }
-];
+const getSalaryBucket = ({ salary }: RowData): string[] => {
+  if (salary < SALARY_LOW) {
+    return ['Under $60,000'];
+  }
+  return [salary < SALARY_HIGH ? '$60,000 - $99,999' : '$100,000 and over'];
+};
 
-const startDateBuckets: FacetBucket[] = [
-  { key: 'before-2020', label: 'Before 2020', max: new Date(2020, 0, 1) },
-  { key: '2020-to-2023', label: '2020 - 2023', min: new Date(2020, 0, 1), max: new Date(2024, 0, 1) },
-  { key: '2024-on', label: '2024 and later', min: new Date(2024, 0, 1) }
-];
+const getBonusRateBucket = ({ bonusRate }: RowData): string[] => {
+  if (bonusRate < BONUS_RATE_LOW) {
+    return ['Under 5%'];
+  }
+  return [bonusRate < BONUS_RATE_HIGH ? '5% - 9.9%' : '10% and over'];
+};
+
+const getStartDateBucket = ({ startDate }: RowData): string[] => {
+  const year = startDate.getFullYear();
+  if (year < NEW_HIRE_YEAR) {
+    return [`Before ${NEW_HIRE_YEAR}`];
+  }
+  return [year < RECENT_HIRE_YEAR ? `${NEW_HIRE_YEAR} - ${RECENT_HIRE_YEAR - 1}` : `${RECENT_HIRE_YEAR} and later`];
+};
+
+const getPerformanceBucket = ({ performanceRating }: RowData): string[] => {
+  if (performanceRating < 1) {
+    return ['Under 1'];
+  } else if (performanceRating < 2) {
+    return ['1 - 2'];
+  } else if (performanceRating < 3) {
+    return ['2 - 3'];
+  } else if (performanceRating < 4) {
+    return ['3 - 4'];
+  } else {
+    return ['4 and over'];
+  }
+};
 
 const flatColumns: ColumnDef<RowData>[] = [
-  { header: 'Id', property: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns, facet: { values: false } },
+  { header: 'Id', property: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns },
   { header: 'First Name', property: 'firstName', renamable: true, filter: textFilterFns, facet: true },
   { header: 'Last Name', property: 'lastName', renamable: true, filter: fuzzyFilter, sortFn: fuzzySort, facet: true },
   { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
@@ -126,13 +151,22 @@ const flatColumns: ColumnDef<RowData>[] = [
   { header: 'Department', property: 'department', renamable: true, facet: true },
   { header: 'Position', property: 'position', renamable: true, facet: true },
   { header: 'Tags', id: 'tags', template: tagsBadges },
-  { header: 'Salary', property: 'salary', dataType: 'number', format: new CurrencyFormatter(), facet: { buckets: salaryBuckets } },
+  {
+    header: 'Salary',
+    property: 'salary',
+    dataType: 'number',
+    format: new CurrencyFormatter(),
+    getUniqueValues: getSalaryBucket,
+    facet: true,
+    facetSort: 'count'
+  },
   {
     header: 'Performance rating',
     property: 'performanceRating',
     dataType: 'number',
     filter: numberFilterFns,
     facet: true,
+    getUniqueValues: getPerformanceBucket,
     template: ratingCell({ min: 0, max: 5 })
   },
   {
@@ -142,10 +176,25 @@ const flatColumns: ColumnDef<RowData>[] = [
     dataType: 'number',
     filter: numberFilterFns,
     facet: true,
+    getUniqueValues: getPerformanceBucket,
     template: performanceMeter
   },
-  { header: 'Bonus rate', property: 'bonusRate', dataType: 'number', format: bonusRateFormatter, facet: { buckets: bonusRateBuckets } },
-  { header: 'Start date', property: 'startDate', dataType: 'date', format: new DateFormatter(), facet: { buckets: startDateBuckets } },
+  {
+    header: 'Bonus rate',
+    property: 'bonusRate',
+    dataType: 'number',
+    format: bonusRateFormatter,
+    getUniqueValues: getBonusRateBucket,
+    facet: true
+  },
+  {
+    header: 'Start date',
+    property: 'startDate',
+    dataType: 'date',
+    format: new DateFormatter(),
+    getUniqueValues: getStartDateBucket,
+    facet: true
+  },
   { header: 'City', property: 'city', renamable: true, facet: true },
   { header: 'State', property: 'state', renamable: true, facet: { limit: 5 } },
   { header: 'Notes', property: 'notes', editable: true },
@@ -153,7 +202,7 @@ const flatColumns: ColumnDef<RowData>[] = [
 ];
 
 const groupedColumns: ColumnDef<RowData>[] = [
-  { header: 'Id', property: 'id', dataType: 'number', filter: numberFilterFns, facet: { values: false } },
+  { header: 'Id', property: 'id', dataType: 'number', filter: numberFilterFns },
   {
     header: 'Personal Info',
     columns: [
@@ -169,7 +218,14 @@ const groupedColumns: ColumnDef<RowData>[] = [
       { header: 'Department', property: 'department', renamable: true, facet: true },
       { header: 'Position', property: 'position', renamable: true, facet: true },
       { header: 'Tags', id: 'tags', template: tagsBadges },
-      { header: 'Salary', property: 'salary', dataType: 'number', format: new CurrencyFormatter(), facet: { buckets: salaryBuckets } },
+      {
+        header: 'Salary',
+        property: 'salary',
+        dataType: 'number',
+        format: new CurrencyFormatter(),
+        getUniqueValues: getSalaryBucket,
+        facet: true
+      },
       {
         header: 'Performance rating',
         property: 'performanceRating',
@@ -187,8 +243,22 @@ const groupedColumns: ColumnDef<RowData>[] = [
         facet: true,
         template: performanceMeter
       },
-      { header: 'Bonus rate', property: 'bonusRate', dataType: 'number', format: bonusRateFormatter, facet: { buckets: bonusRateBuckets } },
-      { header: 'Start date', property: 'startDate', dataType: 'date', format: new DateFormatter(), facet: { buckets: startDateBuckets } }
+      {
+        header: 'Bonus rate',
+        property: 'bonusRate',
+        dataType: 'number',
+        format: bonusRateFormatter,
+        getUniqueValues: getBonusRateBucket,
+        facet: true
+      },
+      {
+        header: 'Start date',
+        property: 'startDate',
+        dataType: 'date',
+        format: new DateFormatter(),
+        getUniqueValues: getStartDateBucket,
+        facet: true
+      }
     ]
   },
   {

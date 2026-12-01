@@ -101,7 +101,7 @@ export { linkCell, type LinkCellOptions, type LinkCellType } from './templates/l
 export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOptions } from './templates/badge-cell.js';
 export { meterCell, type MeterCellOptions } from './templates/meter-cell.js';
 export type { CellSelectionRange, CellSelectionState, SelectCellRangeOptions } from '@tanstack/lit-table';
-export type { ColumnFacet, ColumnFacetOption, ColumnFacets, FacetBucket, FacetSort, FacetSource, FacetValue } from './features/faceting.js';
+export type { ColumnFacet, ColumnFacetOption, ColumnFacets, FacetSort, FacetSource, FacetValue } from './features/faceting.js';
 export type {
   CellRenderFn,
   ColumnAggregation,
@@ -234,8 +234,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Supplies the facets of columns, for the ones the table cannot compute from its rows, such as the facets of a server (custom faceting).
    *
-   * `uniqueValues(columnId)` returns the values with their counts and `minMaxValues(columnId)` the range, each `undefined` to leave that column
-   * to the table. It is read whenever facets are, so it can return the latest response. The id of the global facets is `__global__`.
+   * `uniqueValues(columnId)` returns the values with their counts, or `undefined` to leave that column to the table. It is read whenever facets
+   * are, so it can return the latest response. The id of the global facets is `__global__`.
    */
   @property({ attribute: false })
   public facetSource: FacetSource | undefined;
@@ -247,7 +247,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public manualSort = false;
 
   /**
-   * Controls whether the table is filtered manually or automatically.
+   * Controls whether the table is filtered manually or automatically. When manual, `forge-data-table-filter` carries the column filters, with the
+   * facet values chosen for a column as an entry whose `id` is `__facet__:` and the column's id and whose `value` is the list of chosen values.
    */
   @property({ type: Boolean, attribute: 'manual-filter' })
   public manualFilter = false;
@@ -943,8 +944,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   /**
-   * The facets of a column: the rows the other filters leave (the column's own filter is left out), its unique values with their counts (its buckets,
-   * when it has them) and the smallest and largest value. They are TanStack's faceted row model, unique values and min/max values, or what
+   * The facets of a column: the rows that the filters leave, apart from the facet values chosen for the column (its own filter function applies), and
+   * its unique values (what its `getUniqueValues` returns) with their counts. They are TanStack's faceted row model and unique values, or what
    * `facetSource` supplies. Works for any column, whether or not it has a `facet` (which only shows them in the filter menu).
    *
    * Returns `undefined` before the first render or for a column that does not exist.

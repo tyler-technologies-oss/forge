@@ -10,6 +10,7 @@ import { IconRegistry } from '@tylertech/forge';
 import { tylIconFilterList } from '@tylertech/tyler-icons';
 import { html, nothing, TemplateResult } from 'lit';
 import type { ColumnFilterFnController } from '../features/filter-fn.js';
+import { clearColumnFilters, isColumnFiltered } from '../features/facet-filter.js';
 import { hasFacets, renderFacetMenuItems } from '../features/faceting-menu.js';
 import { getFilterLabel } from '../features/filter-fn.js';
 import { getColumnHeaderTextId } from '../features/row-meta.js';
@@ -25,9 +26,9 @@ export const hasFilterMenu = <TData extends Row>(column: Column<DataTableFeature
   controller.getFilters(column).length > 1 || hasFacets(column);
 
 /**
- * A menu button for choosing between the filter functions of a column, with the column's facets under them and a Clear item (enabled while
- * the column is filtered) at the end. Renders nothing unless the column
- * has more than one filter function or facets.
+ * A menu button for choosing between the filter functions of a column, with the column's facets under them and a Clear item (enabled while the
+ * column is filtered by its filter function or by chosen facet values, and removing both) at the end. Renders nothing unless the column has
+ * more than one filter function or facets.
  */
 export function renderFilterFnMenu<TData extends Row>(
   column: Column<DataTableFeatures, TData>,
@@ -62,9 +63,9 @@ export function renderFilterFnMenu<TData extends Row>(
             `
           )
         : nothing}
-      ${hasFilterFns && hasFacets(column) ? html`<forge-divider></forge-divider>` : nothing} ${renderFacetMenuItems(column, controller)}
+      ${hasFilterFns && hasFacets(column) ? html`<forge-divider></forge-divider>` : nothing} ${renderFacetMenuItems(column)}
       <forge-divider></forge-divider>
-      <forge-dropdown-menu-item class="filter-clear" ?disabled=${!column.getIsFiltered()} @click=${() => column.setFilterValue(undefined)}>
+      <forge-dropdown-menu-item class="filter-clear" ?disabled=${!isColumnFiltered(column)} @click=${() => clearColumnFilters(column)}>
         Clear
       </forge-dropdown-menu-item>
     </forge-dropdown-menu>
