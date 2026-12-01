@@ -2117,6 +2117,30 @@ describe('DateTimePicker / accessibility in more states', () => {
     await expectAccessible(el);
   });
 
+  it('should keep focus inside the picker when the viewport becomes a phone while it is open', async () => {
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+    const { el } = await renderAnchored('time-mode=slots');
+    el.focus();
+    await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
+
+    await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
+
+    await vi.waitFor(() => expect(el.shadowRoot!.querySelector('forge-bottom-sheet')).not.toBeNull());
+    await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
+  });
+
+  it('should keep focus inside the picker when the viewport becomes a desktop while it is open', async () => {
+    await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
+    const { el } = await renderAnchored('time-mode=slots');
+    el.focus();
+    await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
+
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+
+    await vi.waitFor(() => expect(el.shadowRoot!.querySelector('forge-popover')).not.toBeNull());
+    await vi.waitFor(() => expect(el.matches(':focus-within')).toBe(true));
+  });
+
   it('should expose a single named dialog when anchored on a phone', async () => {
     await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
     await renderAnchored('time-mode=slots');

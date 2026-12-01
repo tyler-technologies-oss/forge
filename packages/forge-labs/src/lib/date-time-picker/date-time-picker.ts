@@ -524,6 +524,7 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   #activeTo: string | null = null;
   #typeaheadBuffer = '';
   #typeaheadTimer: ReturnType<typeof setTimeout> | null = null;
+  #refocusAfterLayoutChange = false;
   #slotListCache: ITimeSlot[] | null = null;
   #disabledSlotCache: boolean[] | null = null;
   #intlSlotLabelFmt: Intl.DateTimeFormat | null = null;
@@ -663,6 +664,10 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   public override willUpdate(changed: PropertyValues<this>): void {
+    // Crossing the phone breakpoint replaces the popover with a bottom sheet or back, which drops the focused node.
+    if ((changed as Map<PropertyKey, unknown>).has('_isPhone') && this.hasUpdated && this.open && this.matches(':focus-within')) {
+      this.#refocusAfterLayoutChange = true;
+    }
     if (changed.has('anchor') || (this.anchor && !this.#resolvedAnchor?.isConnected)) {
       this.#resolveAnchor();
     }
@@ -742,6 +747,11 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     TIME_MODES.forEach(mode => toggleState(this.#internals, `time-${mode}`, this.timeMode === mode));
     this.#trackDismissPointer(this.open && !!this.#effectiveAnchor());
     this.#revealCalendarValue();
+    if (this.#refocusAfterLayoutChange) {
+      this.#refocusAfterLayoutChange = false;
+      // The new surface is not displayed until the frame after it renders.
+      requestAnimationFrame(() => this.focus());
+    }
   }
 
   public override disconnectedCallback(): void {
