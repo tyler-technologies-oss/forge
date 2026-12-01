@@ -353,7 +353,6 @@ async function createFixture(
       .reorderable=${props.reorderable ?? false}
       .allowRowClick=${props.allowRowClick ?? false}
       .alwaysShowExpanderColumn=${props.alwaysShowExpanderColumn ?? false}
-      .groupable=${props.groupable ?? false}
       .getSubRows=${props.getSubRows}
       .getRowHasDetail=${props.getRowHasDetail}
       .getRowDetail=${props.getRowDetail}
@@ -5407,7 +5406,7 @@ describe('DataTable', () => {
     const GROUP_COLUMNS: ColumnDef<TestData>[] = [
       { id: 'name', header: 'Name', property: 'name' },
       { id: 'age', header: 'Age', property: 'age', aggregate: 'sum' },
-      { id: 'email', header: 'Team', property: 'email' }
+      { id: 'email', header: 'Team', property: 'email', groupable: true }
     ];
 
     const TEAM_CELL = 0;
@@ -5966,7 +5965,7 @@ describe('DataTable', () => {
 
     describe('Column Menu', () => {
       it('should group the rows and dispatch the grouping when the group action is chosen', async () => {
-        const harness = await createGroupedFixture({ groupable: true, grouping: [] });
+        const harness = await createGroupedFixture({ grouping: [] });
         const handler = vi.fn();
         harness.element.addEventListener('forge-data-table-grouping', handler);
 
@@ -5979,7 +5978,7 @@ describe('DataTable', () => {
       });
 
       it('should ungroup the rows when the group action is chosen for a grouped column', async () => {
-        const harness = await createGroupedFixture({ groupable: true });
+        const harness = await createGroupedFixture();
 
         await chooseMenuAction(harness, 'email', 'Group');
 
@@ -5987,8 +5986,8 @@ describe('DataTable', () => {
         expect(harness.bodyRows).toHaveLength(GROUP_DATA.length);
       });
 
-      it('should not offer the group action when the table is not groupable', async () => {
-        const harness = await createGroupedFixture({ grouping: [] });
+      it('should not offer the group action when the column is not groupable', async () => {
+        const harness = await createGroupedFixture({ grouping: [], columns: GROUP_COLUMNS.map(column => ({ ...column, groupable: false })) });
         const menu = harness.getHeaderCellById('email')?.querySelector('forge-data-table-column-menu');
         (menu?.shadowRoot?.querySelector('forge-icon-button') as HTMLElement).click();
         const getItems = (): Element[] => [...(menu?.shadowRoot?.querySelectorAll(`forge-dropdown-menu > ${MENU_ITEM_SELECTOR}`) ?? [])];

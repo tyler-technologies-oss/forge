@@ -106,7 +106,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
       header: column.header,
       footer: mapFooter(column),
       enableHiding: column.hideable ?? true,
-      enableGrouping: column.groupable,
+      enableGrouping: column.groupable ?? false,
       enableGlobalFilter: column.canGlobalFilter,
       enableCellSelection: getStaticCellSelection(column),
       size: column.width ?? DEFAULT_COLUMN_WIDTH,

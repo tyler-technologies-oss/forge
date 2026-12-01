@@ -292,7 +292,7 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   aggregate?: ColumnAggregation<TData>;
   /**
-   * Whether the column can be grouped by from its menu. Set it to `false` to opt a column out (it only applies when the table is `groupable`).
+   * Whether the column can be grouped by from its menu. Set it to `true` to add a "Group" action to the column menu. Defaults to `false`.
    */
   groupable?: boolean;
   /**
@@ -525,10 +525,6 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether the expander column stays in the table when none of the loaded rows can be expanded.
    */
   alwaysShowExpanderColumn?: boolean;
-  /**
-   * Whether the column menu offers grouping by a column.
-   */
-  groupable?: boolean;
   /**
    * The ids of the columns the rows are grouped by, in order.
    */

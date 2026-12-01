@@ -66,7 +66,6 @@ const meta = {
           .getSubRows=${args.getSubRows}
           .getRowHasDetail=${args.getRowHasDetail}
           .getRowDetail=${args.getRowDetail}
-          ?groupable=${args.groupable}
           .grouping=${args.grouping}
           ?single-group-column=${args.singleGroupColumn}
           ?virtualized=${args.virtualized}
@@ -109,7 +108,6 @@ const meta = {
     getRowHasDetail: { control: false },
     getRowDetail: { control: false },
     expandedSlots: { control: false },
-    groupable: { control: 'boolean' },
     grouping: { control: 'object' },
     singleGroupColumn: { control: 'boolean' },
     virtualized: { control: 'boolean' },
@@ -142,7 +140,6 @@ const meta = {
     getRowHasDetail: undefined,
     getRowDetail: undefined,
     expandedSlots: {},
-    groupable: false,
     grouping: [],
     singleGroupColumn: false,
     virtualized: false,
@@ -737,32 +734,28 @@ const columns: ColumnDef<Employee>[] = [
 
 export const RowGrouping: Story = exampleStory({
   description:
-    'Set `grouping` to the ids of the columns to group the rows by. Each group is a collapsed row with a toggle, the group name and the number of rows in it. The grouped column moves to the start of the table, and its cells are empty in the rows of the group. Set `groupable` to add a **Group** action to each column menu, which groups or ungroups by that column and fires `forge-data-table-grouping`.',
+    'Set `grouping` to the ids of the columns to group the rows by. Each group is a collapsed row with a toggle, the group name and the number of rows in it. The grouped column moves to the start of the table, and its cells are empty in the rows of the group. Set `groupable` on a column definition to add a **Group** action to its column menu, which groups or ungroups by that column and fires `forge-data-table-grouping`.',
   args: {
-    groupable: true,
     sortable: true,
     grouping: ['department'],
     columns: [
-      employeeColumn('name', 'Name'),
-      employeeColumn('department', 'Department'),
-      employeeColumn('status', 'Status'),
+      employeeColumn('name', 'Name', { groupable: true }),
+      employeeColumn('department', 'Department', { groupable: true }),
+      employeeColumn('status', 'Status', { groupable: true }),
       employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() }),
-      employeeColumn('hireDate', 'Hire date', { format: new DateFormatter() })
+      employeeColumn('hireDate', 'Hire date', { format: new DateFormatter(), groupable: true })
     ]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Status', property: 'status' },
+  { header: 'Name', property: 'name', groupable: true },
+  { header: 'Department', property: 'department', groupable: true },
+  { header: 'Status', property: 'status', groupable: true },
   { header: 'Salary', property: 'salary', format: new CurrencyFormatter() },
-  { header: 'Hire date', property: 'hireDate', format: new DateFormatter() }
+  { header: 'Hire date', property: 'hireDate', format: new DateFormatter(), groupable: true }
 ];
 
 // Group by the id of a column. A column without an \`id\` uses its \`property\`.
 table.grouping = ['department'];
-
-// Add a "Group" action to the column menus
-table.groupable = true;
 
 table.addEventListener('forge-data-table-grouping', ({ detail }) => {
   console.log(detail); // ['department']
@@ -771,27 +764,24 @@ table.addEventListener('forge-data-table-grouping', ({ detail }) => {
 
 export const NestedRowGrouping: Story = exampleStory({
   description:
-    'Group by more than one column to nest the groups, in the order of the ids. With multiple row selection, a group row has a checkbox that selects every row in the group, including the rows of nested groups. It is indeterminate when only some of them are selected. Add `groupable: false` to a column definition to keep it out of the **Group** action.',
+    'Group by more than one column to nest the groups, in the order of the ids. With multiple row selection, a group row has a checkbox that selects every row in the group, including the rows of nested groups. It is indeterminate when only some of them are selected. Only columns that set `groupable` get the **Group** action.',
   args: {
-    groupable: true,
     rowSelection: 'multiple',
     grouping: ['department', 'status'],
     columns: [
-      employeeColumn('name', 'Name'),
-      employeeColumn('department', 'Department'),
-      employeeColumn('status', 'Status'),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter(), groupable: false })
+      employeeColumn('name', 'Name', { groupable: true }),
+      employeeColumn('department', 'Department', { groupable: true }),
+      employeeColumn('status', 'Status', { groupable: true }),
+      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
     ]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Status', property: 'status' },
-  // Not offered in the column menu's Group action
-  { header: 'Salary', property: 'salary', format: new CurrencyFormatter(), groupable: false }
+  { header: 'Name', property: 'name', groupable: true },
+  { header: 'Department', property: 'department', groupable: true },
+  { header: 'Status', property: 'status', groupable: true },
+  { header: 'Salary', property: 'salary', format: new CurrencyFormatter() }
 ];
 
-table.groupable = true;
 table.rowSelection = 'multiple';
 table.grouping = ['department', 'status'];`
 });
@@ -800,19 +790,17 @@ export const SingleGroupColumn: Story = exampleStory({
   description:
     'Set `singleGroupColumn` to show the grouped columns in one column labelled **Groups** instead of in their own columns. Each group row shows its toggle, label and row count there, nested groups are indented by depth, and the cells in data rows are empty. The column is not shown while nothing is grouped, and the export and print still include the grouped columns.',
   args: {
-    groupable: true,
     singleGroupColumn: true,
     rowSelection: 'multiple',
     grouping: ['department', 'status'],
     columns: [
-      employeeColumn('name', 'Name'),
-      employeeColumn('department', 'Department'),
-      employeeColumn('status', 'Status'),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter(), groupable: false })
+      employeeColumn('name', 'Name', { groupable: true }),
+      employeeColumn('department', 'Department', { groupable: true }),
+      employeeColumn('status', 'Status', { groupable: true }),
+      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
     ]
   },
-  code: `table.groupable = true;
-table.singleGroupColumn = true;
+  code: `table.singleGroupColumn = true;
 table.grouping = ['department', 'status'];`
 });
 
@@ -822,30 +810,29 @@ export const GroupAggregation: Story = exampleStory({
   description:
     'A group row shows the aggregate of its rows in each column that sets `aggregate`, calculated with the same function as the footer, which still totals every row. Aggregates of nested groups combine their rows. A column with a `Formatter` aggregates the raw value, then formats the result.',
   args: {
-    groupable: true,
     grouping: ['department'],
     columns: [
-      employeeColumn('name', 'Name'),
-      employeeColumn('department', 'Department', { footer: 'All employees' }),
+      employeeColumn('name', 'Name', { groupable: true }),
+      employeeColumn('department', 'Department', { footer: 'All employees', groupable: true }),
       employeeColumn('salary', 'Salary (sum)', { id: 'salary-sum', aggregate: 'sum', format: new CurrencyFormatter() }),
       employeeColumn('salary', 'Salary (mean)', { id: 'salary-mean', aggregate: 'mean', format: new CurrencyFormatter() }),
       employeeColumn('rating', 'Rating (mean)', { aggregate: 'mean' }),
       employeeColumn('utilization', 'Utilization (extent)', { aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }),
-      employeeColumn('status', 'Status', { aggregate: 'uniqueCount' })
+      employeeColumn('status', 'Status', { aggregate: 'uniqueCount', groupable: true })
     ]
   },
   code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
+  { header: 'Name', property: 'name', groupable: true },
   // A string footer is shown as-is. The grouped column is first, so its footer is too.
-  { header: 'Department', property: 'department', footer: 'All employees' },
+  { header: 'Department', property: 'department', footer: 'All employees', groupable: true },
   { id: 'salary-sum', header: 'Salary (sum)', property: 'salary', aggregate: 'sum', format: new CurrencyFormatter() },
   { id: 'salary-mean', header: 'Salary (mean)', property: 'salary', aggregate: 'mean', format: new CurrencyFormatter() },
   { header: 'Rating (mean)', property: 'rating', aggregate: 'mean' },
   { header: 'Utilization (extent)', property: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) },
   // The number of different statuses in each group
-  { header: 'Status', property: 'status', aggregate: 'uniqueCount' }
+  { header: 'Status', property: 'status', aggregate: 'uniqueCount', groupable: true }
 ];
 
 table.grouping = ['department'];`

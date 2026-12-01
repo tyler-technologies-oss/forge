@@ -331,19 +331,11 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public alwaysShowExpanderColumn = false;
 
   /**
-   * Allow rows to be grouped by column.
-   *
-   * Adds a "Group" action to each column menu. A column opts out with `groupable: false`. Setting `grouping` groups the rows whether or not this is set.
-   */
-  @property({ type: Boolean })
-  public groupable = false;
-
-  /**
    * The ids of the columns to group the rows by, outermost group first.
    *
    * Each group is a row that can be expanded and collapsed. It shows the grouped value and the number of rows, and
    * the aggregate of each column that sets `aggregate`. Groups are collapsed until they are expanded. Users change this through
-   * the column menu when `groupable` is set, which dispatches `forge-data-table-grouping`.
+   * the column menu of a column that sets `groupable`, which dispatches `forge-data-table-grouping`.
    */
   @property({ type: Array })
   public grouping: string[] = [];
@@ -633,7 +625,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       onColumnVisibilityChange: updaterOrValue => this.#onColumnVisibilityChange(updaterOrValue),
       onColumnOrderChange: updaterOrValue => this.#onColumnOrderChange(updaterOrValue),
       onColumnPinningChange: updaterOrValue => this.#onColumnPinningChange(updaterOrValue),
-      enableGrouping: this.groupable,
       groupedColumnMode: this.singleGroupColumn ? 'remove' : false,
       onGroupingChange: updaterOrValue => this.#onGroupingChange(updaterOrValue),
       getRowCanExpand: row => canExpandRow(this, row),
@@ -742,7 +733,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||
       changedProperties.has('enableCellSelection') ||
-      changedProperties.has('groupable') ||
       changedProperties.has('singleGroupColumn') ||
       changedProperties.has('stickyHeader') ||
       changedProperties.has('stickyFooter') ||
