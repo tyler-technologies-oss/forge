@@ -68,7 +68,7 @@ export const DATA_TABLE_DEF_KEYS = {
   enableCellSelection: false,
   reorderable: false,
   allowRowClick: false,
-  expandable: false,
+  alwaysShowExpanderColumn: false,
   groupable: false,
   grouping: false,
   singleGroupColumn: false,

@@ -507,8 +507,8 @@ borderedToggle.addEventListener('forge-switch-change', ({ detail: selected }) =>
 const allowRowClickToggle = document.querySelector('#opt-allow-row-click') as ISwitchComponent;
 allowRowClickToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.allowRowClick = selected));
 
-const expandableToggle = document.querySelector('#opt-expandable') as ISwitchComponent;
-expandableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.expandable = selected));
+const alwaysShowExpanderColumnToggle = document.querySelector('#opt-always-show-expander-column') as ISwitchComponent;
+alwaysShowExpanderColumnToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.alwaysShowExpanderColumn = selected));
 
 const groupableToggle = document.querySelector('#opt-groupable') as ISwitchComponent;
 groupableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.groupable = selected));

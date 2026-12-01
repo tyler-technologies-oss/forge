@@ -45,7 +45,7 @@ Column filtering renders `forge-select` and `forge-text-field`. Import the filte
 import '@tylertech/forge-table/data-table/features/filter';
 ```
 
-Set `expandable` to add a toggle column to each row. Use `getSubRows` and `getRowHasDetail` to expand sub rows or limit which rows have detail content. Detail content comes from `getRowDetail`, or from the row's `expanded:row-<id>` slot when that is not set. A row with content in its slot can always expand, whatever `getRowHasDetail` returns for it.
+A row can be expanded when `getSubRows` returns sub rows for it, `getRowHasDetail` returns true for it, or it has content in its `expanded:row-<id>` slot. The table adds a toggle column while any loaded row can expand; set `alwaysShowExpanderColumn` to keep it when none can. Detail content comes from `getRowDetail`, or from the row's `expanded:row-<id>` slot when that is not set.
 
 Put content in a cell by slotting an element into `col-<id>:row-<id>` (the column id, then the row id), for example `<span slot="col-name:row-0">`. A cell with slotted content shows it instead of its value, and shows its value again when the content is removed. Slotted content wins over what the column renders, including columns with `useTemplateSlot`.
 

@@ -522,9 +522,9 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   allowRowClick?: boolean;
   /**
-   * Whether rows can be expanded to show their sub rows or detail content.
+   * Whether the expander column stays in the table when none of the loaded rows can be expanded.
    */
-  expandable?: boolean;
+  alwaysShowExpanderColumn?: boolean;
   /**
    * Whether the column menu offers grouping by a column.
    */
@@ -562,11 +562,11 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   getRowName?: (row: TData, index: number) => string;
   /**
-   * Returns the sub rows of a row, which are shown when the row is expanded.
+   * Returns the sub rows of a row, which are shown when the row is expanded. A row with sub rows can be expanded.
    */
   getSubRows?: (row: TData, index: number) => ReadonlyArray<TData> | undefined;
   /**
-   * Returns whether a row has detail content, so it can be expanded to show it.
+   * Returns whether a row has detail content. A row with detail content can be expanded to show it.
    */
   getRowHasDetail?: (row: TData, index: number) => boolean;
   /**

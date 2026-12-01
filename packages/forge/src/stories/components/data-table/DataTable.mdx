@@ -65,7 +65,7 @@ there is something for the click to do, so it only gets the clickable styles and
 
 1. contains an element with a `forge-default-action` attribute,
 2. can be selected (`rowSelection` is `single` or `multiple`), or
-3. can be expanded (`expandable`).
+3. can be expanded (it has sub rows, a detail or slotted detail content).
 
 Clicking a clickable row dispatches `forge-data-table-row-click` (detail: `data` and `index`), then does the first of these that applies:
 
@@ -123,12 +123,11 @@ Apply compact and bordered styling for a denser, more defined table:
 
 ## Expandable Rows
 
-Set `expandable` to `true` to add a toggle column. Expanding a row shows its content in a full-width row below it. Where that content comes from depends on how the table is configured:
+A toggle column is added while at least one loaded row can expand. Set `always-show-expander-column` to keep the column when none of the loaded rows can, so the table layout does not shift as data loads. Expanding a row shows its content in a full-width row below it. A row can expand when:
 
-- With no `getSubRows` or `getRowHasDetail`, every row expands, and its content is whatever you put in its `expanded:row-<id>` slot.
-- With `getSubRows`, a row that has sub rows expands to show them.
-- With `getRowHasDetail`, a row that returns `true` expands to show its detail. The detail is the element returned by `getRowDetail`, or, when `getRowDetail` is not set, the content in the row's slot.
-- A row with content in its slot always expands, whatever `getRowHasDetail` returns for it.
+- `getSubRows` returns sub rows for it. It expands to show them.
+- `getRowHasDetail` returns `true` for it. It expands to show its detail, which is the element returned by `getRowDetail`, or, when `getRowDetail` is not set, the content in the row's slot.
+- It has content in its `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for it.
 
 Rows that cannot expand have no toggle. Double-clicking a row that can expand, or clicking it when `allowRowClick` is set, toggles it too.
 

@@ -62,7 +62,7 @@ const meta = {
           ?compact=${args.compact}
           ?bordered=${args.bordered}
           ?reorderable=${args.reorderable}
-          ?expandable=${args.expandable}
+          ?always-show-expander-column=${args.alwaysShowExpanderColumn}
           .getSubRows=${args.getSubRows}
           .getRowHasDetail=${args.getRowHasDetail}
           .getRowDetail=${args.getRowDetail}
@@ -104,7 +104,7 @@ const meta = {
     compact: { control: 'boolean' },
     bordered: { control: 'boolean' },
     reorderable: { control: 'boolean' },
-    expandable: { control: 'boolean' },
+    alwaysShowExpanderColumn: { control: 'boolean' },
     getSubRows: { control: false },
     getRowHasDetail: { control: false },
     getRowDetail: { control: false },
@@ -137,7 +137,7 @@ const meta = {
     compact: false,
     bordered: false,
     reorderable: false,
-    expandable: false,
+    alwaysShowExpanderColumn: false,
     getSubRows: undefined,
     getRowHasDetail: undefined,
     getRowDetail: undefined,
@@ -223,7 +223,7 @@ export const RowClickSelection: Story = {
 export const RowClickExpansion: Story = {
   args: {
     allowRowClick: true,
-    expandable: true
+    getRowHasDetail: () => true
   },
   parameters: {
     docs: {
@@ -268,7 +268,7 @@ export const CompactAndBordered: Story = {
 // Story with expandable rows
 export const ExpandableRows: Story = {
   args: {
-    expandable: true
+    getRowHasDetail: () => true
   }
 };
 
@@ -911,9 +911,8 @@ const renderEmployeeDetail = (employee: EmployeeData): TemplateResult => html`
 
 export const SubRows: Story = exampleStory({
   description:
-    'Set `getSubRows` to return the child rows of a row, or `undefined` when it has none. With `expandable`, a row that has sub rows gets a toggle, and expanding it shows its sub rows as ordinary rows right after it. Rows without sub rows get no toggle.',
+    'Set `getSubRows` to return the child rows of a row, or `undefined` when it has none. A row that has sub rows gets a toggle, and expanding it shows its sub rows as ordinary rows right after it. Rows without sub rows get no toggle.',
   args: {
-    expandable: true,
     data: employeeHierarchy,
     columns: expandableColumns,
     getSubRows: (row: EmployeeWithReports) => row.reports
@@ -924,7 +923,6 @@ export const SubRows: Story = exampleStory({
   reports?: Employee[];
 }
 
-table.expandable = true;
 table.getSubRows = (row: Employee) => row.reports;`
 });
 
@@ -932,13 +930,11 @@ export const DetailRows: Story = exampleStory({
   description:
     'Set `getRowHasDetail` to choose which rows have a detail row, and `getRowDetail` to create its content. The detail is a single full-width row below the expanded row. `getRowDetail` is called once when the row is expanded, and the element it returns is kept until the row is collapsed. Here, terminated employees have no detail and no toggle.',
   args: {
-    expandable: true,
     columns: expandableColumns,
     getRowHasDetail: (row: EmployeeData) => row.status !== 'Terminated',
     getRowDetail: createEmployeeDetail
   },
-  code: `table.expandable = true;
-table.getRowHasDetail = (row: Employee) => row.status !== 'Terminated';
+  code: `table.getRowHasDetail = (row: Employee) => row.status !== 'Terminated';
 table.getRowDetail = (row: Employee) => {
   const detail = document.createElement('p');
   detail.textContent = \`\${row.name} joined \${row.department} on \${row.hireDate}.\`;
@@ -948,14 +944,13 @@ table.getRowDetail = (row: Employee) => {
 
 export const DetailRowsSlots: Story = exampleStory({
   description:
-    'Detail content can also be written as markup. Put an element in the `expanded:row-<id>` slot of the table, where `<id>` is the id of the row (the index of the row in the data, unless the table uses another row id). The element stays in your own DOM, so your styles, templates and event handlers apply to it. When neither `getSubRows` nor `getRowHasDetail` is set, every row expands, and a row without slotted content expands to an empty detail row.',
+    'Detail content can also be written as markup. Put an element in the `expanded:row-<id>` slot of the table, where `<id>` is the id of the row (the index of the row in the data, unless the table uses another row id). The element stays in your own DOM, so your styles, templates and event handlers apply to it. A row without slotted content does not expand unless `getRowHasDetail` returns `true` for it.',
   args: {
-    expandable: true,
     columns: expandableColumns,
     expandedSlots: Object.fromEntries(employeeData.map((employee, index) => [String(index), renderEmployeeDetail(employee)]))
   },
   language: 'html',
-  code: `<forge-data-table expandable>
+  code: `<forge-data-table>
   <p slot="expanded:row-0">John Doe joined Engineering on 2019-03-11.</p>
   <p slot="expanded:row-1">Jane Smith joined Design on 2020-07-27.</p>
   <p slot="expanded:row-2">Bob Johnson joined Sales on 2017-11-02.</p>
@@ -966,7 +961,6 @@ export const DetailRowsMixed: Story = exampleStory({
   description:
     'A row with content in its `expanded:row-<id>` slot can always expand, whatever `getRowHasDetail` returns for it, so the two ways of providing detail content can be combined. Here, `getRowHasDetail` and `getRowDetail` provide the detail of Engineering employees, and Jane Smith and Charlie Wilson have slotted content. Every other row has neither, so it does not expand. When a row has both, `getRowDetail` is used. The table notices slotted content being added or removed, so toggles appear and disappear with it.',
   args: {
-    expandable: true,
     columns: expandableColumns,
     getRowHasDetail: (row: EmployeeData) => row.department === 'Engineering',
     getRowDetail: createEmployeeDetail,
@@ -976,7 +970,7 @@ export const DetailRowsMixed: Story = exampleStory({
     }
   },
   language: 'html',
-  code: `<forge-data-table expandable>
+  code: `<forge-data-table>
   <p slot="expanded:row-1">Jane Smith joined Design on 2020-07-27.</p>
   <p slot="expanded:row-4">Charlie Wilson joined Support on 2022-05-09.</p>
 </forge-data-table>

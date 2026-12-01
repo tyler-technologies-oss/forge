@@ -61,7 +61,7 @@ import { getColumnSizeStyles } from './features/column-sizing.js';
 import { buildCsv, buildSelectionCsv, DEFAULT_CSV_FILENAME, downloadCsv } from './features/csv-export.js';
 import { HostSemantics } from './features/host-semantics.js';
 import { buildPrintDocument, printDocument } from './features/print.js';
-import { canExpandRow, ExpandedSlotController, prependExpanderColumn } from './features/expander.js';
+import { canExpandRow, ExpandedSlotController, hasExpandableData, hasSlottedRowContent, prependExpanderColumn } from './features/expander.js';
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
 import { RowVirtualization } from './features/virtualization.js';
@@ -322,10 +322,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public allowRowClick = false;
 
   /**
-   * Allow rows to be expanded.
+   * Keep the expander column in the table even when none of the loaded rows can be expanded.
+   *
+   * A row can be expanded when `getSubRows` returns sub rows for it, `getRowHasDetail` returns true for it, or it has content in its
+   * `expanded:row-<id>` slot. The expander column is only shown while at least one loaded row can be expanded, unless this is set.
    */
-  @property({ type: Boolean })
-  public expandable = false;
+  @property({ type: Boolean, attribute: 'always-show-expander-column' })
+  public alwaysShowExpanderColumn = false;
 
   /**
    * Allow rows to be grouped by column.
@@ -401,13 +404,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Returns the child rows of a given row, or `undefined` when it has none.
    *
-   * The table builds its row hierarchy from the result, which TanStack exposes as each row's `subRows`.
+   * The table builds its row hierarchy from the result, which TanStack exposes as each row's `subRows`. A row with sub rows can be expanded.
    */
   @property({ attribute: false })
   public getSubRows: ((row: TData, index: number) => ReadonlyArray<TData> | undefined) | undefined;
 
   /**
-   * Returns whether a given row has a detail row.
+   * Returns whether a given row has a detail row, which also makes the row expandable.
    *
    * A row with content in its `expanded:row-<id>` slot has one regardless.
    */
@@ -460,6 +463,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   });
   #appliedColumnHeaders: Record<string, string> = {};
   #appliedFilterFns: Readonly<Record<string, number>> = {};
+  #hasExpandableData = false;
+  #expanderColumnVisible = false;
   #appliedGlobalFilter: ResolvedColumnFilter<TData> | undefined;
   readonly #hostSemantics: HostSemantics;
   #labelledByElements: ReadonlyArray<Element> | null = null;
@@ -563,12 +568,9 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       this.#setReorderable();
     }
 
-    if (
-      changedProperties.has('columns') ||
-      changedProperties.has('rowSelection') ||
-      changedProperties.has('singleGroupColumn') ||
-      changedProperties.has('expandable')
-    ) {
+    const expanderColumnChanged = this.#syncExpanderColumn(changedProperties);
+
+    if (changedProperties.has('columns') || changedProperties.has('rowSelection') || changedProperties.has('singleGroupColumn') || expanderColumnChanged) {
       this.#updateColumnPinning();
     }
 
@@ -576,7 +578,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('columns') ||
       changedProperties.has('rowSelection') ||
       changedProperties.has('singleGroupColumn') ||
-      changedProperties.has('expandable') ||
+      expanderColumnChanged ||
       this.#columnRename.headers !== this.#appliedColumnHeaders ||
       this.#columnFilterFn.selection !== this.#appliedFilterFns
     ) {
@@ -640,7 +642,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         columnFilters: this._columnFilters,
         globalFilter: this.#globalFiltering.value,
         columnVisibility: this.singleGroupColumn ? { ...this.columnVisibility, [GROUPS_COLUMN_ID]: this.grouping.length > 0 } : this.columnVisibility,
-        columnOrder: getGroupedColumnOrder(this.columnOrder, this.grouping, this.rowSelection !== 'off', this.singleGroupColumn, this.expandable),
+        columnOrder: getGroupedColumnOrder(this.columnOrder, this.grouping, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible),
         columnPinning: this._columnPinning,
         grouping: this.grouping,
         rowSelection: this._rowSelection,
@@ -740,7 +742,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||
       changedProperties.has('enableCellSelection') ||
-      changedProperties.has('expandable') ||
       changedProperties.has('groupable') ||
       changedProperties.has('singleGroupColumn') ||
       changedProperties.has('stickyHeader') ||
@@ -784,8 +785,18 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     }
   }
 
+  #syncExpanderColumn(changedProperties: PropertyValues<this>): boolean {
+    if (changedProperties.has('_data' as never) || changedProperties.has('getSubRows') || changedProperties.has('getRowHasDetail')) {
+      this.#hasExpandableData = hasExpandableData(this, this._data);
+    }
+    const visible = this.alwaysShowExpanderColumn || this.#hasExpandableData || hasSlottedRowContent(this);
+    const changed = visible !== this.#expanderColumnVisible;
+    this.#expanderColumnVisible = visible;
+    return changed;
+  }
+
   #updateColumnPinning(): void {
-    this._columnPinning = getColumnPinningState(this.columns, this.rowSelection !== 'off', this.singleGroupColumn, this.expandable);
+    this._columnPinning = getColumnPinningState(this.columns, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible);
   }
 
   #updateRenderColumns(): void {
@@ -793,7 +804,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#appliedFilterFns = this.#columnFilterFn.selection;
     const renamed = this.#columnFilterFn.apply(applyColumnHeaders(this._columns, this.#appliedColumnHeaders));
     const grouped = this.singleGroupColumn ? prependGroupsColumn(renamed) : renamed;
-    const columns = this.expandable ? prependExpanderColumn(grouped) : grouped;
+    const columns = this.#expanderColumnVisible ? prependExpanderColumn(grouped) : grouped;
     this._tableColumns = this.rowSelection === 'off' ? columns : prependSelectColumn(columns, this.rowSelection);
   }
 
@@ -857,7 +868,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #onColumnPinningChange(updaterOrValue: Updater<ColumnPinningState>): void {
     const nextState = typeof updaterOrValue === 'function' ? updaterOrValue(this._columnPinning) : updaterOrValue;
-    this._columnPinning = pinSelectColumn(nextState, this.rowSelection !== 'off', this.singleGroupColumn, this.expandable);
+    this._columnPinning = pinSelectColumn(nextState, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible);
   }
 
   #emitColumnVisibilityChange(nextState: ColumnVisibilityState): void {

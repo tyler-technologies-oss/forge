@@ -9,10 +9,7 @@ import type { Row } from '../types.js';
 import { isFromInteractiveContent } from './row-click.js';
 import { getExpanderButtonId, getRowMeta } from './row-meta.js';
 
-type ExpandableHost<TData extends Row> = Pick<
-  DataTableElement<TData>,
-  'expandable' | 'getSubRows' | 'getRowHasDetail' | 'getRowDetail' | 'cellSelection' | 'children'
->;
+type ExpandableHost<TData extends Row> = Pick<DataTableElement<TData>, 'getSubRows' | 'getRowHasDetail' | 'getRowDetail' | 'cellSelection' | 'children'>;
 
 /**
  * Requests an update of the host when content is added to, removed from or moved between the `expanded:row-<id>` slots, because a row with
@@ -55,6 +52,26 @@ function getExpandedSlotName<TData extends Row>(row: TanstackRow<DataTableFeatur
   return `${EXPANDED_SLOT_PREFIX}${row.id}`;
 }
 
+/**
+ * Returns whether any child of the host is assigned to an `expanded:row-<id>` slot.
+ */
+export function hasSlottedRowContent<TData extends Row>(host: ExpandableHost<TData>): boolean {
+  return [...host.children].some(child => isExpandedSlotName(child.getAttribute('slot')));
+}
+
+/**
+ * Returns whether any of the top level rows has sub rows or a detail according to `getSubRows` and `getRowHasDetail`.
+ *
+ * Sub rows are only reachable by expanding their parent, so checking the top level rows is enough.
+ */
+export function hasExpandableData<TData extends Row>(host: ExpandableHost<TData>, data: ReadonlyArray<TData>): boolean {
+  const { getSubRows, getRowHasDetail } = host;
+  if (!getSubRows && !getRowHasDetail) {
+    return false;
+  }
+  return data.some((row, index) => !!getSubRows?.(row, index)?.length || !!getRowHasDetail?.(row, index));
+}
+
 function rowHasSlottedContent<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
   const name = getExpandedSlotName(row);
   return !row.getIsGrouped() && [...host.children].some(child => child.getAttribute('slot') === name);
@@ -70,25 +87,15 @@ function rowHasDetail<TData extends Row>(host: ExpandableHost<TData>, row: Tanst
 /**
  * Backs TanStack's `getRowCanExpand`.
  *
- * Group rows can always expand. Other rows need `expandable`, and then: when neither `getSubRows` nor `getRowHasDetail` is set every row can
- * expand (its content is the `expanded:row-<id>` slot), otherwise a row can expand when it has sub rows, a detail, or content in its
- * `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for it.
+ * Group rows can always expand. Other rows can expand when they have sub rows, a detail (`getRowHasDetail`), or content in their
+ * `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for them.
  */
 export function canExpandRow<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
-  if (row.getIsGrouped()) {
-    return true;
-  }
-  if (!host.expandable) {
-    return false;
-  }
-  if (!host.getSubRows && !host.getRowHasDetail) {
-    return true;
-  }
-  return row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row);
+  return row.getIsGrouped() || row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row);
 }
 
 /**
- * Prepends the column with the button that expands a row, when the table has `expandable` rows. Group rows leave its cell empty, because their toggle is in the group cell.
+ * Prepends the column with the button that expands a row, when the table has rows that can expand or `alwaysShowExpanderColumn` is set. Group rows leave its cell empty, because their toggle is in the group cell.
  */
 export function prependExpanderColumn<TData extends Row>(
   columns: TanstackColumnDef<DataTableFeatures, TData>[]
@@ -143,8 +150,7 @@ export function toggleRowOnDoubleClick(evt: MouseEvent, row: { getCanExpand(): b
 
 /**
  * Renders the full span row under an expanded row: for a row that has a detail, the element from `getRowDetail`, or the `expanded:row-<id>`
- * slot when `getRowDetail` is not set. The slot is also used for a row that has content in it, and for every row when neither `getSubRows`
- * nor `getRowHasDetail` is set.
+ * slot when `getRowDetail` is not set. The slot is also used for a row that has content in it.
  *
  * Sub rows follow the detail row because TanStack lists them after their parent in the row model.
  */
@@ -154,7 +160,7 @@ export function renderRowDetail<TData extends Row>(host: ExpandableHost<TData>, 
   }
 
   const hasDetail = rowHasDetail(host, row);
-  if (!hasDetail && (host.getSubRows || host.getRowHasDetail) && !rowHasSlottedContent(host, row)) {
+  if (!hasDetail && !rowHasSlottedContent(host, row)) {
     return nothing;
   }
 

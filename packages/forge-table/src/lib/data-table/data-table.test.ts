@@ -352,7 +352,7 @@ async function createFixture(
       .enableCellSelection=${props.enableCellSelection ?? true}
       .reorderable=${props.reorderable ?? false}
       .allowRowClick=${props.allowRowClick ?? false}
-      .expandable=${props.expandable ?? false}
+      .alwaysShowExpanderColumn=${props.alwaysShowExpanderColumn ?? false}
       .groupable=${props.groupable ?? false}
       .getSubRows=${props.getSubRows}
       .getRowHasDetail=${props.getRowHasDetail}
@@ -796,7 +796,7 @@ describe('DataTable', () => {
     });
 
     it('should leave the row selection and expander columns without skeletons', async () => {
-      const harness = await createFixture({ rowSelection: 'multiple', expandable: true });
+      const harness = await createFixture({ rowSelection: 'multiple', alwaysShowExpanderColumn: true });
       await setBusy(harness, true);
 
       const [row] = getSkeletonRows(harness);
@@ -4720,7 +4720,7 @@ describe('DataTable', () => {
     });
 
     it('should expand and collapse a row when it is clicked and rows are expandable but not selectable', async () => {
-      const harness = await createFixture({ allowRowClick: true, expandable: true });
+      const harness = await createFixture({ allowRowClick: true, getRowHasDetail: () => true });
 
       await userEvent.click(getCell(harness, 0, 'name'));
       await harness.element.updateComplete;
@@ -4734,7 +4734,7 @@ describe('DataTable', () => {
     });
 
     it('should select instead of expand when the row is selectable and expandable', async () => {
-      const harness = await createFixture({ allowRowClick: true, expandable: true, rowSelection: 'multiple' });
+      const harness = await createFixture({ allowRowClick: true, getRowHasDetail: () => true, rowSelection: 'multiple' });
 
       await userEvent.click(getCell(harness, 0, 'name'));
       await harness.element.updateComplete;
@@ -4746,7 +4746,6 @@ describe('DataTable', () => {
     it('should not emit row click event for a row that cannot expand', async () => {
       const harness = await createFixture({
         allowRowClick: true,
-        expandable: true,
         getSubRows: (row: TestData) => (row.id === 1 ? [{ id: 10, name: 'Child', age: 5, email: 'child@example.com' }] : undefined)
       });
       const events = listenForRowClicks(harness);
@@ -4782,7 +4781,7 @@ describe('DataTable', () => {
           columns: createDefaultActionColumns(onClick),
           allowRowClick: true,
           rowSelection: 'multiple',
-          expandable: true
+          getRowHasDetail: () => true
         });
 
         await userEvent.click(getCell(harness, 0, 'id'));
@@ -4872,7 +4871,7 @@ describe('DataTable', () => {
       });
 
       it('should apply the clickable styles to an expandable row', async () => {
-        const harness = await createFixture({ allowRowClick: true, expandable: true });
+        const harness = await createFixture({ allowRowClick: true, getRowHasDetail: () => true });
 
         expect(harness.getBodyRowByIndex(0)?.classList.contains('clickable')).toBe(true);
         expect(getCursor(harness.getBodyRowByIndex(0))).toBe('pointer');
@@ -4915,7 +4914,7 @@ describe('DataTable', () => {
     it('should render the sub rows of an expanded row when getSubRows is set', async () => {
       const children: TestData[] = [{ id: 10, name: 'Child of Alice', age: 5, email: 'child@example.com' }];
       const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', property: 'name' }];
-      const harness = await createFixture({ columns, expandable: true, getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
+      const harness = await createFixture({ columns, getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
 
       expect(harness.bodyRows).toHaveLength(TEST_DATA.length);
       expect(harness.getBodyRowByIndex(0)?.querySelector('td[id="EXPANDER_COLUMN_ID"] forge-icon-button')).not.toBeNull();
@@ -4931,23 +4930,23 @@ describe('DataTable', () => {
 
     it('should not render the built-in expander for a row without sub rows when getSubRows is set', async () => {
       const children: TestData[] = [{ id: 10, name: 'Child of Alice', age: 5, email: 'child@example.com' }];
-      const harness = await createFixture({ expandable: true, getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
+      const harness = await createFixture({ getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
 
       const expanderButtons = harness.shadowRoot.querySelectorAll('tbody forge-icon-button');
 
       expect(expanderButtons).toHaveLength(1);
     });
 
-    it('should still render the expander for every row when getSubRows is not set', async () => {
+    it('should render the expander for every row when getRowHasDetail returns true for every row', async () => {
       const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', property: 'name' }];
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(TEST_DATA.length);
     });
 
     it('should not render the expanded content row for an expanded row with sub rows when getSubRows is set', async () => {
       const children: TestData[] = [{ id: 10, name: 'Child of Alice', age: 5, email: 'child@example.com' }];
-      const harness = await createFixture({ expandable: true, getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
+      const harness = await createFixture({ getSubRows: (row: TestData) => (row.id === 1 ? children : undefined) });
 
       (harness.getBodyRowByIndex(0)?.querySelector('forge-icon-button') as HTMLElement).click();
       await harness.element.updateComplete;
@@ -4959,7 +4958,9 @@ describe('DataTable', () => {
     it('should render the sub rows when getSubRows is set after the rows have loaded', async () => {
       const children: TestData[] = [{ id: 10, name: 'Child of Alice', age: 5, email: 'child@example.com' }];
       const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', property: 'name' }];
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns });
+
+      expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(0);
 
       harness.element.getSubRows = (row: TestData) => (row.id === 1 ? children : undefined);
       await settle(harness.element);
@@ -4973,7 +4974,7 @@ describe('DataTable', () => {
 
     it('should show expanded content slot', async () => {
       const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', property: 'name' }];
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       const firstRow = harness.getBodyRowByIndex(0);
       const expanderCell = firstRow?.querySelector('td[id="EXPANDER_COLUMN_ID"]');
@@ -4995,7 +4996,7 @@ describe('DataTable', () => {
         { id: 'name', header: 'Name', property: 'name' },
         { id: 'age', header: 'Age', property: 'age' }
       ];
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       const firstRow = harness.getBodyRowByIndex(0);
       const expanderCell = firstRow?.querySelector('td[id="EXPANDER_COLUMN_ID"]');
@@ -5030,14 +5031,14 @@ describe('DataTable', () => {
     };
 
     it('should only render the expander for rows that have a detail when getRowHasDetail is set', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail });
 
       expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(1);
       expect(harness.getBodyRowByIndex(0)?.querySelector('td[id="EXPANDER_COLUMN_ID"] forge-icon-button')).not.toBeNull();
     });
 
     it('should render the detail in a single full span row when a row with a detail is expanded', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail });
 
       await expandFirstRow(harness);
 
@@ -5049,7 +5050,7 @@ describe('DataTable', () => {
     });
 
     it('should remove the detail row when the row is collapsed', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail });
 
       await expandFirstRow(harness);
       await expandFirstRow(harness);
@@ -5059,7 +5060,7 @@ describe('DataTable', () => {
 
     it('should not call getRowDetail again when the table re-renders while the row stays expanded', async () => {
       const detail = vi.fn(getRowDetail);
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail: detail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail: detail });
 
       await expandFirstRow(harness);
       const calls = detail.mock.calls.length;
@@ -5073,7 +5074,6 @@ describe('DataTable', () => {
     it('should expand rows that have sub rows but no detail when both getSubRows and getRowHasDetail are set', async () => {
       const harness = await createFixture({
         columns,
-        expandable: true,
         getRowHasDetail: (row: TestData) => row.id === 1,
         getRowDetail,
         getSubRows: (row: TestData) => (row.id === 2 ? children : undefined)
@@ -5093,7 +5093,6 @@ describe('DataTable', () => {
     it('should render the sub rows after the detail row when a row has both', async () => {
       const harness = await createFixture({
         columns,
-        expandable: true,
         getRowHasDetail,
         getRowDetail,
         getSubRows: (row: TestData) => (row.id === 1 ? children : undefined)
@@ -5110,7 +5109,6 @@ describe('DataTable', () => {
     it('should not render a detail row for an expanded row without a detail when getRowHasDetail is set', async () => {
       const harness = await createFixture({
         columns,
-        expandable: true,
         getRowHasDetail: (row: TestData) => row.id !== 1,
         getRowDetail,
         getSubRows: (row: TestData) => (row.id === 1 ? children : undefined)
@@ -5123,7 +5121,7 @@ describe('DataTable', () => {
     });
 
     it('should render the row slot for a row that has a detail when getRowDetail is not set', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail });
+      const harness = await createFixture({ columns, getRowHasDetail });
 
       expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(1);
 
@@ -5136,7 +5134,6 @@ describe('DataTable', () => {
     it('should not render the row slot for a row without a detail when getRowHasDetail is set', async () => {
       const harness = await createFixture({
         columns,
-        expandable: true,
         getRowHasDetail: (row: TestData) => row.id !== 1,
         getSubRows: (row: TestData) => (row.id === 1 ? children : undefined)
       });
@@ -5158,7 +5155,7 @@ describe('DataTable', () => {
       harness.getBodyRowByIndex(index)?.querySelector('td[id="EXPANDER_COLUMN_ID"] forge-icon-button');
 
     it('should expand a row with slotted content when getRowHasDetail does not return true for it', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail });
 
       expect(getExpander(harness, 1)).toBeNull();
 
@@ -5169,7 +5166,7 @@ describe('DataTable', () => {
     });
 
     it('should render the slot of a row with slotted content when it is expanded', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail: () => false });
+      const harness = await createFixture({ columns, getRowHasDetail: () => false });
       await appendSlotted(harness, '0');
 
       await expandFirstRow(harness);
@@ -5178,7 +5175,7 @@ describe('DataTable', () => {
     });
 
     it('should stop expanding a row when its slotted content is removed', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail: () => false });
+      const harness = await createFixture({ columns, getRowHasDetail: () => false });
       const content = await appendSlotted(harness, '0');
       expect(getExpander(harness, 0)).not.toBeNull();
 
@@ -5189,19 +5186,13 @@ describe('DataTable', () => {
     });
 
     it('should prefer getRowDetail over slotted content for a row that has a detail', async () => {
-      const harness = await createFixture({ columns, expandable: true, getRowHasDetail, getRowDetail });
+      const harness = await createFixture({ columns, getRowHasDetail, getRowDetail });
       await appendSlotted(harness, '0');
 
       await expandFirstRow(harness);
 
       expect(harness.shadowRoot.querySelector('.expanded-content .test-detail')).not.toBeNull();
       expect(harness.shadowRoot.querySelector('.expanded-content slot')).toBeNull();
-    });
-
-    it('should not expand a row with a detail when expandable is false', async () => {
-      const harness = await createFixture({ columns: [{ id: 'name', header: 'Name', property: 'name' }], getRowHasDetail, getRowDetail });
-
-      expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(0);
     });
   });
 
@@ -5211,8 +5202,8 @@ describe('DataTable', () => {
       { id: 'age', header: 'Age', property: 'age' }
     ];
 
-    it('should render an expander column at the start when expandable is true', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+    it('should render an expander column at the start when rows can expand', async () => {
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       const firstRow = harness.getBodyRowByIndex(0);
       const cells = firstRow?.querySelectorAll('td');
@@ -5222,15 +5213,48 @@ describe('DataTable', () => {
       expect(cells?.[1].textContent).toContain('Alice');
     });
 
-    it('should not render an expander column when expandable is false', async () => {
+    it('should not render an expander column when no rows can expand', async () => {
       const harness = await createFixture({ columns });
 
       expect(harness.getBodyRowByIndex(0)?.querySelector('forge-icon-button')).toBeNull();
       expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(2);
     });
 
+    it('should render the expander column when alwaysShowExpanderColumn is set and no rows can expand', async () => {
+      const harness = await createFixture({ columns, alwaysShowExpanderColumn: true });
+
+      expect(harness.shadowRoot.querySelectorAll('thead th')).toHaveLength(3);
+      expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(3);
+      expect(harness.shadowRoot.querySelectorAll('tbody forge-icon-button')).toHaveLength(0);
+    });
+
+    it('should remove the expander column when alwaysShowExpanderColumn is unset and no rows can expand', async () => {
+      const harness = await createFixture({ columns, alwaysShowExpanderColumn: true });
+
+      harness.element.alwaysShowExpanderColumn = false;
+      await settle(harness.element);
+
+      expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(2);
+    });
+
+    it('should render the expander column once a loaded row can expand', async () => {
+      const harness = await createFixture({ columns });
+      expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(2);
+
+      harness.element.getRowHasDetail = (row: TestData) => row.id === 1;
+      await settle(harness.element);
+
+      expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(3);
+    });
+
+    it('should not expand a row whose getSubRows returns an empty array', async () => {
+      const harness = await createFixture({ columns, getSubRows: () => [] });
+
+      expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')).toHaveLength(2);
+    });
+
     it('should expand and collapse a row when the expander button is clicked', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
       const getButton = (): HTMLElement | null | undefined => harness.getBodyRowByIndex(0)?.querySelector<HTMLElement>('forge-icon-button');
 
       getButton()?.click();
@@ -5247,7 +5271,7 @@ describe('DataTable', () => {
     });
 
     it('should not dispatch a row click when the expander button is clicked', async () => {
-      const harness = await createFixture({ columns, expandable: true, allowRowClick: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true, allowRowClick: true });
       const handler = vi.fn();
       harness.element.addEventListener('forge-data-table-row-click', handler);
 
@@ -5258,7 +5282,7 @@ describe('DataTable', () => {
     });
 
     it('should render an expander header cell with no column menu', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       const headerCells = harness.shadowRoot.querySelectorAll('thead th');
 
@@ -5267,7 +5291,7 @@ describe('DataTable', () => {
     });
 
     it('should place the expander column after the row selection column', async () => {
-      const harness = await createFixture({ columns, expandable: true, rowSelection: 'multiple' });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true, rowSelection: 'multiple' });
 
       const cells = harness.getBodyRowByIndex(0)?.querySelectorAll('td');
 
@@ -5277,7 +5301,7 @@ describe('DataTable', () => {
     });
 
     it('should expand and collapse a row when it is double clicked', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       await userEvent.dblClick(harness.getBodyCellByRowAndColumn(0, 1)!);
       await harness.element.updateComplete;
@@ -5300,7 +5324,7 @@ describe('DataTable', () => {
     });
 
     it('should not toggle a row twice when its expander button is double clicked', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
 
       await userEvent.dblClick(harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button')!);
       await harness.element.updateComplete;
@@ -5348,7 +5372,7 @@ describe('DataTable', () => {
     });
 
     it('should set open on the expander open icon when the row is expanded', async () => {
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
       const getOpenIcon = (): HTMLElement & { open: boolean } =>
         harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button forge-open-icon') as HTMLElement & { open: boolean };
 
@@ -5361,7 +5385,7 @@ describe('DataTable', () => {
     });
 
     it('should leave the expander cell of a group row empty', async () => {
-      const harness = await createFixture({ columns, expandable: true, grouping: ['name'] });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true, grouping: ['name'] });
 
       const groupRow = harness.getBodyRowByIndex(0);
 
@@ -5720,7 +5744,7 @@ describe('DataTable', () => {
     });
 
     it('should not render expanded row content for a group row when rows are expandable', async () => {
-      const harness = await createGroupedFixture({ expandable: true });
+      const harness = await createGroupedFixture({ getRowHasDetail: () => true });
 
       await toggleGroup(harness, 0);
 
@@ -7261,7 +7285,7 @@ describe('DataTable', () => {
 
     it('should label the expander button with its label and the row name', async () => {
       const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', property: 'name' }];
-      const harness = await createFixture({ columns, expandable: true });
+      const harness = await createFixture({ columns, getRowHasDetail: () => true });
       harness.element.getRowName = row => row.name;
       await settle(harness.element);
 
