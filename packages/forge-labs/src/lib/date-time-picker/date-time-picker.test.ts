@@ -2000,3 +2000,44 @@ describe('DateTimePicker / preset styling hooks', () => {
     expect(getPresetShape(el)).toBe('5px');
   });
 });
+
+describe('DateTimePicker / Escape from the time slot list', () => {
+  function firstSlotOption(el: IDateTimePickerComponent): HTMLElement {
+    return el.shadowRoot!.querySelector<HTMLElement>('[role="option"]')!;
+  }
+
+  it('should leave focus on the option when the picker is inline', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" time-mode="slots"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    const option = firstSlotOption(el);
+
+    option.focus();
+    await userEvent.keyboard('{Escape}');
+    await ready(el);
+
+    expect(el.shadowRoot!.activeElement).toBe(option);
+  });
+
+  it('should close an anchored picker with a single Escape and return focus to the anchor', async () => {
+    const screen = render(html`
+      <div>
+        <button id="anchor">Open</button>
+        <forge-date-time-picker value-mode="date" time-mode="slots"></forge-date-time-picker>
+      </div>
+    `);
+    const el = getEl(screen.container);
+    const anchor = screen.container.querySelector('button')!;
+    await el.updateComplete;
+    el.anchorElement = anchor;
+    anchor.focus();
+    el.open = true;
+    await ready(el);
+
+    firstSlotOption(el).focus();
+    await userEvent.keyboard('{Escape}');
+
+    await vi.waitFor(() => expect(el.open).toBe(false));
+    await vi.waitFor(() => expect(document.activeElement).toBe(anchor));
+  });
+});

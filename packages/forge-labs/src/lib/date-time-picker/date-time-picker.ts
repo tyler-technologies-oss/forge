@@ -1411,11 +1411,6 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     if (this.#slotFocusGroup.fromEvent(event)) {
       return;
     }
-    if (event.key === 'Escape') {
-      const calendar = this.shadowRoot?.querySelector<ICalendarComponent>('forge-calendar');
-      calendar?.focus?.();
-      return;
-    }
     if (/^\d$/.test(event.key)) {
       this.#typeaheadAppend(event.key, list);
     }
