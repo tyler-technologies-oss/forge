@@ -124,6 +124,8 @@ const MANAGED_INPUT_ATTRIBUTES = [
   'aria-controls'
 ] as const;
 
+const TOGGLE_POPUP_ATTRIBUTES = ['aria-haspopup', 'aria-expanded'] as const;
+
 let errorTextId = 0;
 
 /**
@@ -319,6 +321,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   #writtenInputAttributes = new Map<HTMLInputElement, Map<string, string | null>>();
   #forwardedTextFieldState: Partial<Record<'disabled' | 'required' | 'invalid', boolean>> = {};
   #toggleWasDisabled = false;
+  #toggleOriginalPopupAttributes = new Map<string, string | null>();
   #textFieldObserver: MutationObserver | null = null;
   #toggleEl: HTMLElement | null = null;
   #createdToggle = false;
@@ -801,6 +804,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
         this.#toggleEl = authored;
         this.#createdToggle = false;
         this.#toggleWasDisabled = (authored as HTMLElement & { disabled: boolean }).disabled;
+        this.#toggleOriginalPopupAttributes = new Map(TOGGLE_POPUP_ATTRIBUTES.map(name => [name, authored.getAttribute(name)]));
       } else {
         const toggle = createToggleElement('insert_invitation');
         toggle.setAttribute('aria-label', 'Toggle date and time picker');
@@ -828,10 +832,16 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     if (this.#createdToggle) {
       this.#toggleEl.remove();
     } else {
-      this.#toggleEl.removeAttribute('aria-haspopup');
-      this.#toggleEl.removeAttribute('aria-expanded');
+      for (const [name, original] of this.#toggleOriginalPopupAttributes) {
+        if (original === null) {
+          this.#toggleEl.removeAttribute(name);
+        } else {
+          this.#toggleEl.setAttribute(name, original);
+        }
+      }
       (this.#toggleEl as HTMLElement & { disabled: boolean }).disabled = this.#toggleWasDisabled;
     }
+    this.#toggleOriginalPopupAttributes = new Map();
     this.#toggleEl = null;
     this.#createdToggle = false;
   }

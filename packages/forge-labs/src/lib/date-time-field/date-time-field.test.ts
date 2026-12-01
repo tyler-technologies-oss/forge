@@ -665,6 +665,48 @@ describe('DateTimeField / cleanup and restoration', () => {
     expect(toggle!.hasAttribute('aria-haspopup')).toBe(false);
     expect(toggle!.hasAttribute('aria-expanded')).toBe(false);
   });
+
+  it('should give a consumer toggle its own popup attributes back when the picker is unlinked', async () => {
+    const { el, textField } = await renderField({
+      picker: true,
+      textFieldContent: host => {
+        const consumerToggle = document.createElement('forge-icon-button');
+        consumerToggle.slot = 'end';
+        consumerToggle.setAttribute('aria-label', 'Menu');
+        consumerToggle.setAttribute('aria-haspopup', 'menu');
+        consumerToggle.setAttribute('aria-expanded', 'false');
+        host.append(consumerToggle);
+      }
+    });
+    const toggle = getToggle(textField)!;
+    expect(toggle.getAttribute('aria-haspopup')).toBe('dialog');
+
+    el.pickerElement = null;
+    await settle(el);
+
+    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('should give a consumer toggle its own popup attributes back when the field is disconnected', async () => {
+    const { el, textField } = await renderField({
+      picker: true,
+      textFieldContent: host => {
+        const consumerToggle = document.createElement('forge-icon-button');
+        consumerToggle.slot = 'end';
+        consumerToggle.setAttribute('aria-label', 'Menu');
+        consumerToggle.setAttribute('aria-haspopup', 'menu');
+        host.append(consumerToggle);
+      }
+    });
+    const toggle = getToggle(textField)!;
+
+    el.remove();
+    await frame();
+
+    expect(toggle.getAttribute('aria-haspopup')).toBe('menu');
+    expect(toggle.hasAttribute('aria-expanded')).toBe(false);
+  });
 });
 
 describe('DateTimeField / toggle and separator', () => {

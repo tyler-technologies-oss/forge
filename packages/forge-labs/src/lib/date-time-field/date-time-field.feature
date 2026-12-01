@@ -24,6 +24,13 @@ Feature: Typing a date and time into a field linked to a picker
       When the user presses Enter on the "Toggle date and time picker" button
       Then keyboard focus is inside the picker
 
+  Rule: A field gives back the toggle button a developer supplied
+
+    Scenario: Unlinking the picker from a field that has the developer's own toggle button
+      Given a date and time field linked to a picker by element reference, with a developer's "Menu" button that opens a menu
+      When the app unlinks the picker from the field
+      Then the "Menu" button opens a menu again
+
   Rule: A read-only field does not offer a toggle that does nothing
 
     Scenario: The toggle button of a read-only field

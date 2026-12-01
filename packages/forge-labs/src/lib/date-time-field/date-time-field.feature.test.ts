@@ -24,7 +24,7 @@ async function settle(): Promise<void> {
   }
 }
 
-async function renderLinkedField({ byReference = false, readonly = false } = {}): Promise<void> {
+async function renderLinkedField({ byReference = false, readonly = false, ownMenuButton = '' } = {}): Promise<void> {
   field = document.createElement('forge-date-time-field');
   field.readonly = readonly;
   field.setAttribute('value-mode', 'date');
@@ -32,6 +32,12 @@ async function renderLinkedField({ byReference = false, readonly = false } = {})
   const label = Object.assign(document.createElement('label'), { slot: 'label', textContent: 'Appointment' });
   input = Object.assign(document.createElement('input'), { type: 'text' });
   textField.append(label, input);
+  if (ownMenuButton) {
+    const button = Object.assign(document.createElement('forge-icon-button'), { slot: 'end' });
+    button.setAttribute('aria-label', ownMenuButton);
+    button.setAttribute('aria-haspopup', 'menu');
+    textField.append(button);
+  }
   field.append(textField);
 
   picker = document.createElement('forge-date-time-picker');
@@ -56,6 +62,15 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Given('a read-only date and time field linked to a picker', () => renderLinkedField({ readonly: true }));
     Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
 
+    Given(
+      'a date and time field linked to a picker by element reference, with a developer\'s {string} button that opens a menu',
+      (_ctx, name: string) => renderLinkedField({ byReference: true, ownMenuButton: name })
+    );
+
+    When('the app unlinks the picker from the field', async () => {
+      field.pickerElement = null;
+      await settle();
+    });
     When("the app sets the picker's value to {calendarDate} at {clockTime}", async (_ctx, date: Date, time: IClockTime) => {
       picker.value = at(date, time);
       await settle();
@@ -83,6 +98,11 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Step('the {string} button is disabled', async (_ctx, name: string) => {
       await expect.element(page.getByRole('button', { name })).toHaveAttribute('disabled');
     });
+    Step('the {string} button opens a menu again', async (_ctx, name: string) => {
+      const button = page.getByRole('button', { name });
+      await expect.element(button).toHaveAttribute('aria-haspopup', 'menu');
+      await expect.element(button).not.toHaveAttribute('aria-expanded');
+    });
     Step('the field is still linked to the picker', async () => {
       expect(field.pickerElement).toBe(picker);
       await expect.element(page.getByRole('button', { name: 'Toggle date and time picker' })).toBeVisible();
@@ -95,6 +115,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
 
   Rule('Opening the picker from the keyboard moves focus into it', ({ RuleScenario }) => {
     RuleScenario('Pressing Enter on the toggle button', () => {});
+  });
+
+  Rule('A field gives back the toggle button a developer supplied', ({ RuleScenario }) => {
+    RuleScenario("Unlinking the picker from a field that has the developer's own toggle button", () => {});
   });
 
   Rule('A read-only field does not offer a toggle that does nothing', ({ RuleScenario }) => {
