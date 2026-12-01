@@ -816,6 +816,14 @@ describe('DateTimeField / error text', () => {
     expect(support.textContent).toBe('Please select a date and time.');
   });
 
+  it('should give the validation message an alert role so it is announced without moving focus', async () => {
+    const { el, textField } = await renderField({ attrs: { required: '' } });
+    el.reportValidity();
+    await settle(el);
+    const [support] = getSupportText(textField, 'support-text');
+    expect(support.getAttribute('role')).toBe('alert');
+  });
+
   it('should show support text when the invalid event fires from checkValidity', async () => {
     const { el, textField } = await renderField({ attrs: { required: '' } });
     el.checkValidity();

@@ -24,9 +24,10 @@ async function settle(): Promise<void> {
   }
 }
 
-async function renderLinkedField({ byReference = false, readonly = false, ownMenuButton = '' } = {}): Promise<void> {
+async function renderLinkedField({ byReference = false, readonly = false, required = false, ownMenuButton = '' } = {}): Promise<void> {
   field = document.createElement('forge-date-time-field');
   field.readonly = readonly;
+  field.required = required;
   field.setAttribute('value-mode', 'date');
   const textField = document.createElement('forge-text-field');
   const label = Object.assign(document.createElement('label'), { slot: 'label', textContent: 'Appointment' });
@@ -60,6 +61,7 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
   defineSteps(({ Given, When, Step }) => {
     Given('a date and time field linked to a picker', () => renderLinkedField());
     Given('a read-only date and time field linked to a picker', () => renderLinkedField({ readonly: true }));
+    Given('a required date and time field linked to a picker', () => renderLinkedField({ required: true }));
     Given('a date and time field linked to a picker by element reference', () => renderLinkedField({ byReference: true }));
 
     Given(
@@ -67,6 +69,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
       (_ctx, name: string) => renderLinkedField({ byReference: true, ownMenuButton: name })
     );
 
+    When('the app checks the field for errors', async () => {
+      field.reportValidity();
+      await settle();
+    });
     When('the app unlinks the picker from the field', async () => {
       field.pickerElement = null;
       await settle();
@@ -98,6 +104,9 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
     Step('the {string} button is disabled', async (_ctx, name: string) => {
       await expect.element(page.getByRole('button', { name })).toHaveAttribute('disabled');
     });
+    Step('an alert says {string}', async (_ctx, message: string) => {
+      await expect.element(page.getByRole('alert')).toHaveTextContent(message);
+    });
     Step('the {string} button opens a menu again', async (_ctx, name: string) => {
       const button = page.getByRole('button', { name });
       await expect.element(button).toHaveAttribute('aria-haspopup', 'menu');
@@ -119,6 +128,10 @@ describeFeature(feature, ({ Rule, defineSteps }) => {
 
   Rule('A field gives back the toggle button a developer supplied', ({ RuleScenario }) => {
     RuleScenario("Unlinking the picker from a field that has the developer's own toggle button", () => {});
+  });
+
+  Rule('A validation error is announced without moving focus', ({ RuleScenario }) => {
+    RuleScenario('Checking a required field that is empty', () => {});
   });
 
   Rule('A read-only field does not offer a toggle that does nothing', ({ RuleScenario }) => {

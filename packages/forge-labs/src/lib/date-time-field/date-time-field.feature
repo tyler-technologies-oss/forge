@@ -31,6 +31,13 @@ Feature: Typing a date and time into a field linked to a picker
       When the app unlinks the picker from the field
       Then the "Menu" button opens a menu again
 
+  Rule: A validation error is announced without moving focus
+
+    Scenario: Checking a required field that is empty
+      Given a required date and time field linked to a picker
+      When the app checks the field for errors
+      Then an alert says "Please select a date and time."
+
   Rule: A read-only field does not offer a toggle that does nothing
 
     Scenario: The toggle button of a read-only field

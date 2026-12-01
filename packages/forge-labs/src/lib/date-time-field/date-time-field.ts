@@ -858,6 +858,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
       return;
     }
     this.#errorTextEl ??= Object.assign(document.createElement('span'), { slot: 'support-text', id: `forge-date-time-field-error-${++errorTextId}` });
+    this.#errorTextEl.setAttribute('role', 'alert');
     if (this.#errorTextEl.textContent !== message) {
       this.#errorTextEl.textContent = message;
     }
