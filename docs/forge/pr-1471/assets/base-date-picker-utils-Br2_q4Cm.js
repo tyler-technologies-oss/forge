@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){let t=document.createElement(`forge-icon-button`);t.type=`button`,t.tabIndex=-1,t.setAttribute(`aria-label`,`Toggle calendar`),t.slot=`end`,t.density=`medium`;let n=document.createElement(`forge-icon`);return n.name=e,t.appendChild(n),t}function n(){return(n=e((()=>{})))()}export{n,t};
