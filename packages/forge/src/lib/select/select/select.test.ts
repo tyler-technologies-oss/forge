@@ -1155,6 +1155,26 @@ describe('Select', () => {
       expect(harness.element.open).toBe(false);
     });
 
+    it('should select the option matching the full typed prefix before cycling when the same character is typed repeatedly', async () => {
+      const harness = await createTypeaheadFixture({
+        options: html`
+          <forge-option value="lima">Lima</forge-option>
+          <forge-option value="lincoln">Lincoln</forge-option>
+          <forge-option value="llano">Llano</forge-option>
+        `
+      });
+
+      harness.element.focus();
+      await harness.pressKey('l');
+      expect(harness.element.value).toBe('lima');
+
+      await harness.pressKey('l');
+      expect(harness.element.value).toBe('llano');
+
+      await harness.pressKey('l');
+      expect(harness.element.value).toBe('lima');
+    });
+
     it('should highlight the next matching option without selecting it when the same character is typed repeatedly while open', async () => {
       const harness = await createTypeaheadFixture();
 

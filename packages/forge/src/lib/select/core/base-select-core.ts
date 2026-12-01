@@ -739,13 +739,15 @@ export abstract class BaseSelectCore<T extends IBaseSelectAdapter> extends ListD
     }, 300);
     this._options = this._adapter.getOptions();
 
-    // Like the native select, a repeated character cycles through the options starting with it, beginning after
-    // the current option. A multi-character prefix keeps the current option when it still matches.
+    // Following the WAI-ARIA APG select-only combobox, a multi-character buffer first matches as a full prefix from
+    // the current option. A single character, or a repeated one with no full-prefix match, cycles through the options
+    // starting with that character, beginning after the current option.
     const searchString = this._filterString.trim().toLowerCase();
-    const isRepeatedCharacter = [...searchString].every(char => char === searchString[0]);
-    const prefix = isRepeatedCharacter ? searchString.charAt(0) : searchString;
-    const searchStartOffset = isRepeatedCharacter ? 1 : 0;
-    const optionIndex = this._findTypeaheadMatchIndex(prefix, this._getTypeaheadCurrentIndex() + searchStartOffset);
+    const currentIndex = this._getTypeaheadCurrentIndex();
+    let optionIndex = searchString.length > 1 ? this._findTypeaheadMatchIndex(searchString, currentIndex) : -1;
+    if (optionIndex === -1 && [...searchString].every(char => char === searchString[0])) {
+      optionIndex = this._findTypeaheadMatchIndex(searchString.charAt(0), currentIndex + 1);
+    }
     if (optionIndex === -1) {
       return;
     }
