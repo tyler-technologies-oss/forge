@@ -1,5 +1,5 @@
 ---
-'@tylertech/forge': minor
+'@tylertech/forge': patch
 ---
 
-feat(select): cycle through matching options when the same character is typed repeatedly
+fix(select): cycle through matching options when the same character is typed repeatedly
