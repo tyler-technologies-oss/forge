@@ -1236,9 +1236,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     return html`
       <forge-time-picker
         part="time-input"
-        allow-dropdown
+        ?allow-dropdown=${!this.readonly}
+        .allowInput=${!this.readonly}
         ?disabled=${this.disabled}
-        ?readonly=${this.readonly}
         ?use-24-hour-time=${this.use24HourTime}
         ?allow-seconds=${this.allowSeconds}
         step=${this.step}
@@ -1394,6 +1394,9 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   }
 
   #onCalendarSelect = (event: Event): void => {
+    if (this.disabled || this.readonly) {
+      return;
+    }
     const detail = (event as CustomEvent<ICalendarDateSelectEventData>).detail;
     if (this.dateMode === 'range' && this.timeMode !== 'slots') {
       const { range, rangeSelectionState } = detail;
@@ -1419,6 +1422,10 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
   };
 
   #onTimePickerChange = (event: Event, which: 'single' | 'from' | 'to'): void => {
+    if (this.disabled || this.readonly) {
+      this.requestUpdate();
+      return;
+    }
     const detail = (event as CustomEvent).detail as string | null | undefined;
     const next = detail ? String(detail) : null;
     if (which === 'single') {

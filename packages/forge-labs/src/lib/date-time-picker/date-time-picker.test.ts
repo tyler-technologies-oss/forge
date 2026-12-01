@@ -2525,3 +2525,99 @@ describe('formatDuration / formatter reuse', () => {
     }
   });
 });
+
+describe('DateTimePicker / locking and calendar configuration', () => {
+  const JUNE_10 = new Date(2025, 5, 10, 9, 0);
+
+  async function renderPicker(attributes: string): Promise<IDateTimePickerComponent> {
+    const host = document.createElement('div');
+    host.innerHTML = `<forge-date-time-picker value-mode="date" ${attributes}></forge-date-time-picker>`;
+    document.body.append(host);
+    const el = getEl(host);
+    el.value = JUNE_10 as any;
+    await ready(el);
+    return el;
+  }
+
+  const gridcell = (label: string): HTMLElement => page.getByRole('gridcell', { name: label }).element() as HTMLElement;
+
+  it('should pick the clicked day when the picker is editable', async () => {
+    const el = await renderPicker('time-mode="single"');
+    const events = captureChanges(el);
+
+    gridcell('Thursday, June 12, 2025').click();
+    await ready(el);
+
+    expect(events.length).toBeGreaterThan(0);
+    expect((el.value as Date).getDate()).toBe(12);
+  });
+
+  it.each(['readonly', 'disabled'])('should not pick a clicked day when the picker is %s', async state => {
+    const el = await renderPicker(`time-mode="single" ${state}`);
+    const events = captureChanges(el);
+
+    gridcell('Thursday, June 12, 2025').click();
+    await ready(el);
+
+    expect(events).toHaveLength(0);
+    expect((el.value as Date).getDate()).toBe(10);
+  });
+
+  it('should keep the time when someone types in the time input of a readonly picker', async () => {
+    const el = await renderPicker('time-mode="single" readonly');
+    const input = el.shadowRoot!.querySelector('forge-time-picker input') as HTMLInputElement;
+    const events = captureChanges(el);
+
+    input.focus();
+    await userEvent.keyboard('1');
+    await ready(el);
+
+    expect(input.readOnly).toBe(true);
+    expect(events).toHaveLength(0);
+    expect((el.value as Date).getHours()).toBe(9);
+  });
+
+  it('should disable the time input of a disabled picker', async () => {
+    const el = await renderPicker('time-mode="single" disabled');
+    const input = el.shadowRoot!.querySelector('forge-time-picker input') as HTMLInputElement;
+
+    expect(input.disabled).toBe(true);
+  });
+
+  it('should not offer the time dropdown in a readonly picker', async () => {
+    const el = await renderPicker('time-mode="single" readonly');
+
+    expect(el.shadowRoot!.querySelector('forge-time-picker')!.hasAttribute('allow-dropdown')).toBe(false);
+  });
+
+  it('should start the calendar weeks on the day first-day-of-week names', async () => {
+    const el = await renderPicker('time-mode="single" first-day-of-week="1"');
+    const headers = Array.from(el.shadowRoot!.querySelector('forge-calendar')!.shadowRoot!.querySelectorAll('[role="columnheader"]'));
+
+    expect(headers[0].textContent!.trim()).toMatch(/^Mon/);
+    expect(headers[6].textContent!.trim()).toMatch(/^Sun/);
+  });
+
+  it('should disable the days of the week the picker lists', async () => {
+    const el = await renderPicker('time-mode="single"');
+    el.disabledDaysOfWeek = [0, 6];
+    await ready(el);
+
+    expect(gridcell('Saturday, June 7, 2025').getAttribute('aria-disabled')).toBe('true');
+    expect(gridcell('Sunday, June 8, 2025').getAttribute('aria-disabled')).toBe('true');
+    expect(gridcell('Monday, June 9, 2025').getAttribute('aria-disabled')).not.toBe('true');
+  });
+
+  it('should start the This week preset on the first day of the week', async () => {
+    const host = document.createElement('div');
+    host.innerHTML = '<forge-date-time-picker value-mode="date" date-mode="range" time-mode="single" first-day-of-week="1"></forge-date-time-picker>';
+    document.body.append(host);
+    const el = getEl(host);
+    await ready(el);
+
+    await userEvent.click(getPresetButton(el, 'This week'));
+    await ready(el);
+
+    expect(((el.value as IDateTimePickerRange).from as Date).getDay()).toBe(1);
+  });
+});
