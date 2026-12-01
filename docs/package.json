@@ -20,6 +20,7 @@
     "@astrojs/svelte": "~9.1.2",
     "@tailwindcss/vite": "catalog:",
     "@tylertech/forge": "workspace:*",
+    "@tylertech/forge-rich-text-editor": "workspace:*",
     "@tylertech/forge-tailwind": "workspace:*",
     "@tylertech/tyler-icons": "catalog:",
     "astro": "~7.4.7",

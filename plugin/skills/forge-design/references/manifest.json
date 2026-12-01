@@ -560,6 +560,17 @@
       "docsPath": "components/responsive-toolbar.md"
     },
     {
+      "name": "rich-text-editor",
+      "title": "Rich Text Editor",
+      "description": "Rich text editor provides a WYSIWYG editing surface for formatted text, and a read-only renderer for displaying it.",
+      "status": "beta",
+      "source": "core",
+      "category": "forms",
+      "storybookId": "rich-text-editor-editor--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/rich-text-editor.md"
+    },
+    {
       "name": "scaffold",
       "title": "Scaffold",
       "description": "The scaffold lays out a header, scrollable body, and footer using named slots, for full pages or smaller sections alike.",
@@ -931,13 +942,6 @@
       "description": "Overriding default component state application-wide via a global configuration object.",
       "status": "stable",
       "docsPath": "development/global-configuration.md"
-    },
-    {
-      "name": "icons",
-      "title": "Icons",
-      "description": "How to install and use the Tyler icons library with the Forge icon component.",
-      "status": "stable",
-      "docsPath": "development/icons.md"
     },
     {
       "name": "illustrations",

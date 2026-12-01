@@ -128,6 +128,7 @@ Each reference below is a separate file under `references/`. Load only the ones 
 - [Listbox](references/components/listbox.md) — Listboxes display a persistent list of options from which users select one or more.
 - [Quantity Field](references/components/quantity-field.md) — The quantity field pairs a numeric input with increment and decrement buttons so users can adjust a quantity with a click or by typing.
 - [Radio](references/components/radio.md) — The Forge Radio component is used to create a form input where only one out of a set of values should be selected.
+- [Rich Text Editor](references/components/rich-text-editor.md) — Rich text editor provides a WYSIWYG editing surface for formatted text, and a read-only renderer for displaying it.
 - [Select](references/components/select.md) — Select components are comboboxes that present a list of options to users for single or multi-selection.
 - [Slider](references/components/slider.md) — Sliders allow users to make selections from a range of values.
 - [Switch](references/components/switch.md) — Switches toggle the state of a single setting on or off.
@@ -192,7 +193,6 @@ Each reference below is a separate file under `references/`. Load only the ones 
 - [Forge MCP Server](references/development/mcp-server.md) — Give AI clients direct access to Forge component documentation, design tokens, and code generation.
 - [Forms](references/development/forms.md) — How Forge's form-associated components participate in native form submission and validation.
 - [Global Configuration](references/development/global-configuration.md) — Overriding default component state application-wide via a global configuration object.
-- [Icons](references/development/icons.md) — How to install and use the Tyler icons library with the Forge icon component.
 - [Illustrations](references/development/illustrations.md) — Using Tyler Forge illustrations in your application.
 - [Installation](references/development/installation.md) — How to install Tyler Forge via npm or CDN.
 - [React](references/development/frameworks/react.md) — Using Tyler Forge with React.

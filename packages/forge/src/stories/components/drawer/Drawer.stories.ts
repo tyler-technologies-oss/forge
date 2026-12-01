@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
-import { generateCustomElementArgTypes, standaloneStoryParams } from '../../utils.js';
+import { generateCustomElementArgTypes } from '../../utils.js';
 import { tylIconDrafts, tylIconEmail, tylIconInbox, tylIconSend } from '@tylertech/tyler-icons';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { createRef, ref } from 'lit/directives/ref.js';
@@ -120,22 +120,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const CSSOnly: Story = {
-  ...standaloneStoryParams,
-  render: () => html`
-    <aside class="forge-drawer">
-      <ul class="forge-list forge-list--navlist">
-        <li class="forge-list-item">
-          <button>List Item</button>
-        </li>
-        <li class="forge-list-item">
-          <button>List Item</button>
-        </li>
-        <li class="forge-list-item">
-          <button>List Item</button>
-        </li>
-      </ul>
-    </aside>
-  `
-};

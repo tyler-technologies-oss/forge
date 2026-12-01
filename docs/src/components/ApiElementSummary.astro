@@ -1,0 +1,88 @@
+---
+/**
+ * ApiElementSummary — one table for a group of elements with little API of
+ * their own (e.g. the rich text editor's `forge-rte-*` tools): each element's
+ * tag, attributes and CEM summary, under the group's import snippet.
+ */
+import { CODE_THEMES } from "../config/code-themes";
+import type { ComponentApi } from "../data/components";
+import { Code } from "astro:components";
+
+interface Props {
+  title: string;
+  description?: string;
+  apis: ComponentApi[];
+}
+
+const { title, description, apis } = Astro.props;
+
+const importPaths = [...new Set(apis.map((api) => api.importPath).filter(Boolean))];
+const importSnippet = importPaths.map((path) => `import "${path}";`).join("\n");
+
+const id = `api-${title.replace(/\s+/g, "-").toLowerCase()}`;
+const cellClass = "px-medium py-small align-middle";
+const badgeClass = "square-badge [--forge-badge-background:var(--forge-theme-surface-dim)]";
+const columns = ["Element", "Attributes", "Description"];
+---
+
+<section class="flex flex-col gap-medium">
+  <h2 id={id} data-api-element class="text-heading4 m-0">{title}</h2>
+  {description && <p class="text-body1 text-medium m-0">{description}</p>}
+  {importSnippet && <Code code={importSnippet} lang="ts" themes={CODE_THEMES} class="p-medium" />}
+  <forge-card no-padding>
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="border-b border-outline">
+            {columns.map((column, index) => (
+              <th
+                class:list={[
+                  cellClass,
+                  "text-body1 font-medium text-high text-start",
+                  index < columns.length - 1 ? "whitespace-nowrap" : "w-full min-w-[200px]",
+                ]}>
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {apis.map((api) => (
+            <tr class="border-b border-outline last:border-b-0">
+              <td class:list={[cellClass, "whitespace-nowrap"]}>
+                <forge-badge theme="info-secondary" class={badgeClass}>
+                  <code class="font-normal">{api.tagName}</code>
+                </forge-badge>
+              </td>
+              <td class={cellClass}>
+                {api.attributes?.length ? (
+                  <span class="flex flex-wrap gap-xxsmall">
+                    {api.attributes.map((attribute) => (
+                      <forge-badge theme="info-secondary" class={badgeClass}>
+                        <code class="font-normal">{attribute.name}</code>
+                      </forge-badge>
+                    ))}
+                  </span>
+                ) : (
+                  <span class="text-body1 text-high">—</span>
+                )}
+              </td>
+              <td class={cellClass}>
+                <span class="text-body1 text-high">{api.summary}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </forge-card>
+</section>
+
+<style>
+  /* Shiki emits `<pre class="astro-code">` with theme-baked inline styles; match ApiReference's snippet. */
+  @reference "../styles/global.css";
+
+  section :global(pre.astro-code) {
+    @apply m-0 p-medium overflow-x-auto text-label1 rounded-md;
+  }
+</style>
