@@ -794,7 +794,13 @@ export class DateTimePickerComponent extends BaseLitElement implements IDateTime
     if (anchored && this._isPhone) {
       // inline-modal, not modal: showModal() would make the body-level time dropdown inert.
       return html`
-        <forge-bottom-sheet mode="inline-modal" fullscreen ?open=${this.open} ?persistent=${this.persistent} @forge-bottom-sheet-close=${this.#onLightDismiss}>
+        <forge-bottom-sheet
+          mode="inline-modal"
+          fullscreen
+          aria-label="Date and time picker"
+          ?open=${this.open}
+          ?persistent=${this.persistent}
+          @forge-bottom-sheet-close=${this.#onLightDismiss}>
           ${this.#renderCard()}
         </forge-bottom-sheet>
       `;

@@ -2674,3 +2674,44 @@ describe('DateTimeField / custom states', () => {
     expect(el.matches(':state(range)')).toBe(false);
   });
 });
+
+describe('DateTimeField / accessibility', () => {
+  // Label transitions pass through colors that fail contrast until they finish.
+  async function animationsFinished(): Promise<void> {
+    const MAX_PASSES = 10;
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const animations = document.getAnimations();
+      if (!animations.length) {
+        return;
+      }
+      await Promise.allSettled(animations.map(animation => animation.finished));
+    }
+  }
+
+  it('should be accessible with a linked picker while closed', async () => {
+    const { el } = await renderField({ picker: true });
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible with a linked picker while open', async () => {
+    const { el } = await renderField({ picker: true });
+    getToggle(el.querySelector('forge-text-field') as HTMLElement)!.click();
+    await settle(el);
+    await animationsFinished();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible as a two-input date range', async () => {
+    const { el } = await renderField({ dateMode: 'range', timeMode: 'single', picker: true, attrs: { 'value-mode': 'date' } });
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible while showing a validation error', async () => {
+    const { el } = await renderField({ picker: true, attrs: { required: '' } });
+    el.reportValidity();
+    await settle(el);
+    await animationsFinished();
+    await expect(el).toBeAccessible();
+  });
+});

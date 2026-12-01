@@ -2041,3 +2041,84 @@ describe('DateTimePicker / Escape from the time slot list', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(anchor));
   });
 });
+
+describe('DateTimePicker / accessibility in more states', () => {
+  const DESKTOP_VIEWPORT = { width: 800, height: 600 };
+  const PHONE_VIEWPORT = { width: 390, height: 800 };
+
+  // Label and state-layer transitions pass through colors that fail contrast until they finish.
+  async function animationsFinished(): Promise<void> {
+    const MAX_PASSES = 10;
+    for (let pass = 0; pass < MAX_PASSES; pass++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const animations = document.getAnimations();
+      if (!animations.length) {
+        return;
+      }
+      await Promise.allSettled(animations.map(animation => animation.finished));
+    }
+  }
+
+  async function renderAnchored(attrs: string): Promise<{ el: IDateTimePickerComponent; anchor: HTMLButtonElement }> {
+    const screen = render(html`
+      <div>
+        <button id="anchor">Open</button>
+        <forge-date-time-picker value-mode="date"></forge-date-time-picker>
+      </div>
+    `);
+    const el = getEl(screen.container);
+    const anchor = screen.container.querySelector('button')!;
+    for (const pair of attrs.split(' ').filter(Boolean)) {
+      const [name, value = ''] = pair.split('=');
+      el.setAttribute(name, value);
+    }
+    await el.updateComplete;
+    el.anchorElement = anchor;
+    el.open = true;
+    await ready(el);
+    return { el, anchor };
+  }
+
+  it('should be accessible when anchored and open with time slots', async () => {
+    await page.viewport(DESKTOP_VIEWPORT.width, DESKTOP_VIEWPORT.height);
+    const { el } = await renderAnchored('time-mode=slots');
+    await animationsFinished();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible when anchored and open as a phone bottom sheet', async () => {
+    await page.viewport(PHONE_VIEWPORT.width, PHONE_VIEWPORT.height);
+    const { el } = await renderAnchored('time-mode=slots');
+    await animationsFinished();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible with a date range, time inputs and presets', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="range" time-mode="range"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    expect(el.shadowRoot!.querySelectorAll('[part="preset"]').length).toBeGreaterThan(0);
+    await animationsFinished();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible when the range ends before it starts', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="range" time-mode="range" required></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    el.value = { from: new Date(2025, 5, 15, 12, 0), to: new Date(2025, 5, 12, 9, 0) };
+    await ready(el);
+    el.reportValidity();
+    await ready(el);
+    // The labels change color when the range becomes invalid and pass through low contrast first.
+    await vi.waitFor(async () => expect(el).toBeAccessible(), { timeout: 3000 });
+  });
+
+  it('should give the start and end time inputs different accessible names in range time mode', async () => {
+    const screen = render(html`<forge-date-time-picker value-mode="date" date-mode="single" time-mode="range"></forge-date-time-picker>`);
+    const el = getEl(screen.container);
+    await ready(el);
+    await expect.element(page.getByRole('combobox', { name: 'Start time' })).toBeVisible();
+    await expect.element(page.getByRole('combobox', { name: 'End time' })).toBeVisible();
+  });
+});
