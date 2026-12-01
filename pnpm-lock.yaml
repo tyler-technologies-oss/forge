@@ -207,6 +207,9 @@ importers:
       '@tylertech/forge-extended':
         specifier: ^1.6.2
         version: 1.6.2(@tylertech/forge@packages+forge)
+      '@tylertech/forge-rich-text-editor':
+        specifier: workspace:*
+        version: link:../packages/forge-rich-text-editor
       '@tylertech/forge-tailwind':
         specifier: workspace:*
         version: link:../packages/forge-tailwind
