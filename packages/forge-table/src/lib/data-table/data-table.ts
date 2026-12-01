@@ -15,7 +15,7 @@ import {
   ColumnDef as TanstackColumnDef,
   Updater
 } from '@tanstack/lit-table';
-import type { DataSource } from '@tylertech/forge-core';
+import { LiveAnnouncer, type DataSource } from '@tylertech/forge-core';
 import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -32,6 +32,7 @@ import {
   resolveColumnId
 } from './columns/column-utils.js';
 import {
+  BUSY_DONE_ANNOUNCEMENT,
   COLUMNS_CHANGE_EVENT,
   DATA_TABLE_DEF_KEYS,
   DEFAULT_COLUMN_WIDTH,
@@ -371,6 +372,15 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public paginate = false;
 
   /**
+   * Whether the table is loading.
+   *
+   * While busy, the columns stay and the rows are replaced by skeleton placeholders, the table is marked with `aria-busy`, and the empty state is not
+   * shown. When it is turned off, the table announces that it has finished loading.
+   */
+  @property({ type: Boolean })
+  public busy = false;
+
+  /**
    * Keep the header row stuck to the top while scrolling through the table.
    */
   @property({ type: Boolean, attribute: 'sticky-header' })
@@ -515,6 +525,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public updated(changedProperties: PropertyValues<this>): void {
     this.#columnReorderAnimator.play();
 
+    if (changedProperties.get('busy') === true && !this.busy) {
+      LiveAnnouncer.instance.announce(BUSY_DONE_ANNOUNCEMENT, 'polite');
+    }
+
     if (changedProperties.has('columns')) {
       this.dispatchEvent(new CustomEvent(COLUMNS_CHANGE_EVENT, { bubbles: true, composed: true }));
     }
@@ -658,6 +672,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
           })}
           role=${ifDefined(this.cellSelection ? 'grid' : undefined)}
           aria-multiselectable=${ifDefined(this.cellSelection ? 'true' : undefined)}
+          aria-busy=${ifDefined(this.busy ? 'true' : undefined)}
           aria-rowcount=${ifDefined(rowIndexing && getAriaRowCount(rowIndexing))}
           .ariaLabelledByElements=${this.#labelledByElements}
           .ariaDescribedByElements=${this.#describedByElements}

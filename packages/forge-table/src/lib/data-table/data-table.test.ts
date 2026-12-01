@@ -14,7 +14,7 @@ import {
   filterFn_weakEquals
 } from '@tanstack/lit-table';
 import type { CellSelectionRange, CellSelectionState, ColumnFiltersState, SortingState, ColumnVisibilityState } from '@tanstack/lit-table';
-import { CurrencyFormatter, DataSource, NumberFormatter } from '@tylertech/forge-core';
+import { CurrencyFormatter, DataSource, LiveAnnouncer, NumberFormatter } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -722,6 +722,136 @@ describe('DataTable', () => {
 
         await expect(harness.element).toBeAccessible();
       });
+    });
+  });
+
+  describe('Busy', () => {
+    const getSkeletonRows = (harness: DataTableHarness): HTMLTableRowElement[] => Array.from(harness.shadowRoot.querySelectorAll('.skeleton-tbody tr'));
+
+    const setBusy = async (harness: DataTableHarness, busy: boolean): Promise<void> => {
+      harness.element.busy = busy;
+      await settle(harness.element);
+    };
+
+    it('should keep the columns and replace the rows with skeletons when busy', async () => {
+      const harness = await createFixture();
+      await setBusy(harness, true);
+
+      expect(harness.headerCells.map(cell => cell.textContent?.trim())).toEqual(['ID', 'Name', 'Age', 'Email']);
+      expect(harness.shadowRoot.querySelector('.standard-tbody')).toBeNull();
+      expect(harness.shadowRoot.querySelector('.empty-tbody')).toBeNull();
+      expect(harness.bodyCells.some(cell => cell.textContent?.includes('Alice'))).toBe(false);
+      const rows = getSkeletonRows(harness);
+      expect(rows.length).toBeGreaterThan(0);
+      rows.forEach(row => expect(row.querySelectorAll('forge-skeleton')).toHaveLength(TEST_COLUMNS.length));
+    });
+
+    it('should render the skeletons when set from the attribute', async () => {
+      const harness = await createFixture();
+      harness.element.setAttribute('busy', '');
+      await settle(harness.element);
+
+      expect(harness.element.busy).toBe(true);
+      expect(getSkeletonRows(harness).length).toBeGreaterThan(0);
+    });
+
+    it.skipIf(!CSS.supports('width', 'random(60%, 100%)'))('should vary the width of the skeletons within a range', async () => {
+      const harness = await createFixture();
+      await setBusy(harness, true);
+      const cellWidth = harness.shadowRoot.querySelector<HTMLElement>('.skeleton-tbody td')?.getBoundingClientRect().width ?? 0;
+      const widths = Array.from(harness.shadowRoot.querySelectorAll<HTMLElement>('.skeleton-tbody forge-skeleton')).map(
+        skeleton => skeleton.getBoundingClientRect().width
+      );
+
+      expect(new Set(widths.map(width => Math.round(width))).size).toBeGreaterThan(1);
+      widths.forEach(width => expect(width).toBeLessThanOrEqual(cellWidth));
+    });
+
+    it('should not size a skeleton below 48px', async () => {
+      const harness = await createFixture({ resizable: true });
+      await setBusy(harness, true);
+
+      const skeletons = Array.from(harness.shadowRoot.querySelectorAll<HTMLElement>('.skeleton-tbody forge-skeleton'));
+      expect(skeletons.length).toBeGreaterThan(0);
+      skeletons.forEach(skeleton => expect(getComputedStyle(skeleton).minWidth).toBe('48px'));
+    });
+
+    it('should show the rows again when no longer busy', async () => {
+      const harness = await createFixture();
+      await setBusy(harness, true);
+      await setBusy(harness, false);
+
+      expect(getSkeletonRows(harness)).toHaveLength(0);
+      expect(harness.bodyRows).toHaveLength(TEST_DATA.length);
+    });
+
+    it('should show skeletons instead of the empty state when busy without rows', async () => {
+      const harness = await createFixture({ data: [] });
+      expect(harness.emptyState).not.toBeNull();
+
+      await setBusy(harness, true);
+
+      expect(harness.emptyState).toBeNull();
+      expect(getSkeletonRows(harness).length).toBeGreaterThan(0);
+    });
+
+    it('should leave the row selection and expander columns without skeletons', async () => {
+      const harness = await createFixture({ rowSelection: 'multiple', expandable: true });
+      await setBusy(harness, true);
+
+      const [row] = getSkeletonRows(harness);
+      expect(row.querySelectorAll('td')).toHaveLength(TEST_COLUMNS.length + 2);
+      expect(row.querySelectorAll('forge-skeleton')).toHaveLength(TEST_COLUMNS.length);
+    });
+
+    it('should set aria-busy on the table only while busy', async () => {
+      const harness = await createFixture();
+      expect(harness.tableElement?.hasAttribute('aria-busy')).toBe(false);
+
+      await setBusy(harness, true);
+      expect(harness.tableElement?.getAttribute('aria-busy')).toBe('true');
+
+      await setBusy(harness, false);
+      expect(harness.tableElement?.hasAttribute('aria-busy')).toBe(false);
+    });
+
+    it('should hide the skeleton rows from assistive technology', async () => {
+      const harness = await createFixture();
+      await setBusy(harness, true);
+
+      expect(harness.shadowRoot.querySelector('.skeleton-tbody')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('should announce that the table has finished loading when busy turns off', async () => {
+      const harness = await createFixture();
+      const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce').mockImplementation(() => {});
+      await setBusy(harness, true);
+      expect(announceSpy).not.toHaveBeenCalled();
+
+      await setBusy(harness, false);
+
+      expect(announceSpy).toHaveBeenCalledOnce();
+      expect(announceSpy).toHaveBeenCalledWith('Table finished loading', 'polite');
+      announceSpy.mockRestore();
+    });
+
+    it('should not announce when the table was never busy', async () => {
+      const announceSpy = vi.spyOn(LiveAnnouncer.instance, 'announce').mockImplementation(() => {});
+      const harness = await createFixture();
+      harness.element.striped = true;
+      await settle(harness.element);
+
+      expect(announceSpy).not.toHaveBeenCalled();
+      announceSpy.mockRestore();
+    });
+
+    it('should expose busy through config', async () => {
+      const harness = await createFixture();
+      harness.element.config = { busy: true };
+      await settle(harness.element);
+
+      expect(harness.element.config.busy).toBe(true);
+      expect(harness.tableElement?.getAttribute('aria-busy')).toBe('true');
     });
   });
 

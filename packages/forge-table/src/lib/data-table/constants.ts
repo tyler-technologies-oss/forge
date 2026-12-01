@@ -19,6 +19,8 @@ export const VIRTUALIZER_OVERSCAN = 5;
 export const FETCH_SKIP = 0;
 export const FETCH_TAKE = Number.MAX_SAFE_INTEGER;
 export const DEFAULT_PAGE_SIZE = 25;
+export const BUSY_SKELETON_ROW_COUNT = 10;
+export const BUSY_DONE_ANNOUNCEMENT = 'Table finished loading';
 export const PAGINATOR_SLOT_NAME = 'paginator';
 export const PAGINATOR_SELECTOR = `:scope > forge-paginator[slot="${PAGINATOR_SLOT_NAME}"]`;
 
@@ -72,6 +74,7 @@ export const DATA_TABLE_DEF_KEYS = {
   singleGroupColumn: false,
   virtualized: false,
   paginate: false,
+  busy: false,
   stickyHeader: false,
   stickyFooter: false,
   getRowName: false,

@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:string';
 @use '@tylertech/forge/sass/table/core';
 @use '@tylertech/forge/sass/core/styles/scrollbar';
 @use '@tylertech/forge/sass/focus-indicator';
@@ -450,6 +451,21 @@ table tbody.empty-tbody td {
   padding: 0;
 }
 
+$skeleton-min-width: 48px;
+$skeleton-max-width: 96px;
+$skeleton-random-width: string.unquote('random(#{$skeleton-min-width}, #{$skeleton-max-width})');
+
+table tbody.skeleton-tbody {
+  forge-skeleton {
+    --forge-skeleton-width: #{$skeleton-min-width};
+    --forge-skeleton-margin: 0;
+
+    @supports (width: #{$skeleton-random-width}) {
+      --forge-skeleton-width: #{$skeleton-random-width};
+    }
+  }
+}
+
 table tbody.page-filler-tbody td {
   padding: 0;
   border: none;
@@ -616,7 +632,7 @@ table.cell-selection {
 //
 
 table.hover {
-  tbody:not(.empty-tbody, .page-filler-tbody) tr:hover {
+  tbody:not(.empty-tbody, .page-filler-tbody, .skeleton-tbody) tr:hover {
     background-color: #{token(hover-background)};
   }
 
@@ -625,7 +641,7 @@ table.hover {
   }
 
   &.striped {
-    tbody:not(.empty-tbody, .page-filler-tbody) tr:nth-child(odd):hover {
+    tbody:not(.empty-tbody, .page-filler-tbody, .skeleton-tbody) tr:nth-child(odd):hover {
       background-color: #{token(striped-hover-background)};
     }
   }
@@ -636,7 +652,7 @@ table.hover {
 //
 
 table.striped {
-  tbody:not(.empty-tbody, .page-filler-tbody) tr:nth-child(odd) {
+  tbody:not(.empty-tbody, .page-filler-tbody, .skeleton-tbody) tr:nth-child(odd) {
     background-color: #{token(striped-background)};
   }
 }

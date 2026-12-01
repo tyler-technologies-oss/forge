@@ -498,6 +498,9 @@ hoverToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (d
 const compactToggle = document.querySelector('#opt-compact') as ISwitchComponent;
 compactToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.compact = selected));
 
+const busyToggle = document.querySelector('#opt-busy') as ISwitchComponent;
+busyToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.busy = selected));
+
 const borderedToggle = document.querySelector('#opt-bordered') as ISwitchComponent;
 borderedToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.bordered = selected));
 

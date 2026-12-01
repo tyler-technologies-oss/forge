@@ -245,6 +245,7 @@ export interface DataTableDef<TData extends Row = Row> {
   singleGroupColumn?: boolean;
   virtualized?: boolean;
   paginate?: boolean;
+  busy?: boolean;
   stickyHeader?: boolean;
   stickyFooter?: boolean;
   getRowName?: (row: TData, index: number) => string;

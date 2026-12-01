@@ -15,7 +15,8 @@ const CUSTOM_STATE_RULES: readonly CustomStateRule[] = [
   ['allowRowClick', 'allow-row-click', host => host.allowRowClick],
   ['stickyHeader', 'sticky-header', host => host.stickyHeader],
   ['stickyFooter', 'sticky-footer', host => host.stickyFooter],
-  ['virtualized', 'virtualized', host => host.virtualized]
+  ['virtualized', 'virtualized', host => host.virtualized],
+  ['busy', 'busy', host => host.busy]
 ];
 
 /**

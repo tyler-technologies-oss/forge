@@ -13,10 +13,12 @@ import { setRowName, type RowMeta } from '../features/row-meta.js';
 import { renderRowDetail, toggleRowOnDoubleClick } from '../features/expander.js';
 import type { RowVirtualization, RowVirtualizer } from '../features/virtualization.js';
 import type { DataTableFeatures } from '../table-features.js';
+import { BUSY_SKELETON_ROW_COUNT } from '../constants.js';
 import type { Row } from '../types.js';
 import { renderBodyCell, type BodyCellContext } from './body-cell.js';
 import { renderEmptyState } from './empty-state.js';
 import { renderPageFiller } from './page-filler.js';
+import { renderSkeletonBody } from './skeleton-body.js';
 
 export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
   filtered: boolean;
@@ -27,6 +29,12 @@ export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
 
 export function renderBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
   const { host, table, filtered } = context;
+  if (host.busy) {
+    return html`${renderSkeletonBody(table, host.resizable, BUSY_SKELETON_ROW_COUNT)}${renderPageFiller(
+      Math.max(table.getVisibleLeafColumns().length, 1),
+      context.pagination.getPaddingHeight(BUSY_SKELETON_ROW_COUNT)
+    )}`;
+  }
   if (!table.getRowModel().rows.length) {
     return renderEmptyState({
       colSpan: Math.max(table.getVisibleLeafColumns().length, 1),
