@@ -27,7 +27,7 @@ import {
   toPublicValue,
   valuesEqual
 } from '../date-time-picker/date-time-picker-utils.js';
-import { ensureTemporal, getTemporal } from '../date-time-picker/temporal-loader.js';
+import { ensureTemporal } from '../date-time-picker/temporal-loader.js';
 import { DateInputMask, DEFAULT_DATE_MASK } from '../core/mask/date-input-mask.js';
 import { TimeInputMask } from '../core/mask/time-input-mask.js';
 import { DateTimeInputMask } from '../core/mask/date-time-input-mask.js';
@@ -416,11 +416,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     this.addEventListener('focusin', this.#onFocusIn);
     this.addEventListener('focusout', this.#onFocusOut);
     this.#updateFormValueAndValidity();
-    if (this.valueMode === 'temporal') {
-      // Nothing renders from Temporal, so only a polyfill that was missing changes what a re-render could show.
-      const polyfillMissing = !getTemporal();
-      void ensureTemporal().then(() => polyfillMissing && this.requestUpdate());
-    }
+    this.#warmTemporal();
     void customElements.whenDefined('forge-text-field').then(() => this.#syncStructure());
     if (this.#pickerIdRef) {
       this.#resolvePickerLink();
@@ -464,7 +460,17 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
     });
   };
 
+  // Nothing renders from Temporal: the value getter and the change event read it when they are called.
+  #warmTemporal(): void {
+    if (this.valueMode === 'temporal') {
+      void ensureTemporal();
+    }
+  }
+
   public override willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has('valueMode') && this.hasUpdated) {
+      this.#warmTemporal();
+    }
     if (changed.has('open') && this.open !== this._open) {
       this.#setPickerOpen(this.open);
     }
