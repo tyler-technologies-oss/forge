@@ -65,9 +65,9 @@ export interface IDateTimeFieldComponent extends BaseLitElement {
   locale: string | undefined;
   use24HourTime: boolean;
   allowSeconds: boolean;
-  showMask: boolean;
+  hideMask: boolean;
   persistMask: boolean;
-  showDuration: boolean;
+  hideDuration: boolean;
   min: Date | string | null;
   max: Date | string | null;
   popoverPlacement: string;
@@ -176,9 +176,9 @@ let errorTextId = 0;
  * @attribute {string} [locale] - BCP 47 locale used for formatting the duration summary; defaults to the runtime locale.
  * @attribute {boolean} [use-24-hour-time=false] - Displays and parses time in 24-hour format instead of 12-hour with AM/PM.
  * @attribute {boolean} [allow-seconds=false] - Adds seconds to the time mask and value.
- * @attribute {boolean} [show-mask=true] - Shows the format guide while the field is focused or holds text. An input `placeholder` (with a non-inset label) hides the guide until the user types.
- * @attribute {boolean} [persist-mask=false] - Forces the guide to always show when `show-mask` is on, even if a `placeholder` is set.
- * @attribute {boolean} [show-duration=true] - Shows the range duration in the text field's `support-text-end` slot (unless the consumer provides one).
+ * @attribute {boolean} [hide-mask=false] - Turns off the format guide that shows while the field is focused or holds text. An input `placeholder` (with a non-inset label) hides the guide until the user types.
+ * @attribute {boolean} [persist-mask=false] - Forces the guide to always show unless `hide-mask` is set, even if a `placeholder` is set.
+ * @attribute {boolean} [hide-duration=false] - Turns off the range duration that shows in the text field's `support-text-end` slot (unless the consumer provides one).
  * @attribute {Date|string} [min] - Minimum selectable date/time; forwarded to the linked picker and used for validation.
  * @attribute {Date|string} [max] - Maximum selectable date/time; forwarded to the linked picker and used for validation.
  * @attribute {string} [popover-placement] - Placement of the linked picker's popover relative to the field.
@@ -227,12 +227,12 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   @property({ type: Boolean, attribute: 'use-24-hour-time' }) public use24HourTime = false;
   /** Adds seconds to the time mask and value. */
   @property({ type: Boolean, attribute: 'allow-seconds' }) public allowSeconds = false;
-  /** Shows the format guide while the field is focused or holds text. An input `placeholder` (with a non-inset label) hides it until the user types. */
-  @property({ type: Boolean, attribute: 'show-mask' }) public showMask = true;
-  /** Forces the guide to always show when `showMask` is on, even if a `placeholder` is set. */
+  /** Turns off the format guide that shows while the field is focused or holds text. An input `placeholder` (with a non-inset label) hides it until the user types. */
+  @property({ type: Boolean, attribute: 'hide-mask' }) public hideMask = false;
+  /** Forces the guide to always show unless `hideMask` is set, even if a `placeholder` is set. */
   @property({ type: Boolean, attribute: 'persist-mask' }) public persistMask = false;
-  /** Shows the range duration in the text field's `support-text-end` slot unless the consumer provides one. */
-  @property({ type: Boolean, attribute: 'show-duration' }) public showDuration = true;
+  /** Turns off the range duration that shows in the text field's `support-text-end` slot (unless the consumer provides one). */
+  @property({ type: Boolean, attribute: 'hide-duration' }) public hideDuration = false;
   /** Minimum selectable date/time; forwarded to the linked picker and used for validation. */
   @property({ attribute: 'min' }) public min: Date | string | null = null;
   /** Maximum selectable date/time; forwarded to the linked picker and used for validation. */
@@ -865,7 +865,7 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
 
   #syncDuration(): void {
     const v = this.#value;
-    const show = this.showDuration && this.#isRangeValue() && isRange(v) && !this._open && v.from.getTime() < v.to.getTime();
+    const show = !this.hideDuration && this.#isRangeValue() && isRange(v) && !this._open && v.from.getTime() < v.to.getTime();
     if (!show || this.#hasAuthoredSlot('support-text-end', this.#durationEl)) {
       this.#removeOwned(this.#durationEl);
       this.#durationEl = null;
@@ -898,14 +898,14 @@ export class DateTimeFieldComponent extends BaseLitElement implements IDateTimeF
   }
 
   #guidePersists(): boolean {
-    return this.showMask && this.persistMask;
+    return !this.hideMask && this.persistMask;
   }
 
   #guideVisible(): boolean {
     if (this.#guidePersists()) {
       return true;
     }
-    if (!this.showMask) {
+    if (this.hideMask) {
       return false;
     }
     if (this.#placeholderActive() && !this.#hasSegmentText()) {

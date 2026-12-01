@@ -34,7 +34,7 @@ const meta = {
         .locale=${args.locale}
         .use24HourTime=${args.use24HourTime}
         .allowSeconds=${args.allowSeconds}
-        ?show-duration=${args.showDuration}
+        ?hide-duration=${args.hideDuration}
         .popoverPlacement=${args.popoverPlacement}
         @forge-date-time-field-change=${changeAction}
         @forge-date-time-field-open=${openAction}
@@ -73,7 +73,7 @@ const meta = {
         'locale',
         'use24HourTime',
         'allowSeconds',
-        'showDuration',
+        'hideDuration',
         'popoverPlacement'
       ],
       controls: {
@@ -113,7 +113,7 @@ const meta = {
     locale: 'en-US',
     use24HourTime: false,
     allowSeconds: false,
-    showDuration: true,
+    hideDuration: false,
     popoverPlacement: 'bottom-start',
     label: 'Appointment',
     placeholder: '',

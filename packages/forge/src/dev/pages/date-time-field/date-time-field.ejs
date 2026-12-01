@@ -106,11 +106,10 @@
 
   <hr style="width: 100%; border: none; border-top: 1px solid var(--forge-theme-outline, #dadce0); margin: 8px 0;" />
 
-  <h3 style="margin: 0;">Placeholder &amp; show-mask</h3>
+  <h3 style="margin: 0;">Placeholder &amp; hide-mask</h3>
   <p style="margin: 0; max-width: 46ch; color: var(--forge-theme-text-medium, #5f6368);">
-    At rest the label / placeholder shows; the format guide appears on focus (<code>show-mask</code>
-    on, the default) — <strong>click into each field</strong> to see it. <code>persist-mask</code> pins the guide
-    on even at rest. With <code>show-mask</code> off the guide never auto-shows.
+    At rest the label / placeholder shows; the format guide appears on focus by default — <strong>click into each field</strong> to see it.
+    <code>persist-mask</code> pins the guide on even at rest. With <code>hide-mask</code> the guide never auto-shows.
   </p>
   <div style="display: flex; flex-direction: column; gap: 16px; max-width: 420px;">
     <forge-date-time-field>
@@ -126,7 +125,7 @@
       <forge-text-field label-position="block-start"><label slot="label">Persist mask (guide pinned)</label><input type="text" /></forge-text-field>
     </forge-date-time-field>
     <forge-date-time-field id="demo-format-hints">
-      <forge-text-field label-position="block-start"><label slot="label">show-mask off (hints only)</label><input type="text" /></forge-text-field>
+      <forge-text-field label-position="block-start"><label slot="label">hide-mask (hints only)</label><input type="text" /></forge-text-field>
     </forge-date-time-field>
   </div>
 </div>

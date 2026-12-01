@@ -80,8 +80,8 @@ already provides instead of creating a duplicate:
   that attribute to customize its content (see below); the field leaves an authored one alone.
 - **Validation message** — while the field is invalid, its `validationMessage` is rendered in the text field's `support-text` slot,
   unless the consumer has slotted their own `support-text` element. In that case, render `field.validationMessage` yourself.
-- **Range duration** — when `show-duration` is on (the default) and the value is a valid range, a formatted duration (e.g. "2 hours") is
-  rendered in the text field's `support-text-end` slot, unless the consumer has slotted their own `support-text-end` element.
+- **Range duration** — when the value is a valid range, a formatted duration (e.g. "2 hours") is rendered in the text field's
+  `support-text-end` slot, unless the consumer has slotted their own `support-text-end` element or set `hide-duration`.
 
 <Canvas of={DateTimeFieldStories.ConsumerToggleAndSeparator} />
 

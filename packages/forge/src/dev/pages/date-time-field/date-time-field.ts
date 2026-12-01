@@ -18,10 +18,10 @@ const picker = document.getElementById('demo-date-time-picker') as IDateTimePick
 const completeEl = document.getElementById('demo-complete') as HTMLElement;
 const valueEl = document.getElementById('demo-value') as HTMLElement;
 
-// Demonstrates the format-hint fallback: show-mask off with no placeholder.
+// Demonstrates the format-hint fallback: hide-mask with no placeholder.
 const formatHintsField = document.getElementById('demo-format-hints') as IDateTimeFieldComponent | null;
 if (formatHintsField) {
-  formatHintsField.showMask = false;
+  formatHintsField.hideMask = true;
 }
 
 // Standalone field — no `picker` attribute, so users type the date/time directly.
@@ -155,10 +155,10 @@ persistentSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   picker.persistent = detail;
 });
 
-const showMaskSwitch = document.getElementById('opt-show-mask') as ISwitchComponent;
-showMaskSwitch.addEventListener('forge-switch-change', ({ detail }) => {
-  field.showMask = detail;
-  standaloneField.showMask = detail;
+const hideMaskSwitch = document.getElementById('opt-hide-mask') as ISwitchComponent;
+hideMaskSwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  field.hideMask = detail;
+  standaloneField.hideMask = detail;
 });
 
 const persistMaskSwitch = document.getElementById('opt-persist-mask') as ISwitchComponent;
@@ -167,10 +167,10 @@ persistMaskSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   standaloneField.persistMask = detail;
 });
 
-const showDurationSwitch = document.getElementById('opt-show-duration') as ISwitchComponent;
-showDurationSwitch.addEventListener('forge-switch-change', ({ detail }) => {
-  field.showDuration = detail;
-  standaloneField.showDuration = detail;
+const hideDurationSwitch = document.getElementById('opt-hide-duration') as ISwitchComponent;
+hideDurationSwitch.addEventListener('forge-switch-change', ({ detail }) => {
+  field.hideDuration = detail;
+  standaloneField.hideDuration = detail;
 });
 
 // Apply a text-field control's value to both demo fields as they type.

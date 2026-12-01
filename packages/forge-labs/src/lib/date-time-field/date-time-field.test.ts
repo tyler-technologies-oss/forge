@@ -257,7 +257,7 @@ describe('DateTimeField / discovery', () => {
   it('should warn once when there are fewer inputs than the mode needs', async () => {
     const warn = silenceWarnings();
     const { el } = await renderField({ dateMode: 'range', timeMode: 'range', inputs: 1 });
-    el.showDuration = false;
+    el.hideDuration = true;
     await settle(el);
     const shortfallWarnings = warn.mock.calls.filter(args => String(args[0]).includes('expected 2 <input> element(s)'));
     expect(shortfallWarnings.length).toBe(1);
@@ -944,9 +944,16 @@ describe('DateTimeField / duration', () => {
     expect(durations.every(duration => duration.textContent !== '')).toBe(true);
   });
 
-  it('should not show a duration when show-duration is off', async () => {
+  it('should not show a duration when hideDuration is set', async () => {
     const { el, textField } = await renderField({ dateMode: 'range', timeMode: 'range', attrs: { 'value-mode': 'date' } });
-    el.showDuration = false;
+    el.hideDuration = true;
+    el.value = RANGE();
+    await settle(el);
+    expect(getSupportText(textField, 'support-text-end').length).toBe(0);
+  });
+
+  it('should not show a duration when the hide-duration attribute is set', async () => {
+    const { el, textField } = await renderField({ dateMode: 'range', timeMode: 'range', attrs: { 'value-mode': 'date', 'hide-duration': '' } });
     el.value = RANGE();
     await settle(el);
     expect(getSupportText(textField, 'support-text-end').length).toBe(0);
@@ -999,10 +1006,16 @@ describe('DateTimeField / mask guide', () => {
     expect(inputs[0].value).toBe('');
   });
 
-  it('should keep the guide hidden on focus when show-mask is off', async () => {
+  it('should keep the guide hidden on focus when hideMask is set', async () => {
     const { el, inputs } = await renderField();
-    el.showMask = false;
+    el.hideMask = true;
     await settle(el);
+    await focusInput(inputs[0]);
+    expect(inputs[0].value).toBe('');
+  });
+
+  it('should keep the guide hidden on focus when the hide-mask attribute is set', async () => {
+    const { inputs } = await renderField({ attrs: { 'hide-mask': '' } });
     await focusInput(inputs[0]);
     expect(inputs[0].value).toBe('');
   });
@@ -1252,31 +1265,31 @@ describe('DateTimeField / letter guide', () => {
     expect(inputs[0].value).toBe('');
   });
 
-  it('should not set a meridiem when show-mask is turned off with a partial time', async () => {
+  it('should not set a meridiem when hideMask is turned on with a partial time', async () => {
     const { el, inputs } = await renderField();
     await typeKeys(inputs[0], '010220261030');
     expect(inputs[0].value).toBe('01/02/2026 10:30 aa');
-    el.showMask = false;
+    el.hideMask = true;
     await settle(el);
     expect(inputs[0].value.trimEnd()).toBe('01/02/2026 10:30');
-    el.showMask = true;
+    el.hideMask = false;
     await settle(el);
     expect(inputs[0].value).toBe('01/02/2026 10:30 aa');
   });
 
-  it('should keep focus and not coerce the start input when show-mask is turned off in a range field', async () => {
+  it('should keep focus and not coerce the start input when hideMask is turned on in a range field', async () => {
     const { el, inputs } = await renderField({ dateMode: 'range', timeMode: 'range' });
     await typeKeys(inputs[0], '010220261030');
-    el.showMask = false;
+    el.hideMask = true;
     await settle(el);
     expect(document.activeElement).toBe(inputs[0]);
     expect(inputs[0].value.trimEnd()).toBe('01/02/2026 10:30');
   });
 
-  it('should keep a typed meridiem when show-mask is turned off', async () => {
+  it('should keep a typed meridiem when hideMask is turned on', async () => {
     const { el, inputs } = await renderField();
     await typeKeys(inputs[0], '010220261030a');
-    el.showMask = false;
+    el.hideMask = true;
     await settle(el);
     expect(inputs[0].value).toBe('01/02/2026 10:30 AM');
   });
