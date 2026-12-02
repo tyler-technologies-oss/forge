@@ -1,6 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,o as n,t as r}from"./lit-html-SpIZ5SkX.js";import{l as i,m as a,s as o}from"./utils-DBTrq9gq.js";import{t as s}from"./state-layer-C1eYwx6g.js";import{r as c,t as l}from"./style-map-C_WKUe4Y.js";var u,d,f,p;function m(){return(m=e((()=>{n(),l(),a(),s(),u=`forge-state-layer`,d={title:`Components/State Layer`,render:e=>{let n=i(e),a=n?c(n):r;return t`
-      <div style="position: relative; display: inline flex;">
-        <button id="target-btn" style="height: 100px; width: 100px;">Click me</button>
-        <forge-state-layer target="target-btn" .disabled=${e.disabled} style=${a}> </forge-state-layer>
-      </div>
-    `},component:u,parameters:{actions:{disable:!0}},argTypes:{...o({tagName:u,exclude:[`targetElement`,`target`]})},args:{disabled:!1}},f={},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`{}`,...f.parameters?.docs?.source}}},p=[`Demo`]})))()}m();export{f as Demo,p as __namedExportsOrder,d as default};
