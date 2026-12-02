@@ -10,54 +10,20 @@ include('./src/partials/page.ejs', {
     title: 'Data table',
     includePath: './pages/data-table/data-table.ejs',
     options: [
+      { type: 'switch', label: 'Dense', id: 'opt-dense' },
+      { type: 'switch', label: 'Striped', id: 'opt-striped' },
+      { type: 'switch', label: 'Bordered', id: 'opt-bordered' },
+      { type: 'switch', label: 'Hover', id: 'opt-hover' },
+      { type: 'switch', label: 'Busy', id: 'opt-busy' },
       section('Columns'),
-      { type: 'switch', label: 'Grouped columns', id: 'opt-grouped-columns' },
+      { type: 'switch', label: 'Sortable', id: 'opt-sortable' },
+      { type: 'switch', label: 'Multi-column sort', id: 'opt-multi-sort' },
       { type: 'switch', label: 'Resizable', id: 'opt-resizable' },
       { type: 'switch', label: 'Reorderable', id: 'opt-reorderable', defaultValue: true },
+      { type: 'switch', label: 'Grouped columns', id: 'opt-grouped-columns' },
+      { type: 'switch', label: 'Single group column', id: 'opt-single-group-column' },
       { type: 'switch', label: 'Custom cell template', id: 'opt-custom-cell-template' },
       { type: 'switch', label: 'Show footer', id: 'opt-show-footer' },
-      {
-        type: 'select',
-        label: 'Hidden columns',
-        id: 'opt-hidden-columns',
-        multiple: true,
-        options: [
-          { label: 'Id', value: 'id' },
-          { label: 'First Name', value: 'firstName' },
-          { label: 'Last Name', value: 'lastName' },
-          { label: 'Email', value: 'email' },
-          { label: 'Phone', value: 'phone' },
-          { label: 'Department', value: 'department' },
-          { label: 'Position', value: 'position' },
-          { label: 'Salary', value: 'salary' },
-          { label: 'City', value: 'city' },
-          { label: 'State', value: 'state' }
-        ]
-      },
-      section('Appearance'),
-      { type: 'switch', label: 'Striped', id: 'opt-striped' },
-      { type: 'switch', label: 'Hover', id: 'opt-hover' },
-      { type: 'switch', label: 'Dense', id: 'opt-dense' },
-      { type: 'switch', label: 'Bordered', id: 'opt-bordered' },
-      { type: 'switch', label: 'Busy', id: 'opt-busy' },
-      section('Rows'),
-      { type: 'switch', label: 'Allow row click', id: 'opt-allow-row-click' },
-      { type: 'switch', label: 'Always show expander column', id: 'opt-always-show-expander-column' },
-      { type: 'switch', label: 'Single group column', id: 'opt-single-group-column' },
-      { type: 'switch', label: 'Paginate', id: 'opt-paginate' },
-      {
-        type: 'select',
-        label: 'Row selection',
-        id: 'opt-row-selection',
-        defaultValue: 'off',
-        options: [
-          { label: 'Off', value: 'off' },
-          { label: 'Single', value: 'single' },
-          { label: 'Multiple', value: 'multiple' }
-        ]
-      },
-      { type: 'switch', label: 'Cell selection', id: 'opt-cell-selection' },
-      section('Aggregation'),
       {
         type: 'select',
         label: 'Column aggregation',
@@ -74,35 +40,22 @@ include('./src/partials/page.ejs', {
           { label: 'Count', value: 'count' }
         ]
       },
-      section('Sorting'),
-      { type: 'switch', label: 'Sortable', id: 'opt-sortable' },
-      { type: 'switch', label: 'Multi-column sort', id: 'opt-multi-sort' },
+      section('Rows'),
+      { type: 'switch', label: 'Allow row click', id: 'opt-allow-row-click' },
+      { type: 'switch', label: 'Paginate', id: 'opt-paginate' },
+      section('Selection'),
+      { type: 'switch', label: 'Cell selection', id: 'opt-cell-selection' },   
       {
         type: 'select',
-        label: 'Multi-sort key',
-        id: 'opt-multi-sort-key',
-        defaultValue: 'shift',
+        label: 'Row selection',
+        id: 'opt-row-selection',
+        defaultValue: 'off',
         options: [
-          { label: 'Shift', value: 'shift' },
-          { label: 'Ctrl', value: 'ctrl' },
-          { label: 'Meta', value: 'meta' },
-          { label: 'Alt', value: 'alt' }
+          { label: 'Off', value: 'off' },
+          { label: 'Single', value: 'single' },
+          { label: 'Multiple', value: 'multiple' }
         ]
-      },
-      {
-        type: 'select',
-        label: 'Max multi-sort columns',
-        id: 'opt-max-multi-sort-col-count',
-        defaultValue: 'unlimited',
-        options: [
-          { label: 'Unlimited', value: 'unlimited' },
-          { label: '2', value: '2' },
-          { label: '3', value: '3' },
-          { label: '4', value: '4' }
-        ]
-      },
-      section('Filtering'),
-      { type: 'switch', label: 'Filterable', id: 'opt-filterable' },
+      },   
       section('Server'),
       { type: 'switch', label: 'Manual', id: 'opt-manual' },
       { type: 'switch', label: 'Fake server', id: 'opt-server-mode' },

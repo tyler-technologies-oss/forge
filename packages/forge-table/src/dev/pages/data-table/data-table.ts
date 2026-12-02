@@ -506,9 +506,6 @@ borderedToggle.addEventListener('forge-switch-change', ({ detail: selected }) =>
 const allowRowClickToggle = document.querySelector('#opt-allow-row-click') as ISwitchComponent;
 allowRowClickToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.allowRowClick = selected));
 
-const alwaysShowExpanderColumnToggle = document.querySelector('#opt-always-show-expander-column') as ISwitchComponent;
-alwaysShowExpanderColumnToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.alwaysShowExpanderColumn = selected));
-
 const singleGroupColumnToggle = document.querySelector('#opt-single-group-column') as ISwitchComponent;
 singleGroupColumnToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.singleGroupColumn = selected));
 
@@ -567,17 +564,6 @@ sortableToggle.addEventListener('forge-switch-change', ({ detail: selected }) =>
 const multiSortToggle = document.querySelector('#opt-multi-sort') as ISwitchComponent;
 multiSortToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.multiSort = selected));
 
-const multiSortKeySelect = document.querySelector('#opt-multi-sort-key') as ISelectComponent;
-multiSortKeySelect.addEventListener('change', ({ detail }) => (dataTable.multiSortKey = detail as 'shift' | 'ctrl' | 'meta' | 'alt'));
-
-const maxMultiSortColCountSelect = document.querySelector('#opt-max-multi-sort-col-count') as ISelectComponent;
-maxMultiSortColCountSelect.addEventListener('change', ({ detail }) => {
-  dataTable.maxMultiSortColCount = detail === 'unlimited' ? undefined : parseInt(detail, 10);
-});
-
-const filterableToggle = document.querySelector('#opt-filterable') as ISwitchComponent;
-filterableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.filterable = selected));
-
 const manualToggle = document.querySelector('#opt-manual') as ISwitchComponent;
 manualToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.manual = selected));
 
@@ -634,18 +620,6 @@ aggregationSelect.addEventListener('change', ({ detail }) => {
   applyAggregate(flatColumns);
   applyAggregate(groupedColumns);
   dataTable.columns = [...dataTable.columns];
-});
-
-const hiddenColumnsSelect = document.querySelector('#opt-hidden-columns') as ISelectComponent;
-hiddenColumnsSelect.addEventListener('change', ({ detail }) => {
-  const hiddenColumns = new Set<string>(Array.isArray(detail) ? detail : []);
-  flatColumns.forEach(({ property }) => {
-    if (hiddenColumns.has(property as string)) {
-      dataTable.hideColumn(property as string);
-    } else {
-      dataTable.showColumn(property as string);
-    }
-  });
 });
 
 const SERVER_ROW_COUNT = 200;
