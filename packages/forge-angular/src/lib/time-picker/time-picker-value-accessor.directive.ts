@@ -10,7 +10,7 @@ export const TIME_PICKER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-time-picker[formControlName],forge-time-picker[formControl],forge-time-picker[ngModel]',
+  selector: 'forge-time-picker[formControlName],forge-time-picker[formControl],forge-time-picker[ngModel],forge-time-picker[formField]',
   providers: [TIME_PICKER_VALUE_ACCESSOR],
   standalone: false
 })

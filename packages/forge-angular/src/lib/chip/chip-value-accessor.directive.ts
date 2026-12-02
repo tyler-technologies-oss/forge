@@ -10,7 +10,7 @@ export const CHIP_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-chip[value][formControlName],forge-chip[value][formControl],forge-chip[value][ngModel]',
+  selector: 'forge-chip[value][formControlName],forge-chip[value][formControl],forge-chip[value][ngModel],forge-chip[value][formField]',
   providers: [CHIP_VALUE_ACCESSOR],
   standalone: false
 })
