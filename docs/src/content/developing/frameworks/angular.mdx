@@ -89,6 +89,8 @@ import { ForgeButtonModule } from '@tylertech/forge-angular';
 export class MyComponent {}
 ```
 
+Always use the Angular wrapper modules from `@tylertech/forge-angular` rather than the bare `<forge-*>` elements, so Angular's template type checking understands the components. If a child has a `slot` attribute, the parent `<forge-*>` element must have a slot with that name or the child won't render.
+
 Components that are only available through their own subpath import (such as `user-profile`, which isn't included in the root `@tylertech/forge` import) have Angular modules too, for example `ForgeUserProfileModule`.
 
 ## Importing Styles
@@ -269,6 +271,14 @@ You can also force the binding to always use the attribute if you need to:
 ```html
 <forge-element [attr.value]="myValue"></forge-element>
 ```
+
+To bind a boolean, use a property binding. A static attribute is `true` whenever it's present, so `disabled="false"` still disables the element:
+
+```html
+<forge-button [disabled]="isDisabled">Click me</forge-button>
+```
+
+Property bindings always use the camelCase property name, never the dash-case attribute name. For example, bind `[fullWidth]="true"`, not `[full-width]="true"`.
 
 <Blockquote>
   Forge components will observe changes to HTML attributes, but keep in mind that attribute values are always passed as strings to the component.

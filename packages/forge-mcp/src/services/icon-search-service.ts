@@ -12,6 +12,11 @@ export interface IconSearchResult extends IconMetadata {
   esmImportName: string;
 }
 
+export interface IconVerificationResult {
+  found: string[];
+  missing: Array<{ name: string; suggestions: string[] }>;
+}
+
 /**
  * Convert icon name to ESM import name
  * Examples: "camera" => "tylIconCamera", "photo_album" => "tylIconPhotoAlbum"
@@ -96,6 +101,27 @@ export class IconSearchService {
   }
 
   /**
+   * Check exact icon names against the catalog, suggesting near matches for the ones that are missing
+   */
+  public async verifyIcons(names: string[]): Promise<IconVerificationResult> {
+    const icons = await this._loadIcons();
+    const catalog = new Set(icons.map(icon => icon.name));
+    const found: string[] = [];
+    const missing: IconVerificationResult['missing'] = [];
+
+    for (const name of new Set(names)) {
+      if (catalog.has(name)) {
+        found.push(name);
+        continue;
+      }
+      const suggestions = (await this.searchIcons(name.replace(/[-\s]+/g, '_'), 3)).filter(r => r.matchType !== 'keyword').map(r => r.name);
+      missing.push({ name, suggestions });
+    }
+
+    return { found, missing };
+  }
+
+  /**
    * Search icons by query with fuzzy matching and intelligent scoring
    */
   public async searchIcons(query: string, limit: number = 10): Promise<IconSearchResult[]> {
@@ -173,7 +199,7 @@ export class IconSearchService {
       if (bestScore > 0) {
         results.push({
           ...icon,
-          score: bestScore,
+          score: Math.round(bestScore * 100) / 100,
           matchType: bestMatchType,
           esmImportName: convertToEsmImportName(icon.name)
         });
@@ -212,4 +238,9 @@ export class IconSearchService {
  */
 export function getIconSearchService(): IconSearchService {
   return IconSearchService.getInstance();
+}
+
+/** Test-only hook to drop the cached icon catalog between test cases. */
+export function _resetIconSearchServiceForTests(): void {
+  (IconSearchService.getInstance() as unknown as { _icons: IconMetadata[] | null })._icons = null;
 }
