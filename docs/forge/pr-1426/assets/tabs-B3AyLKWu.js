@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{t}from"./dist-CFa9tBi6.js";import{i as n,n as r,r as i,t as a}from"./tab-panel-CWo64-3G.js";function o(){return(o=e((()=>{t(),i(),n()})))()}function s(){return(s=e((()=>{o(),r(),a()})))()}export{s as t};
