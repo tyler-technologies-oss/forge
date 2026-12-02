@@ -37,39 +37,6 @@ Example (A three-level tree of nested items.): `get_forge_blocks(blockId: "compo
 
 Set `mode` to `single` (the default) or `multiple` to control how many items can be selected at once, or `leaf` to only allow selecting items with no children. Set `mode="off"` to disable selection entirely, and `selectionFollowsFocus` to select an item as soon as it's focused (single mode only).
 
-## Reorderable
-
-Set `reorderable` on the tree so users can move items by dragging. Each item shows a drag handle after its expand icon and checkbox. Dropping on the top or bottom edge of an item places the dragged item before or after it, and dropping on the middle of an item nests it inside, opening that item. Items can be moved to a different parent, but not into themselves, their descendants, or a different tree.
-
-```html
-<forge-tree reorderable>
-  <forge-tree-item value="documents">
-    Documents
-    <forge-tree-item value="resume">Resume</forge-tree-item>
-    <forge-tree-item value="cover-letter">Cover letter</forge-tree-item>
-  </forge-tree-item>
-  <forge-tree-item value="pictures">Pictures</forge-tree-item>
-</forge-tree>
-```
-
-The tree moves the item in the DOM for you and dispatches a cancelable `forge-tree-item-reorder` event from the item first. Call `preventDefault()` on the event to apply the change yourself, such as when the tree is rendered from data by a framework. The event's `detail` includes the `item`, the `parent` and `previousParent`, and the new `index` and `previousIndex` among each parent's child items.
-
-```js
-const tree = document.querySelector('forge-tree');
-
-tree.addEventListener('forge-tree-item-reorder', evt => {
-  const { item, parent, index } = evt.detail;
-
-  // Update your data model, then let your framework re-render the tree
-  evt.preventDefault();
-  moveNode(item.value, parent.value ?? null, index);
-});
-```
-
-### Keyboard
-
-Users can also move the focused item with Alt + Arrow up and Alt + Arrow down. See [accessibility](./tree.md) for how these move items between parents.
-
 ## Accordion behavior
 
 Set `accordion` so opening one item automatically closes its siblings, instead of allowing multiple branches open at once.
@@ -83,14 +50,3 @@ Set `lazy` on a `forge-tree-item` for a node whose children should be fetched or
 ### Keyboard interaction and ARIA
 
 Tree implements the keyboard shortcuts and ARIA roles, states, and properties defined in the <a href="https://www.w3.org/WAI/ARIA/apg/patterns/treeview/">WAI-ARIA Tree View pattern</a> — arrow keys move focus between items, and the expanded/selected state of each item is exposed automatically. You don't need to hand-wire ARIA attributes yourself.
-
-#### Reordering
-
-When `reorderable` is set, dragging requires a pointer, so the tree also provides a keyboard alternative.
-
-| Key              | Action                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Alt + Arrow up   | Moves the focused item up. An open item above it receives it as its last child, and a first child moves out of its parent.   |
-| Alt + Arrow down | Moves the focused item down. An open item below it receives it as its first child, and a last child moves out of its parent. |
-
-Focus stays on the moved item. The drag handle is hidden from assistive technology since the keyboard shortcuts perform the same actions.
