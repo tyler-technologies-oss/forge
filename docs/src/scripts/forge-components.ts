@@ -156,6 +156,7 @@ import {
   tylIconPackage,
   tylIconPackageVariant,
   tylIconPalette,
+  tylIconPaletteSwatchOutline,
   tylIconPaletteSwatchVariant,
   tylIconPeople,
   tylIconPerson,
@@ -170,6 +171,7 @@ import {
   tylIconSearch,
   tylIconSend,
   tylIconSettings,
+  tylIconShapePlusOutline,
   tylIconSmartphone,
   tylIconSpeed,
   tylIconStar,
@@ -267,6 +269,7 @@ IconRegistry.define([
   tylIconPackage,
   tylIconPackageVariant,
   tylIconPalette,
+  tylIconPaletteSwatchOutline,
   tylIconPaletteSwatchVariant,
   tylIconPeople,
   tylIconPerson,
@@ -281,6 +284,7 @@ IconRegistry.define([
   tylIconSearch,
   tylIconSend,
   tylIconSettings,
+  tylIconShapePlusOutline,
   tylIconSmartphone,
   tylIconSpeed,
   tylIconStar,
@@ -298,3 +302,14 @@ IconRegistry.define([
   tylIconWarning,
   tylIconWidgets
 ]);
+
+// The rich text editor bundles Tiptap, so it only loads on pages that render one.
+const RICH_TEXT_SELECTOR = 'forge-rich-text-editor, forge-rich-text-renderer';
+
+document.addEventListener('astro:page-load', async () => {
+  if (!document.querySelector(RICH_TEXT_SELECTOR)) {
+    return;
+  }
+  await import('@tylertech/forge-rich-text-editor');
+  await import('@tylertech/forge-rich-text-editor/features');
+});
