@@ -1284,6 +1284,35 @@ describe('DataTable', () => {
       expect(getComputedStyle(cellContent).justifyContent).toBe(justifyContent);
     });
 
+    it.each([
+      ['forge-icon-button', 'Edit', undefined],
+      ['forge-button', 'Archive', 'button']
+    ] as const)('should render %s dense in an actions cell when compact is true', async (tag, text, type) => {
+      const columns: ColumnDef<TestData>[] = [
+        { header: 'Actions', id: 'actions', template: actionCell([{ text, icon: type ? undefined : 'edit', type, onClick: () => undefined }]) }
+      ];
+      const regular = await createFixture({ columns });
+      const regularHeight = regular.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
+      const compact = await createFixture({ columns, compact: true });
+      const compactHeight = compact.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
+
+      expect(compactHeight).toBeGreaterThan(0);
+      expect(compactHeight).toBeLessThan(regularHeight);
+    });
+
+    it('should render icon button icons smaller in an actions cell when compact is true', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { header: 'Actions', id: 'actions', template: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
+      ];
+      const regular = await createFixture({ columns });
+      const regularWidth = regular.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
+      const compact = await createFixture({ columns, compact: true });
+      const compactWidth = compact.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
+
+      expect(compactWidth).toBeGreaterThan(0);
+      expect(compactWidth).toBeLessThan(regularWidth);
+    });
+
     it('should not align header or footer cell text when align is set', async () => {
       const columns: ColumnDef<TestData>[] = [{ header: 'Name', property: 'name', footer: 'Total', align: 'end' }];
       const harness = await createFixture({ columns });

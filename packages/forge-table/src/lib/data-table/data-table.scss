@@ -671,6 +671,22 @@ table.compact {
     padding-left: #{token(compact-padding-inline)};
     padding-right: #{token(compact-padding-inline)};
   }
+
+  .action-cell {
+    forge-button {
+      --forge-button-height: var(--forge-button-dense-height, 24px);
+    }
+
+    forge-icon-button {
+      --forge-icon-button-size: var(--forge-icon-button-density-small-size, 24px);
+      --forge-icon-button-padding: var(--forge-icon-button-density-small-padding, #{spacing.variable(xxxsmall)});
+      --forge-icon-button-icon-size: var(--forge-icon-button-density-small-icon-size, #{typography.font-size-relative('1125')});
+
+      > forge-icon {
+        font-size: var(--forge-icon-button-icon-size);
+      }
+    }
+  }
 }
 
 //
