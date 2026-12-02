@@ -1,6 +1,6 @@
 import { defaultRangeExtractor, VirtualizerController, type Range } from '@tanstack/lit-virtual';
 import type { DataTableElement } from '../data-table.js';
-import { COMPACT_ROW_HEIGHT, DEFAULT_ROW_HEIGHT, VIRTUALIZER_OVERSCAN } from '../constants.js';
+import { DENSE_ROW_HEIGHT, DEFAULT_ROW_HEIGHT, VIRTUALIZER_OVERSCAN } from '../constants.js';
 import type { Row } from '../types.js';
 
 const FOCUSABLE_ROW_SELECTOR = 'tr[data-index]';
@@ -40,7 +40,7 @@ export class RowVirtualization<TData extends Row> {
     if (!this.#controller) {
       this.#controller = new VirtualizerController(this.#host, {
         getScrollElement: () => this.#getScrollElement() as HTMLElement,
-        estimateSize: () => (this.#host.compact ? COMPACT_ROW_HEIGHT : DEFAULT_ROW_HEIGHT),
+        estimateSize: () => (this.#host.dense ? DENSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT),
         overscan: VIRTUALIZER_OVERSCAN,
         rangeExtractor: range => this.#extractRange(range),
         count: rowCount

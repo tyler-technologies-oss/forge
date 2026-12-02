@@ -561,9 +561,9 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   hover?: boolean;
   /**
-   * Whether the table uses the compact, denser row height.
+   * Whether the table uses the dense, denser row height.
    */
-  compact?: boolean;
+  dense?: boolean;
   /**
    * Whether cells have borders.
    */

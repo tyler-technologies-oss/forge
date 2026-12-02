@@ -13,7 +13,7 @@ export const EXPANDED_SLOT_PREFIX = 'expanded:row-';
 export const EXPANDER_COLUMN_LABEL = 'Toggle row expansion';
 export const GROUPS_COLUMN_WIDTH = 240;
 export const GROUP_INDENT_WIDTH = 24;
-export const COMPACT_ROW_HEIGHT = 32;
+export const DENSE_ROW_HEIGHT = 32;
 export const DEFAULT_ROW_HEIGHT = 48;
 export const VIRTUALIZER_OVERSCAN = 5;
 export const DEFAULT_PAGE_SIZE = 25;
@@ -67,7 +67,7 @@ export const DATA_TABLE_DEF_KEYS = {
   getRowId: true,
   striped: false,
   hover: false,
-  compact: false,
+  dense: false,
   bordered: false,
   rowSelection: false,
   cellSelection: false,

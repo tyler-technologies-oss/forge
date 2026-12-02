@@ -34,7 +34,7 @@ interface FixtureOptions {
   paginate?: boolean;
   paginator?: boolean;
   pageSize?: number;
-  compact?: boolean;
+  dense?: boolean;
 }
 
 class PaginationHarness {
@@ -73,10 +73,10 @@ async function createFixture({
   paginate = true,
   paginator = true,
   pageSize = 2,
-  compact = false
+  dense = false
 }: FixtureOptions = {}): Promise<PaginationHarness> {
   const screen = render(html`
-    <forge-data-table .data=${rows} .columns=${COLUMNS} .paginate=${paginate} .compact=${compact}>
+    <forge-data-table .data=${rows} .columns=${COLUMNS} .paginate=${paginate} .dense=${dense}>
       ${paginator ? html`<forge-paginator slot="paginator" page-size=${pageSize}></forge-paginator>` : null}
     </forge-data-table>
   `);
@@ -243,8 +243,8 @@ describe('DataTable pagination', () => {
       expect(harness.height).toBe(fullPageHeight);
     });
 
-    it('should keep the height of the table on a partial page when compact', async () => {
-      const harness = await createFixture({ rows: createRows(5), pageSize: 4, compact: true });
+    it('should keep the height of the table on a partial page when dense', async () => {
+      const harness = await createFixture({ rows: createRows(5), pageSize: 4, dense: true });
       const fullPageHeight = harness.height;
 
       await harness.goToNextPage();

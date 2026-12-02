@@ -28,9 +28,9 @@ $tokens: (
   selected-color: utils.module-val(data-table, selected-color, theme.variable(on-primary-container-low)),
   selected-hover-background: utils.module-val(data-table, selected-hover-background, theme.variable(primary-container-minimum)),
   pinned-background: utils.module-val(data-table, pinned-background, theme.variable(surface)),
-  // Compact
-  compact-row-height: utils.module-val(data-table, compact-row-height, 32px),
-  compact-padding-inline: utils.module-val(data-table, compact-padding-inline, spacing.variable(xsmall)),
+  // Dense
+  dense-row-height: utils.module-val(data-table, dense-row-height, 32px),
+  dense-padding-inline: utils.module-val(data-table, dense-padding-inline, spacing.variable(xsmall)),
   // Special columns
   select-column-width: utils.module-val(data-table, select-column-width, 40px),
   expander-column-width: utils.module-val(data-table, expander-column-width, 48px),

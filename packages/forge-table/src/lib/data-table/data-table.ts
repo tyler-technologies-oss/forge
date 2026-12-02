@@ -351,10 +351,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public hover = false;
 
   /**
-   * Use compact row and cell styling.
+   * Use dense row and cell styling.
    */
   @property({ type: Boolean })
-  public compact = false;
+  public dense = false;
 
   /**
    * Use bordered styling around rows and cells.
@@ -786,7 +786,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
             'allow-row-click': this.allowRowClick,
             bordered: this.bordered,
             'cell-selection': this.cellSelection,
-            compact: this.compact,
+            dense: this.dense,
             filterable: this.filterable,
             hover: this.hover,
             'has-pinned-columns': table.getIsSomeColumnsPinned(),

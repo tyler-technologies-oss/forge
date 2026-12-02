@@ -328,7 +328,7 @@ table tbody :is(td, th).editable-cell {
   text-align: inherit;
 }
 
-table.compact :is(td, th).editable-cell .input-cell-input {
+table.dense :is(td, th).editable-cell .input-cell-input {
   padding-inline: #{spacing.variable(xsmall)};
 }
 
@@ -658,18 +658,18 @@ table.striped {
 }
 
 //
-// Compact
+// Dense
 //
 
-table.compact {
+table.dense {
   tr {
-    height: #{token(compact-row-height)};
+    height: #{token(dense-row-height)};
   }
 
   th,
   td {
-    padding-left: #{token(compact-padding-inline)};
-    padding-right: #{token(compact-padding-inline)};
+    padding-left: #{token(dense-padding-inline)};
+    padding-right: #{token(dense-padding-inline)};
   }
 
   .action-cell {

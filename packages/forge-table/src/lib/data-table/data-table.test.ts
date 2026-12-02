@@ -346,7 +346,7 @@ async function createFixture(
       .manualFilter=${props.manualFilter ?? false}
       .striped=${props.striped ?? false}
       .hover=${props.hover ?? false}
-      .compact=${props.compact ?? false}
+      .dense=${props.dense ?? false}
       .bordered=${props.bordered ?? false}
       .rowSelection=${props.rowSelection ?? 'off'}
       .cellSelection=${props.cellSelection ?? false}
@@ -1287,30 +1287,30 @@ describe('DataTable', () => {
     it.each([
       ['forge-icon-button', 'Edit', undefined],
       ['forge-button', 'Archive', 'button']
-    ] as const)('should render %s dense in an actions cell when compact is true', async (tag, text, type) => {
+    ] as const)('should render %s dense in an actions cell when dense is true', async (tag, text, type) => {
       const columns: ColumnDef<TestData>[] = [
         { header: 'Actions', id: 'actions', template: actionCell([{ text, icon: type ? undefined : 'edit', type, onClick: () => undefined }]) }
       ];
       const regular = await createFixture({ columns });
       const regularHeight = regular.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
-      const compact = await createFixture({ columns, compact: true });
-      const compactHeight = compact.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
+      const dense = await createFixture({ columns, dense: true });
+      const denseHeight = dense.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
 
-      expect(compactHeight).toBeGreaterThan(0);
-      expect(compactHeight).toBeLessThan(regularHeight);
+      expect(denseHeight).toBeGreaterThan(0);
+      expect(denseHeight).toBeLessThan(regularHeight);
     });
 
-    it('should render icon button icons smaller in an actions cell when compact is true', async () => {
+    it('should render icon button icons smaller in an actions cell when dense is true', async () => {
       const columns: ColumnDef<TestData>[] = [
         { header: 'Actions', id: 'actions', template: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
       ];
       const regular = await createFixture({ columns });
       const regularWidth = regular.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
-      const compact = await createFixture({ columns, compact: true });
-      const compactWidth = compact.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
+      const dense = await createFixture({ columns, dense: true });
+      const denseWidth = dense.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
 
-      expect(compactWidth).toBeGreaterThan(0);
-      expect(compactWidth).toBeLessThan(regularWidth);
+      expect(denseWidth).toBeGreaterThan(0);
+      expect(denseWidth).toBeLessThan(regularWidth);
     });
 
     it('should not align header or footer cell text when align is set', async () => {
@@ -6130,14 +6130,14 @@ describe('DataTable', () => {
       expect(newRowCount).toBeGreaterThanOrEqual(initialRowCount);
     });
 
-    it('should use compact row height when compact is true', async () => {
+    it('should use dense row height when dense is true', async () => {
       const largeData = Array.from({ length: 100 }, (_, i) => ({
         id: i,
         name: `User ${i}`,
         age: 20 + i,
         email: `user${i}@example.com`
       }));
-      const harness = await createFixture({ data: largeData, virtualized: true, compact: true });
+      const harness = await createFixture({ data: largeData, virtualized: true, dense: true });
 
       const virtualizedRow = harness.shadowRoot.querySelector('tr.virtualized-tr') as HTMLElement;
       expect(virtualizedRow).not.toBeNull();
@@ -6146,14 +6146,14 @@ describe('DataTable', () => {
       expect(height).toBe('32px');
     });
 
-    it('should use default row height when compact is false', async () => {
+    it('should use default row height when dense is false', async () => {
       const largeData = Array.from({ length: 100 }, (_, i) => ({
         id: i,
         name: `User ${i}`,
         age: 20 + i,
         email: `user${i}@example.com`
       }));
-      const harness = await createFixture({ data: largeData, virtualized: true, compact: false });
+      const harness = await createFixture({ data: largeData, virtualized: true, dense: false });
 
       const virtualizedRow = harness.shadowRoot.querySelector('tr.virtualized-tr') as HTMLElement;
       expect(virtualizedRow).not.toBeNull();
@@ -6482,10 +6482,10 @@ describe('DataTable', () => {
       expect(harness.hasCustomState('hover')).toBe(true);
     });
 
-    it('should apply compact custom state when compact is true', async () => {
-      const harness = await createFixture({ compact: true });
+    it('should apply dense custom state when dense is true', async () => {
+      const harness = await createFixture({ dense: true });
 
-      expect(harness.hasCustomState('compact')).toBe(true);
+      expect(harness.hasCustomState('dense')).toBe(true);
     });
 
     it('should apply bordered custom state when bordered is true', async () => {
@@ -7186,10 +7186,10 @@ describe('DataTable', () => {
     it('should reflect individually set properties in the configuration', async () => {
       const harness = await createFixture();
 
-      harness.element.compact = true;
+      harness.element.dense = true;
       harness.element.grouping = ['name'];
 
-      expect(harness.element.config.compact).toBe(true);
+      expect(harness.element.config.dense).toBe(true);
       expect(harness.element.config.grouping).toEqual(['name']);
     });
 

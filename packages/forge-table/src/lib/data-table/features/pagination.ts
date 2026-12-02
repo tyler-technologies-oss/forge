@@ -1,7 +1,7 @@
 import type { PaginationState, Table } from '@tanstack/lit-table';
 import type { IPaginatorChangeEventData, IPaginatorComponent } from '@tylertech/forge';
 import type { ReactiveController } from 'lit';
-import { COMPACT_ROW_HEIGHT, DEFAULT_PAGE_SIZE, DEFAULT_ROW_HEIGHT, PAGINATOR_SELECTOR } from '../constants.js';
+import { DENSE_ROW_HEIGHT, DEFAULT_PAGE_SIZE, DEFAULT_ROW_HEIGHT, PAGINATOR_SELECTOR } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
@@ -75,7 +75,7 @@ export class PaginationController<TData extends Row> implements ReactiveControll
     if (!this.#host.paginate || this.#host.virtualized || rowCount === 0 || !Number.isFinite(missingRows) || missingRows <= 0) {
       return 0;
     }
-    return missingRows * (this.#host.compact ? COMPACT_ROW_HEIGHT : DEFAULT_ROW_HEIGHT);
+    return missingRows * (this.#host.dense ? DENSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT);
   }
 
   public handleSlotChange = (): void => {

@@ -427,7 +427,7 @@ Client mode (default) takes every row and sorts, filters, groups and paginates i
 | -------------- | --------------- | --------- | ------- | ----------------------------------- |
 | `striped`      | `striped`       | `boolean` | `false` | Alternating row backgrounds.        |
 | `hover`        | `hover`         | `boolean` | `false` | Highlight rows on hover.            |
-| `compact`      | `compact`       | `boolean` | `false` | Denser rows (32px instead of 48px). |
+| `dense`        | `dense`         | `boolean` | `false` | Denser rows (32px instead of 48px). |
 | `bordered`     | `bordered`      | `boolean` | `false` | Cell borders.                       |
 | `stickyHeader` | `sticky-header` | `boolean` | `false` | Header stays in view.               |
 | `stickyFooter` | `sticky-footer` | `boolean` | `false` | Footer stays in view.               |
@@ -601,6 +601,6 @@ Read-only getters: `sorting`, `columnFilters`, `pagination`, `expanded`, `global
 - The tool panel's `filters` tab and the toolbar's `search` feature have no behavior yet.
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
 - Detail rows are not rendered when `virtualized`, and they are not counted by `aria-rowcount`.
-- The page filler is an estimate from constant row heights, so rows taller than 48px (32px compact) make page heights differ.
+- The page filler is an estimate from constant row heights, so rows taller than 48px (32px dense) make page heights differ.
 - `useTemplateSlot` cells are not labelled through `aria-labelledby` because it cannot cross shadow roots.
 - The package is private and not published.
