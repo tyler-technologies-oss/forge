@@ -44,5 +44,5 @@ If you would like to instead only include specific design tokens, you can includ
 
 > 💡 **Related Resources:**
 > - Specific token categories? Use `get_design_tokens` with category options: `color`, `spacing`, `typography`, `animation`, `border`, `elevation`, `layering`, `shape`
-> - Component implementations? Try `list_components` to see which components use these tokens
-> - Typography guidance? Check `setup_typography` for font usage with design tokens
+> - Component implementations? Try `find_components` to see which components use these tokens
+> - Typography guidance? Call `get_forge_guidance(topic: "design/typography")`

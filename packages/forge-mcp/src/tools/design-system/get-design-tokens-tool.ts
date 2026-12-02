@@ -10,10 +10,7 @@ export class DesignTokensTool extends BaseToolHandler<DesignTokensInput> {
   private _resourceManager = getResourceManager();
 
   constructor() {
-    super(
-      'get_design_tokens',
-      'Get Tyler Forge design tokens for consistent styling. Access color palettes, spacing scales, typography, animation, and other design system values.'
-    );
+    super('get_design_tokens', 'Get Forge design token names and values (color, spacing, typography, shape, elevation and more) for custom CSS.');
   }
 
   public getTool(): Tool {
@@ -26,7 +23,7 @@ export class DesignTokensTool extends BaseToolHandler<DesignTokensInput> {
           category: {
             type: 'string',
             enum: ['color', 'spacing', 'typography', 'animation', 'border', 'elevation', 'layering', 'shape', 'all'],
-            description: 'Optional: specific design token category (default: all categories overview)'
+            description: 'Token category (default: an overview of all).'
           }
         },
         required: []

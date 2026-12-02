@@ -14,10 +14,7 @@ export interface VersionMigrationInput extends ToolInput {
 
 export class VersionMigrationTool extends BaseToolHandler<VersionMigrationInput> {
   constructor() {
-    super(
-      'get_version_migration_guide',
-      'Get comprehensive migration guides for upgrading between Tyler Forge versions, including breaking changes, API mappings, and upgrade instructions'
-    );
+    super('get_version_migration_guide', 'Get the guide for upgrading between Forge major versions: breaking changes, API mappings and upgrade steps.');
   }
 
   public getTool(): Tool {

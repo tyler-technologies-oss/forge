@@ -2,22 +2,10 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { PAGE_TYPES, HEADING_ROLES, BODY_ROLES, SPACING_SCALES, REGION_NAMES } from './plan-types.js';
+import { getGuidanceRules } from '../../services/guidance-service.js';
 
-const SUBPATH_ONLY_COMPONENTS = [
-  'forge-app-layout',
-  'forge-structured-card',
-  'forge-count-card',
-  'forge-busy-indicator',
-  'forge-confirmation-dialog',
-  'forge-user-profile',
-  'forge-app-launcher',
-  'forge-multi-select-header',
-  'forge-quantity-field',
-  'forge-responsive-toolbar',
-  'forge-content-scaffold',
-  'forge-footer',
-  'forge-theme-toggle'
-];
+const SINGLE_FEATURE_PAGE_TYPE = 'single-feature';
+const EXISTING_SHELL_PATTERN = /\b(inside|within|in)\s+(the\s+|an?\s+)?(existing|current)\s+(app|application|page)?\s*(shell|layout|scaffold)\b/i;
 
 export interface GenerateUIPlanInput extends ToolInput {
   description: string;
@@ -34,7 +22,7 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
   constructor() {
     super(
       'generate_ui_plan',
-      'Emit a machine-checkable UI plan (scaffold block, regions, typography roles, icons) before writing composition-scale Forge markup. Returns the empty plan template and the enums the plan must use. Call validate_ui_plan on the composed plan before writing any <forge-*> markup. See references/ui-plan.md.'
+      'Emit a machine-checkable UI plan (scaffold block, regions, typography roles, icons) before writing composition-scale Forge markup. Returns the empty plan template and the enums the plan must use. Call validate_ui_plan on the composed plan before writing any <forge-*> markup. Field docs: get_forge_guidance(topic: "ui-plan").'
     );
   }
 
@@ -57,7 +45,8 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
           page_type_hint: {
             type: 'string',
             enum: [...PAGE_TYPES],
-            description: 'Optional page type if the caller already knows it. Otherwise leave blank and pick during plan composition.'
+            description:
+              'Optional page type if the caller already knows it. Otherwise leave blank and pick during plan composition. "single-feature" (or a description that says the UI goes inside the existing app shell) returns a template with only a main region.'
           }
         },
         required: ['description']
@@ -69,24 +58,28 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
     this._validateRequired(args, ['description']);
     const { description, framework, page_type_hint } = args;
 
+    const isSingleFeature = page_type_hint === SINGLE_FEATURE_PAGE_TYPE || (!page_type_hint && EXISTING_SHELL_PATTERN.test(description));
+    const mainRegion = {
+      component: 'REPLACE_WITH_MAIN_CONTAINER_COMPONENT',
+      block_id: 'OPTIONAL_BLOCK_ID_FROM_get_forge_blocks (query by feature: forms / tables / cards)',
+      components: ['LIST OF EVERY forge-* TAG THAT WILL APPEAR IN main']
+    };
     const template = {
-      page_type: page_type_hint || 'REPLACE_WITH_ONE_OF: ' + PAGE_TYPES.join(' | '),
-      scaffold_block_id: 'REPLACE_WITH_BLOCK_ID_FROM_get_forge_blocks (application-layout category for full apps)',
-      regions: {
-        header: {
-          component: 'forge-app-bar',
-          children: [{ component: 'forge-app-bar-profile-button' }]
-        },
-        nav: {
-          component: 'forge-drawer',
-          children: [{ component: 'forge-list' }]
-        },
-        main: {
-          component: 'REPLACE_WITH_MAIN_CONTAINER_COMPONENT',
-          block_id: 'OPTIONAL_BLOCK_ID_FROM_get_forge_blocks (query by feature: forms / tables / cards)',
-          components: ['LIST OF EVERY forge-* TAG THAT WILL APPEAR IN main']
-        }
-      },
+      page_type: page_type_hint || (isSingleFeature ? SINGLE_FEATURE_PAGE_TYPE : 'REPLACE_WITH_ONE_OF: ' + PAGE_TYPES.join(' | ')),
+      ...(isSingleFeature ? {} : { scaffold_block_id: 'REPLACE_WITH_BLOCK_ID_FROM_get_forge_blocks (application-layout category for full apps)' }),
+      regions: isSingleFeature
+        ? { main: mainRegion }
+        : {
+            header: {
+              component: 'forge-app-bar',
+              children: [{ component: 'forge-app-bar-profile-button' }]
+            },
+            nav: {
+              component: 'forge-drawer',
+              children: [{ component: 'forge-list' }]
+            },
+            main: mainRegion
+          },
       typography: {
         page_title: 'text-heading4',
         section_headings: 'text-heading3',
@@ -112,6 +105,11 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
     );
     sections.push('3. When the plan is complete, call `validate_ui_plan` with it. Fix any reported errors and re-validate.');
     sections.push('4. Only after the plan validates: call `get_forge_blocks` for the block IDs, then write the markup.');
+    if (isSingleFeature) {
+      sections.push(
+        '5. This is a single feature inside an existing app shell: the template has only a `main` region. Do not add `header`, `nav` or a scaffold block. To put a title above a card, add a `page_header` region.'
+      );
+    }
     sections.push('');
     sections.push('## Plan template (fill in)');
     sections.push('');
@@ -149,19 +147,32 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
     sections.push('');
     sections.push('## Composition constraints');
     sections.push('');
-    sections.push('- `page_title` typography role must NOT be used inside a `forge-card` region — cards use `text-heading3` or lower.');
+    sections.push(
+      '- A heading with the `page_title` role must NOT be assigned to an element inside a `forge-card` (set `heading` on a card child region) — cards use `text-heading3` or lower. A page title above a card belongs in a `page_header` region.'
+    );
     sections.push('- If any region uses a `<table>` for data, replace it with `forge-table` + `forge-paginator` in the plan.');
-    sections.push(this._getImportConstraint(framework));
+    sections.push(this._getImportConstraint(await this._getSubpathOnlyComponents(), framework));
     sections.push('');
     sections.push('## Reference');
     sections.push('');
-    sections.push('See [references/ui-plan.md](references/ui-plan.md) for full field docs and failure modes.');
+    sections.push('Call `get_forge_guidance(topic: "ui-plan")` for full field docs and failure modes.');
 
     return this._createTextResponse(sections.join('\n'));
   }
 
-  private _getImportConstraint(framework?: string): string {
-    const subpathOnly = `Subpath-only components (${SUBPATH_ONLY_COMPONENTS.map(c => `\`${c}\``).join(', ')}) are easy to miss — note them in \`regions.*.components\` and remember to import.`;
+  private async _getSubpathOnlyComponents(): Promise<string[]> {
+    try {
+      return (await getGuidanceRules()).subpathOnlyComponents;
+    } catch {
+      return [];
+    }
+  }
+
+  private _getImportConstraint(subpathOnlyComponents: string[], framework?: string): string {
+    const subpathOnlyList = subpathOnlyComponents.length
+      ? `Subpath-only components (${subpathOnlyComponents.map(c => `\`${c}\``).join(', ')})`
+      : 'Subpath-only components (see `get_forge_guidance(topic: "development/installation")`)';
+    const subpathOnly = `${subpathOnlyList} are easy to miss — note them in \`regions.*.components\` and remember to import.`;
     const normalizedFramework = framework?.trim().toLowerCase();
 
     if (normalizedFramework === 'angular') {
