@@ -1,3 +1,5 @@
+import * as path from 'path';
+
 // The current file being processed that we use across modules when collecting types
 let currentFilename = '';
 
@@ -18,7 +20,7 @@ export default function forgeTypePathsPlugin() {
       }
 
       if (node.kind === ts.SyntaxKind.SourceFile) {
-        currentFilename = node.fileName;
+        currentFilename = path.relative(process.cwd(), node.fileName);
       } else if (
         node.name?.escapedText &&
         (node.kind === ts.SyntaxKind.EnumDeclaration ||
