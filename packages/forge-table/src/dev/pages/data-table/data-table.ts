@@ -27,9 +27,9 @@ import {
 } from '@tylertech/forge-table';
 import type { ColumnAggregation, ColumnDef, DataTableElement, RowSelectionType } from '@tylertech/forge-table';
 import { IconRegistry } from '@tylertech/forge';
-import { tylIconDelete, tylIconEdit, tylIconStar } from '@tylertech/tyler-icons';
+import { tylIconContentCopy, tylIconDelete, tylIconEdit, tylIconMoreVert, tylIconStar } from '@tylertech/tyler-icons';
 
-IconRegistry.define([tylIconEdit, tylIconDelete, tylIconStar]);
+IconRegistry.define([tylIconEdit, tylIconDelete, tylIconStar, tylIconMoreVert, tylIconContentCopy]);
 
 interface RowData {
   id: number;
@@ -81,8 +81,23 @@ const actionsColumn: ColumnDef<RowData> = {
   resizable: false,
   stopRowClickPropagation: true,
   template: actionCell([
-    { text: 'Edit', icon: 'edit', defaultAction: true, onClick: ({ original }) => console.log('edit', original) },
-    { text: 'Delete', icon: 'delete', onClick: ({ original }) => console.log('delete', original) }
+    { text: 'Edit', icon: 'edit', defaultAction: true, onClick: ({ row }) => console.log('edit', row.original) },
+    { text: 'Delete', icon: 'delete', onClick: ({ row }) => console.log('delete', row.original) },
+    {
+      text: 'More',
+      icon: 'more_vert',
+      items: [
+        { text: 'Duplicate', icon: 'content_copy', onClick: ({ row }) => console.log('duplicate', row.original) },
+        'divider',
+        {
+          label: 'Status',
+          items: [
+            { text: 'Archive', onClick: ({ row }) => console.log('archive', row.original) },
+            { text: 'Flagged', type: 'checkbox', onClick: ({ row }) => console.log('flag', row.original) }
+          ]
+        }
+      ]
+    }
   ])
 };
 

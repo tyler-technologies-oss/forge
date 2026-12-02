@@ -464,7 +464,7 @@ const columns: ColumnDef<Employee>[] = [
 
 export const ActionCell: Story = exampleStory({
   description:
-    'Use `actionCell()` to render buttons in a cell. Each config is an icon button (with a tooltip) by default, or a text button when `type` is `button`. `text` can be a function of the row, and `onClick` receives the TanStack row.',
+    'Use `actionCell()` to render buttons in a cell. Each config is an icon button (with a tooltip) by default, or a text button when `type` is `button`. `text` can be a function of the row, and `onClick` receives the TanStack row, the clicked element and the click event.',
   args: {
     columns: [
       employeeColumn('name', 'Name'),
@@ -475,9 +475,9 @@ export const ActionCell: Story = exampleStory({
         width: 200,
         align: 'end',
         template: actionCell([
-          { text: row => `View ${row.original.name}`, icon: 'visibility', onClick: row => actionCellClickAction('view', row.original) },
-          { text: row => `Email ${row.original.name}`, icon: 'email', onClick: row => actionCellClickAction('email', row.original) },
-          { text: 'Edit', icon: 'edit', type: 'button', onClick: row => actionCellClickAction('edit', row.original) }
+          { text: row => `View ${row.original.name}`, icon: 'visibility', onClick: ({ row }) => actionCellClickAction('view', row.original) },
+          { text: row => `Email ${row.original.name}`, icon: 'email', onClick: ({ row }) => actionCellClickAction('email', row.original) },
+          { text: 'Edit', icon: 'edit', type: 'button', onClick: ({ row }) => actionCellClickAction('edit', row.original) }
         ])
       }
     ]
@@ -491,10 +491,10 @@ const columns: ColumnDef<Employee>[] = [
     align: 'end',
     template: actionCell([
       // Icon buttons use \`text\` as their tooltip and accessible label
-      { text: row => \`View \${row.original.name}\`, icon: 'visibility', onClick: row => view(row.original) },
-      { text: row => \`Email \${row.original.name}\`, icon: 'email', onClick: row => email(row.original) },
+      { text: row => \`View \${row.original.name}\`, icon: 'visibility', onClick: ({ row }) => view(row.original) },
+      { text: row => \`Email \${row.original.name}\`, icon: 'email', onClick: ({ row }) => email(row.original) },
       // Text buttons use \`text\` as their label
-      { text: 'Edit', icon: 'edit', type: 'button', onClick: row => edit(row.original) }
+      { text: 'Edit', icon: 'edit', type: 'button', onClick: ({ row }) => edit(row.original) }
     ])
   }
 ];`
@@ -514,8 +514,8 @@ export const ActionCellDefaultAction: Story = exampleStory({
         width: 120,
         align: 'end',
         template: actionCell([
-          { text: row => `Edit ${row.original.name}`, icon: 'edit', defaultAction: true, onClick: row => actionCellClickAction('edit', row.original) },
-          { text: row => `Delete ${row.original.name}`, icon: 'delete', onClick: row => actionCellClickAction('delete', row.original) }
+          { text: row => `Edit ${row.original.name}`, icon: 'edit', defaultAction: true, onClick: ({ row }) => actionCellClickAction('edit', row.original) },
+          { text: row => `Delete ${row.original.name}`, icon: 'delete', onClick: ({ row }) => actionCellClickAction('delete', row.original) }
         ])
       }
     ]
@@ -529,8 +529,8 @@ const columns: ColumnDef<Employee>[] = [
     align: 'end',
     template: actionCell([
       // Clicking the row clicks this button. Only the first button with \`defaultAction\` is used
-      { text: row => \`Edit \${row.original.name}\`, icon: 'edit', defaultAction: true, onClick: row => edit(row.original) },
-      { text: row => \`Delete \${row.original.name}\`, icon: 'delete', onClick: row => remove(row.original) }
+      { text: row => \`Edit \${row.original.name}\`, icon: 'edit', defaultAction: true, onClick: ({ row }) => edit(row.original) },
+      { text: row => \`Delete \${row.original.name}\`, icon: 'delete', onClick: ({ row }) => remove(row.original) }
     ])
   }
 ];

@@ -110,7 +110,14 @@ import '../column-menu/column-menu.js';
 import styles from './data-table.scss';
 
 export { registerFilterFns } from './features/filter-fn.js';
-export { actionCell, type ActionButtonConfig } from './templates/action-cell.js';
+export {
+  actionCell,
+  type ActionButtonAttributes,
+  type ActionButtonConfig,
+  type ActionButtonMenuContent,
+  type ActionButtonMenuGroupConfig,
+  type ActionButtonMenuItemConfig
+} from './templates/action-cell.js';
 export { ratingCell, type RatingOptions } from './templates/rating-cell.js';
 export { linkCell, type LinkCellOptions, type LinkCellType } from './templates/link-cell.js';
 export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOptions } from './templates/badge-cell.js';

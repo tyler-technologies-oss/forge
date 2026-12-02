@@ -222,7 +222,7 @@ that create common templates, and you can write your own. Each example below sho
 | `icon`          | `string`                    | The name of the icon to show.                                                                                                                                                       |
 | `type`          | `'icon' \| 'button'`        | `icon` (default) renders an icon button with a tooltip. `button` renders a text button.                                                                                             |
 | `defaultAction` | `boolean`                   | Marks the button as the default action of the row. When `allow-row-click` is on, clicking the row clicks this button. Only the first button with `defaultAction` in a cell is used. |
-| `onClick`       | `(row) => void`             | Called with the TanStack row when the button is clicked, including when the row click triggers it.                                                                                  |
+| `onClick`       | `(args) => void`            | Called with `{ row, element, event }` (the TanStack row, the clicked button or menu item, and the click event) when it is clicked, including when the row click triggers it.       |
 
 With `defaultAction`, a click on the row runs the same `onClick` as a click on the button. See [Row Clicking](#row-clicking).
 

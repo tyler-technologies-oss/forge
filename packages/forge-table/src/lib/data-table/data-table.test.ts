@@ -1299,6 +1299,108 @@ describe('DataTable', () => {
       expect(denseHeight).toBeLessThan(regularHeight);
     });
 
+    it('should open a menu of the items instead of calling onClick when an action has items', async () => {
+      const onClick = vi.fn();
+      const onItemClick = vi.fn();
+      const columns: ColumnDef<TestData>[] = [
+        {
+          header: 'Actions',
+          id: 'actions',
+          template: actionCell([
+            {
+              text: 'More',
+              icon: 'more_vert',
+              onClick,
+              items: [
+                { text: 'Duplicate', onClick: onItemClick },
+                'divider',
+                {
+                  label: 'View',
+                  items: [
+                    { text: 'Pinned', type: 'checkbox', checked: true },
+                    { text: 'Compact', type: 'radio', checked: row => row.index !== 0 }
+                  ]
+                }
+              ]
+            }
+          ])
+        }
+      ];
+      const harness = await createFixture({ columns });
+      const cell = harness.bodyCells[0];
+      const menu = cell.querySelector('forge-dropdown-menu') as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
+      const button = cell.querySelector('forge-icon-button') as HTMLElement;
+
+      button.click();
+      await menu.updateComplete;
+
+      expect(menu.open).toBe(true);
+      expect(onClick).not.toHaveBeenCalled();
+      expect(menu.querySelector('forge-dropdown-menu-item-checkbox')?.textContent).toBe('Pinned');
+      expect((menu.querySelector('forge-dropdown-menu-item-checkbox') as HTMLElement & { checked: boolean }).checked).toBe(true);
+      expect((menu.querySelector('forge-dropdown-menu-item-radio') as HTMLElement & { checked: boolean }).checked).toBe(false);
+
+      (menu.querySelector('forge-dropdown-menu-item') as HTMLElement).click();
+
+      expect(onItemClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('should render dividers and labeled groups in an action menu', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        {
+          header: 'Actions',
+          id: 'actions',
+          template: actionCell([
+            {
+              text: 'More',
+              icon: 'more_vert',
+              items: [{ text: 'Duplicate' }, 'divider', { label: 'View', items: [{ text: 'Pinned', type: 'checkbox' }, 'divider', { text: 'Compact' }] }]
+            }
+          ])
+        }
+      ];
+      const harness = await createFixture({ columns });
+      const menu = harness.bodyCells[0].querySelector('forge-dropdown-menu') as HTMLElement;
+      const group = menu.querySelector(':scope > forge-dropdown-menu-group') as HTMLElement & { label: string };
+
+      expect(Array.from(menu.children).map(child => child.localName)).toEqual(['forge-dropdown-menu-item', 'forge-divider', 'forge-dropdown-menu-group']);
+      expect(group.label).toBe('View');
+      expect(Array.from(group.children).map(child => child.localName)).toEqual([
+        'forge-dropdown-menu-item-checkbox',
+        'forge-divider',
+        'forge-dropdown-menu-item'
+      ]);
+    });
+
+    it('should set the attributes of buttons and menu items from a static object or a callback of the row', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        {
+          header: 'Actions',
+          id: 'actions',
+          template: actionCell([
+            {
+              text: 'More',
+              icon: 'more_vert',
+              attributes: { 'data-kind': 'more' },
+              items: [
+                { text: 'Flagged', type: 'checkbox', attributes: row => ({ name: `flagged-${row.index}`, value: 'yes' }) },
+                { text: 'Large', type: 'radio', attributes: { name: 'size', value: 'large' } }
+              ]
+            }
+          ])
+        }
+      ];
+      const harness = await createFixture({ columns });
+      const [firstCell, secondCell] = harness.bodyCells;
+      const getCheckbox = (cell: Element): HTMLElement => cell.querySelector('forge-dropdown-menu-item-checkbox') as HTMLElement;
+
+      expect(firstCell.querySelector('forge-icon-button')?.getAttribute('data-kind')).toBe('more');
+      expect(getCheckbox(firstCell).getAttribute('name')).toBe('flagged-0');
+      expect(getCheckbox(firstCell).getAttribute('value')).toBe('yes');
+      expect(getCheckbox(secondCell).getAttribute('name')).toBe('flagged-1');
+      expect(firstCell.querySelector('forge-dropdown-menu-item-radio')?.getAttribute('name')).toBe('size');
+    });
+
     it('should render icon button icons smaller in an actions cell when dense is true', async () => {
       const columns: ColumnDef<TestData>[] = [
         { header: 'Actions', id: 'actions', template: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
@@ -1508,7 +1610,7 @@ describe('DataTable', () => {
       const dropdown = await vi.waitFor(() => {
         const match = harness.getColumnMenuDropdown('name');
         expect(match?.open).toBe(true);
-        return match as HTMLElement & { open: boolean };
+        return match as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
       });
 
       dropdown.open = false;
@@ -1530,7 +1632,7 @@ describe('DataTable', () => {
       const dropdown = await vi.waitFor(() => {
         const match = harness.getColumnMenuDropdown('name');
         expect(match?.open).toBe(true);
-        return match as HTMLElement & { open: boolean };
+        return match as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
       });
 
       document.body.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true }));
@@ -1557,7 +1659,7 @@ describe('DataTable', () => {
       const dropdown = await vi.waitFor(() => {
         const match = harness.getColumnMenuDropdown('name');
         expect(match?.open).toBe(true);
-        return match as HTMLElement & { open: boolean };
+        return match as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
       });
 
       dropdown.querySelector('forge-dropdown-menu-item')?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true }));
@@ -5434,7 +5536,7 @@ describe('DataTable', () => {
     it('should set open on the group toggle open icon when the group is expanded', async () => {
       const harness = await createFixture({ columns, grouping: ['name'] });
       const getOpenIcon = (): HTMLElement & { open: boolean } =>
-        harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button forge-open-icon') as HTMLElement & { open: boolean };
+        harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button forge-open-icon') as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
 
       expect(getOpenIcon().open).toBe(false);
 
@@ -5447,7 +5549,7 @@ describe('DataTable', () => {
     it('should set open on the expander open icon when the row is expanded', async () => {
       const harness = await createFixture({ columns, getRowHasDetail: () => true });
       const getOpenIcon = (): HTMLElement & { open: boolean } =>
-        harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button forge-open-icon') as HTMLElement & { open: boolean };
+        harness.getBodyRowByIndex(0)!.querySelector('forge-icon-button forge-open-icon') as HTMLElement & { open: boolean; updateComplete: Promise<boolean> };
 
       expect(getOpenIcon().open).toBe(false);
 
