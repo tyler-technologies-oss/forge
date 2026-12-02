@@ -15,6 +15,8 @@ const FILE_TOOLS = new Set(['Read', 'Write', 'Edit', 'MultiEdit']);
 const RUN_TIMEOUT_MS = 20 * 60 * 1000;
 const MAX_INFRA_ATTEMPTS = 3;
 const DISABLED_PLUGINS = ['forge@tyler-forge', 'modern-web-guidance@claude-plugins-official', 'typescript-lsp@claude-plugins-official'];
+const DENIED_MCP_SERVERS = ['forge', 'atlassian'];
+const PLUGIN_SERVER_NAME = 'plugin:forge:forge';
 const INFRA_ERROR_PATTERN = /API Error|overloaded|rate.?limit|ECONN|ETIMEDOUT|socket|fetch failed|network|\b5\d\d\b|timed out|Credit balance|ENOTFOUND/i;
 const COPY_SKIP = new Set(['node_modules', 'tests', '.turbo', '.git']);
 const USAGE_KEYS = ['input_tokens', 'cache_read_input_tokens', 'cache_creation_input_tokens', 'output_tokens'];
@@ -233,6 +235,9 @@ const checkInit = init => {
   if (servers.length !== 1) {
     return `expected exactly 1 forge MCP server, found ${servers.length}: ${servers.map(s => `${s.name}(${s.status})`).join(', ') || 'none'}`;
   }
+  if (servers[0].name !== PLUGIN_SERVER_NAME) {
+    return `forge MCP server must come from the plugin (${PLUGIN_SERVER_NAME}), found ${servers[0].name}`;
+  }
   if (servers[0].status !== 'connected') {
     return `forge MCP server not connected: ${servers[0].name} is ${servers[0].status}`;
   }
@@ -241,7 +246,10 @@ const checkInit = init => {
 
 const runClaude = (prompt, { pluginDir, workDir, model }) =>
   new Promise(resolvePromise => {
-    const settings = JSON.stringify({ enabledPlugins: Object.fromEntries(DISABLED_PLUGINS.map(id => [id, false])) });
+    const settings = JSON.stringify({
+      enabledPlugins: Object.fromEntries(DISABLED_PLUGINS.map(id => [id, false])),
+      deniedMcpServers: DENIED_MCP_SERVERS.map(serverName => ({ serverName }))
+    });
     const args = [
       '-p',
       prompt,
