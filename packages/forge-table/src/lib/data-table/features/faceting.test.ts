@@ -85,6 +85,10 @@ class FacetHarness {
     return this.root.querySelector(`#filter-fn-button-${columnId}`);
   }
 
+  public hasBadge(columnId: string): boolean {
+    return !!this.getButton(columnId)?.querySelector('forge-badge[slot="badge"][dot]');
+  }
+
   public getMenu(columnId: string): HTMLElement | null {
     return this.getButton(columnId)?.nextElementSibling as HTMLElement | null;
   }
@@ -231,6 +235,7 @@ describe('DataTable faceting', () => {
 
       expect(harness.names.length).toBe(5);
       expect(harness.getItems('category').map(({ checked }) => checked)).toEqual([false, false, false]);
+      expect(harness.hasBadge('category')).toBe(false);
     });
   });
 
@@ -510,6 +515,69 @@ describe('DataTable faceting', () => {
 
       expect(harness.names).toEqual(['Cheddar', 'Milk']);
       expect(harness.getItems('category').map(({ checked }) => checked)).toEqual([true, false, false]);
+    });
+
+    it('should show a dot badge on the menu button only while values are chosen', async () => {
+      const harness = await createFixture(withColumn('category', { facet: true }));
+      expect(harness.hasBadge('category')).toBe(false);
+
+      await harness.selectValue('category', 'Dairy');
+      expect(harness.hasBadge('category')).toBe(true);
+
+      await harness.selectValue('category', 'Dairy');
+      expect(harness.hasBadge('category')).toBe(false);
+    });
+
+    it('should keep the checked items in sync when a value is toggled twice before the table renders', async () => {
+      const harness = await createFixture(withColumn('category', { facet: true }));
+      const [dairy] = harness.getValueElements('category');
+
+      dairy.click();
+      dairy.click();
+      await settle(harness.element);
+
+      expect(harness.names.length).toBe(5);
+      expect(harness.getItems('category').map(({ checked }) => checked)).toEqual([false, false, false]);
+      expect(harness.hasBadge('category')).toBe(false);
+    });
+
+    it('should check the item and show the badge for a value chosen through the filter state alone', async () => {
+      const harness = await createFixture(withColumn('category', { facet: true }));
+      const [dairy] = harness.getValueElements('category') as Array<HTMLElement & { checked: boolean }>;
+
+      dairy.click();
+      await settle(harness.element);
+      dairy.checked = false;
+      harness.element.requestUpdate();
+      await settle(harness.element);
+
+      expect(harness.getItems('category')[0].checked).toBe(true);
+      expect(harness.hasBadge('category')).toBe(true);
+    });
+
+    it('should check the item and show the badge in the render that follows the click', async () => {
+      const harness = await createFixture(withColumn('category', { facet: true }));
+      const [dairy] = harness.getValueElements('category') as Array<HTMLElement & { checked: boolean }>;
+      dairy.checked = false;
+
+      harness.getValueElements('category')[0].click();
+      await harness.element.updateComplete;
+
+      expect(harness.hasBadge('category')).toBe(true);
+      expect(harness.getItems('category')[0].checked).toBe(true);
+    });
+
+    it('should check the item that a pointer click chooses', async () => {
+      const { userEvent } = await import('vitest/browser');
+      const harness = await createFixture(withColumn('category', { facet: true }));
+
+      await userEvent.click(harness.getButton('category') as HTMLElement);
+      await userEvent.click(harness.getValueElements('category')[0]);
+      await settle(harness.element);
+
+      expect(harness.names).toEqual(['Cheddar', 'Milk']);
+      expect(harness.getItems('category').map(({ checked }) => checked)).toEqual([true, false, false]);
+      expect(harness.getValueElements('category').map(item => !!item.shadowRoot?.querySelector('.checkmark'))).toEqual([true, false, false]);
     });
 
     it('should keep the rows that have any of several chosen values', async () => {

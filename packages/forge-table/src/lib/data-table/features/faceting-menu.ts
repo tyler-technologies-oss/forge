@@ -19,12 +19,9 @@ export const hasFacets = <TData extends Row>(column: Column<DataTableFeatures, T
 const renderCount = (count: number): TemplateResult => html`<forge-badge slot="end" theme="tertiary">${count.toLocaleString()}</forge-badge>`;
 
 function renderValue<TData extends Row>(column: Column<DataTableFeatures, TData>, selected: boolean, { value, label, count }: FacetValue): TemplateResult {
-  const onSelect = (evt: CustomEvent): void => {
-    evt.preventDefault();
-    toggleFacetValue(column, value);
-  };
+  const onSelect = (): void => toggleFacetValue(column, value);
   return html`
-    <forge-dropdown-menu-item-checkbox class="facet-value" .value=${value} .checked=${live(selected)} @click=${onSelect}>
+    <forge-dropdown-menu-item-checkbox class="facet-value" .value=${value} .checked=${live(selected)} @forge-dropdown-menu-item-select=${onSelect}>
       ${label}${renderCount(count)}
     </forge-dropdown-menu-item-checkbox>
   `;
