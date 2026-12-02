@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -20,9 +19,7 @@ const settle = async (element: DataTableElement<Person>): Promise<void> => {
 };
 
 const createFixture = async (columns: ColumnDef<Person>[]): Promise<DataTableElement<Person>> => {
-  const screen = render(html`
-    <forge-data-table .dataSource=${new DataSource<Person>(() => PEOPLE)} .columns=${columns} .filterable=${true} .sortable=${true}></forge-data-table>
-  `);
+  const screen = render(html` <forge-data-table .data=${PEOPLE} .columns=${columns} .filterable=${true} .sortable=${true}></forge-data-table> `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Person>;
   await settle(element);
   return element;

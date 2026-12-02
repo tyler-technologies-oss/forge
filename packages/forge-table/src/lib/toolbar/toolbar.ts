@@ -182,6 +182,8 @@ export class ToolbarElement extends LitElement {
       this.tableElement?.exportToCsv();
     } else if (feature === 'print') {
       this.tableElement?.print();
+    } else if (feature === 'reload') {
+      this.tableElement?.reload();
     }
   }
 

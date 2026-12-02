@@ -27,7 +27,8 @@ import {
 } from '@tanstack/lit-table';
 import { dataTableAggregationFns } from './features/aggregation.js';
 import { dataTableFacetedRowModel, dataTableFilteredRowModel } from './features/facet-filter.js';
-import { dataTableFacetedUniqueValues, type DataTableMeta } from './features/faceting.js';
+import { dataTableFacetedUniqueValues } from './features/faceting.js';
+import type { DataTableMeta } from './features/table-meta.js';
 import { dataTableFilterFns } from './features/filter-fn.js';
 import type { ColumnDefMeta } from './types.js';
 

@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import type { TabComponent, TreeItemComponent } from '@tylertech/forge';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
@@ -56,7 +55,7 @@ async function createFixture(
       .sortable=${sortable}
       .multiSort=${multiSort}
       .maxMultiSortColCount=${maxMultiSortColCount}
-      .dataSource=${new DataSource<TestData>(() => TEST_DATA)}>
+      .data=${TEST_DATA}>
     </forge-data-table>
   `);
   const toolPanel = screen.container.querySelector('forge-data-table-tool-panel') as ToolPanelElement;

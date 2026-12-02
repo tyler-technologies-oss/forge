@@ -4,8 +4,9 @@ import '@tylertech/forge-table';
 import '@tylertech/forge-table/data-table/features/filter';
 import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
 import './data-table.scss';
+import { FakeServer } from './fake-server.js';
 import '@tylertech/forge/paginator';
-import { CurrencyFormatter, DataSource, DateFormatter, NumberFormatter } from '@tylertech/forge-core';
+import { CurrencyFormatter, DateFormatter, NumberFormatter } from '@tylertech/forge-core';
 import type { BadgeTheme } from '@tylertech/forge/badge';
 import type { ISelectComponent } from '@tylertech/forge/select';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
@@ -47,8 +48,6 @@ interface RowData {
   notes: string;
   children?: RowData[];
 }
-
-const FETCH_DELAY_MS = 250;
 
 const NUMERIC_AGGREGATION_PROPERTIES = new Set(['salary', 'performanceRating', 'bonusRate']);
 const DATE_AGGREGATION_PROPERTIES = new Set(['startDate']);
@@ -466,10 +465,7 @@ const employees: RowData[] = [
   }
 ];
 
-dataTable.dataSource = new DataSource<RowData>(async (skip, take) => {
-  await new Promise(resolve => setTimeout(resolve, FETCH_DELAY_MS));
-  return employees.slice(skip, skip + take);
-});
+dataTable.data = employees;
 dataTable.getRowName = (row: RowData) => `${row.firstName} ${row.lastName}`;
 
 dataTable.addEventListener('forge-data-table-sort', console.log);
@@ -651,3 +647,83 @@ hiddenColumnsSelect.addEventListener('change', ({ detail }) => {
     }
   });
 });
+
+const SERVER_ROW_COUNT = 200;
+const SERVER_SEARCH_DEBOUNCE_MS = 300;
+const EMPLOYEE_GROUP_SIZE = employees.length;
+
+const serverRows: RowData[] = Array.from({ length: SERVER_ROW_COUNT }, (_, index) => {
+  const { children: _children, ...employee } = employees[index % EMPLOYEE_GROUP_SIZE];
+  const copy = Math.floor(index / EMPLOYEE_GROUP_SIZE) + 1;
+  return { ...employee, id: index + 1, lastName: copy > 1 ? `${employee.lastName} ${copy}` : employee.lastName, salary: employee.salary + copy * 500 };
+});
+
+const fakeServer = new FakeServer<RowData>(serverRows, () => dataTable.columns);
+const searchElement = document.querySelector('forge-data-table-search') as HTMLElement & { debounce: number };
+const serverModeToggle = document.querySelector('#opt-server-mode') as ISwitchComponent;
+const serverLatencySelect = document.querySelector('#opt-server-latency') as ISelectComponent;
+let serverMode = false;
+let serverLatency = Number(serverLatencySelect.value || 500);
+let serverGlobalFilter = '';
+let serverRequestId = 0;
+let serverRequestQueued = false;
+
+function requestServerData(): void {
+  if (!serverMode || serverRequestQueued) {
+    return;
+  }
+
+  // The sort and the page reset that follows it are dispatched in the same task, so wait for both before asking the server
+  serverRequestQueued = true;
+  queueMicrotask(async () => {
+    serverRequestQueued = false;
+    const requestId = ++serverRequestId;
+    dataTable.busy = true;
+    const { rows, total, aggregates, facets } = await fakeServer.query(
+      { sorting: dataTable.sorting, columnFilters: dataTable.columnFilters, globalFilter: serverGlobalFilter, ...dataTable.pagination },
+      serverLatency
+    );
+    if (requestId !== serverRequestId) {
+      return;
+    }
+    dataTable.data = rows;
+    dataTable.rowCount = total;
+    dataTable.aggregates = aggregates;
+    dataTable.facetSource = { uniqueValues: columnId => facets[columnId] };
+    dataTable.busy = false;
+  });
+}
+
+function setServerMode(enabled: boolean): void {
+  serverMode = enabled;
+  serverRequestId++;
+  dataTable.manualSort = enabled;
+  dataTable.manualFilter = enabled;
+  dataTable.manualPagination = enabled;
+  dataTable.getRowId = enabled ? row => String(row.id) : undefined;
+  searchElement.debounce = enabled ? SERVER_SEARCH_DEBOUNCE_MS : 0;
+
+  if (enabled) {
+    dataTable.paginate = true;
+    paginateToggle.on = true;
+    dataTable.data = [];
+    requestServerData();
+    return;
+  }
+
+  dataTable.data = employees;
+  dataTable.rowCount = undefined;
+  dataTable.aggregates = undefined;
+  dataTable.facetSource = undefined;
+  dataTable.busy = false;
+}
+
+['forge-data-table-sort', 'forge-data-table-filter', 'forge-data-table-pagination'].forEach(type => dataTable.addEventListener(type, requestServerData));
+dataTable.addEventListener('forge-data-table-global-filter', evt => {
+  serverGlobalFilter = evt.detail;
+  requestServerData();
+});
+dataTable.addEventListener('forge-data-table-columns-change', requestServerData);
+aggregationSelect.addEventListener('change', () => queueMicrotask(requestServerData));
+serverModeToggle.addEventListener('forge-switch-change', ({ detail: selected }) => setServerMode(selected));
+serverLatencySelect.addEventListener('change', ({ detail }) => (serverLatency = Number(detail)));

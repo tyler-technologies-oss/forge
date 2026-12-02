@@ -3,6 +3,7 @@ import { createFacetedUniqueValues } from '@tanstack/lit-table';
 import { getColumnDataType } from '../columns/data-type.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { ColumnDefMeta, DataType, Row } from '../types.js';
+import { getTableMeta, hasServerRows, type MetaTable } from './table-meta.js';
 
 export const DEFAULT_FACET_LIMIT = 10;
 
@@ -63,13 +64,30 @@ export interface FacetSource {
   uniqueValues?: (columnId: string) => Iterable<readonly [unknown, number]> | undefined;
 }
 
-export interface DataTableMeta {
-  facetSource?: FacetSource;
-}
-
 type FacetColumn<TData extends Row> = Column<DataTableFeatures, TData>;
 
-const getFacetSource = (table: { options: { meta?: unknown } }): FacetSource | undefined => (table.options.meta as DataTableMeta | undefined)?.facetSource;
+/**
+ * Returns the values `facetSource` supplies for a column, or `undefined` when it supplies none.
+ */
+export const getSuppliedFacets = (table: MetaTable, columnId: string): Iterable<readonly [unknown, number]> | undefined =>
+  getTableMeta(table)?.facetSource?.uniqueValues?.(columnId);
+
+const warnedFacetColumns = new WeakMap<object, Set<string>>();
+
+/**
+ * Warns once per table and column that facets were asked for in server mode, where the loaded rows are only a page and `facetSource` supplied none.
+ */
+export function warnMissingFacets(table: MetaTable, columnId: string): void {
+  const warned = warnedFacetColumns.get(table) ?? new Set<string>();
+  warnedFacetColumns.set(table, warned);
+  if (warned.has(columnId)) {
+    return;
+  }
+  warned.add(columnId);
+  console.warn(
+    `forge-data-table: the facets of "${columnId}" are empty. With server-side filtering or pagination (manualFilter, manualPagination or loadData) the loaded rows are not the whole table, so supply them with facetSource.`
+  );
+}
 
 const isEmpty = (value: unknown): boolean => value === null || value === undefined || value === '';
 
@@ -157,7 +175,14 @@ const facetedUniqueValues = createFacetedUniqueValues();
 export const dataTableFacetedUniqueValues = (table: any, columnId: string): (() => Map<any, number>) => {
   const computed = facetedUniqueValues(table, columnId);
   return () => {
-    const supplied = getFacetSource(table)?.uniqueValues?.(columnId);
-    return supplied ? new Map(supplied) : computed();
+    const supplied = getSuppliedFacets(table, columnId);
+    if (supplied) {
+      return new Map(supplied);
+    }
+    if (hasServerRows(table)) {
+      warnMissingFacets(table, columnId);
+      return new Map();
+    }
+    return computed();
   };
 };

@@ -2,13 +2,14 @@ import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
 import { html, nothing, type TemplateResult } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
-import { CurrencyFormatter, DataSource, DateFormatter, NumberFormatter } from '@tylertech/forge-core';
+import { CurrencyFormatter, DateFormatter, NumberFormatter } from '@tylertech/forge-core';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconBlock, tylIconCheckCircle, tylIconDelete, tylIconEdit, tylIconEmail, tylIconPauseCircle, tylIconVisibility } from '@tylertech/tyler-icons';
-import { actionCell, badgeCell, linkCell, meterCell, ratingCell, type ColumnDef, type DataTableElement } from '@tylertech/forge-table';
+import { actionCell, badgeCell, linkCell, meterCell, ratingCell, type ColumnDef, type DataTableElement, type LoadDataFn } from '@tylertech/forge-table';
 import { employeeData, generateLargeDataset, sampleData, sampleDataColumns, type EmployeeData, type EmployeeStatus } from './sample-data.js';
 
 import '@tylertech/forge/button';
+import '@tylertech/forge/paginator';
 import '@tylertech/forge-table';
 
 IconRegistry.define([tylIconBlock, tylIconCheckCircle, tylIconDelete, tylIconEdit, tylIconEmail, tylIconPauseCircle, tylIconVisibility]);
@@ -52,7 +53,7 @@ const meta = {
         <forge-data-table
           ${ref(dataTableRef)}
           id=${tableId}
-          .dataSource=${new DataSource(() => args.data)}
+          .data=${args.data}
           .columns=${args.columns}
           ?sortable=${args.sortable}
           ?filterable=${args.filterable}
@@ -278,7 +279,7 @@ export const Virtualization: Story = {
   render: args => html`
     <div style="height: 400px;">
       <forge-data-table
-        .dataSource=${new DataSource(() => args.data)}
+        .data=${args.data}
         .columns=${args.columns}
         ?virtualized=${args.virtualized}
         ?sortable=${args.sortable}
@@ -665,8 +666,7 @@ export const EmptyState: Story = exampleStory({
   { header: 'Status', property: 'status' }
 ];
 
-// A data source that returns no rows
-table.dataSource = new DataSource(() => []);
+table.data = [];
 table.columns = columns;`
 });
 
@@ -972,3 +972,89 @@ export const DetailRowsMixed: Story = exampleStory({
   };
 </script>`
 });
+
+// Server-side data
+
+const SERVER_ROW_COUNT = 250;
+const SERVER_LATENCY_MS = 600;
+const SERVER_PAGE_SIZE = 10;
+const SERVER_SEARCH_DEBOUNCE_MS = 300;
+
+const serverRows = generateLargeDataset(SERVER_ROW_COUNT);
+
+type ServerRow = (typeof serverRows)[number];
+
+interface ServerQuery {
+  sorting: { id: string; desc: boolean }[];
+  globalFilter: string;
+  pageIndex: number;
+  pageSize: number;
+}
+
+const serverColumns: ColumnDef<ServerRow>[] = sampleDataColumns.map(column => (column.property === 'age' ? { ...column, aggregate: 'mean' } : column));
+
+const queryServer = async ({ sorting, globalFilter, pageIndex, pageSize }: ServerQuery): Promise<{ rows: ServerRow[]; total: number; averageAge: number }> => {
+  await new Promise(resolve => setTimeout(resolve, SERVER_LATENCY_MS));
+  const text = globalFilter.toLowerCase();
+  const matches = serverRows.filter(row => !text || [row.name, row.email, row.status].some(value => value.toLowerCase().includes(text)));
+  const sorted = [...matches].sort((a, b) => {
+    for (const { id, desc } of sorting) {
+      const left = a[id as keyof ServerRow];
+      const right = b[id as keyof ServerRow];
+      const result =
+        typeof left === 'number' && typeof right === 'number' ? left - right : String(left).localeCompare(String(right), undefined, { numeric: true });
+      if (result !== 0) {
+        return desc ? -result : result;
+      }
+    }
+    return 0;
+  });
+  const start = pageIndex * pageSize;
+  const averageAge = matches.reduce((total, row) => total + row.age, 0) / (matches.length || 1);
+  return { rows: sorted.slice(start, start + pageSize), total: matches.length, averageAge };
+};
+
+const loadServerData: LoadDataFn<ServerRow> = async ({ sorting, globalFilter, pagination, signal }) => {
+  const { rows, total, averageAge } = await queryServer({ sorting, globalFilter, ...pagination });
+  signal.throwIfAborted();
+  return { data: rows, rowCount: total, aggregates: { age: averageAge } };
+};
+
+export const ServerSide: Story = {
+  argTypes: Object.fromEntries(Object.keys(meta.argTypes ?? {}).map(name => [name, { control: false }])),
+  render: () => {
+    const tableId = `data-table-${tableCount++}`;
+    return html`
+      <div class="forge-data-table-container">
+        <forge-data-table-search table=${tableId} debounce=${SERVER_SEARCH_DEBOUNCE_MS}></forge-data-table-search>
+        <forge-data-table
+          id=${tableId}
+          sortable
+          striped
+          paginate
+          .loadData=${loadServerData}
+          .columns=${serverColumns}
+          .getRowId=${(row: ServerRow) => String(row.id)}>
+          <forge-paginator slot="paginator" page-size=${SERVER_PAGE_SIZE}></forge-paginator>
+        </forge-data-table>
+      </div>
+    `;
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Set `loadData` to let the table ask for its rows. It is called when the table first has it and whenever the sorting, filters or page change, with the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose, and returns (or resolves with) the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table makes sorting, filtering and pagination manual, sets `busy` while it waits, ignores a result that a newer call replaced (and aborts that call's `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it fails. Changes made in the same task, such as a sort and the return to the first page, are one call. Set `getRowId` so selection and expansion survive a new page, and `debounce` on the search so it does not load on every keystroke. Call `reload()` to load again. The sort, filter and pagination events are still dispatched, for apps that prefer to fetch themselves."
+      },
+      source: {
+        language: 'ts',
+        code: `table.getRowId = (row: User) => String(row.id);
+table.loadData = async ({ sorting, columnFilters, globalFilter, pagination, signal }) => {
+  const response = await fetch(\`/api/users?\${toQueryString({ sorting, columnFilters, globalFilter, pagination })}\`, { signal });
+  const { rows, total, averageAge } = await response.json();
+  return { data: rows, rowCount: total, aggregates: { age: averageAge } };
+};`
+      }
+    }
+  }
+};

@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -33,7 +32,7 @@ async function createFixture(captionAttributes = 'table="people"'): Promise<Fixt
   const markup = `<forge-data-table-caption ${captionAttributes}>Names are sorted alphabetically.</forge-data-table-caption>`;
   const screen = await render(html`
     <div id="caption-host"></div>
-    <forge-data-table id="people" .columns=${TEST_COLUMNS} .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
+    <forge-data-table id="people" .columns=${TEST_COLUMNS} .data=${TEST_DATA}></forge-data-table>
   `);
   const container = screen.container as HTMLElement;
   const host = container.querySelector('#caption-host') as HTMLElement;

@@ -14,7 +14,7 @@ import {
   filterFn_weakEquals
 } from '@tanstack/lit-table';
 import type { CellSelectionRange, CellSelectionState, ColumnFiltersState, SortingState, ColumnVisibilityState } from '@tanstack/lit-table';
-import { CurrencyFormatter, DataSource, LiveAnnouncer, NumberFormatter } from '@tylertech/forge-core';
+import { CurrencyFormatter, LiveAnnouncer, NumberFormatter } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -57,6 +57,8 @@ const TEST_DATA: TestData[] = [
   { id: 3, name: 'Charlie', age: 35, email: 'charlie@example.com' }
 ];
 
+const VIRTUALIZED_HEIGHT = 400;
+
 const TEST_COLUMNS: ColumnDef<TestData>[] = [
   { id: 'id', header: 'ID', property: 'id' },
   { id: 'name', header: 'Name', property: 'name' },
@@ -70,17 +72,17 @@ async function settle(element: DataTableElement<TestData>): Promise<void> {
   await element.updateComplete;
 }
 
-function createDeferred<T>(): { promise: Promise<T>; resolve: (value: T) => void } {
-  let resolve!: (value: T) => void;
-  const promise = new Promise<T>(res => (resolve = res));
-  return { promise, resolve };
+async function constrainHeight(element: DataTableElement<TestData>): Promise<void> {
+  (element.shadowRoot?.querySelector('.table-container') as HTMLElement).style.height = `${VIRTUALIZED_HEIGHT}px`;
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  await settle(element);
 }
 
 class DataTableHarness {
   constructor(public element: DataTableElement<TestData>) {}
 
   public async setData(data: TestData[]): Promise<void> {
-    this.element.dataSource = new DataSource<TestData>(() => data);
+    this.element.data = data;
     await settle(this.element);
   }
 
@@ -323,16 +325,15 @@ async function chooseMenuAction(harness: DataTableHarness, columnId: string, lab
 async function createFixture(
   options: {
     data?: TestData[];
-    dataSource?: DataSource<TestData>;
     columns?: ColumnDef<TestData>[];
     [key: string]: any;
   } = {}
 ): Promise<DataTableHarness> {
-  const { data = TEST_DATA, dataSource = new DataSource<TestData>(() => data), columns = TEST_COLUMNS, ...props } = options;
+  const { data = TEST_DATA, columns = TEST_COLUMNS, ...props } = options;
 
   const screen = render(html`
     <forge-data-table
-      .dataSource=${dataSource}
+      .data=${data}
       .columns=${columns}
       .resizable=${props.resizable ?? false}
       .sortable=${props.sortable ?? false}
@@ -368,6 +369,9 @@ async function createFixture(
 
   const el = screen.container.querySelector('forge-data-table') as DataTableElement<TestData>;
   await settle(el);
+  if (props.virtualized) {
+    await constrainHeight(el);
+  }
   return new DataTableHarness(el);
 }
 
@@ -536,7 +540,7 @@ describe('DataTable', () => {
       const screen = await render(html`
         <h2 id="title">People</h2>
         <p id="note">Sorted by name.</p>
-        <forge-data-table .columns=${TEST_COLUMNS} .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
+        <forge-data-table .columns=${TEST_COLUMNS} .data=${TEST_DATA}></forge-data-table>
       `);
       const element = screen.container.querySelector('forge-data-table') as DataTableElement<TestData>;
       element.ariaLabelledByElements = [screen.container.querySelector('#title') as Element];
@@ -3197,12 +3201,10 @@ describe('DataTable', () => {
     });
 
     it('should apply the text set before the data has loaded', async () => {
-      const deferred = createDeferred<TestData[]>();
-      const harness = await createFixture({ dataSource: new DataSource<TestData>(() => deferred.promise) });
+      const harness = await createFixture({ data: [] });
 
       harness.element.globalFilter('bob');
-      deferred.resolve(TEST_DATA);
-      await settle(harness.element);
+      await harness.setData(TEST_DATA);
 
       expect(getNames(harness)).toEqual(['Bob']);
     });
@@ -6473,70 +6475,57 @@ describe('DataTable', () => {
     });
   });
 
-  describe('Data Source', () => {
-    it('should call fetch on the data source when rendered', async () => {
-      const fetcher = vi.fn(() => TEST_DATA);
-      await createFixture({ dataSource: new DataSource<TestData>(fetcher) });
-
-      expect(fetcher).toHaveBeenCalledTimes(1);
-      expect(fetcher).toHaveBeenCalledWith(0, expect.any(Number));
-    });
-
-    it('should render the rows returned by fetch', async () => {
-      const harness = await createFixture({ dataSource: new DataSource<TestData>(() => [TEST_DATA[1]]) });
+  describe('Data', () => {
+    it('should render the rows it is given', async () => {
+      const harness = await createFixture({ data: [TEST_DATA[1]] });
 
       expect(harness.bodyRows.length).toBe(1);
       expect(harness.getBodyRowByIndex(0)?.querySelectorAll('td')[1].textContent?.trim()).toBe('Bob');
     });
 
-    it('should render no rows until an asynchronous fetch resolves', async () => {
-      const deferred = createDeferred<TestData[]>();
-      const harness = await createFixture({ dataSource: new DataSource<TestData>(() => deferred.promise) });
+    it('should render the rows in the same update as the property', async () => {
+      const harness = await createFixture({ data: [] });
 
-      expect(harness.bodyRows.length).toBe(0);
-
-      deferred.resolve(TEST_DATA);
-      await settle(harness.element);
+      harness.element.data = TEST_DATA;
+      await harness.element.updateComplete;
 
       expect(harness.bodyRows.length).toBe(TEST_DATA.length);
     });
 
-    it('should fetch from the new data source when the data source changes', async () => {
-      const fetcher = vi.fn(() => [TEST_DATA[0]]);
+    it('should render the new rows when data is replaced', async () => {
       const harness = await createFixture();
 
-      harness.element.dataSource = new DataSource<TestData>(fetcher);
-      await settle(harness.element);
-
-      expect(fetcher).toHaveBeenCalledTimes(1);
-      expect(harness.bodyRows.length).toBe(1);
-    });
-
-    it('should clear the rows when the data source is removed', async () => {
-      const harness = await createFixture();
-
-      expect(harness.bodyRows.length).toBe(TEST_DATA.length);
-
-      harness.element.dataSource = undefined;
-      await settle(harness.element);
-
-      expect(harness.bodyRows.length).toBe(0);
-    });
-
-    it('should ignore the result of a replaced data source when its fetch resolves late', async () => {
-      const deferred = createDeferred<TestData[]>();
-      const harness = await createFixture({ dataSource: new DataSource<TestData>(() => deferred.promise) });
-
-      await harness.setData([TEST_DATA[0]]);
-      deferred.resolve(TEST_DATA);
+      harness.element.data = [TEST_DATA[0]];
       await settle(harness.element);
 
       expect(harness.bodyRows.length).toBe(1);
     });
 
-    it('should virtualize the rows returned by fetch', async () => {
+    it('should clear the rows when data is set to undefined', async () => {
+      const harness = await createFixture();
+
+      expect(harness.bodyRows.length).toBe(TEST_DATA.length);
+
+      harness.element.data = undefined as unknown as TestData[];
+      await settle(harness.element);
+
+      expect(harness.bodyRows.length).toBe(0);
+    });
+
+    it('should not detect rows added to the array in place', async () => {
+      const rows = [...TEST_DATA];
+      const harness = await createFixture({ data: rows });
+
+      rows.push({ id: 99, name: 'Zed', age: 50, email: 'zed@example.com' });
+      harness.element.requestUpdate();
+      await settle(harness.element);
+
+      expect(harness.bodyRows.length).toBe(TEST_DATA.length);
+    });
+
+    it('should virtualize the rows it is given', async () => {
       const largeData = Array.from({ length: 100 }, (_, i) => ({ id: i, name: `User ${i}`, age: 20 + i, email: `user${i}@example.com` }));
-      const harness = await createFixture({ dataSource: new DataSource<TestData>(() => largeData), virtualized: true });
+      const harness = await createFixture({ data: largeData, virtualized: true });
 
       expect(harness.bodyRows.length).toBeGreaterThan(0);
       expect(harness.bodyRows.length).toBeLessThan(largeData.length);
@@ -7022,7 +7011,7 @@ describe('DataTable', () => {
       expect(config.sortable).toBe(true);
       expect(config.rowSelection).toBe('multiple');
       expect(config.columns).toBe(harness.element.columns);
-      expect(config.dataSource).toBe(harness.element.dataSource);
+      expect(config.data).toBe(harness.element.data);
       expect(config.multiSortKey).toBe('shift');
       Object.entries(config).forEach(([key, value]) => {
         expect(value).toBe((harness.element as unknown as Record<string, unknown>)[key]);
@@ -7056,10 +7045,9 @@ describe('DataTable', () => {
 
     it('should apply every field when the configuration is set', async () => {
       const harness = await createFixture();
-      const dataSource = new DataSource<TestData>(() => [TEST_DATA[0]]);
 
       harness.element.config = {
-        dataSource,
+        data: [TEST_DATA[0]],
         columns: [TEST_COLUMNS[0], TEST_COLUMNS[1]],
         sortable: true,
         resizable: true,
@@ -7093,22 +7081,22 @@ describe('DataTable', () => {
       expect(harness.bodyRows.length).toBe(3);
     });
 
-    it('should ignore undefined fields except for dataSource and maxMultiSortColCount', async () => {
+    it('should ignore undefined fields except for data and maxMultiSortColCount', async () => {
       const harness = await createFixture({ maxMultiSortColCount: 3 });
-      const { dataSource, columns } = harness.element;
+      const { data, columns } = harness.element;
 
       harness.element.config = { columns: undefined, sortable: undefined };
       await settle(harness.element);
 
       expect(harness.element.columns).toBe(columns);
       expect(harness.element.sortable).toBe(false);
-      expect(harness.element.dataSource).toBe(dataSource);
+      expect(harness.element.data).toBe(data);
 
-      harness.element.config = { maxMultiSortColCount: undefined, dataSource: undefined };
+      harness.element.config = { maxMultiSortColCount: undefined, data: undefined };
       await settle(harness.element);
 
       expect(harness.element.maxMultiSortColCount).toBeUndefined();
-      expect(harness.element.dataSource).toBeUndefined();
+      expect(harness.element.data).toBeUndefined();
       expect(harness.bodyRows.length).toBe(0);
     });
 

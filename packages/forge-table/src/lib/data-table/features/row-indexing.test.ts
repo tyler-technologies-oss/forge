@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -93,12 +92,7 @@ async function createFixture({
   cellSelection = false
 }: FixtureOptions = {}): Promise<RowIndexingHarness> {
   const screen = render(html`
-    <forge-data-table
-      .dataSource=${new DataSource<TestRow>(() => rows)}
-      .columns=${columns}
-      .virtualized=${virtualized}
-      .paginate=${paginate}
-      .cellSelection=${cellSelection}>
+    <forge-data-table .data=${rows} .columns=${columns} .virtualized=${virtualized} .paginate=${paginate} .cellSelection=${cellSelection}>
       ${paginate ? html`<forge-paginator slot="paginator" page-size=${pageSize}></forge-paginator>` : null}
     </forge-data-table>
   `);
@@ -106,6 +100,7 @@ async function createFixture({
   await settle(element);
   if (virtualized) {
     (element.shadowRoot?.querySelector('.table-container') as HTMLElement).style.height = `${CONTAINER_HEIGHT}px`;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     await settle(element);
   }
   return new RowIndexingHarness(element);
@@ -159,7 +154,7 @@ describe('DataTable row indexing', () => {
     it('should update aria-rowcount when the number of rows changes', async () => {
       const harness = await createFixture({ virtualized: true });
 
-      harness.element.dataSource = new DataSource<TestRow>(() => createRows(20));
+      harness.element.data = createRows(20);
       await settle(harness.element);
 
       expect(harness.ariaRowCount).toBe('21');

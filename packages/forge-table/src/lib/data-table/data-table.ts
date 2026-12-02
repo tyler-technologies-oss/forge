@@ -5,6 +5,7 @@ import {
   ColumnOrderState,
   ColumnPinningState,
   ColumnVisibilityState,
+  ExpandedState,
   GroupingState,
   LitTable,
   PaginationState,
@@ -15,7 +16,7 @@ import {
   ColumnDef as TanstackColumnDef,
   Updater
 } from '@tanstack/lit-table';
-import { LiveAnnouncer, type DataSource } from '@tylertech/forge-core';
+import { LiveAnnouncer } from '@tylertech/forge-core';
 import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { customElement, property, state } from 'lit/decorators.js';
@@ -36,9 +37,10 @@ import {
   COLUMNS_CHANGE_EVENT,
   DATA_TABLE_DEF_KEYS,
   DEFAULT_COLUMN_WIDTH,
-  FETCH_SKIP,
-  FETCH_TAKE,
+  EXPAND_EVENT,
   GROUPS_COLUMN_ID,
+  LOAD_ERROR_EVENT,
+  PAGINATION_EVENT,
   SELECT_COLUMN_ID,
   SORT_CONFIG_CHANGE_EVENT,
   SORT_EVENT
@@ -61,7 +63,14 @@ import { getColumnSizeStyles } from './features/column-sizing.js';
 import { buildCsv, buildSelectionCsv, DEFAULT_CSV_FILENAME, downloadCsv } from './features/csv-export.js';
 import { HostSemantics } from './features/host-semantics.js';
 import { buildPrintDocument, printDocument } from './features/print.js';
-import { canExpandRow, ExpandedSlotController, hasExpandableData, hasSlottedRowContent, prependExpanderColumn } from './features/expander.js';
+import {
+  canExpandRow,
+  ExpandedSlotController,
+  hasExpandableData,
+  hasSlottedRowContent,
+  isSameExpandedState,
+  prependExpanderColumn
+} from './features/expander.js';
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
 import { RowVirtualization } from './features/virtualization.js';
@@ -79,6 +88,8 @@ import type {
   EnableCellSelectionFn,
   FilterFnChangeEventDetail,
   GlobalFilterFnChangeEventDetail,
+  LoadDataFn,
+  LoadDataResult,
   MultiSortKey,
   ResolvedColumnFilter,
   Row,
@@ -120,6 +131,9 @@ export type {
   FilterFnChangeEventDetail,
   FooterCallback,
   GlobalFilterFnChangeEventDetail,
+  LoadDataFn,
+  LoadDataQuery,
+  LoadDataResult,
   MultiSortKey,
   Row,
   RowSelectionType,
@@ -138,7 +152,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Reading it returns the current value of every configuration property. Setting it assigns each field it contains to the property of the
    * same name, and leaves the others as they are, so it can be combined with setting individual properties or attributes. A field set to
-   * `undefined` is ignored, except `dataSource` and `maxMultiSortColCount`, where `undefined` clears the value.
+   * `undefined` is ignored, except `data` and `maxMultiSortColCount`, where `undefined` clears the value.
    */
   public get config(): DataTableDef<TData> {
     return Object.fromEntries(Object.keys(DATA_TABLE_DEF_KEYS).map(key => [key, this[key as keyof DataTableDef]]));
@@ -152,12 +166,39 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   /**
-   * The data source that supplies the rows to display in the table.
+   * The rows to display in the table. It is the only way to give the table rows.
    *
-   * The table calls `fetch()` on the data source whenever this property is set, and renders the rows it returns.
+   * Assign a new array to change the rows, because changing the array in place is not detected. The table never fetches: it displays what it is given,
+   * and the rows are there in the same update (`await element.updateComplete`).
+   *
+   * **Client mode** (the default): pass every row and leave the `manual*` properties off. The table sorts, filters, groups and paginates the rows itself.
+   *
+   * **Server mode**: pass the already processed page. Set `manualSort`, `manualFilter` and `manualPagination` for the stages the server owns, `rowCount` for the
+   * total, and `getRowId` so selection and expansion survive a new `data`. Listen to `forge-data-table-sort`, `forge-data-table-filter`,
+   * `forge-data-table-global-filter` and `forge-data-table-pagination` (or read `sorting`, `columnFilters` and `pagination`), fetch, and assign the response.
+   * Requesting data, ignoring stale responses and toggling `busy` are up to the app. The table returns to the first page when sorting or filters change, so
+   * the app can coalesce the events of one change (for example in a microtask or a debounce) before it fetches.
+   *
+   * Only the loaded rows are covered by grouping (a group is made from the page), the header select all checkbox, Ctrl/Cmd+A cell selection, virtualization,
+   * `exportToCsv()` and `print()`. The cell selection is cleared whenever `data` changes. Facets, aggregates and the options of a select filter field come from
+   * `facetSource`, `aggregates` and the field's `options`, because the loaded rows are not the whole table. `fuzzyFilter` and `fuzzySort` only work in client mode.
    */
   @property({ attribute: false })
-  public dataSource: DataSource<TData> | undefined;
+  public data: TData[] = [];
+
+  /**
+   * Loads the rows for the table, as an alternative to listening to the sort, filter and pagination events and assigning `data` yourself.
+   *
+   * It is called when the table first has it and whenever the sorting, column filters, global filter or page change (changes made in the same task, such as a sort
+   * and the return to the first page that follows it, are one call), and by `reload()`. It receives the `LoadDataQuery` and returns, or resolves with, a
+   * `LoadDataResult`: the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table sets `busy` while it waits, ignores the result of a
+   * call that a newer one replaced (and aborts its `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it throws or rejects.
+   *
+   * Setting it makes sorting, filtering and pagination manual, as if `manualSort`, `manualFilter` and `manualPagination` were on, so the table never processes the rows
+   * it is given. The sort, filter and pagination events are still dispatched. Set `getRowId` so selection and expansion survive the new rows.
+   */
+  @property({ attribute: false })
+  public loadData: LoadDataFn<TData> | undefined;
 
   /**
    * The columns to display in the table.
@@ -243,17 +284,57 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public facetSource: FacetSource | undefined;
 
   /**
-   * Controls whether the table is sorted manually or automatically.
+   * Controls whether the table is sorted manually or automatically (it is manual while `loadData` is set). When manual, the table does not sort the rows: sort them where the data comes from, in response
+   * to `forge-data-table-sort`.
    */
   @property({ type: Boolean, attribute: 'manual-sort' })
   public manualSort = false;
 
   /**
-   * Controls whether the table is filtered manually or automatically. When manual, `forge-data-table-filter` carries the column filters, with the
-   * facet values chosen for a column as an entry whose `id` is `__facet__:` and the column's id and whose `value` is the list of chosen values.
+   * Controls whether the table is filtered manually or automatically. The table then does not filter the rows, and a faceted column lists only what `facetSource`
+   * supplies.
+   *
+   * `forge-data-table-filter` carries the column filters, with the facet values chosen for a column as an entry whose `id` is `__facet__:` and the column's id
+   * and whose `value` is the list of chosen values. `forge-data-table-filter-fn-change` tells which of a column's filter functions is chosen (the first is the
+   * default), and it comes before the filter event.
    */
   @property({ type: Boolean, attribute: 'manual-filter' })
   public manualFilter = false;
+
+  /**
+   * The aggregate of each column that sets `aggregate`, by column id, over every row of the table rather than the loaded ones.
+   *
+   * It is what the footer shows for those columns (raw values, formatted like the aggregate the table computes). Without a value for a column the table
+   * computes it from the loaded rows, unless `manualFilter` or `manualPagination` is on, where the footer is then empty. Group rows always aggregate
+   * their loaded rows.
+   */
+  @property({ attribute: false })
+  public aggregates: Readonly<Record<string, unknown>> | undefined;
+
+  /**
+   * Controls whether the table is paginated manually, by the consumer, or automatically. When manual, `data` holds only the current page and `rowCount`
+   * the total, and the table does not cut pages itself. It returns to the first page when sorting, column filters or the global filter change, and
+   * `forge-data-table-pagination` carries every change of the page. It only has an effect while `paginate` is on.
+   */
+  @property({ type: Boolean, attribute: 'manual-pagination' })
+  public manualPagination = false;
+
+  /**
+   * The total number of rows across every page, for a table that paginates manually. It is what the paginator and `aria-rowcount` count.
+   *
+   * Without it the table counts the rows it has loaded.
+   */
+  @property({ type: Number, attribute: 'row-count' })
+  public rowCount: number | undefined;
+
+  /**
+   * Returns the id of a row. The ids key the row selection, the expanded rows, the cell selection and the names of the cell slots.
+   *
+   * Without it the id is the row's index in `data`, so the ids change when the rows do. Set it when the table is manual (server-side) so selection and
+   * expansion survive a new `data`.
+   */
+  @property({ attribute: false })
+  public getRowId: ((row: TData, index: number, parent?: unknown) => string) | undefined;
 
   /**
    * Use alternate row styling.
@@ -281,6 +362,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Allow rows to be selected.
+   *
+   * Rows are selected by id (see `getRowId`). With `manualPagination` the ids of rows on other pages stay selected, and the header checkbox selects the loaded rows.
    */
   @property({ attribute: 'row-selection' })
   public rowSelection: RowSelectionType = 'off';
@@ -336,6 +419,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Each group is a row that can be expanded and collapsed. It shows the grouped value and the number of rows, and
    * the aggregate of each column that sets `aggregate`. Groups are collapsed until they are expanded. Users change this through
    * the column menu of a column that sets `groupable`, which dispatches `forge-data-table-grouping`.
+   *
+   * Grouping is a client feature: it groups the loaded rows, so with `manualPagination` or `manualFilter` the groups only cover the current page.
    */
   @property({ type: Array })
   public grouping: string[] = [];
@@ -361,7 +446,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Place a `forge-paginator` in the `paginator` slot to let users change the page and the page size. The table adopts the paginator's `page-size`
    * when it first finds it and starts on the first page, then keeps its `total`, `page-index` and `page-size` in sync with the table. Pages are made from the
    * sorted, filtered and grouped rows, and the page resets to the first when those change. Without a paginator the table shows the first page of
-   * 25 rows.
+   * 25 rows. Set `manualPagination` and `rowCount` to paginate on a server. Every change of the page dispatches `forge-data-table-pagination`.
    */
   @property({ type: Boolean })
   public paginate = false;
@@ -410,6 +495,16 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public getRowHasDetail: ((row: TData, index: number) => boolean) | undefined;
 
   /**
+   * Returns whether a given row can be expanded although its children are not loaded yet, such as a row whose sub rows or details are fetched when it expands.
+   *
+   * It adds to what makes a row expandable (sub rows, `getRowHasDetail`, slotted content). Expanding the row dispatches `forge-data-table-expand`, and the
+   * app then supplies the children through a new `data` that `getSubRows` reads, or the detail. Expanded rows are kept across a new `data` by their id, so set
+   * `getRowId` for them to stay expanded.
+   */
+  @property({ attribute: false })
+  public getRowCanExpand: ((row: TData, index: number) => boolean) | undefined;
+
+  /**
    * Returns the detail element for a given row.
    *
    * When not set, the detail of a row that has one (see `getRowHasDetail`) is the content in its `expanded:row-<id>` slot.
@@ -444,6 +539,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   @state() private _columnPinning: ColumnPinningState = { start: [], end: [] };
   @state() private _rowSelection: RowSelectionState = {};
   @state() private _pagination: PaginationState = { ...DEFAULT_PAGINATION };
+  @state() private _expanded: ExpandedState = {};
 
   #tableController = new TableController<DataTableFeatures, TData>(this);
   #table: LitTable<DataTableFeatures, TData> | null = null;
@@ -453,6 +549,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     getRoot: () => this.shadowRoot,
     getScrollElement: () => this.#tableContainerRef.value
   });
+  #dataRequest: AbortController | null = null;
+  #dataRequestQueued = false;
   #appliedColumnHeaders: Record<string, string> = {};
   #appliedFilterFns: Readonly<Record<string, number>> = {};
   #hasExpandableData = false;
@@ -474,7 +572,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   readonly #columnFilterFn = new ColumnFilterFnController<TData>(this, {
     refilter: () => this.#onFilter(filters => [...filters])
   });
-  readonly #globalFiltering = new GlobalFilter<TData>(this);
+  readonly #globalFiltering = new GlobalFilter<TData>(this, () => {
+    this.#resetPageIndex();
+    this.#requestData();
+  });
   readonly #cellRender = new CellRenderController<TData>(this);
   readonly #cellSlot = new CellSlotController(this);
   readonly #pagination = new PaginationController<TData>(this, {
@@ -519,6 +620,18 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.requestUpdate();
   }
 
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) {
+      this.#requestData();
+    }
+  }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#cancelDataRequest();
+  }
+
   public updated(changedProperties: PropertyValues<this>): void {
     this.#columnReorderAnimator.play();
 
@@ -537,6 +650,17 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public willUpdate(changedProperties: PropertyValues<this>): void {
     this.#hostSemantics.updateStates(changedProperties);
+
+    if (changedProperties.has('loadData')) {
+      this.#cancelDataRequest();
+      this.#requestData();
+    }
+
+    if (changedProperties.has('data')) {
+      this._data = [...(this.data ?? [])];
+    } else if ((changedProperties.has('getSubRows') || changedProperties.has('getRowId')) && this.hasUpdated) {
+      this._data = [...this._data];
+    }
 
     if (this.hasUpdated && changedProperties.has('columnOrder') && !changedProperties.has('columns') && !changedProperties.has('reorderable')) {
       this.#columnReorderAnimator.snapshot();
@@ -577,14 +701,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       this.#updateRenderColumns();
     }
 
-    if (changedProperties.has('getSubRows') && this.hasUpdated) {
-      this._data = [...this._data];
-    }
-
-    if (changedProperties.has('dataSource')) {
-      this.#loadData();
-    }
-
     if (changedProperties.has('virtualized') || changedProperties.has('_data' as never)) {
       this.#virtualization.sync(this._data.length);
     }
@@ -599,6 +715,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       columns: this._tableColumns,
       data: this._data,
       getSubRows: this.getSubRows,
+      getRowId: this.getRowId,
       columnResizeMode: 'onChange',
       enableColumnResizing: this.resizable,
       enableSorting: this.sortable,
@@ -607,18 +724,21 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       enableMultiRemove: this.multiSortRemove,
       enableSortingRemoval: this.multiSortRemove,
       isMultiSortEvent: evt => isMultiSortEvent(this.multiSortKey, evt),
-      manualSorting: this.manualSort,
+      manualSorting: this.#sortsManually,
       onSortingChange: updaterOrValue => this.#onSort(updaterOrValue),
       enableColumnFilters: this.filterable,
-      manualFiltering: this.manualFilter,
+      manualFiltering: this.#filtersManually,
       onColumnFiltersChange: updaterOrValue => this.#onFilter(updaterOrValue),
-      meta: { facetSource: this.facetSource },
+      meta: { facetSource: this.facetSource, aggregates: this.aggregates, serverRows: this.#hasServerRows },
+      manualAggregation: this.#hasServerRows,
       globalFilterFn: this.#globalFiltering.activeFilter?.filterFn ?? 'auto',
       onGlobalFilterChange: updaterOrValue => this.#globalFiltering.set(updaterOrValue),
       enableRowSelection: this.rowSelection !== 'off',
       enableMultiRowSelection: this.rowSelection === 'multiple',
       onRowSelectionChange: updaterOrValue => this.#onRowSelect(updaterOrValue),
-      manualPagination: !this.paginate,
+      manualPagination: !this.paginate || this.#paginatesManually,
+      rowCount: this.rowCount,
+      autoResetExpanded: this.#isServerSide ? false : undefined,
       onPaginationChange: updaterOrValue => this.#onPagination(updaterOrValue),
       enableCellSelection: this.cellSelection && (cell => this.#cellSelection.canSelect(cell)),
       onCellSelectionChange: updaterOrValue => this.#cellSelection.onSelectionChange(updaterOrValue),
@@ -628,6 +748,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       groupedColumnMode: this.singleGroupColumn ? 'remove' : false,
       onGroupingChange: updaterOrValue => this.#onGroupingChange(updaterOrValue),
       getRowCanExpand: row => canExpandRow(this, row),
+      onExpandedChange: updaterOrValue => this.#onExpandedChange(updaterOrValue),
       state: {
         sorting: this._sorting,
         columnFilters: this._columnFilters,
@@ -638,6 +759,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         grouping: this.grouping,
         rowSelection: this._rowSelection,
         pagination: this._pagination,
+        expanded: this._expanded,
         cellSelection: this.#cellSelection.state
       }
     });
@@ -730,6 +852,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('multiSortKey') ||
       changedProperties.has('filterable') ||
       changedProperties.has('manualFilter') ||
+      changedProperties.has('manualPagination') ||
+      changedProperties.has('loadData') ||
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||
       changedProperties.has('enableCellSelection') ||
@@ -759,24 +883,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     return needsRecreation;
   }
 
-  #loadData(): void {
-    const { dataSource } = this;
-    if (!dataSource) {
-      this._data = [];
-      return;
-    }
-    void this.#fetchData(dataSource);
-  }
-
-  async #fetchData(dataSource: DataSource<TData>): Promise<void> {
-    const rows = await dataSource.fetch(FETCH_SKIP, FETCH_TAKE);
-    if (dataSource === this.dataSource) {
-      this._data = rows;
-    }
-  }
-
   #syncExpanderColumn(changedProperties: PropertyValues<this>): boolean {
-    if (changedProperties.has('_data' as never) || changedProperties.has('getSubRows') || changedProperties.has('getRowHasDetail')) {
+    if (
+      changedProperties.has('_data' as never) ||
+      changedProperties.has('getSubRows') ||
+      changedProperties.has('getRowHasDetail') ||
+      changedProperties.has('getRowCanExpand')
+    ) {
       this.#hasExpandableData = hasExpandableData(this, this._data);
     }
     const visible = this.alwaysShowExpanderColumn || this.#hasExpandableData || hasSlottedRowContent(this);
@@ -828,6 +941,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #onSort(updaterOrValue: Updater<SortingState>): void {
     this._sorting = typeof updaterOrValue === 'function' ? updaterOrValue(this._sorting) : updaterOrValue;
     this.dispatchEvent(new CustomEvent(SORT_EVENT, { detail: this._sorting, bubbles: true, composed: true }));
+    this.#resetPageIndex();
+    this.#requestData();
   }
 
   #onGroupingChange(updaterOrValue: Updater<GroupingState>): void {
@@ -837,13 +952,132 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #onFilter(updaterOrValue: Updater<ColumnFiltersState>): void {
     this._columnFilters = typeof updaterOrValue === 'function' ? updaterOrValue(this._columnFilters) : updaterOrValue;
-    if (this.manualFilter) {
+    if (this.#filtersManually) {
       this.dispatchEvent(new CustomEvent('forge-data-table-filter', { detail: this._columnFilters, bubbles: true, composed: true }));
     }
+    this.#resetPageIndex();
+    this.#requestData();
   }
 
   #onPagination(updaterOrValue: Updater<PaginationState>): void {
-    this._pagination = typeof updaterOrValue === 'function' ? updaterOrValue(this._pagination) : updaterOrValue;
+    const next = typeof updaterOrValue === 'function' ? updaterOrValue(this._pagination) : updaterOrValue;
+    if (next.pageIndex === this._pagination.pageIndex && next.pageSize === this._pagination.pageSize) {
+      return;
+    }
+    this._pagination = next;
+    this.dispatchEvent(new CustomEvent(PAGINATION_EVENT, { detail: this._pagination, bubbles: true, composed: true }));
+    this.#requestData();
+  }
+
+  get #sortsManually(): boolean {
+    return this.manualSort || !!this.loadData;
+  }
+
+  get #filtersManually(): boolean {
+    return this.manualFilter || !!this.loadData;
+  }
+
+  get #paginatesManually(): boolean {
+    return this.manualPagination || !!this.loadData;
+  }
+
+  get #isServerSide(): boolean {
+    return this.#sortsManually || this.#hasServerRows;
+  }
+
+  get #hasServerRows(): boolean {
+    return this.#filtersManually || this.#paginatesManually;
+  }
+
+  #cancelDataRequest(): void {
+    if (this.#dataRequest) {
+      this.#dataRequest.abort();
+      this.#dataRequest = null;
+      this.busy = false;
+    }
+  }
+
+  /**
+   * Asks `loadData` for the rows in a microtask, so the changes of one task (a sort and the return to the first page, or the page size the paginator is adopted
+   * with) make one call.
+   */
+  #requestData(): void {
+    if (!this.loadData || this.#dataRequestQueued) {
+      return;
+    }
+    this.#dataRequestQueued = true;
+    queueMicrotask(() => {
+      this.#dataRequestQueued = false;
+      void this.#loadData();
+    });
+  }
+
+  async #loadData(): Promise<void> {
+    const { loadData } = this;
+    if (!loadData || !this.isConnected) {
+      return;
+    }
+
+    this.#dataRequest?.abort();
+    const request = new AbortController();
+    this.#dataRequest = request;
+    this.busy = true;
+
+    let result: LoadDataResult<TData>;
+    try {
+      result = await loadData({
+        sorting: this._sorting,
+        columnFilters: this._columnFilters,
+        globalFilter: this.#globalFiltering.value ?? '',
+        pagination: this._pagination,
+        signal: request.signal
+      });
+    } catch (error) {
+      if (!request.signal.aborted) {
+        this.#dataRequest = null;
+        this.busy = false;
+        this.dispatchEvent(new CustomEvent(LOAD_ERROR_EVENT, { detail: error, bubbles: true, composed: true }));
+      }
+      return;
+    }
+
+    if (request.signal.aborted) {
+      return;
+    }
+    this.#dataRequest = null;
+    this.#applyLoadResult(result);
+    this.busy = false;
+  }
+
+  #applyLoadResult(result: LoadDataResult<TData>): void {
+    this.data = result.data;
+    if ('rowCount' in result) {
+      this.rowCount = result.rowCount;
+    }
+    if ('aggregates' in result) {
+      this.aggregates = result.aggregates;
+    }
+    if ('facetSource' in result) {
+      this.facetSource = result.facetSource;
+    }
+  }
+
+  /**
+   * TanStack only returns to the first page by itself when it paginates, so a table that paginates manually does it when what the rows are made from changes.
+   */
+  #resetPageIndex(): void {
+    if (this.paginate && this.#paginatesManually) {
+      this.#onPagination(pagination => ({ ...pagination, pageIndex: 0 }));
+    }
+  }
+
+  #onExpandedChange(updaterOrValue: Updater<ExpandedState>): void {
+    const next = typeof updaterOrValue === 'function' ? updaterOrValue(this._expanded) : updaterOrValue;
+    if (isSameExpandedState(this._expanded, next)) {
+      return;
+    }
+    this._expanded = next;
+    this.dispatchEvent(new CustomEvent(EXPAND_EVENT, { detail: this._expanded, bubbles: true, composed: true }));
   }
 
   #onRowSelect(updaterOrValue: Updater<RowSelectionState>): void {
@@ -904,6 +1138,27 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   /**
+   * The rows that are expanded, by row id (see `getRowId`), or `true` when every row is. Group rows are included.
+   */
+  public get expanded(): ExpandedState {
+    return this._expanded;
+  }
+
+  /**
+   * The column filters, in the order they were applied, including the facet values chosen for a column (see `manualFilter`).
+   */
+  public get columnFilters(): ColumnFiltersState {
+    return this._columnFilters;
+  }
+
+  /**
+   * The page the table is on and the number of rows in a page.
+   */
+  public get pagination(): PaginationState {
+    return this._pagination;
+  }
+
+  /**
    * Sets the columns the table is sorted by, in order of priority. Emits `forge-data-table-sort`.
    *
    * Unlike the column headers and the column menu, it does not check `maxMultiSortColCount` or whether the columns can be sorted.
@@ -961,7 +1216,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Downloads the table's data as a CSV file.
    *
    * The file contains the visible columns and the rows as currently displayed, so it reflects the column order, hidden columns,
-   * column renames, sorting and filtering.
+   * column renames, sorting and filtering. It only covers the loaded rows, so with `manualPagination` or `manualFilter` it holds just the rows the app
+   * has supplied, such as the current page.
    * @param {string} filename - The name of the downloaded file.
    */
   public exportToCsv(filename = DEFAULT_CSV_FILENAME): void {
@@ -975,7 +1231,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Opens the browser's print dialog for the table's data.
    *
    * The printout contains the visible columns and every row as currently displayed (not only the rows scrolled into view), so it reflects
-   * the column order, hidden columns, column renames, sorting and filtering.
+   * the column order, hidden columns, column renames, sorting and filtering. It only covers the loaded rows, so with `manualPagination` or `manualFilter`
+   * it holds just the rows the app has supplied, such as the current page.
    * @param {string} title - An optional heading printed above the table, also used as the document title.
    */
   public print(title = ''): void {
@@ -1005,6 +1262,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   public getGlobalFacets(): ColumnFacets<TData> | undefined {
     return this.#table ? getGlobalFacets(this.#table) : undefined;
+  }
+
+  /**
+   * Asks `loadData` for the rows again with the current sorting, filters and page, such as after the data changed on the server. Does nothing without `loadData`.
+   */
+  public reload(): void {
+    this.#requestData();
   }
 
   /**
@@ -1045,6 +1309,9 @@ declare global {
     'forge-data-table-sort': CustomEvent<SortingState>;
     'forge-data-table-sort-config-change': CustomEvent<void>;
     'forge-data-table-filter': CustomEvent<ColumnFiltersState>;
+    'forge-data-table-pagination': CustomEvent<PaginationState>;
+    'forge-data-table-expand': CustomEvent<ExpandedState>;
+    'forge-data-table-load-error': CustomEvent<unknown>;
     'forge-data-table-global-filter': CustomEvent<string>;
     'forge-data-table-global-filter-fn-change': CustomEvent<GlobalFilterFnChangeEventDetail<any>>;
     'forge-data-table-filter-fn-change': CustomEvent<FilterFnChangeEventDetail<any>>;

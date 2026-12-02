@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-01). Not implemented yet.
+Accepted and implemented (2026-12-01), in the order of the phases below. Differences from the plan are listed under Implementation notes.
 
 ## Context
 
@@ -118,3 +118,12 @@ Each server-mode test gets a client-mode twin, so client behavior stays pinned.
 - **One event or several.** A sort change in server mode fires `forge-data-table-sort` and, if the page index changed, `forge-data-table-pagination`. Apps must coalesce them. Decide in Phase 2 whether a single combined `forge-data-table-state-change` event is worth adding.
 - **Group menu in server mode.** Grouping groups the loaded rows only. Decide whether the column menu hides "Group" in server mode, or whether the documentation is enough.
 - **`data` change detection.** Assigning a new array is required. Decide whether the dev-mode warning for a mutated array is worth adding.
+
+## Implementation notes
+
+- Phase 3 filters: the event keeps `{ id, value }` and `forge-data-table-filter-fn-change` is the documented way to know which filter function a column uses (the second option in the plan), so `ColumnFilter` has no `id`.
+- `autoResetExpanded` is `false` when `manualSort`, `manualFilter` or `manualPagination` is on, and `manualAggregation`, the facet behavior, the select options and the cached `dataType` follow `manualFilter` or `manualPagination` (the loaded rows are not the whole table). A table that only sorts on the server still aggregates and facets its rows.
+- The page index reset in server mode applies when `paginate` and `manualPagination` are both on. `forge-data-table-pagination` is also dispatched when the table adopts the page size of its paginator, and `#onPagination` ignores writes that change neither value.
+- A virtualized table needs one more update than other tables to show rows after `data` is assigned, because the virtualizer measures its scroll element after the first render.
+- Open questions: no combined `forge-data-table-state-change` event was added (apps coalesce in a microtask), the column menu still offers "Group" in server mode (documented as covering the loaded page), and there is no dev warning for a mutated `data` array (documented only).
+- Follow-up: `loadData` was added as an alternative to the events. It reverses part of decision 1 ("no query-aware fetcher"), at the user's request, and does not replace the events: it is one coalesced async callback (not one per event, because a sort also resets the page and per-event callbacks would load twice) that receives the whole query and returns `data` and optionally `rowCount`, `aggregates` and `facetSource`. The table owns `busy`, stale-response handling (an `AbortSignal` plus an ignored result) and `forge-data-table-load-error`, and it implies `manualSort`, `manualFilter` and `manualPagination`.

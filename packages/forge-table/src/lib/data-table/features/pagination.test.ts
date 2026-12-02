@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import type { IPaginatorChangeEventData, IPaginatorComponent } from '@tylertech/forge';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
@@ -59,7 +58,7 @@ class PaginationHarness {
   }
 
   public async setRows(rows: TestRow[]): Promise<void> {
-    this.element.dataSource = new DataSource<TestRow>(() => rows);
+    this.element.data = rows;
     await settle(this.element);
   }
 
@@ -77,7 +76,7 @@ async function createFixture({
   compact = false
 }: FixtureOptions = {}): Promise<PaginationHarness> {
   const screen = render(html`
-    <forge-data-table .dataSource=${new DataSource<TestRow>(() => rows)} .columns=${COLUMNS} .paginate=${paginate} .compact=${compact}>
+    <forge-data-table .data=${rows} .columns=${COLUMNS} .paginate=${paginate} .compact=${compact}>
       ${paginator ? html`<forge-paginator slot="paginator" page-size=${pageSize}></forge-paginator>` : null}
     </forge-data-table>
   `);
@@ -211,7 +210,7 @@ describe('DataTable pagination', () => {
       { id: 'group', header: 'Group', property: 'group' }
     ];
     const screen = render(html`
-      <forge-data-table .dataSource=${new DataSource(() => rows)} .columns=${columns} .grouping=${['group']} paginate>
+      <forge-data-table .data=${rows} .columns=${columns} .grouping=${['group']} paginate>
         <forge-paginator slot="paginator" page-size="2"></forge-paginator>
       </forge-data-table>
     `);

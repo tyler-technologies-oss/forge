@@ -1,5 +1,17 @@
-import type { AggregationFnDef, Cell, Column, ColumnOrderState, ColumnVisibilityState, FilterFn, RowData, SortFn } from '@tanstack/lit-table';
-import type { DataSource, Formatter } from '@tylertech/forge-core';
+import type {
+  AggregationFnDef,
+  Cell,
+  Column,
+  ColumnFiltersState,
+  ColumnOrderState,
+  ColumnVisibilityState,
+  FilterFn,
+  PaginationState,
+  RowData,
+  SortFn,
+  SortingState
+} from '@tanstack/lit-table';
+import type { Formatter } from '@tylertech/forge-core';
 import type { BuiltInColumnAggregation } from './features/aggregation.js';
 import type { ColumnFacetOption, FacetSort, FacetSource, ResolvedColumnFacet } from './features/faceting.js';
 import type { DataTableFeatures } from './table-features.js';
@@ -422,13 +434,52 @@ export interface ColumnDef<TData extends Row = Row> {
 export type MultiSortKey = 'shift' | 'ctrl' | 'meta' | 'alt';
 
 /**
+ * What the table is asked for: the sorting, filters and page the user chose.
+ */
+export interface LoadDataQuery {
+  /** The columns the table is sorted by, in order of priority. */
+  sorting: SortingState;
+  /** The column filters, including the facet values chosen for a column (an entry whose `id` is `__facet__:` and the column's id). */
+  columnFilters: ColumnFiltersState;
+  /** The text of the global filter, `''` when there is none. */
+  globalFilter: string;
+  /** The page the table is on and the number of rows in a page. */
+  pagination: PaginationState;
+  /** Aborted when a newer request replaces this one, `loadData` is replaced or removed, or the table is disconnected. Pass it to `fetch`. */
+  signal: AbortSignal;
+}
+
+/**
+ * What `loadData` returns: the rows to display, and optionally the values that only the server knows. A property that is not in the result keeps its value.
+ */
+export interface LoadDataResult<TData extends Row = Row> {
+  /** The rows to display, which becomes `data`. */
+  data: TData[];
+  /** The total number of rows across every page, which becomes `rowCount`. */
+  rowCount?: number;
+  /** The aggregate of each column that sets `aggregate`, by column id, which becomes `aggregates`. */
+  aggregates?: Readonly<Record<string, unknown>>;
+  /** The facets the server counted, which becomes `facetSource`. */
+  facetSource?: FacetSource;
+}
+
+/**
+ * Loads the rows for a query, such as from a server. It may be asynchronous.
+ */
+export type LoadDataFn<TData extends Row = Row> = (query: LoadDataQuery) => LoadDataResult<TData> | Promise<LoadDataResult<TData>>;
+
+/**
  * The complete configuration of a data table. Every field mirrors the property of the same name on the element.
  */
 export interface DataTableDef<TData extends Row = Row> {
   /**
-   * The source of the table's rows. The table fetches it whenever it is set.
+   * The rows to display. Assign a new array to change them.
    */
-  dataSource?: DataSource<TData>;
+  data?: TData[];
+  /**
+   * Loads the rows whenever the sorting, filters or page change, and makes sorting, filtering and pagination manual.
+   */
+  loadData?: LoadDataFn<TData>;
   /**
    * The definitions of the table's columns.
    */
@@ -485,6 +536,22 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether filtering is left to the consumer, who filters the data in response to the filter events. The table does not filter the rows itself.
    */
   manualFilter?: boolean;
+  /**
+   * The aggregate of each column that sets `aggregate`, by column id, over every row of the table.
+   */
+  aggregates?: Readonly<Record<string, unknown>>;
+  /**
+   * Whether pagination is left to the consumer, who supplies only the current page in `data` and the total in `rowCount`. The table does not cut pages itself.
+   */
+  manualPagination?: boolean;
+  /**
+   * The total number of rows across every page, for a table that paginates manually.
+   */
+  rowCount?: number;
+  /**
+   * Returns the id of a row. Without it the id is the row's index.
+   */
+  getRowId?: (row: TData, index: number, parent?: unknown) => string;
   /**
    * Whether alternating rows have a different background.
    */
@@ -565,6 +632,10 @@ export interface DataTableDef<TData extends Row = Row> {
    * Returns whether a row has detail content. A row with detail content can be expanded to show it.
    */
   getRowHasDetail?: (row: TData, index: number) => boolean;
+  /**
+   * Returns whether a row can be expanded even though its children are not loaded yet. Expanding it dispatches `forge-data-table-expand`.
+   */
+  getRowCanExpand?: (row: TData, index: number) => boolean;
   /**
    * Returns the element shown in a row's detail when it is expanded.
    */

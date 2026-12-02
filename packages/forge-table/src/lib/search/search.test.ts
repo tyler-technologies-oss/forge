@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -35,7 +34,7 @@ async function createFixture(options: { withTable?: boolean } = {}): Promise<Fix
   const { withTable = true } = options;
   const screen = await render(html`
     <forge-data-table-search></forge-data-table-search>
-    <forge-data-table id="people" .columns=${TEST_COLUMNS} .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
+    <forge-data-table id="people" .columns=${TEST_COLUMNS} .data=${TEST_DATA}></forge-data-table>
   `);
   const search = screen.container.querySelector('forge-data-table-search') as SearchElement;
   const table = screen.container.querySelector('forge-data-table') as DataTableElement<TestData>;
@@ -178,6 +177,36 @@ describe('SearchElement', () => {
 
       expect(globalFilter).toHaveBeenCalledTimes(3);
       expect(globalFilter).toHaveBeenLastCalledWith('Ali');
+    });
+
+    it('should call globalFilter once, with the last text, after the pause when debounce is set', async () => {
+      const { search, table, input } = await createFixture();
+      search.debounce = 50;
+      await search.updateComplete;
+      const globalFilter = vi.spyOn(table, 'globalFilter');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('Ali');
+
+      expect(globalFilter).not.toHaveBeenCalled();
+      await vi.waitFor(() => expect(globalFilter).toHaveBeenCalledTimes(1));
+      expect(globalFilter).toHaveBeenCalledWith('Ali');
+    });
+
+    it('should not call globalFilter after the pause when the table cleared its global filter in the meantime', async () => {
+      const { search, table, input } = await createFixture();
+      search.debounce = 50;
+      await search.updateComplete;
+      table.globalFilter('Bob');
+      const globalFilter = vi.spyOn(table, 'globalFilter');
+
+      await userEvent.click(input);
+      await userEvent.keyboard('A');
+      table.globalFilter('');
+      await new Promise(resolve => setTimeout(resolve, 120));
+
+      expect(globalFilter).toHaveBeenCalledTimes(1);
+      expect(globalFilter).toHaveBeenCalledWith('');
     });
 
     it('should call globalFilter with an empty string when the text is cleared', async () => {

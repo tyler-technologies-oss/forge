@@ -1,4 +1,5 @@
 import type { Column } from '@tanstack/lit-table';
+import { hasServerRows } from '../features/table-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { DataType, Row } from '../types.js';
 
@@ -34,11 +35,30 @@ export function getColumnValues<TData extends Row>(column: Column<DataTableFeatu
   return column.table.getCoreRowModel().rows.map(row => (row.original as Record<string, unknown>)[accessorKey]);
 }
 
+const inferredDataTypes = new WeakMap<object, Map<string, DataType>>();
+
+function inferDataType<TData extends Row>(column: Column<DataTableFeatures, TData>): DataType | undefined {
+  if (!hasServerRows(column.table)) {
+    return inferValueType(getColumnValues(column).find(isDefined));
+  }
+
+  const inferred = inferredDataTypes.get(column.table) ?? new Map<string, DataType>();
+  inferredDataTypes.set(column.table, inferred);
+  const dataType = inferred.get(column.id) ?? inferValueType(getColumnValues(column).find(isDefined));
+  if (dataType) {
+    inferred.set(column.id, dataType);
+  }
+  return dataType;
+}
+
 /**
  * Resolves the data type of a column: the one set on its definition, else the type of the first value in the column's
  * unfiltered rows. Returns `undefined` when the column has no property or no values to infer from.
+ *
+ * When the app supplies the rows (`manualFilter` or `manualPagination`) the inferred type is kept for the table, because a response with no rows
+ * must not change the filter field and make it lose focus.
  */
 export function getColumnDataType<TData extends Row>(column: Column<DataTableFeatures, TData>): DataType | undefined {
   const { meta } = column.columnDef as { meta?: { dataType?: DataType } };
-  return meta?.dataType ?? inferValueType(getColumnValues(column).find(isDefined));
+  return meta?.dataType ?? inferDataType(column);
 }

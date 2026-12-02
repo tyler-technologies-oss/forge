@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -23,9 +22,7 @@ const createFixture = async (rankColumn: Partial<ColumnDef<Entry>>): Promise<Dat
     { id: 'name', header: 'Name', property: 'name' },
     { id: 'rank', header: 'Rank', property: 'rank', ...rankColumn }
   ];
-  const screen = render(html`
-    <forge-data-table .dataSource=${new DataSource<Entry>(() => ENTRIES)} .columns=${columns} .sortable=${true}></forge-data-table>
-  `);
+  const screen = render(html` <forge-data-table .data=${ENTRIES} .columns=${columns} .sortable=${true}></forge-data-table> `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Entry>;
   await settle(element);
   return element;

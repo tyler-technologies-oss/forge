@@ -1,5 +1,4 @@
 /* eslint-disable camelcase -- TanStack exports its built-in filter functions with underscores */
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -133,12 +132,7 @@ async function createFixture(
   { rows = PRODUCTS, facetSource, filterable = true, manualFilter = false }: FixtureOptions = {}
 ): Promise<FacetHarness> {
   const screen = render(html`
-    <forge-data-table
-      .dataSource=${new DataSource<Product>(() => rows)}
-      .columns=${columns}
-      .facetSource=${facetSource}
-      .filterable=${filterable}
-      .manualFilter=${manualFilter}></forge-data-table>
+    <forge-data-table .data=${rows} .columns=${columns} .facetSource=${facetSource} .filterable=${filterable} .manualFilter=${manualFilter}></forge-data-table>
   `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Product>;
   await settle(element);
@@ -621,8 +615,16 @@ describe('DataTable faceting', () => {
   });
 
   describe('manual filtering', () => {
+    const facetSource: FacetSource = {
+      uniqueValues: () => [
+        ['Fruit', 2],
+        ['Dairy', 2],
+        ['Fungi', 1]
+      ]
+    };
+
     it('should not filter the rows, and report the chosen values in the filter event', async () => {
-      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true });
+      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true, facetSource });
       const filters: unknown[] = [];
       harness.element.addEventListener('forge-data-table-filter', evt => filters.push(evt.detail));
 
@@ -634,7 +636,7 @@ describe('DataTable faceting', () => {
     });
 
     it('should report the chosen values with the filter function filters', async () => {
-      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true });
+      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true, facetSource });
       const filters: unknown[] = [];
       harness.element.addEventListener('forge-data-table-filter', evt => filters.push(evt.detail));
 

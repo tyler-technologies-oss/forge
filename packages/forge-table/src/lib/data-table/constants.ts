@@ -16,8 +16,6 @@ export const GROUP_INDENT_WIDTH = 24;
 export const COMPACT_ROW_HEIGHT = 32;
 export const DEFAULT_ROW_HEIGHT = 48;
 export const VIRTUALIZER_OVERSCAN = 5;
-export const FETCH_SKIP = 0;
-export const FETCH_TAKE = Number.MAX_SAFE_INTEGER;
 export const DEFAULT_PAGE_SIZE = 25;
 export const BUSY_SKELETON_ROW_COUNT = 10;
 export const BUSY_DONE_ANNOUNCEMENT = 'Table finished loading';
@@ -38,13 +36,17 @@ export const COLUMNS_CHANGE_EVENT = 'forge-data-table-columns-change';
 export const COLUMN_VISIBILITY_EVENT = 'forge-data-table-column-visibility';
 export const COLUMN_ORDER_EVENT = 'forge-data-table-column-order';
 export const SORT_EVENT = 'forge-data-table-sort';
+export const PAGINATION_EVENT = 'forge-data-table-pagination';
+export const EXPAND_EVENT = 'forge-data-table-expand';
+export const LOAD_ERROR_EVENT = 'forge-data-table-load-error';
 export const SORT_CONFIG_CHANGE_EVENT = 'forge-data-table-sort-config-change';
 
 export const AUTO_SCROLL_EDGE_SIZE = 32;
 export const AUTO_SCROLL_MAX_SPEED = 24;
 
 export const DATA_TABLE_DEF_KEYS = {
-  dataSource: true,
+  data: true,
+  loadData: true,
   columns: false,
   columnVisibility: false,
   columnOrder: false,
@@ -59,6 +61,10 @@ export const DATA_TABLE_DEF_KEYS = {
   facetSource: true,
   manualSort: false,
   manualFilter: false,
+  aggregates: true,
+  manualPagination: false,
+  rowCount: true,
+  getRowId: true,
   striped: false,
   hover: false,
   compact: false,
@@ -79,6 +85,7 @@ export const DATA_TABLE_DEF_KEYS = {
   getRowName: false,
   getSubRows: true,
   getRowHasDetail: true,
+  getRowCanExpand: true,
   getRowDetail: true,
   getSelectionClipboardValue: false,
   onCellRender: true

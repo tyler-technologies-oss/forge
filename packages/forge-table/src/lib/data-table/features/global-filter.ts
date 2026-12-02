@@ -28,9 +28,11 @@ export class GlobalFilter<TData extends Row = Row> {
   #value: string | undefined;
   #filters: ResolvedColumnFilter<TData>[] = [];
   #index = 0;
+  readonly #onTextChange: (() => void) | undefined;
 
-  constructor(host: ReactiveControllerHost & EventTarget) {
+  constructor(host: ReactiveControllerHost & EventTarget, onTextChange?: () => void) {
     this.#host = host;
+    this.#onTextChange = onTextChange;
   }
 
   /** The text the rows are filtered by, or `undefined` when there is none. */
@@ -79,6 +81,7 @@ export class GlobalFilter<TData extends Row = Row> {
     this.#value = next;
     this.#host.requestUpdate();
     this.#host.dispatchEvent(new CustomEvent<string>(GLOBAL_FILTER_EVENT, { detail: next ?? '', bubbles: true, composed: true }));
+    this.#onTextChange?.();
   }
 
   public clear(): void {

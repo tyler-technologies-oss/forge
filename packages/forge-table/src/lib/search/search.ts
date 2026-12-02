@@ -23,6 +23,8 @@ import styles from './search.scss';
  * the table's `globalFilter()` with the text, and the field follows the table when its global filter changes some other way, such as
  * the empty state's clear filters button.
  *
+ * Set `debounce` to wait for a pause in typing before filtering, which a table that filters on a server needs to avoid a request per keystroke.
+ *
  * When the table's `filter` has more than one function, a button at the end of the field opens a menu to choose between them, like the filter
  * function menu of a column.
  *
@@ -48,10 +50,19 @@ export class SearchElement extends LitElement {
   @property({ attribute: false })
   public tableElement: DataTableElement<any> | null = null;
 
+  /**
+   * How long, in milliseconds, after the last keystroke the table's `globalFilter()` is called with the text. `0` calls it on every keystroke.
+   *
+   * Set it when the table filters on a server (`manualFilter`), so typing does not send a request per keystroke.
+   */
+  @property({ type: Number })
+  public debounce = 0;
+
   @query('input')
   private readonly _input!: HTMLInputElement;
 
   #observedTable: DataTableElement<any> | undefined;
+  #debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
   public override connectedCallback(): void {
     super.connectedCallback();
@@ -60,6 +71,7 @@ export class SearchElement extends LitElement {
 
   public override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#cancelPendingFilter();
     this.#observe(null);
   }
 
@@ -72,6 +84,7 @@ export class SearchElement extends LitElement {
       this.tableElement = this.#findTable();
     }
     if (this.tableElement !== this.#observedTable) {
+      this.#cancelPendingFilter();
       this.#observe(this.tableElement);
     }
   }
@@ -130,6 +143,7 @@ export class SearchElement extends LitElement {
   #onTableFilterFnChange = (): void => this.requestUpdate();
 
   #onTableGlobalFilter = (evt: Event): void => {
+    this.#cancelPendingFilter();
     const { detail } = evt as CustomEvent<string>;
     if (this._input && this._input.value !== detail) {
       this._input.value = detail;
@@ -137,8 +151,19 @@ export class SearchElement extends LitElement {
   };
 
   #onInput = (evt: InputEvent): void => {
-    this.tableElement?.globalFilter((evt.target as HTMLInputElement).value);
+    const { value } = evt.target as HTMLInputElement;
+    this.#cancelPendingFilter();
+    if (this.debounce > 0) {
+      this.#debounceTimer = setTimeout(() => this.tableElement?.globalFilter(value), this.debounce);
+      return;
+    }
+    this.tableElement?.globalFilter(value);
   };
+
+  #cancelPendingFilter(): void {
+    clearTimeout(this.#debounceTimer);
+    this.#debounceTimer = undefined;
+  }
 }
 
 declare global {

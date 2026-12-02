@@ -16,6 +16,7 @@ import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { createAggregationFn, formatAggregationValue } from '../features/aggregation.js';
 import { createDefaultUniqueValuesFn, resolveColumnFacet } from '../features/faceting.js';
+import { getTableMeta } from '../features/table-meta.js';
 import { resolveColumnFilters } from '../features/filter-fn.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
 import { createCellEditablePredicate, inputCell } from '../templates/input-cell.js';
@@ -53,6 +54,17 @@ interface FooterContext<TData extends Row> {
 
 function getRawValueReader<TData extends Row>(column: ColumnDef<TData>): ((row: TData) => unknown) | undefined {
   return column.format instanceof Formatter && column.property ? row => row[column.property as keyof TData] : undefined;
+}
+
+function getSuppliedAggregate<TData extends Row>({
+  column,
+  rows
+}: {
+  column: Column<DataTableFeatures, TData>;
+  rows?: unknown;
+}): { value: unknown } | undefined {
+  const aggregates = getTableMeta(column.table)?.aggregates;
+  return !rows && aggregates && column.id in aggregates ? { value: aggregates[column.id] } : undefined;
 }
 
 function mapFooter<TData extends Row>(column: ColumnDef<TData>): TanstackColumnDef<DataTableFeatures, TData>['footer'] {
@@ -152,7 +164,10 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.sortFn && { sortFn: column.sortFn }),
         ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
         ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
-        ...(column.aggregate && { aggregationFn: createAggregationFn(column.aggregate, getRawValueReader(column)) }),
+        ...(column.aggregate && {
+          aggregationFn: createAggregationFn(column.aggregate, getRawValueReader(column)),
+          getAggregationValue: getSuppliedAggregate
+        }),
         ...(column.editable
           ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }
           : typeof column.template === 'function' && { cell: column.template })

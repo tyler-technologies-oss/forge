@@ -1,4 +1,4 @@
-import type { ColumnDef as TanstackColumnDef, Row as TanstackRow } from '@tanstack/lit-table';
+import type { ColumnDef as TanstackColumnDef, ExpandedState, Row as TanstackRow } from '@tanstack/lit-table';
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import { EXPANDED_SLOT_PREFIX, EXPANDER_COLUMN_ID, EXPANDER_COLUMN_LABEL, EXPANDER_COLUMN_WIDTH } from '../constants.js';
@@ -9,7 +9,10 @@ import type { Row } from '../types.js';
 import { isFromInteractiveContent } from './row-click.js';
 import { getExpanderButtonId, getRowMeta } from './row-meta.js';
 
-type ExpandableHost<TData extends Row> = Pick<DataTableElement<TData>, 'getSubRows' | 'getRowHasDetail' | 'getRowDetail' | 'cellSelection' | 'children'>;
+type ExpandableHost<TData extends Row> = Pick<
+  DataTableElement<TData>,
+  'getSubRows' | 'getRowHasDetail' | 'getRowCanExpand' | 'getRowDetail' | 'cellSelection' | 'children'
+>;
 
 /**
  * Requests an update of the host when content is added to, removed from or moved between the `expanded:row-<id>` slots, because a row with
@@ -60,16 +63,16 @@ export function hasSlottedRowContent<TData extends Row>(host: ExpandableHost<TDa
 }
 
 /**
- * Returns whether any of the top level rows has sub rows or a detail according to `getSubRows` and `getRowHasDetail`.
+ * Returns whether any of the top level rows has sub rows, a detail or can expand according to `getSubRows`, `getRowHasDetail` and `getRowCanExpand`.
  *
  * Sub rows are only reachable by expanding their parent, so checking the top level rows is enough.
  */
 export function hasExpandableData<TData extends Row>(host: ExpandableHost<TData>, data: ReadonlyArray<TData>): boolean {
-  const { getSubRows, getRowHasDetail } = host;
-  if (!getSubRows && !getRowHasDetail) {
+  const { getSubRows, getRowHasDetail, getRowCanExpand } = host;
+  if (!getSubRows && !getRowHasDetail && !getRowCanExpand) {
     return false;
   }
-  return data.some((row, index) => !!getSubRows?.(row, index)?.length || !!getRowHasDetail?.(row, index));
+  return data.some((row, index) => !!getSubRows?.(row, index)?.length || !!getRowHasDetail?.(row, index) || !!getRowCanExpand?.(row, index));
 }
 
 function rowHasSlottedContent<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
@@ -85,13 +88,36 @@ function rowHasDetail<TData extends Row>(host: ExpandableHost<TData>, row: Tanst
 }
 
 /**
+ * Returns whether the host's `getRowCanExpand` says the row can expand, which is how a row whose children are not loaded yet gets a toggle.
+ */
+function rowCanExpandByCallback<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
+  return !row.getIsGrouped() && !!host.getRowCanExpand?.(row.original, row.index);
+}
+
+/**
  * Backs TanStack's `getRowCanExpand`.
  *
- * Group rows can always expand. Other rows can expand when they have sub rows, a detail (`getRowHasDetail`), or content in their
- * `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for them.
+ * Group rows can always expand. Other rows can expand when they have sub rows, a detail (`getRowHasDetail`), content in their
+ * `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for them, or the host's `getRowCanExpand` returns true for them.
  */
 export function canExpandRow<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
-  return row.getIsGrouped() || row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row);
+  return row.getIsGrouped() || row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row) || rowCanExpandByCallback(host, row);
+}
+
+/**
+ * Whether two expanded states expand the same rows. A row that is `false` is collapsed, the same as one that is missing.
+ */
+export function isSameExpandedState(a: ExpandedState, b: ExpandedState): boolean {
+  if (a === b) {
+    return true;
+  }
+  if (a === true || b === true) {
+    return false;
+  }
+  const expandedIds = (state: Record<string, boolean>): string[] => Object.keys(state).filter(id => state[id]);
+  const idsA = expandedIds(a);
+  const idsB = expandedIds(b);
+  return idsA.length === idsB.length && idsA.every(id => b[id]);
 }
 
 /**

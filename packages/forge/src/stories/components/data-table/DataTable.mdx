@@ -276,6 +276,27 @@ Group rows show the `aggregate` of each column that sets one, calculated over th
 
 <Canvas of={DataTableStories.ColumnRenaming} />
 
+## Server-side Data
+
+The table works in two modes. In client mode (the default) you pass every row as `data` and the table sorts, filters, groups and paginates them itself.
+In server mode you pass only the rows to display and the table does none of that: set `manual-sort`, `manual-filter` and `manual-pagination` for the stages your server
+owns, `rowCount` for the total number of rows, and `getRowId` so selected and expanded rows are remembered across pages.
+
+Set `loadData` to an async function that receives the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose and returns the rows (and optionally `rowCount`, `aggregates` and `facetSource`). It is called when the table first has it and whenever those change, makes the three stages manual, sets `busy`, ignores stale calls and dispatches `forge-data-table-load-error` when it fails.
+
+Without `loadData` the table never fetches. It reports what the user asked for through `forge-data-table-sort`, `forge-data-table-filter`, `forge-data-table-global-filter` and
+`forge-data-table-pagination`, and exposes it through `sorting`, `columnFilters` and `pagination`. Request the data, ignore stale responses, set `busy` and assign the
+result to `data`. Changing the sort or the filters returns the table to the first page, and its events are dispatched in the same task, so wait a microtask or debounce
+before fetching.
+
+Things the table cannot work out from one page come from you: `aggregates` for the footers, `facetSource` for facets and the `options` of select filters. A
+`forge-data-table-filter-fn-change` event tells you which of a column's filter functions the user chose, and `fuzzyFilter` and `fuzzySort` only work in client mode.
+
+Everything that works from the rows only covers the loaded ones: grouping, the select all checkbox in the header, Ctrl/Cmd+A cell selection, virtualization, CSV export and
+printing. The cell selection is also cleared when `data` changes.
+
+<Canvas of={DataTableStories.ServerSide} />
+
 ## API
 
 <CustomArgTypes />

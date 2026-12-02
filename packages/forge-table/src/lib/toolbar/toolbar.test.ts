@@ -1,4 +1,3 @@
-import { DataSource } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -40,7 +39,7 @@ async function createFixture(options: { features?: string; withTable?: boolean }
     <forge-data-table-toolbar features=${features ?? ''}>
       <span slot="title">People</span>
     </forge-data-table-toolbar>
-    <forge-data-table .columns=${TEST_COLUMNS} .dataSource=${new DataSource<TestData>(() => TEST_DATA)}></forge-data-table>
+    <forge-data-table .columns=${TEST_COLUMNS} .data=${TEST_DATA}></forge-data-table>
   `);
   const toolbar = screen.container.querySelector('forge-data-table-toolbar') as ToolbarElement;
   const table = screen.container.querySelector('forge-data-table') as DataTableElement<TestData>;
@@ -357,6 +356,44 @@ describe('Toolbar', () => {
       await userEvent.click(getButtons(toolbar)[0]);
 
       expect(exportToCsv).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reload', () => {
+    it('should reload the connected table when the reload button is clicked', async () => {
+      const { toolbar, table } = await createFixture({ features: 'reload' });
+      const reload = vi.spyOn(table, 'reload');
+
+      await userEvent.click(getButtons(toolbar)[0]);
+
+      expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it('should call loadData again with the current query when the reload button is clicked', async () => {
+      const { toolbar, table } = await createFixture({ features: 'reload' });
+      const loadData = vi.fn(() => ({ data: TEST_DATA }));
+      table.loadData = loadData;
+      await vi.waitFor(() => expect(loadData).toHaveBeenCalledOnce());
+
+      await userEvent.click(getButtons(toolbar)[0]);
+
+      await vi.waitFor(() => expect(loadData).toHaveBeenCalledTimes(2));
+      expect(loadData.mock.calls[1][0]).toMatchObject({ sorting: [], globalFilter: '' });
+    });
+
+    it('should not throw when the reload button is clicked without a connected table', async () => {
+      const { toolbar } = await createFixture({ features: 'reload', withTable: false });
+
+      await expect(userEvent.click(getButtons(toolbar)[0])).resolves.not.toThrow();
+    });
+
+    it('should not reload when a different feature button is clicked', async () => {
+      const { toolbar, table } = await createFixture({ features: 'search,reload' });
+      const reload = vi.spyOn(table, 'reload');
+
+      await userEvent.click(getButtons(toolbar)[0]);
+
+      expect(reload).not.toHaveBeenCalled();
     });
   });
 
