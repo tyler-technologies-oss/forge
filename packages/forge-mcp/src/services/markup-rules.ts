@@ -100,7 +100,7 @@ function enclosingCard(element: ParsedElement): ParsedElement | undefined {
 const iconImportPath: MarkupRule = {
   id: 'icon-import-path',
   fix: "Import icons from the package root: import { tylIconName } from '@tylertech/tyler-icons'. The /standard, /extended and /core subpaths don't exist.",
-  topic: 'development/icons',
+  topic: 'components/icon',
   check: ({ html }) =>
     [...html.matchAll(BAD_ICON_IMPORT)].map(match => ({
       index: match.index,

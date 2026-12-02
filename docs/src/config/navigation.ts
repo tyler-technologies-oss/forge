@@ -1,6 +1,3 @@
-import type { CollectionEntry } from "astro:content";
-import { categories, categoryIds } from "../data/component-categories";
-
 export interface NavItem {
   id: string;
   label: string;
@@ -14,9 +11,7 @@ export interface NavSection {
   items: NavItem[];
 }
 
-export function buildNavigation(
-  components: CollectionEntry<"components">[],
-): NavSection[] {
+export function buildNavigation(): NavSection[] {
   return [
     // Section 1: Home
     {
@@ -145,7 +140,6 @@ export function buildNavigation(
               label: "Building Apps",
               children: [
                 { id: "dev-forms", label: "Forms", href: "/developing/forms/" },
-                { id: "dev-icons", label: "Icons", href: "/developing/icons/" },
                 {
                   id: "dev-illustrations",
                   label: "Illustrations",
@@ -186,18 +180,6 @@ export function buildNavigation(
             },
           ],
         },
-        {
-          id: "faq",
-          label: "FAQ",
-          icon: "help_circle_outline",
-          children: [
-            {
-              id: "faq-dropdown-options",
-              label: "Dropdown Options",
-              href: "/faq/dropdown-options/",
-            },
-          ],
-        },
       ],
     },
     // Section 3: Reference
@@ -208,14 +190,7 @@ export function buildNavigation(
           id: "components",
           label: "Components",
           icon: "view_dashboard_outline",
-          children: [
-            {
-              id: "components-overview",
-              label: "All components",
-              href: "/components/",
-            },
-            ...buildComponentGroups(components),
-          ],
+          href: "/components/",
         },
         {
           id: "tokens",
@@ -259,45 +234,27 @@ export function buildNavigation(
         },
         {
           id: "icons",
-          label: "Icons",
-          icon: "palette",
-          children: [
-            {
-              id: "icons-usage",
-              label: "Usage",
-              href: "/icons/usage/",
-            },
-            {
-              id: "icons-library",
-              label: "Icon Library",
-              href: "/icons/library/",
-            },
-          ],
+          label: "Icon Library",
+          icon: "shape_plus_outline",
+          href: "/icons/library/",
         },
         {
           id: "blocks",
           label: "Blocks",
-          icon: "widgets",
+          icon: "view_quilt",
           href: "/blocks/",
         },
       ],
     },
 
     {
-      id: "about",
+      id: "more",
       items: [
         {
-          id: "about",
-          label: "About",
-          icon: "info_outline",
-          children: [
-            { id: "about-roadmap", label: "Roadmap", href: "/about/roadmap/" },
-            {
-              id: "about-changelog",
-              label: "Changelog",
-              href: "/about/changelog/",
-            },
-          ],
+          id: "changelog",
+          label: "Changelog",
+          icon: "history",
+          href: "/changelog/",
         },
         {
           id: "blog",
@@ -308,23 +265,4 @@ export function buildNavigation(
       ],
     },
   ];
-}
-
-function buildComponentGroups(
-  components: CollectionEntry<"components">[],
-): NavItem[] {
-  return categoryIds
-    .map((category) => ({
-      id: `components-${category}`,
-      label: categories[category],
-      children: components
-        .filter((c) => c.data.category === category)
-        .sort((a, b) => a.data.title.localeCompare(b.data.title))
-        .map((c) => ({
-          id: `component-${c.id}`,
-          label: c.data.title,
-          href: `/components/${c.id}/usage/`,
-        })),
-    }))
-    .filter((group) => group.children.length > 0);
 }

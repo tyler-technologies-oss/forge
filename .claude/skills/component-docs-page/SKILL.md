@@ -13,7 +13,7 @@ Everything lives in `docs/src/content/components/<slug>/`. The slug must be the 
 
 Every demo on the page comes from a block, so the blocks have to exist and be deployed before the page can point at them.
 
-- Use the **`forge-blocks-authoring`** skill: one block per Storybook story in `packages/forge/src/stories/components/<name>/`, starting with a `demo` block for "Basic usage".
+- Use the **`forge-blocks-authoring`** skill: a `demo` block for "Basic usage" from the component's `Demo` story in `packages/forge/src/stories/components/<name>/`, plus one block per variant the page documents.
 - Branch off `main` for the blocks, separate from the docs branch. A `blockUrl` is checked against the live block manifest, so it only resolves once the blocks PR is merged and deployed.
 - Until then, leave `blockUrl` off an `<Example>`. The skill generator derives the block ID from the section heading (`## Basic usage` → `components/<slug>/demo/demo`, `## Vertical` → `components/<slug>/vertical/vertical`) and reports it as PENDING instead of failing. Name variant headings so they derive the block IDs you created.
 
