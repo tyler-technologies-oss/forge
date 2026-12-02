@@ -1802,6 +1802,50 @@ describe('DataTable', () => {
       expect(idSizeVar.trim()).toBe('100px');
       expect(nameSizeVar.trim()).toBe('200px');
     });
+
+    describe('fit content', () => {
+      const getCellWidth = (harness: DataTableHarness, columnId: string): number => harness.getHeaderCellById(columnId)?.getBoundingClientRect().width ?? 0;
+      const getBodyCell = (harness: DataTableHarness, columnId: string, rowIndex: number): HTMLElement =>
+        harness.getBodyRowByIndex(rowIndex)?.querySelector(`[data-column-key="${columnId}"]`) as HTMLElement;
+
+      it('should shrink a column to its widest cell when Fit content is chosen', async () => {
+        const columns: ColumnDef<TestData>[] = [
+          { id: 'id', header: 'ID', property: 'id', width: 400 },
+          { id: 'name', header: 'Name', property: 'name', width: 200 }
+        ];
+        const harness = await createFixture({ columns, resizable: true });
+
+        await chooseMenuAction(harness, 'id', 'Fit content');
+
+        expect(getCellWidth(harness, 'id')).toBeLessThan(150);
+        expect(getCellWidth(harness, 'name')).toBe(200);
+      });
+
+      it('should grow a column so that its longest cell is not truncated when Fit content is chosen', async () => {
+        const columns: ColumnDef<TestData>[] = [{ id: 'email', header: 'Email', property: 'email', width: 60 }];
+        const harness = await createFixture({
+          columns,
+          resizable: true,
+          data: [...TEST_DATA, { id: 4, name: 'Dana', age: 41, email: 'a-very-long-email-address-for-dana@example.com' }]
+        });
+
+        await chooseMenuAction(harness, 'email', 'Fit content');
+
+        harness.element.shadowRoot?.querySelectorAll<HTMLElement>('[data-column-key="email"] .cell-content').forEach(content => {
+          expect(content.scrollWidth).toBeLessThanOrEqual(content.clientWidth);
+        });
+      });
+
+      it('should leave the cell styles as they were', async () => {
+        const harness = await createFixture({ resizable: true });
+        const content = getBodyCell(harness, 'name', 0).querySelector('.cell-content') as HTMLElement;
+        const styleBefore = content.getAttribute('style');
+
+        await chooseMenuAction(harness, 'name', 'Fit content');
+
+        expect(content.getAttribute('style')).toBe(styleBefore);
+      });
+    });
   });
 
   describe('Column Pinning', () => {

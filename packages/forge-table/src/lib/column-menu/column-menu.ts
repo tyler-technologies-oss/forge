@@ -44,7 +44,7 @@ type MoveDirection = -1 | 1;
  * A menu button with actions for a single table column.
  *
  * Sorting, moving, hiding, pinning, and grouping are applied directly to the table through the TanStack `column` and `table`.
- * Maximizing and renaming are only announced through the `forge-data-table-column-menu-action` event, because the owner of the header decides how to present them.
+ * Renaming and fitting to content are only announced through the `forge-data-table-column-menu-action` event, because the owner of the header decides how to present them.
  *
  * @tag forge-data-table-column-menu
  *
@@ -105,70 +105,34 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
         <forge-icon name="more_vert"></forge-icon>
       </forge-icon-button>
       <forge-dropdown-menu class="menu" trigger="button" dense @beforetoggle="${this.#onBeforeToggle}">
-        ${this.reorderable
-          ? html`
-              <forge-dropdown-menu-item>
-                <forge-icon slot="start" name="arrow_left_right"></forge-icon>
-                <span>Move</span>
-                <forge-dropdown-menu-item slot="submenu" .disabled="${!this.#getMoveTarget(-1)}" @click="${() => this.#move(-1)}">
-                  <forge-icon slot="start" name="arrow_back"></forge-icon>
-                  <span>Move left</span>
-                </forge-dropdown-menu-item>
-                <forge-dropdown-menu-item slot="submenu" .disabled="${!this.#getMoveTarget(1)}" @click="${() => this.#move(1)}">
-                  <forge-icon slot="start" name="arrow_forward"></forge-icon>
-                  <span>Move right</span>
-                </forge-dropdown-menu-item>
-              </forge-dropdown-menu-item>
-            `
-          : nothing}
         ${this.column?.getCanSort()
           ? html`
-              <forge-dropdown-menu-item>
-                <forge-icon slot="start" name="sort"></forge-icon>
-                <span>Sort</span>
-                <forge-dropdown-menu-item-radio
-                  slot="submenu"
-                  .checked="${live(this.column.getIsSorted() === 'asc')}"
-                  @click="${() => this.column?.toggleSorting(false)}">
-                  <forge-icon slot="start" name="arrow_upward"></forge-icon>
-                  <span>Ascending</span>
-                </forge-dropdown-menu-item-radio>
-                <forge-dropdown-menu-item-radio
-                  slot="submenu"
-                  .checked="${live(this.column.getIsSorted() === 'desc')}"
-                  @click="${() => this.column?.toggleSorting(true)}">
-                  <forge-icon slot="start" name="arrow_downward"></forge-icon>
-                  <span>Descending</span>
-                </forge-dropdown-menu-item-radio>
-                <forge-dropdown-menu-item slot="submenu" .disabled="${!this.column.getIsSorted()}" @click="${() => this.column?.clearSorting()}">
-                  <forge-icon slot="start" name="sort_variant_remove"></forge-icon>
-                  <span>Unsort</span>
-                </forge-dropdown-menu-item>
+              <forge-dropdown-menu-item-radio .checked="${live(this.column.getIsSorted() === 'asc')}" @click="${() => this.column?.toggleSorting(false)}">
+                <forge-icon slot="start" name="arrow_upward"></forge-icon>
+                <span>Ascending</span>
+              </forge-dropdown-menu-item-radio>
+              <forge-dropdown-menu-item-radio .checked="${live(this.column.getIsSorted() === 'desc')}" @click="${() => this.column?.toggleSorting(true)}">
+                <forge-icon slot="start" name="arrow_downward"></forge-icon>
+                <span>Descending</span>
+              </forge-dropdown-menu-item-radio>
+              <forge-dropdown-menu-item .disabled="${!this.column.getIsSorted()}" @click="${() => this.column?.clearSorting()}">
+                <forge-icon slot="start" name="sort_variant_remove"></forge-icon>
+                <span>Unsort</span>
               </forge-dropdown-menu-item>
+              <forge-divider></forge-divider>
             `
           : nothing}
-        ${this.column?.getCanGroup()
+        ${this.reorderable
           ? html`
-              <forge-dropdown-menu-item-checkbox ?checked="${this.column.getIsGrouped()}" @click="${() => this.column?.toggleGrouping()}">
-                <forge-icon slot="start" name="table_rows"></forge-icon>
-                <span>Group</span>
-              </forge-dropdown-menu-item-checkbox>
-            `
-          : nothing}
-        ${this.column?.columnDef.meta?.renamable && typeof this.column?.columnDef.header === 'string'
-          ? html`
-              <forge-dropdown-menu-item @click="${() => this.#announce('rename')}">
-                <forge-icon slot="start" name="edit"></forge-icon>
-                <span>Rename</span>
+              <forge-dropdown-menu-item .disabled="${!this.#getMoveTarget(-1)}" @click="${() => this.#move(-1)}">
+                <forge-icon slot="start" name="arrow_back"></forge-icon>
+                <span>Move left</span>
               </forge-dropdown-menu-item>
-            `
-          : nothing}
-        ${this.column?.getCanHide()
-          ? html`
-              <forge-dropdown-menu-item @click="${() => this.column?.toggleVisibility(false)}">
-                <forge-icon slot="start" name="visibility_off"></forge-icon>
-                <span>Hide</span>
+              <forge-dropdown-menu-item .disabled="${!this.#getMoveTarget(1)}" @click="${() => this.#move(1)}">
+                <forge-icon slot="start" name="arrow_forward"></forge-icon>
+                <span>Move right</span>
               </forge-dropdown-menu-item>
+              <forge-divider></forge-divider>
             `
           : nothing}
         ${this.column?.getCanPin()
@@ -194,11 +158,35 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               </forge-dropdown-menu-item>
             `
           : nothing}
+        ${this.column?.getCanGroup()
+          ? html`
+              <forge-dropdown-menu-item-checkbox .checked="${live(this.column.getIsGrouped())}" @click="${() => this.column?.toggleGrouping()}">
+                <forge-icon slot="start" name="table_rows"></forge-icon>
+                <span>Group</span>
+              </forge-dropdown-menu-item-checkbox>
+            `
+          : nothing}
+        ${this.column?.getCanHide()
+          ? html`
+              <forge-dropdown-menu-item @click="${() => this.column?.toggleVisibility(false)}">
+                <forge-icon slot="start" name="visibility_off"></forge-icon>
+                <span>Hide</span>
+              </forge-dropdown-menu-item>
+            `
+          : nothing}
         ${this.column?.getCanResize()
           ? html`
-              <forge-dropdown-menu-item @click="${() => this.#announce('maximize')}">
+              <forge-dropdown-menu-item @click="${() => this.#announce('fit-content')}">
                 <forge-icon slot="start" name="arrow_expand_horizontal"></forge-icon>
-                <span>Maximize</span>
+                <span>Fit content</span>
+              </forge-dropdown-menu-item>
+            `
+          : nothing}
+        ${this.column?.columnDef.meta?.renamable && typeof this.column?.columnDef.header === 'string'
+          ? html`
+              <forge-dropdown-menu-item @click="${() => this.#announce('rename')}">
+                <forge-icon slot="start" name="edit"></forge-icon>
+                <span>Rename</span>
               </forge-dropdown-menu-item>
             `
           : nothing}

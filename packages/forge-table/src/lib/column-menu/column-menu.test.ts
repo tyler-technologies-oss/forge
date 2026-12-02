@@ -140,7 +140,7 @@ describe('ColumnMenu', () => {
   it('should list all column actions when opened', async () => {
     const element = await renderMenu(createTestTable(), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should list the move actions in the move submenu', async () => {
@@ -300,7 +300,7 @@ describe('ColumnMenu', () => {
   it('should list the group action when the table allows grouping', async () => {
     const element = await renderMenu(createTestTable({ enableGrouping: true }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Group', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Group', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should group the rows by the column when group is chosen', async () => {
@@ -318,6 +318,17 @@ describe('ColumnMenu', () => {
     const element = await renderMenu(table, 'name');
 
     expect(getItem(await openMenu(element), 'Group').checked).toBe(true);
+  });
+
+  it('should uncheck the group action when the grouping is removed elsewhere after it was chosen', async () => {
+    const table = createTestTable({ enableGrouping: true });
+    const element = await renderMenu(table, 'name');
+    await choose(element, 'Group');
+    await closeMenu(element);
+
+    table.setGrouping([]);
+
+    expect(getItem(await openMenu(element), 'Group').checked).toBe(false);
   });
 
   it('should remove the grouping when group is chosen for a grouped column', async () => {
@@ -340,26 +351,26 @@ describe('ColumnMenu', () => {
   it('should omit sort actions when the table does not allow sorting', async () => {
     const element = await renderMenu(createTestTable({ enableSorting: false }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should omit sort actions when the column does not allow sorting', async () => {
     const columns = COLUMNS.map(column => (column.id === 'name' ? { ...column, enableSorting: false } : column));
     const element = await renderMenu(createTestTable({ columns }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should omit move actions when the table does not allow reordering', async () => {
     const element = await renderMenu(createTestTable(), 'name', false);
 
-    expect(getLabels(await openMenu(element))).toEqual(['Sort', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Sort', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should offer the rename action before hide when the column is renamable', async () => {
     const element = await renderMenu(createTestTable({ columns: RENAMABLE_COLUMNS }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Rename', 'Hide', 'Pin', 'Maximize']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Rename', 'Hide', 'Pin', 'Fit content']);
   });
 
   it('should dispatch an action event without changing the table when Rename is chosen', async () => {
@@ -375,22 +386,22 @@ describe('ColumnMenu', () => {
     expect(table.getColumn('name')?.columnDef.header).toBe('Name');
   });
 
-  it('should omit the maximize action when the table does not allow resizing', async () => {
+  it('should omit the fit content action when the table does not allow resizing', async () => {
     const element = await renderMenu(createTestTable({ enableColumnResizing: false }), 'name');
 
     expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Hide', 'Pin']);
   });
 
-  it('should dispatch an action event without changing the table when Maximize is chosen', async () => {
+  it('should dispatch an action event without changing the table when Fit content is chosen', async () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'name');
     const listener = vi.fn();
     element.addEventListener('forge-data-table-column-menu-action', listener);
 
-    await choose(element, 'Maximize');
+    await choose(element, 'Fit content');
 
     expect(listener).toHaveBeenCalledOnce();
-    expect(listener.mock.calls[0][0].detail).toEqual({ columnId: 'name', action: 'maximize' });
+    expect(listener.mock.calls[0][0].detail).toEqual({ columnId: 'name', action: 'fit-content' });
     expect(table.atoms.columnPinning.get()).toEqual({ start: [], end: [] });
   });
 

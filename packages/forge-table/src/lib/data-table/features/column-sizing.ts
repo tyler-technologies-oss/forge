@@ -31,3 +31,69 @@ export function getColumnWidthStyle<TData extends Row>(column: Column<DataTableF
 
   return column.table.getIsSomeColumnsPinned() ? `${column.getSize()}px` : null;
 }
+
+const MEASURED_CELL_SELECTOR = 'thead th[data-column-id], [data-column-key]';
+const MEASURED_CONTENT_SELECTOR = '.cell-content';
+
+const getCellOwnWidth = (cell: HTMLElement): number => {
+  const { paddingLeft, paddingRight, borderLeftWidth, borderRightWidth } = getComputedStyle(cell);
+  return [paddingLeft, paddingRight, borderLeftWidth, borderRightWidth].reduce((total, value) => total + (parseFloat(value) || 0), 0);
+};
+
+const getCellContentRoot = (cell: HTMLElement): HTMLElement | null => {
+  let root = cell.querySelector<HTMLElement>(MEASURED_CONTENT_SELECTOR);
+  while (root && root.parentElement !== cell) {
+    root = root.parentElement;
+  }
+  return root;
+};
+
+/**
+ * Measures the width a column needs to show its widest rendered cell without truncation: the header, the body cells and the footer.
+ * Group rows are ignored, and a virtualized table only has its rendered rows to measure.
+ */
+export function measureColumnContentWidth(root: ParentNode, columnId: string): number {
+  const measured: { target: HTMLElement; ownWidth: number }[] = [];
+  root.querySelectorAll<HTMLElement>(MEASURED_CELL_SELECTOR).forEach(cell => {
+    const id = cell.dataset.columnKey ?? cell.dataset.columnId;
+    const target = id === columnId && !cell.closest('tr.group-row') ? getCellContentRoot(cell) : null;
+    if (target) {
+      measured.push({ target, ownWidth: getCellOwnWidth(cell) });
+    }
+  });
+
+  const previousWidths = measured.map(({ target }) => target.style.width);
+  measured.forEach(({ target }) => {
+    target.style.width = 'max-content';
+  });
+  const widths = measured.map(({ target, ownWidth }) => target.getBoundingClientRect().width + ownWidth);
+  measured.forEach(({ target }, index) => {
+    target.style.width = previousWidths[index];
+    if (!target.getAttribute('style')) {
+      target.removeAttribute('style');
+    }
+  });
+
+  return Math.ceil(Math.max(0, ...widths));
+}
+
+/**
+ * Resizes a column to fit its widest rendered cell, within the column's `minSize` and `maxSize`.
+ */
+export function fitColumnToContent<TData extends Row>(
+  root: ParentNode,
+  table: Table<DataTableFeatures, TData>,
+  column: Column<DataTableFeatures, TData>
+): void {
+  if (!column.getCanResize()) {
+    return;
+  }
+
+  const width = measureColumnContentWidth(root, column.id);
+  if (!width) {
+    return;
+  }
+
+  const { minSize = 0, maxSize = Number.POSITIVE_INFINITY } = column.columnDef;
+  table.setColumnSizing(sizing => ({ ...sizing, [column.id]: Math.min(maxSize, Math.max(minSize, width)) }));
+}

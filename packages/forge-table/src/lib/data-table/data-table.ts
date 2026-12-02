@@ -59,7 +59,7 @@ import { getAriaRowCount, getRowIndexing } from './features/row-indexing.js';
 import { getColumnFacets, getGlobalFacets, type ColumnFacets, type FacetSource } from './features/faceting.js';
 import { ColumnFilterFnController } from './features/filter-fn.js';
 import { GlobalFilter } from './features/global-filter.js';
-import { getColumnSizeStyles } from './features/column-sizing.js';
+import { fitColumnToContent, getColumnSizeStyles } from './features/column-sizing.js';
 import { buildCsv, buildSelectionCsv, DEFAULT_CSV_FILENAME, downloadCsv } from './features/csv-export.js';
 import { HostSemantics } from './features/host-semantics.js';
 import { buildPrintDocument, printDocument } from './features/print.js';
@@ -103,6 +103,8 @@ import '@tylertech/forge/list';
 import '@tylertech/forge/popover';
 import '@tylertech/forge/text-field';
 import '@tylertech/forge/tooltip';
+import { COLUMN_MENU_ACTION_EVENT } from '../column-menu/constants.js';
+import type { ColumnMenuActionEventDetail } from '../column-menu/types.js';
 import '../column-menu/column-menu.js';
 
 import styles from './data-table.scss';
@@ -622,6 +624,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public override connectedCallback(): void {
     super.connectedCallback();
+    this.addEventListener(COLUMN_MENU_ACTION_EVENT, this.#onColumnMenuAction);
     if (this.hasUpdated) {
       this.#requestData();
     }
@@ -629,8 +632,17 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.removeEventListener(COLUMN_MENU_ACTION_EVENT, this.#onColumnMenuAction);
     this.#cancelDataRequest();
   }
+
+  #onColumnMenuAction = (evt: CustomEvent<ColumnMenuActionEventDetail>): void => {
+    const { action, columnId } = evt.detail;
+    const column = this.#table?.getColumn(columnId);
+    if (action === 'fit-content' && this.#table && this.shadowRoot && column) {
+      fitColumnToContent(this.shadowRoot, this.#table, column);
+    }
+  };
 
   public updated(changedProperties: PropertyValues<this>): void {
     this.#columnReorderAnimator.play();

@@ -141,7 +141,10 @@ const getPerformanceBucket = ({ performanceRating }: RowData): string[] => {
   }
 };
 
-const flatColumns: ColumnDef<RowData>[] = [
+const makeGroupable = (columns: ColumnDef<RowData>[]): ColumnDef<RowData>[] =>
+  columns.map(column => (column.columns ? { ...column, columns: makeGroupable(column.columns as ColumnDef<RowData>[]) } : { ...column, groupable: true }));
+
+const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   { header: 'Id', property: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns },
   { header: 'First Name', property: 'firstName', renamable: true, filter: textFilterFns, facet: true },
   { header: 'Last Name', property: 'lastName', renamable: true, filter: fuzzyFilter, sortFn: fuzzySort, facet: true },
@@ -198,9 +201,9 @@ const flatColumns: ColumnDef<RowData>[] = [
   { header: 'State', property: 'state', renamable: true, facet: { limit: 5 } },
   { header: 'Notes', property: 'notes', editable: true },
   actionsColumn
-];
+]);
 
-const groupedColumns: ColumnDef<RowData>[] = [
+const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
   { header: 'Id', property: 'id', dataType: 'number', filter: numberFilterFns },
   {
     header: 'Personal Info',
@@ -269,7 +272,7 @@ const groupedColumns: ColumnDef<RowData>[] = [
   },
   { header: 'Notes', property: 'notes', editable: true },
   actionsColumn
-];
+]);
 
 const dataTable = document.querySelector('forge-data-table') as DataTableElement<RowData>;
 dataTable.columns = flatColumns;
