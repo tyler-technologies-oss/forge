@@ -82,6 +82,55 @@ describe('Chip Field', () => {
       expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
     });
 
+    it('should cancel the enter keydown when a member is added', async () => {
+      const harness = await createFixture();
+      const keydownSpy = vi.fn((evt: KeyboardEvent) => evt.defaultPrevented);
+      harness.chipField.addEventListener('keydown', keydownSpy);
+
+      harness.inputElement.focus();
+      harness.inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(keydownSpy).toHaveLastReturnedWith(true);
+    });
+
+    it('should not cancel the enter keydown when the input is empty', async () => {
+      const harness = await createFixture();
+      const keydownSpy = vi.fn((evt: KeyboardEvent) => evt.defaultPrevented);
+      harness.chipField.addEventListener('keydown', keydownSpy);
+
+      harness.inputElement.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(keydownSpy).toHaveLastReturnedWith(false);
+    });
+
+    it('should not submit the parent form when enter adds a member', async () => {
+      const { form, chipField, inputElement } = createFormFixture();
+      const submitSpy = vi.fn((evt: SubmitEvent) => evt.preventDefault());
+      const memberAddedSpy = vi.fn();
+      form.addEventListener('submit', submitSpy);
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(submitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should submit the parent form when enter is pressed with an empty input', async () => {
+      const { form, inputElement } = createFormFixture();
+      const submitSpy = vi.fn((evt: SubmitEvent) => evt.preventDefault());
+      form.addEventListener('submit', submitSpy);
+
+      inputElement.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(submitSpy).toHaveBeenCalledOnce();
+    });
+
     it('should not dispatch member added event when pressing enter key if value does not exist', async () => {
       const harness = await createFixture();
       const memberAddedSpy = vi.fn();
@@ -785,4 +834,21 @@ async function createFixture({
   const labelElement = chipField.querySelector('label') as HTMLLabelElement;
 
   return new ChipFieldHarness(chipField, inputElement, labelElement);
+}
+
+function createFormFixture(): { form: HTMLFormElement; chipField: IChipFieldComponent; inputElement: HTMLInputElement } {
+  const screen = render(html`
+    <form>
+      <forge-chip-field>
+        <label slot="label" for="cf-form-input">Tags</label>
+        <input type="text" id="cf-form-input" />
+      </forge-chip-field>
+    </form>
+  `);
+
+  const form = screen.container.querySelector('form') as HTMLFormElement;
+  const chipField = form.querySelector('forge-chip-field') as IChipFieldComponent;
+  const inputElement = chipField.querySelector('input') as HTMLInputElement;
+
+  return { form, chipField, inputElement };
 }

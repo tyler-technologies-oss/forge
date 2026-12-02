@@ -146,11 +146,13 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     }
   }
 
-  private _onKeyDown({ target, key }: KeyboardEvent): void {
-    const input = target as HTMLInputElement;
-    switch (key) {
+  private _onKeyDown(evt: KeyboardEvent): void {
+    const input = evt.target as HTMLInputElement;
+    switch (evt.key) {
       case 'Enter':
-        this._addMember(input);
+        if (this._addMember(input)) {
+          evt.preventDefault();
+        }
         break;
       case 'Escape':
         input.value = '';
@@ -215,12 +217,14 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     return members.find(x => this._isMemberActive(x)) ?? null;
   }
 
-  private _addMember(input: HTMLInputElement): void {
+  private _addMember(input: HTMLInputElement): boolean {
     const cleanInputValue = input.value.trim();
-    if (cleanInputValue.length > 0) {
+    const isAdded = cleanInputValue.length > 0;
+    if (isAdded) {
       this._adapter.emitHostEvent(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, cleanInputValue);
     }
     input.value = '';
+    return isAdded;
   }
 
   private _removeMember(): void {
