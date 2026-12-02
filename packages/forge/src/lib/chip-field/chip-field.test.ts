@@ -733,6 +733,69 @@ describe('Chip Field', () => {
     });
   });
 
+  describe('late-slotted input', () => {
+    it('should dispatch member added event when pressing enter key in an input slotted after connecting', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(inputElement.value).toHaveLength(0);
+    });
+
+    it('should dispatch member added event on blur of an input slotted after connecting when addOnBlur is true', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture({ addOnBlur: true });
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+    });
+
+    it('should dispatch member added event on blur of an input slotted after connecting when addOnBlur is set later', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      chipField.addOnBlur = true;
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should stop handling keydown on an input that is replaced', async () => {
+      const { chipField, inputElement: oldInput } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      oldInput.value = 'Old Chip';
+      oldInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+      newInput.focus();
+      newInput.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(oldInput.value).toBe('Old Chip');
+    });
+  });
+
   describe('initialization with pre-slotted members', () => {
     it('should apply has-members class when chips are pre-slotted', async () => {
       const screen = render(html`
@@ -851,4 +914,18 @@ function createFormFixture(): { form: HTMLFormElement; chipField: IChipFieldComp
   const inputElement = chipField.querySelector('input') as HTMLInputElement;
 
   return { form, chipField, inputElement };
+}
+
+async function createLateSlottedFixture({ addOnBlur }: { addOnBlur?: boolean } = {}): Promise<{
+  chipField: IChipFieldComponent;
+  inputElement: HTMLInputElement;
+}> {
+  const screen = render(html`<forge-chip-field ?add-on-blur=${addOnBlur ?? nothing}></forge-chip-field>`);
+  const chipField = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+  const inputElement = document.createElement('input');
+  chipField.append(inputElement);
+  await frame();
+
+  return { chipField, inputElement };
 }

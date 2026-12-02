@@ -38,25 +38,32 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     this._adapter.addRootListener('mousedown', this._mouseDownListener, { capture: true });
     this._adapter.addRootListener('click', this._clickListener);
     this._adapter.addRootListener('keydown', this._rootKeyDownListener);
-    this._adapter.addInputListener('keydown', this._inputKeyDownListener);
     this._adapter.addRootListener('slotchange', this._slotChangeListener);
     this._adapter.addRootListener('input', this._inputListener);
     this._adapter.tryAddValueChangeListener(this, this._valueChangeListener);
-
-    if (this._addOnBlur) {
-      this._adapter.addInputListener('blur', this._blurListener);
-    }
+    this._addInputListeners();
   }
 
   public destroy(): void {
     this._adapter.removeRootListener('mousedown', this._mouseDownListener, { capture: true });
     this._adapter.removeRootListener('click', this._clickListener);
     this._adapter.removeRootListener('keydown', this._rootKeyDownListener);
-    this._adapter.removeInputListener('keydown', this._inputKeyDownListener);
     this._adapter.removeRootListener('slotchange', this._slotChangeListener);
     this._adapter.removeRootListener('input', this._inputListener);
-    this._adapter.removeInputListener('blur', this._blurListener);
     this._adapter.removeValueChangeListener();
+    this._removeInputListeners();
+  }
+
+  private _addInputListeners(): void {
+    this._adapter.addInputListener('keydown', this._inputKeyDownListener);
+    if (this._addOnBlur) {
+      this._adapter.addInputListener('blur', this._blurListener);
+    }
+  }
+
+  private _removeInputListeners(): void {
+    this._adapter.removeInputListener('keydown', this._inputKeyDownListener);
+    this._adapter.removeInputListener('blur', this._blurListener);
   }
 
   protected _onBlur(event: FocusEvent): void {
@@ -109,7 +116,9 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
         this._adapter.getSlottedMemberElements().forEach(x => (x.tabIndex = -1));
         break;
       case '':
+        this._removeInputListeners();
         this._adapter.handleDefaultSlotChange(target, this._inputAttributeListener);
+        this._addInputListeners();
         this._adapter.tryAddValueChangeListener(this, this._valueChangeListener);
         this._tryFloatLabel();
         break;
