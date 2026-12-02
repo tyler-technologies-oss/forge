@@ -31,7 +31,7 @@ declare global {
  * @tag forge-chip-field
  *
  * @property {boolean} [addOnBlur=false] - Whether or not to add chip when blur event
- * @property {boolean} popoverTargetElement - The target element for the popover.
+ * @property {HTMLElement} popoverTargetElement - The target element for the popover.
  *
  * @attribute {boolean} [add-on-blur=false] - Whether or not to add chip when blur event
  *
