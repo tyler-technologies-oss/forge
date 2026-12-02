@@ -6,7 +6,7 @@ import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { renderExpandToggle } from '../templates/expand-toggle.js';
 import type { Row } from '../types.js';
-import { isFromInteractiveContent } from './row-click.js';
+import { isFromInteractiveContent } from './interactive-content.js';
 import { getExpanderButtonId, getRowMeta } from './row-meta.js';
 
 type ExpandableHost<TData extends Row> = Pick<
@@ -162,12 +162,12 @@ export function prependExpanderColumn<TData extends Row>(
  *
  * Double clicks that land on interactive content (the toggle buttons, checkboxes, inputs, ...) are ignored, because those handle their own clicks.
  */
-export function toggleRowOnDoubleClick(evt: MouseEvent, row: { getCanExpand(): boolean; toggleExpanded(): void }): void {
+export function toggleRowOnDoubleClick(evt: MouseEvent, row: { getCanExpand(): boolean; toggleExpanded(): void }, boundary?: EventTarget | null): void {
   if (!row.getCanExpand()) {
     return;
   }
 
-  if (isFromInteractiveContent(evt)) {
+  if (isFromInteractiveContent(evt, boundary)) {
     return;
   }
 

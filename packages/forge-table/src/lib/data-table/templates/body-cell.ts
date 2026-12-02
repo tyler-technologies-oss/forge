@@ -13,8 +13,7 @@ import { lightDomRender } from '../directives/light-dom-render.js';
 import type { CellRenderController } from '../features/cell-render.js';
 import { getCellSlotName, removeTemplateSlotElement, type CellSlotController } from '../features/cell-slot.js';
 import type { CellSelectionController } from '../features/cell-selection.js';
-import { getPinnedColumnClasses, getPinnedColumnStyle } from '../features/column-pinning.js';
-import { getColumnWidthStyle } from '../features/column-sizing.js';
+import { getColumnLayout, type ColumnLayout } from '../features/column-layout.js';
 import { getGroupLabelCell, renderGroupCheckbox, renderGroupRowCell } from '../features/row-grouping.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
@@ -26,6 +25,7 @@ export interface BodyCellContext<TData extends Row> {
   cellSelection: CellSelectionController<TData>;
   cellRender: CellRenderController<TData>;
   cellSlot: CellSlotController;
+  columnLayouts: ReadonlyMap<string, ColumnLayout>;
 }
 
 export function renderBodyCell<TData extends Row>(
@@ -34,7 +34,8 @@ export function renderBodyCell<TData extends Row>(
   rowId: string,
   groupStartColumnIds: ReadonlySet<string>
 ): TemplateResult {
-  const { host, cellSelection, cellRender } = context;
+  const { host, cellSelection, cellRender, columnLayouts } = context;
+  const layout = columnLayouts.get(cell.column.id) ?? getColumnLayout(cell.column, host.resizable);
   const editable = !cell.row.getIsGrouped() && isCellEditable(cell as Cell<DataTableFeatures, any>);
   const selectable = host.cellSelection && cell.getCanSelect();
   const selected = selectable && cell.getIsSelected();
@@ -46,9 +47,9 @@ export function renderBodyCell<TData extends Row>(
     <${tag}
       scope=${ifDefined(headerColumn ? 'row' : undefined)}
       part="body-cell cell"
-      style=${styleMap({ width: getColumnWidthStyle(cell.column, host.resizable), ...getPinnedColumnStyle(cell.column) })}
+      style=${styleMap(layout.style)}
       class=${classMap({
-        ...getPinnedColumnClasses(cell.column),
+        ...layout.classes,
         'cell-selectable': selectable,
         'cell-selected': selected,
         'selection-top': !!edges?.top,

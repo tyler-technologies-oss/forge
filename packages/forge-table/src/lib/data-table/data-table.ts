@@ -4,6 +4,8 @@ import {
   ColumnFiltersState,
   ColumnOrderState,
   ColumnPinningState,
+  columnResizingState as ColumnResizingState,
+  ColumnSizingState,
   ColumnVisibilityState,
   ExpandedState,
   GroupingState,
@@ -21,6 +23,7 @@ import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { guard } from 'lit/directives/guard.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import {
@@ -51,6 +54,7 @@ import { CellRenderController } from './features/cell-render.js';
 import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
+import { getColumnLayouts } from './features/column-layout.js';
 import { ColumnRenameController } from './features/column-rename.js';
 import { ColumnReorderAnimator } from './features/column-reorder-animation.js';
 import { DEFAULT_PAGINATION, PaginationController } from './features/pagination.js';
@@ -59,7 +63,7 @@ import { getAriaRowCount, getRowIndexing } from './features/row-indexing.js';
 import { getColumnFacets, getGlobalFacets, type ColumnFacets, type FacetSource } from './features/faceting.js';
 import { ColumnFilterFnController } from './features/filter-fn.js';
 import { GlobalFilter } from './features/global-filter.js';
-import { fitColumnToContent, getColumnSizeStyles } from './features/column-sizing.js';
+import { createColumnResizingState, fitColumnToContent, getColumnSizeStyles } from './features/column-sizing.js';
 import { buildCsv, buildSelectionCsv, DEFAULT_CSV_FILENAME, downloadCsv } from './features/csv-export.js';
 import { HostSemantics } from './features/host-semantics.js';
 import { buildPrintDocument, printDocument } from './features/print.js';
@@ -148,6 +152,26 @@ export type {
   RowSelectionType,
   TemplateFn
 } from './types.js';
+
+const DEFAULT_COLUMN = { size: DEFAULT_COLUMN_WIDTH };
+const SIZING_STATE_KEYS: ReadonlySet<PropertyKey> = new Set(['_columnSizing', '_columnResizing']);
+
+const isSizingOnlyUpdate = (changedProperties: PropertyValues): boolean =>
+  changedProperties.size > 0 && [...changedProperties.keys()].every(key => SIZING_STATE_KEYS.has(key));
+
+function memoizeLast<T>(
+  cache: { args: readonly unknown[]; value: T } | null,
+  setCache: (cache: { args: readonly unknown[]; value: T }) => void,
+  args: readonly unknown[],
+  compute: () => T
+): T {
+  if (cache && cache.args.every((arg, index) => arg === args[index])) {
+    return cache.value;
+  }
+  const value = compute();
+  setCache({ args, value });
+  return value;
+}
 
 /**
  * @tag forge-data-table
@@ -535,8 +559,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   @state() private _rowSelection: RowSelectionState = {};
   @state() private _pagination: PaginationState = { ...DEFAULT_PAGINATION };
   @state() private _expanded: ExpandedState = {};
+  @state() private _columnSizing: ColumnSizingState = {};
+  @state() private _columnResizing: ColumnResizingState = createColumnResizingState();
 
   #tableController = new TableController<DataTableFeatures, TData>(this);
+  #bodyVersion = 0;
+  #sizingOnlyUpdate = false;
+  #columnOrderCache: { args: readonly unknown[]; value: ColumnOrderState } | null = null;
+  #columnVisibilityCache: { args: readonly unknown[]; value: ColumnVisibilityState } | null = null;
   #table: LitTable<DataTableFeatures, TData> | null = null;
   #tableContainerRef = createRef<HTMLElement>();
   #columnReorderController: ColumnReorderController<TData> | null = null;
@@ -573,6 +603,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   });
   readonly #cellRender = new CellRenderController<TData>(this);
   readonly #cellSlot = new CellSlotController(this);
+  readonly #rowClick = new RowClickController<TData>(this);
   readonly #pagination = new PaginationController<TData>(this, {
     getTable: () => this.#table,
     getPagination: () => this._pagination,
@@ -587,7 +618,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   constructor() {
     super();
     this.#hostSemantics = new HostSemantics(this, this.attachInternals());
-    new RowClickController<TData>(this);
     new ExpandedSlotController(this);
   }
 
@@ -655,6 +685,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public willUpdate(changedProperties: PropertyValues<this>): void {
     this.#hostSemantics.updateStates(changedProperties);
+    this.#sizingOnlyUpdate = this.hasUpdated && isSizingOnlyUpdate(changedProperties);
 
     if (changedProperties.has('loadData')) {
       this.#cancelDataRequest();
@@ -714,15 +745,15 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public render(): TemplateResult {
     const table = this.#tableController.table({
       features: dataTableFeatures,
-      defaultColumn: {
-        size: DEFAULT_COLUMN_WIDTH
-      },
+      defaultColumn: DEFAULT_COLUMN,
       columns: this._tableColumns,
       data: this._data,
       getSubRows: this.getSubRows,
       getRowId: this.getRowId,
       columnResizeMode: 'onChange',
       enableColumnResizing: this.resizable,
+      onColumnSizingChange: updaterOrValue => this.#onColumnSizingChange(updaterOrValue),
+      onColumnResizingChange: updaterOrValue => this.#onColumnResizingChange(updaterOrValue),
       enableSorting: this.sortable,
       enableMultiSort: this.sortable && this.multiSort,
       maxMultiSortColCount: this.maxMultiSortColCount,
@@ -758,8 +789,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         sorting: this._sorting,
         columnFilters: this._columnFilters,
         globalFilter: this.#globalFiltering.value,
-        columnVisibility: this.singleGroupColumn ? { ...this.columnVisibility, [GROUPS_COLUMN_ID]: this.grouping.length > 0 } : this.columnVisibility,
-        columnOrder: getGroupedColumnOrder(this.columnOrder, this.grouping, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible),
+        columnVisibility: this.#getColumnVisibility(),
+        columnOrder: this.#getColumnOrder(),
+        columnSizing: this._columnSizing,
+        columnResizing: this._columnResizing,
         columnPinning: this._columnPinning,
         grouping: this.grouping,
         rowSelection: this._rowSelection,
@@ -771,6 +804,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#table = table;
     this.#cellSelection.updateTabStop(table);
     const rowIndexing = getRowIndexing(this, table);
+
+    if (!this.#sizingOnlyUpdate || table.getIsSomeColumnsPinned()) {
+      this.#bodyVersion++;
+    }
 
     return html`
       <div class="table-container" ${ref(this.#tableContainerRef)}>
@@ -809,17 +846,21 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               rowIndexing
             })}
           </thead>
-          ${renderBody({
-            host: this,
-            table,
-            filtered: this._columnFilters.length > 0 || this.#globalFiltering.active,
-            cellSelection: this.#cellSelection,
-            cellRender: this.#cellRender,
-            cellSlot: this.#cellSlot,
-            virtualization: this.#virtualization,
-            pagination: this.#pagination,
-            rowIndexing
-          })}
+          ${guard([this.#bodyVersion], () =>
+            renderBody({
+              host: this,
+              table,
+              filtered: this._columnFilters.length > 0 || this.#globalFiltering.active,
+              cellSelection: this.#cellSelection,
+              cellRender: this.#cellRender,
+              cellSlot: this.#cellSlot,
+              rowClick: this.#rowClick,
+              columnLayouts: getColumnLayouts(table, this.resizable),
+              virtualization: this.#virtualization,
+              pagination: this.#pagination,
+              rowIndexing
+            })
+          )}
           ${renderTableFooter(table, this.resizable, rowIndexing)}
         </table>
       </div>
@@ -827,8 +868,28 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     `;
   }
 
+  #getColumnVisibility(): ColumnVisibilityState {
+    return memoizeLast(
+      this.#columnVisibilityCache,
+      cache => (this.#columnVisibilityCache = cache),
+      [this.columnVisibility, this.singleGroupColumn, this.grouping.length > 0],
+      () => (this.singleGroupColumn ? { ...this.columnVisibility, [GROUPS_COLUMN_ID]: this.grouping.length > 0 } : this.columnVisibility)
+    );
+  }
+
+  #getColumnOrder(): ColumnOrderState {
+    return memoizeLast(
+      this.#columnOrderCache,
+      cache => (this.#columnOrderCache = cache),
+      [this.columnOrder, this.grouping, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible],
+      () => getGroupedColumnOrder(this.columnOrder, this.grouping, this.rowSelection !== 'off', this.singleGroupColumn, this.#expanderColumnVisible)
+    );
+  }
+
   #handleColumnsChange(): void {
     this._columns = mapColumns<TData>(this.columns);
+    this._columnSizing = {};
+    this._columnResizing = createColumnResizingState();
 
     getAllLeafColumns(this.columns).forEach(({ column, indexPath }) => {
       if (!column.useTemplateSlot) {
@@ -861,9 +922,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('cellSelection') ||
       changedProperties.has('enableCellSelection') ||
       changedProperties.has('singleGroupColumn') ||
-      changedProperties.has('stickyHeader') ||
-      changedProperties.has('stickyFooter') ||
-      changedProperties.has('virtualized') ||
       changedProperties.has('paginate') ||
       this.#globalFiltering.activeFilter !== this.#appliedGlobalFilter;
 
@@ -1075,6 +1133,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #onColumnVisibilityChange(updaterOrValue: Updater<ColumnVisibilityState>): void {
     const nextState = typeof updaterOrValue === 'function' ? updaterOrValue(this.columnVisibility) : updaterOrValue;
     this.#columnVisibilityController.setVisibilityState(nextState);
+  }
+
+  #onColumnSizingChange(updaterOrValue: Updater<ColumnSizingState>): void {
+    this._columnSizing = typeof updaterOrValue === 'function' ? updaterOrValue(this._columnSizing) : updaterOrValue;
+  }
+
+  #onColumnResizingChange(updaterOrValue: Updater<ColumnResizingState>): void {
+    this._columnResizing = typeof updaterOrValue === 'function' ? updaterOrValue(this._columnResizing) : updaterOrValue;
   }
 
   #onColumnPinningChange(updaterOrValue: Updater<ColumnPinningState>): void {

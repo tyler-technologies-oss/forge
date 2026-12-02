@@ -5,12 +5,12 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
-import { CLICKABLE_CLASS, getRowClickHandler, hasRowClickAction } from '../features/row-click.js';
+import { CLICKABLE_CLASS, hasRowClickAction, type RowClickController } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
 import { getBodyRowIndex, type RowIndexing } from '../features/row-indexing.js';
 import type { PaginationController } from '../features/pagination.js';
 import { setRowName, type RowMeta } from '../features/row-meta.js';
-import { renderRowDetail, toggleRowOnDoubleClick } from '../features/expander.js';
+import { renderRowDetail } from '../features/expander.js';
 import type { RowVirtualization, RowVirtualizer } from '../features/virtualization.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { BUSY_SKELETON_ROW_COUNT } from '../constants.js';
@@ -22,6 +22,7 @@ import { renderSkeletonBody } from './skeleton-body.js';
 
 export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
   filtered: boolean;
+  rowClick: RowClickController<TData>;
   virtualization: RowVirtualization<TData>;
   pagination: PaginationController<TData>;
   rowIndexing?: RowIndexing;
@@ -29,6 +30,7 @@ export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
 
 export function renderBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
   const { host, table, filtered } = context;
+  context.rowClick.resetRows();
   if (host.busy) {
     return html`${renderSkeletonBody(table, host.resizable, BUSY_SKELETON_ROW_COUNT)}${renderPageFiller(
       Math.max(table.getVisibleLeafColumns().length, 1),
@@ -56,14 +58,16 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
 }
 
 function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: TanstackRow<DataTableFeatures, TData>): RowMeta {
-  const { host, table } = context;
-  return setRowName(row, row.getIsGrouped() ? getGroupRowName(table, row) : host.getRowName(row.original, row.index));
+  const { host, table, rowClick } = context;
+  const meta = setRowName(row, row.getIsGrouped() ? getGroupRowName(table, row) : host.getRowName(row.original, row.index));
+  rowClick.registerRow(meta.nameId, row);
+  return meta;
 }
 
 function renderTableBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
-  const { host, table } = context;
+  const { host, table, rowClick } = context;
   const groupStartColumnIds = getGroupStartColumnIds(table);
-  return html`<tbody class="standard-tbody">
+  return html`<tbody class="standard-tbody" @click=${rowClick.onClick} @dblclick=${rowClick.onDoubleClick}>
     ${repeat(
       table.getRowModel().rows,
       row => row.id,
@@ -79,9 +83,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
               'group-row': row.getIsGrouped(),
               [CLICKABLE_CLASS]: host.allowRowClick && hasRowClickAction(row)
             })}
-            part=${row.getIsGrouped() ? 'body-tr tr group-tr' : 'body-tr tr'}
-            @click=${getRowClickHandler(host, row)}
-            @dblclick=${(evt: MouseEvent) => toggleRowOnDoubleClick(evt, row)}>
+            part=${row.getIsGrouped() ? 'body-tr tr group-tr' : 'body-tr tr'}>
             ${row.getVisibleCells().map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds))}
           </tr>
           ${renderRowDetail(host, row)}
@@ -93,7 +95,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
 
 // TODO: how to handle expanded content in virtualized rows?
 function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TData>, virtualizer: RowVirtualizer): TemplateResult {
-  const { host, table } = context;
+  const { host, table, rowClick } = context;
   const rows = table.getRowModel().rows;
   if (virtualizer.options.count !== rows.length) {
     virtualizer.setOptions({ ...virtualizer.options, count: rows.length });
@@ -104,6 +106,8 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
 
   return html`<tbody
     class="virtualized-tbody"
+    @click=${rowClick.onClick}
+    @dblclick=${rowClick.onDoubleClick}
     style=${styleMap({
       position: 'relative',
       height: `${totalHeight}px`
@@ -132,9 +136,7 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
               transform: `translateY(${item.start}px)`,
               width: '100%',
               height: `${item.size}px`
-            })}
-            @click=${getRowClickHandler(host, row)}
-            @dblclick=${(evt: MouseEvent) => toggleRowOnDoubleClick(evt, row)}>
+            })}>
             ${repeat(
               row.getVisibleCells(),
               cell => cell.id,

@@ -1933,6 +1933,114 @@ describe('DataTable', () => {
       expect(nameSizeVar.trim()).toBe('200px');
     });
 
+    describe('resizing by dragging', () => {
+      const getHeaderWidth = (harness: DataTableHarness, columnId: string): number => harness.getHeaderCellById(columnId)?.getBoundingClientRect().width ?? 0;
+      const getBodyCellWidth = (harness: DataTableHarness, columnId: string): number =>
+        harness.getBodyRowByIndex(0)?.querySelector<HTMLElement>(`[data-column-key="${columnId}"]`)?.getBoundingClientRect().width ?? 0;
+
+      const startResize = async (harness: DataTableHarness, columnId: string): Promise<{ x: number; y: number }> => {
+        const resizer = harness.getHeaderCellById(columnId)?.querySelector<HTMLElement>('.resizer') as HTMLElement;
+        const { x, y } = resizer.getBoundingClientRect();
+        resizer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true, clientX: x + 2, clientY: y + 2, button: 0 }));
+        await harness.element.updateComplete;
+        return { x: x + 2, y: y + 2 };
+      };
+
+      const dragBy = async (harness: DataTableHarness, start: { x: number; y: number }, distance: number): Promise<void> => {
+        document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: start.x + distance, clientY: start.y }));
+        await harness.element.updateComplete;
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      };
+
+      const endResize = (start: { x: number; y: number }, distance: number): void => {
+        document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: start.x + distance, clientY: start.y }));
+      };
+
+      it('should resize the header and body cells of the column when its resizer is dragged', async () => {
+        const harness = await createFixture({ resizable: true });
+        const headerWidth = getHeaderWidth(harness, 'name');
+
+        const start = await startResize(harness, 'name');
+        await dragBy(harness, start, 60);
+        endResize(start, 60);
+
+        expect(getHeaderWidth(harness, 'name')).toBe(headerWidth + 60);
+        expect(getBodyCellWidth(harness, 'name')).toBe(headerWidth + 60);
+      });
+
+      it('should keep the width of a resized column when a presentational property changes', async () => {
+        const harness = await createFixture({ resizable: true });
+        const start = await startResize(harness, 'name');
+        await dragBy(harness, start, 80);
+        endResize(start, 80);
+        const resizedWidth = getHeaderWidth(harness, 'name');
+
+        harness.element.stickyHeader = true;
+        harness.element.stickyFooter = true;
+        harness.element.virtualized = true;
+        await harness.element.updateComplete;
+
+        expect(getHeaderWidth(harness, 'name')).toBe(resizedWidth);
+      });
+
+      it('should keep the width of a resized column when row selection and filtering are toggled', async () => {
+        const harness = await createFixture({ resizable: true });
+        const start = await startResize(harness, 'name');
+        await dragBy(harness, start, 80);
+        endResize(start, 80);
+        const resizedWidth = getHeaderWidth(harness, 'name');
+
+        harness.element.rowSelection = 'multiple';
+        harness.element.filterable = true;
+        await harness.element.updateComplete;
+
+        expect(getHeaderWidth(harness, 'name')).toBe(resizedWidth);
+      });
+
+      it('should reset the widths when the columns are replaced', async () => {
+        const harness = await createFixture({ resizable: true });
+        const headerWidth = getHeaderWidth(harness, 'name');
+        const start = await startResize(harness, 'name');
+        await dragBy(harness, start, 80);
+        endResize(start, 80);
+
+        harness.element.columns = [...TEST_COLUMNS];
+        await harness.element.updateComplete;
+
+        expect(getHeaderWidth(harness, 'name')).toBe(headerWidth);
+      });
+
+      it('should not render the rows again while a column is being resized', async () => {
+        const harness = await createFixture({ resizable: true });
+        const getRowName = vi.fn((_row: TestData, index: number) => `Row ${index + 1}`);
+        harness.element.getRowName = getRowName;
+        await harness.element.updateComplete;
+        getRowName.mockClear();
+
+        const start = await startResize(harness, 'name');
+        await dragBy(harness, start, 20);
+        await dragBy(harness, start, 40);
+        endResize(start, 40);
+
+        expect(getRowName).not.toHaveBeenCalled();
+      });
+
+      it('should render the rows again when a column is resized while columns are pinned', async () => {
+        const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => (column.id === 'id' ? { ...column, pin: 'start' as const } : column));
+        const harness = await createFixture({ columns, resizable: true });
+        const getRowName = vi.fn((_row: TestData, index: number) => `Row ${index + 1}`);
+        harness.element.getRowName = getRowName;
+        await harness.element.updateComplete;
+        getRowName.mockClear();
+
+        const start = await startResize(harness, 'id');
+        await dragBy(harness, start, 20);
+        endResize(start, 20);
+
+        expect(getRowName).toHaveBeenCalled();
+      });
+    });
+
     describe('fit content', () => {
       const getCellWidth = (harness: DataTableHarness, columnId: string): number => harness.getHeaderCellById(columnId)?.getBoundingClientRect().width ?? 0;
       const getBodyCell = (harness: DataTableHarness, columnId: string, rowIndex: number): HTMLElement =>
@@ -4795,6 +4903,38 @@ describe('DataTable', () => {
       await userEvent.click(getCell(harness, 0, 'name'));
 
       expect(events.length).toBe(1);
+    });
+
+    it('should emit row click event once for each click when the table is re-rendered between clicks', async () => {
+      const harness = await createFixture({ allowRowClick: true, rowSelection: 'single' });
+      const events = listenForRowClicks(harness);
+
+      await userEvent.click(getCell(harness, 0, 'name'));
+      harness.element.requestUpdate();
+      await harness.element.updateComplete;
+      await userEvent.click(getCell(harness, 1, 'name'));
+
+      expect(events.map(event => event.index)).toEqual([0, 1]);
+    });
+
+    it('should not emit row click event when the detail of an expanded row is clicked', async () => {
+      const detail = document.createElement('div');
+      detail.className = 'test-detail';
+      detail.textContent = 'Detail';
+      const harness = await createFixture({
+        allowRowClick: true,
+        rowSelection: 'single',
+        getRowHasDetail: (row: TestData) => row.id === 1,
+        getRowDetail: () => detail
+      });
+      const events = listenForRowClicks(harness);
+      (harness.getBodyRowByIndex(0)?.querySelector('td[id="EXPANDER_COLUMN_ID"] forge-icon-button') as HTMLElement).click();
+      await harness.element.updateComplete;
+      events.length = 0;
+
+      await userEvent.click(detail);
+
+      expect(events.length).toBe(0);
     });
 
     it('should not emit row click event when allowRowClick is false', async () => {

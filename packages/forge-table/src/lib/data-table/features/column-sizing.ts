@@ -1,6 +1,15 @@
-import type { Column, Table } from '@tanstack/lit-table';
+import type { Column, columnResizingState, Table } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+
+export const createColumnResizingState = (): columnResizingState => ({
+  startOffset: null,
+  startSize: null,
+  deltaOffset: null,
+  deltaPercentage: null,
+  isResizingColumn: false,
+  columnSizingStart: []
+});
 
 export function getColumnSizeVarName(columnId: string): string {
   const sanitizedId = columnId.replace(/[^a-zA-Z0-9_-]/g, '-');

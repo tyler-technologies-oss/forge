@@ -1,30 +1,20 @@
 import type { Row as TanstackRow } from '@tanstack/lit-table';
-import { nothing, type ReactiveController } from 'lit';
-import { SELECT_COLUMN_ID } from '../constants.js';
+import type { ReactiveController } from 'lit';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { toggleRowOnDoubleClick } from './expander.js';
+import { isFromInteractiveContent } from './interactive-content.js';
+
+export { isFromInteractiveContent };
+
+type DataRow<TData extends Row> = TanstackRow<DataTableFeatures, TData>;
 
 export const DEFAULT_ACTION_CLASS = 'has-default-action';
 export const CLICKABLE_CLASS = 'clickable';
 
 const DEFAULT_ACTION_SELECTOR = '[forge-default-action]';
 const DATA_ROW_SELECTOR = 'tbody tr[part~="body-tr"]:not([part~="group-tr"], [part~="detail-tr"])';
-const INTERACTIVE_SELECTOR = `:where(a, button, input, select, textarea, label, [contenteditable], [role="button"], forge-icon-button, forge-button, forge-checkbox, [id="${SELECT_COLUMN_ID}"], [data-forge-stop-row-click-propagation])`;
-
-type DataRow<TData extends Row> = TanstackRow<DataTableFeatures, TData>;
-
-/**
- * Returns whether the event came from interactive content (links, buttons, form controls, checkboxes, ...) inside the element it is handled on,
- * which handles its own clicks.
- */
-export function isFromInteractiveContent(evt: Event): boolean {
-  const path = evt.composedPath();
-  return path
-    .slice(0, path.indexOf(evt.currentTarget as EventTarget))
-    .some(el => (el as Node).nodeType === Node.ELEMENT_NODE && (el as Element).matches(INTERACTIVE_SELECTOR));
-}
-
 /**
  * Finds the element marked with `forge-default-action` in a row, including content slotted into its cells.
  */
@@ -58,12 +48,12 @@ export function hasRowClickAction<TData extends Row>(row: DataRow<TData>): boole
  * Dispatches `forge-data-table-row-click`, then clicks the `forge-default-action` element if there is one, otherwise toggles the row selection if it
  * can be selected, otherwise toggles the expansion. Clicks on interactive content, including the default action element itself, are ignored.
  */
-function handleRowClick<TData extends Row>(host: DataTableElement<TData>, evt: MouseEvent, row: DataRow<TData>): void {
-  const defaultAction = findDefaultAction(evt.currentTarget as Element);
+function handleRowClick<TData extends Row>(host: DataTableElement<TData>, evt: MouseEvent, row: DataRow<TData>, rowElement: Element): void {
+  const defaultAction = findDefaultAction(rowElement);
   if (!defaultAction && !hasRowClickAction(row)) {
     return;
   }
-  if (isFromInteractiveContent(evt) || (defaultAction && evt.composedPath().includes(defaultAction))) {
+  if (isFromInteractiveContent(evt, rowElement) || (defaultAction && evt.composedPath().includes(defaultAction))) {
     return;
   }
 
@@ -78,17 +68,17 @@ function handleRowClick<TData extends Row>(host: DataTableElement<TData>, evt: M
   }
 }
 
-export function getRowClickHandler<TData extends Row>(host: DataTableElement<TData>, row: DataRow<TData>): ((evt: MouseEvent) => void) | typeof nothing {
-  return host.allowRowClick && !row.getIsGrouped() ? (evt: MouseEvent) => handleRowClick(host, evt, row) : nothing;
-}
-
 /**
- * Marks the rows that have a `forge-default-action` element once the host has rendered, so the clickable row styles apply to them.
+ * Handles the clicks of the rows through listeners on the `tbody`, so the rows carry no listeners of their own, and marks the rows that have a
+ * `forge-default-action` element once the host has rendered, so the clickable row styles apply to them.
  *
- * It looks at the committed DOM because the element can be in light DOM content slotted into a cell, which a render template cannot see.
+ * The body registers every row it renders (`registerRow`, keyed by the id of its `tr`), which is how an event is mapped back to its row. Marking looks
+ * at the committed DOM because the element can be in light DOM content slotted into a cell, which a render template cannot see.
  */
 export class RowClickController<TData extends Row> implements ReactiveController {
   readonly #host: DataTableElement<TData>;
+  readonly #rows = new Map<string, DataRow<TData>>();
+  #marked = false;
 
   constructor(host: DataTableElement<TData>) {
     this.#host = host;
@@ -98,8 +88,58 @@ export class RowClickController<TData extends Row> implements ReactiveController
   public hostConnected(): void {}
 
   public hostUpdated(): void {
-    this.#host.shadowRoot?.querySelectorAll(DATA_ROW_SELECTOR).forEach(rowElement => {
-      rowElement.classList.toggle(DEFAULT_ACTION_CLASS, this.#host.allowRowClick && !!findDefaultAction(rowElement));
+    const root = this.#host.shadowRoot;
+    if (!this.#host.allowRowClick) {
+      if (this.#marked) {
+        root?.querySelectorAll(`.${DEFAULT_ACTION_CLASS}`).forEach(rowElement => rowElement.classList.remove(DEFAULT_ACTION_CLASS));
+        this.#marked = false;
+      }
+      return;
+    }
+
+    this.#marked = true;
+    root?.querySelectorAll(DATA_ROW_SELECTOR).forEach(rowElement => {
+      rowElement.classList.toggle(DEFAULT_ACTION_CLASS, !!findDefaultAction(rowElement));
     });
+  }
+
+  public resetRows(): void {
+    this.#rows.clear();
+  }
+
+  public registerRow(rowElementId: string, row: DataRow<TData>): void {
+    this.#rows.set(rowElementId, row);
+  }
+
+  public readonly onClick = (evt: MouseEvent): void => {
+    if (!this.#host.allowRowClick) {
+      return;
+    }
+    const found = this.#findRow(evt);
+    if (found && !found.row.getIsGrouped()) {
+      handleRowClick(this.#host, evt, found.row, found.element);
+    }
+  };
+
+  public readonly onDoubleClick = (evt: MouseEvent): void => {
+    const found = this.#findRow(evt);
+    if (found) {
+      toggleRowOnDoubleClick(evt, found.row, found.element);
+    }
+  };
+
+  #findRow(evt: Event): { row: DataRow<TData>; element: HTMLElement } | undefined {
+    for (const target of evt.composedPath()) {
+      if (target === evt.currentTarget) {
+        return undefined;
+      }
+      if (target instanceof HTMLTableRowElement) {
+        const row = this.#rows.get(target.id);
+        if (row) {
+          return { row, element: target };
+        }
+      }
+    }
+    return undefined;
   }
 }
