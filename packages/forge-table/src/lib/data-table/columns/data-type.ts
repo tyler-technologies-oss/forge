@@ -55,7 +55,7 @@ function inferDataType<TData extends Row>(column: Column<DataTableFeatures, TDat
  * Resolves the data type of a column: the one set on its definition, else the type of the first value in the column's
  * unfiltered rows. Returns `undefined` when the column has no property or no values to infer from.
  *
- * When the app supplies the rows (`manualFilter` or `manualPagination`) the inferred type is kept for the table, because a response with no rows
+ * When the app supplies the rows (`manual`) the inferred type is kept for the table, because a response with no rows
  * must not change the filter field and make it lose focus.
  */
 export function getColumnDataType<TData extends Row>(column: Column<DataTableFeatures, TData>): DataType | undefined {

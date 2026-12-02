@@ -564,9 +564,6 @@ cellSelectionToggle.addEventListener('forge-switch-change', ({ detail: selected 
 const sortableToggle = document.querySelector('#opt-sortable') as ISwitchComponent;
 sortableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.sortable = selected));
 
-const manualSortToggle = document.querySelector('#opt-manual-sort') as ISwitchComponent;
-manualSortToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.manualSort = selected));
-
 const multiSortToggle = document.querySelector('#opt-multi-sort') as ISwitchComponent;
 multiSortToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.multiSort = selected));
 
@@ -581,8 +578,8 @@ maxMultiSortColCountSelect.addEventListener('change', ({ detail }) => {
 const filterableToggle = document.querySelector('#opt-filterable') as ISwitchComponent;
 filterableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.filterable = selected));
 
-const manualFilterToggle = document.querySelector('#opt-manual-filter') as ISwitchComponent;
-manualFilterToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.manualFilter = selected));
+const manualToggle = document.querySelector('#opt-manual') as ISwitchComponent;
+manualToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.manual = selected));
 
 const showFooterToggle = document.querySelector('#opt-show-footer') as ISwitchComponent;
 showFooterToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
@@ -700,9 +697,7 @@ function requestServerData(): void {
 function setServerMode(enabled: boolean): void {
   serverMode = enabled;
   serverRequestId++;
-  dataTable.manualSort = enabled;
-  dataTable.manualFilter = enabled;
-  dataTable.manualPagination = enabled;
+  dataTable.manual = enabled;
   dataTable.getRowId = enabled ? row => String(row.id) : undefined;
   searchElement.debounce = enabled ? SERVER_SEARCH_DEBOUNCE_MS : 0;
 

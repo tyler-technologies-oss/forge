@@ -279,10 +279,9 @@ Group rows show the `aggregate` of each column that sets one, calculated over th
 ## Server-side Data
 
 The table works in two modes. In client mode (the default) you pass every row as `data` and the table sorts, filters, groups and paginates them itself.
-In server mode you pass only the rows to display and the table does none of that: set `manual-sort`, `manual-filter` and `manual-pagination` for the stages your server
-owns, `rowCount` for the total number of rows, and `getRowId` so selected and expanded rows are remembered across pages.
+In server mode you pass only the rows to display and the table does none of that: set `manual`, `rowCount` for the total number of rows, and `getRowId` so selected and expanded rows are remembered across pages.
 
-Set `loadData` to an async function that receives the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose and returns the rows (and optionally `rowCount`, `aggregates` and `facetSource`). It is called when the table first has it and whenever those change, makes the three stages manual, sets `busy`, ignores stale calls and dispatches `forge-data-table-load-error` when it fails.
+Set `loadData` to an async function that receives the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose and returns the rows (and optionally `rowCount`, `aggregates` and `facetSource`). It is called when the table first has it and whenever those change, makes the table manual, sets `busy`, ignores stale calls and dispatches `forge-data-table-load-error` when it fails.
 
 Without `loadData` the table never fetches. It reports what the user asked for through `forge-data-table-sort`, `forge-data-table-filter`, `forge-data-table-global-filter` and
 `forge-data-table-pagination`, and exposes it through `sorting`, `columnFilters` and `pagination`. Request the data, ignore stale responses, set `busy` and assign the

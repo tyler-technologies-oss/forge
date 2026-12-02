@@ -16,7 +16,7 @@ export function normalizeGlobalFilter(value: unknown): string | undefined {
  *
  * The text is handed to TanStack as `state.globalFilter` and written back through `onGlobalFilterChange`. Every change dispatches
  * `forge-data-table-global-filter` from the host with the text (`''` when cleared), so controls such as `forge-data-table-search` can follow changes
- * they did not make. With `manualFilter` TanStack does not filter, so the event is how the consumer learns the text.
+ * they did not make. With `manual` TanStack does not filter, so the event is how the consumer learns the text.
  *
  * The functions come from the table's `filter` property and resolve like `ColumnDef.filter`. The first is the default, and the choice resets when
  * `filter` is set. Without any, TanStack's default (`includesString`) is used. TanStack does not filter again when only the function changes, so the

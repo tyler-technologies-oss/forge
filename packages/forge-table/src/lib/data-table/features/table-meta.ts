@@ -16,6 +16,6 @@ export interface MetaTable {
 export const getTableMeta = (table: MetaTable): DataTableMeta | undefined => table.options.meta as DataTableMeta | undefined;
 
 /**
- * Whether the app supplies the rows a filter or a page is made from (`manualFilter` or `manualPagination`), so the table's rows are not the whole table.
+ * Whether the app supplies the rows a filter or a page is made from (`manual`), so the table's rows are not the whole table.
  */
 export const hasServerRows = (table: MetaTable): boolean => !!getTableMeta(table)?.serverRows;

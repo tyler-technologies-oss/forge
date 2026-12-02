@@ -342,8 +342,7 @@ async function createFixture(
       .multiSortRemove=${props.multiSortRemove ?? true}
       .multiSortKey=${props.multiSortKey ?? 'shift'}
       .filterable=${props.filterable ?? false}
-      .manualSort=${props.manualSort ?? false}
-      .manualFilter=${props.manualFilter ?? false}
+      .manual=${props.manual ?? false}
       .striped=${props.striped ?? false}
       .hover=${props.hover ?? false}
       .dense=${props.dense ?? false}
@@ -2290,8 +2289,8 @@ describe('DataTable', () => {
         expect(headerCell?.classList.contains('sort-desc')).toBe(true);
       });
 
-      it('should emit sort event when manual sort is true', async () => {
-        const harness = await createFixture({ sortable: true, manualSort: true });
+      it('should emit sort event when manual is true', async () => {
+        const harness = await createFixture({ sortable: true, manual: true });
         const events: SortingState[] = [];
         harness.element.addEventListener('forge-data-table-sort', (evt: Event) => events.push((evt as CustomEvent<SortingState>).detail));
 
@@ -2301,8 +2300,8 @@ describe('DataTable', () => {
         expect(events[0][0].id).toBe('name');
       });
 
-      it('should not auto-sort data when manual sort is true', async () => {
-        const harness = await createFixture({ sortable: true, manualSort: true });
+      it('should not auto-sort data when manual is true', async () => {
+        const harness = await createFixture({ sortable: true, manual: true });
 
         const firstCellBefore = harness.getBodyCellByRowAndColumn(0, 1);
         const firstNameBefore = firstCellBefore?.textContent?.trim();
@@ -2315,8 +2314,8 @@ describe('DataTable', () => {
         expect(firstNameAfter).toBe(firstNameBefore);
       });
 
-      it('should auto-sort data when manual sort is false', async () => {
-        const harness = await createFixture({ sortable: true, manualSort: false });
+      it('should auto-sort data when manual is false', async () => {
+        const harness = await createFixture({ sortable: true, manual: false });
 
         await harness.clickHeaderCell(1);
 
@@ -2659,8 +2658,8 @@ describe('DataTable', () => {
       expect(events[0].detail).toEqual({ columnId: 'name', filterFn: filterFn_equals, index: 1 });
     });
 
-    it('should emit the filter event with the current value when a filter function is chosen with a manual filter', async () => {
-      const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true, manualFilter: true });
+    it('should emit the filter event with the current value when a filter function is chosen with manual', async () => {
+      const harness = await createFixture({ columns: multiFilterColumns([filterFn_includesString, exactly]), filterable: true, manual: true });
       await harness.typeIntoFilter(1, 'Ali');
       const events: ColumnFiltersState[] = [];
       harness.element.addEventListener('forge-data-table-filter', (evt: Event) => events.push((evt as CustomEvent<ColumnFiltersState>).detail));
@@ -2715,7 +2714,7 @@ describe('DataTable', () => {
         columns: [column] as unknown as ColumnDef<TestData>[],
         data: FIELD_DATA as unknown as TestData[],
         filterable: true,
-        manualFilter: false
+        manual: false
       });
 
     const getSelect = (harness: DataTableHarness): HTMLElement & { value: unknown } =>
@@ -2964,7 +2963,7 @@ describe('DataTable', () => {
     });
 
     it('should filter data when typing in text filter', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: false });
+      const harness = await createFixture({ filterable: true, manual: false });
 
       await harness.typeIntoFilter(1, 'Alice');
 
@@ -2973,8 +2972,8 @@ describe('DataTable', () => {
       expect(firstCell?.textContent?.trim()).toBe('Alice');
     });
 
-    it('should emit filter event when manual filter is true', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: true });
+    it('should emit filter event when manual is true', async () => {
+      const harness = await createFixture({ filterable: true, manual: true });
       const events: ColumnFiltersState[] = [];
       harness.element.addEventListener('forge-data-table-filter', (evt: Event) => events.push((evt as CustomEvent<ColumnFiltersState>).detail));
 
@@ -3005,16 +3004,16 @@ describe('DataTable', () => {
       expect(harness.filterInputs[1].value).toBe('');
     });
 
-    it('should not auto-filter data when manual filter is true', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: true });
+    it('should not auto-filter data when manual is true', async () => {
+      const harness = await createFixture({ filterable: true, manual: true });
 
       await harness.typeIntoFilter(1, 'Alice');
 
       expect(harness.bodyRows.length).toBe(3);
     });
 
-    it('should auto-filter data when manual filter is false', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: false });
+    it('should auto-filter data when manual is false', async () => {
+      const harness = await createFixture({ filterable: true, manual: false });
 
       await harness.typeIntoFilter(1, 'Bob');
 
@@ -3154,7 +3153,7 @@ describe('DataTable', () => {
     });
 
     it('should filter by multiple columns simultaneously', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: false });
+      const harness = await createFixture({ filterable: true, manual: false });
 
       await harness.typeIntoFilter(1, 'Alice');
       await harness.element.updateComplete;
@@ -3172,7 +3171,7 @@ describe('DataTable', () => {
     });
 
     it('should clear filter when input is cleared', async () => {
-      const harness = await createFixture({ filterable: true, manualFilter: false });
+      const harness = await createFixture({ filterable: true, manual: false });
 
       await harness.typeIntoFilter(1, 'Alice');
       expect(harness.bodyRows.length).toBe(1);
@@ -3282,8 +3281,8 @@ describe('DataTable', () => {
       expect(getNames(harness)).toEqual(['Bob']);
     });
 
-    it('should not filter the rows when manual filter is true', async () => {
-      const harness = await createFixture({ manualFilter: true });
+    it('should not filter the rows when manual is true', async () => {
+      const harness = await createFixture({ manual: true });
 
       harness.element.globalFilter('bob');
       await settle(harness.element);
@@ -3522,8 +3521,8 @@ describe('DataTable', () => {
         expect(listener).toHaveBeenCalledTimes(1);
       });
 
-      it('should emit when manual filter is true', async () => {
-        const harness = await createFixture({ manualFilter: true });
+      it('should emit when manual is true', async () => {
+        const harness = await createFixture({ manual: true });
         const events: string[] = [];
         harness.element.addEventListener('forge-data-table-global-filter', evt => events.push(evt.detail));
 
@@ -6257,7 +6256,7 @@ describe('DataTable', () => {
         { id: 'name', header: 'Name', property: 'name' },
         { id: 'age', header: 'Age', property: 'age', footer: ({ data }) => `Avg: ${(data.reduce((sum, d) => sum + d.age, 0) / data.length).toFixed(0)}` }
       ];
-      const harness = await createFixture({ columns, filterable: true, manualFilter: false });
+      const harness = await createFixture({ columns, filterable: true, manual: false });
 
       await harness.typeIntoFilter(0, 'Alice');
 
@@ -6303,7 +6302,7 @@ describe('DataTable', () => {
         { id: 'name', header: 'Name', property: 'name' },
         { id: 'age', header: 'Age', property: 'age', aggregate: 'mean' }
       ];
-      const harness = await createFixture({ columns, filterable: true, manualFilter: false });
+      const harness = await createFixture({ columns, filterable: true, manual: false });
 
       await harness.typeIntoFilter(0, 'Alice');
 

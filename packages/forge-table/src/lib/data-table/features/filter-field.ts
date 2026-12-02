@@ -28,7 +28,7 @@ function inferOptions<TData extends Row>(column: Column<DataTableFeatures, TData
 
 /**
  * The field a filter renders: its `field` configuration, else a `text` field. A `select` without `options` gets the
- * distinct values of the column, or the ones `facetSource` supplies when the app supplies the rows (`manualFilter` or `manualPagination`),
+ * distinct values of the column, or the ones `facetSource` supplies when the app supplies the rows (`manual`),
  * because the loaded rows are not the whole table.
  */
 export function resolveFilterField<TData extends Row>(column: Column<DataTableFeatures, TData>, filter?: ResolvedColumnFilter<TData>): ResolvedFilterField {

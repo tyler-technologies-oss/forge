@@ -85,7 +85,7 @@ export function warnMissingFacets(table: MetaTable, columnId: string): void {
   }
   warned.add(columnId);
   console.warn(
-    `forge-data-table: the facets of "${columnId}" are empty. With server-side filtering or pagination (manualFilter, manualPagination or loadData) the loaded rows are not the whole table, so supply them with facetSource.`
+    `forge-data-table: the facets of "${columnId}" are empty. With server-side filtering or pagination (manual or loadData) the loaded rows are not the whole table, so supply them with facetSource.`
   );
 }
 

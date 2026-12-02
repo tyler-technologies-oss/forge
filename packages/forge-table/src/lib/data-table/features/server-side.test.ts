@@ -210,9 +210,7 @@ async function createFixture({
       .facetSource=${facetSource}
       .grouping=${grouping}
       .paginate=${paginate}
-      .manualPagination=${server}
-      .manualSort=${server}
-      .manualFilter=${server}
+      .manual=${server}
       .rowCount=${rowCount ?? undefined}
       .getRowId=${getRowIdFn ?? undefined}
       .rowSelection=${rowSelection}
@@ -232,25 +230,25 @@ async function createFixture({
 
 describe('DataTable server-side data', () => {
   describe('pagination', () => {
-    it('should show every row of data without cutting pages when manualPagination is true', async () => {
+    it('should show every row of data without cutting pages when manual is true', async () => {
       const harness = await createFixture({ data: createPeople(0, 3) });
 
       expect(harness.names).toEqual(['Person 0', 'Person 1', 'Person 2']);
     });
 
-    it('should cut pages itself when manualPagination is false', async () => {
+    it('should cut pages itself when manual is false', async () => {
       const harness = await createFixture({ mode: 'client', data: createPeople(0, 3) });
 
       expect(harness.names).toEqual(['Person 0', 'Person 1']);
     });
 
-    it('should set the total of the paginator to rowCount when manualPagination is true', async () => {
+    it('should set the total of the paginator to rowCount when manual is true', async () => {
       const harness = await createFixture();
 
       expect(harness.paginator.total).toBe(TOTAL);
     });
 
-    it('should set the total of the paginator to the number of rows when manualPagination is false', async () => {
+    it('should set the total of the paginator to the number of rows when manual is false', async () => {
       const harness = await createFixture({ mode: 'client' });
 
       expect(harness.paginator.total).toBe(TOTAL);
@@ -271,19 +269,19 @@ describe('DataTable server-side data', () => {
       expect(harness.paginator.total).toBe(50);
     });
 
-    it('should set aria-rowcount from rowCount when manualPagination is true', async () => {
+    it('should set aria-rowcount from rowCount when manual is true', async () => {
       const harness = await createFixture();
 
       expect(harness.ariaRowCount).toBe(String(1 + TOTAL));
     });
 
-    it('should set aria-rowcount from the number of rows when manualPagination is false', async () => {
+    it('should set aria-rowcount from the number of rows when manual is false', async () => {
       const harness = await createFixture({ mode: 'client' });
 
       expect(harness.ariaRowCount).toBe(String(1 + TOTAL));
     });
 
-    it('should set aria-rowindex from the page index when manualPagination is true', async () => {
+    it('should set aria-rowindex from the page index when manual is true', async () => {
       const harness = await createFixture();
 
       await harness.goToNextPage();
@@ -317,7 +315,7 @@ describe('DataTable server-side data', () => {
       expect(harness.names).toEqual(['Person 0', 'Person 1']);
     });
 
-    it('should not paginate when paginate is false even if manualPagination is true', async () => {
+    it('should not paginate when paginate is false even if manual is true', async () => {
       const harness = await createFixture({ paginate: false, data: createPeople(0, 5) });
 
       expect(harness.names).toHaveLength(5);

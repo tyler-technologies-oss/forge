@@ -152,15 +152,14 @@ Ways to control what a body cell shows, in order of precedence: slotted content,
 
 ## Sorting
 
-| Property               | Attribute                  | Type                                   | Default   | Description                                                       |
-| ---------------------- | -------------------------- | -------------------------------------- | --------- | ----------------------------------------------------------------- |
-| `sortable`             | `sortable`                 | `boolean`                              | `false`   | Enables sorting by clicking headers.                              |
-| `multiSort`            | `multi-sort`               | `boolean`                              | `true`    | Allows sorting by several columns.                                |
-| `maxMultiSortColCount` | `max-multi-sort-col-count` | `number`                               | unlimited | Maximum columns sorted at once.                                   |
-| `multiSortRemove`      | `multi-sort-remove`        | `boolean`                              | `true`    | Whether cycling a header can remove it from the sort.             |
-| `multiSortKey`         | `multi-sort-key`           | `'shift' \| 'ctrl' \| 'meta' \| 'alt'` | `'shift'` | Modifier that adds a column to the sort.                          |
-| `manualSort`           | `manual-sort`              | `boolean`                              | `false`   | The app sorts the data itself ([server-side](#server-side-data)). |
-| `sorting`              | getter                     | `SortingState`                         |           | Current sort, in priority order.                                  |
+| Property               | Attribute                  | Type                                   | Default   | Description                                           |
+| ---------------------- | -------------------------- | -------------------------------------- | --------- | ----------------------------------------------------- |
+| `sortable`             | `sortable`                 | `boolean`                              | `false`   | Enables sorting by clicking headers.                  |
+| `multiSort`            | `multi-sort`               | `boolean`                              | `true`    | Allows sorting by several columns.                    |
+| `maxMultiSortColCount` | `max-multi-sort-col-count` | `number`                               | unlimited | Maximum columns sorted at once.                       |
+| `multiSortRemove`      | `multi-sort-remove`        | `boolean`                              | `true`    | Whether cycling a header can remove it from the sort. |
+| `multiSortKey`         | `multi-sort-key`           | `'shift' \| 'ctrl' \| 'meta' \| 'alt'` | `'shift'` | Modifier that adds a column to the sort.              |
+| `sorting`              | getter                     | `SortingState`                         |           | Current sort, in priority order.                      |
 
 Per column: `sortFn` (custom TanStack sort function, no registration needed), `invertSorting` (ascending shows highest first) and `sortUndefined` (`1` default, `-1`, `'first'`, `'last'` or `false`).
 
@@ -170,17 +169,16 @@ Features:
 - Sort actions in the column menu (ascending and descending radio items, unsort) and in the tool panel's sorting list.
 - `setSorting(sorting)` sets the sort programmatically (no validation against `maxMultiSortColCount` or sortability).
 - Keyboard: sortable headers get `role="button"`, `tabindex="0"` and `aria-sort`; Enter or Space toggles, and the multi sort key modifies it the same way as a click.
-- Emits `forge-data-table-sort` on every change, with or without `manualSort`.
+- Emits `forge-data-table-sort` on every change, with or without `manual`.
 
 ---
 
 ## Filtering
 
-| Property        | Attribute       | Type                 | Default | Description                                                  |
-| --------------- | --------------- | -------------------- | ------- | ------------------------------------------------------------ |
-| `filterable`    | `filterable`    | `boolean`            | `false` | Shows filter fields in the column headers.                   |
-| `manualFilter`  | `manual-filter` | `boolean`            | `false` | The app filters the data ([server-side](#server-side-data)). |
-| `columnFilters` | getter          | `ColumnFiltersState` |         | Current column filters, including facet selections.          |
+| Property        | Attribute    | Type                 | Default | Description                                         |
+| --------------- | ------------ | -------------------- | ------- | --------------------------------------------------- |
+| `filterable`    | `filterable` | `boolean`            | `false` | Shows filter fields in the column headers.          |
+| `columnFilters` | getter       | `ColumnFiltersState` |         | Current column filters, including facet selections. |
 
 ### Column filter definition
 
@@ -213,7 +211,7 @@ Opt-in and tree-shakable from `@tylertech/forge-table/data-table/features/fuzzy`
 
 ### Filter events
 
-`forge-data-table-filter` (detail: `ColumnFiltersState`) fires with `manualFilter`; `forge-data-table-filter-fn-change` reports which function was chosen.
+`forge-data-table-filter` (detail: `ColumnFiltersState`) fires with `manual`; `forge-data-table-filter-fn-change` reports which function was chosen.
 
 ---
 
@@ -332,19 +330,18 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 - The aggregate is computed over filtered rows, ignoring pagination, and is the footer unless `footer` is a string. Aggregating columns right-align and use the column's format attribute.
 - Columns with a `Formatter` aggregate raw values, then format the result (each end of an `extent` range). `count`, `uniqueCount` and custom functions are not formatted.
 - Group rows show the group's aggregate in the same column.
-- `aggregates` (by column id, raw values) supplies totals the table cannot compute from one page. With `manualFilter` or `manualPagination`, a column without a supplied value has an empty footer.
+- `aggregates` (by column id, raw values) supplies totals the table cannot compute from one page. With `manual`, a column without a supplied value has an empty footer.
 - `stickyFooter` / `sticky-footer` keeps the footer in view.
 
 ---
 
 ## Pagination
 
-| Property           | Attribute           | Type                      | Default      | Description                                          |
-| ------------------ | ------------------- | ------------------------- | ------------ | ---------------------------------------------------- |
-| `paginate`         | `paginate`          | `boolean`                 | `false`      | Shows rows one page at a time.                       |
-| `manualPagination` | `manual-pagination` | `boolean`                 | `false`      | `data` is the current page; the app does the paging. |
-| `rowCount`         | `row-count`         | `number`                  | loaded rows  | Total rows across all pages (manual mode).           |
-| `pagination`       | getter              | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                  |
+| Property     | Attribute   | Type                      | Default      | Description                                |
+| ------------ | ----------- | ------------------------- | ------------ | ------------------------------------------ |
+| `paginate`   | `paginate`  | `boolean`                 | `false`      | Shows rows one page at a time.             |
+| `rowCount`   | `row-count` | `number`                  | loaded rows  | Total rows across all pages (manual mode). |
+| `pagination` | getter      | `{ pageIndex, pageSize }` | page size 25 | Current page state.                        |
 
 - Add a `forge-paginator` as a direct child with `slot="paginator"`. The table adopts its `page-size`, then keeps `total`, `page-index` and `page-size` in sync. The table does not import `forge-paginator`; the app does.
 - Pages are cut from sorted, filtered, grouped and expanded rows, so group rows and expanded rows count toward the page size.
@@ -372,17 +369,17 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 
 ## Server-side data
 
-Client mode (default) takes every row and sorts, filters, groups and paginates itself. Server mode has the app supply the processed page and own the stages it flags manual.
+Client mode (default) takes every row and sorts, filters, groups and paginates itself. Server mode has the app supply the processed page and own sorting, filtering and pagination (`manual`).
 
-| Property                                         | Description                                         |
-| ------------------------------------------------ | --------------------------------------------------- |
-| `manualSort`, `manualFilter`, `manualPagination` | Bypass the matching client stage.                   |
-| `rowCount`                                       | Total rows for the paginator and `aria-rowcount`.   |
-| `getRowId`                                       | Needed so selection and expansion survive new data. |
-| `aggregates`                                     | Server-computed footer values.                      |
-| `facetSource`                                    | Server-computed facets and `select` filter options. |
-| `busy`                                           | Shows skeleton rows while loading.                  |
-| `loadData(query)`                                | Callback alternative to wiring the events (below).  |
+| Property          | Description                                         |
+| ----------------- | --------------------------------------------------- |
+| `manual`          | Bypass the client sort, filter and pagination.      |
+| `rowCount`        | Total rows for the paginator and `aria-rowcount`.   |
+| `getRowId`        | Needed so selection and expansion survive new data. |
+| `aggregates`      | Server-computed footer values.                      |
+| `facetSource`     | Server-computed facets and `select` filter options. |
+| `busy`            | Shows skeleton rows while loading.                  |
+| `loadData(query)` | Callback alternative to wiring the events (below).  |
 
 ### `loadData`
 
@@ -392,8 +389,8 @@ Client mode (default) takes every row and sorts, filters, groups and paginates i
 - **Result**: `{ data, rowCount?, aggregates?, facetSource? }`. Optional keys not present keep their value; present keys (even `undefined`) overwrite.
 - Called on first connect, sort, filter, global filter and pagination changes (coalesced to one call per microtask), reconnect and `reload()`.
 - Sets `busy` while loading, drops stale results, and on a throw dispatches `forge-data-table-load-error` (detail: the error) and keeps the rows.
-- Setting `loadData` makes sorting, filtering and pagination manual; events are still dispatched. Removing it aborts a pending request and clears `busy`.
-- With manual pagination, sort, filter and global filter changes send the table back to page 0 (one `forge-data-table-pagination` event, only if the page changed).
+- Setting `loadData` makes the table manual; events are still dispatched. Removing it aborts a pending request and clears `busy`.
+- With `manual`, sort, filter and global filter changes send the table back to page 0 (one `forge-data-table-pagination` event, only if the page changed).
 - Grouping, select-all, Ctrl/Cmd+A, virtualization, `exportToCsv()` and `print()` only cover loaded rows. Server-side grouping is out of scope. `fuzzyFilter` and `fuzzySort` are client only.
 
 ---
@@ -482,11 +479,11 @@ Connect with `table` (id of a table in the same root) or assign `tableElement`.
 
 A `forge-text-field` with a search icon that calls the table's `globalFilter()`.
 
-| Property       | Attribute    | Default | Description                                                              |
-| -------------- | ------------ | ------- | ------------------------------------------------------------------------ |
-| `table`        | `table`      |         | Id of the data table.                                                    |
-| `tableElement` | no attribute | `null`  | The table element.                                                       |
-| `debounce`     | `debounce`   | `0`     | Milliseconds after the last keystroke. Set it for `manualFilter` tables. |
+| Property       | Attribute    | Default | Description                                                        |
+| -------------- | ------------ | ------- | ------------------------------------------------------------------ |
+| `table`        | `table`      |         | Id of the data table.                                              |
+| `tableElement` | no attribute | `null`  | The table element.                                                 |
+| `debounce`     | `debounce`   | `0`     | Milliseconds after the last keystroke. Set it for `manual` tables. |
 
 - Follows `forge-data-table-global-filter` so it empties when the filter is cleared elsewhere.
 - Shows a dropdown to choose the function when the table's `filter` has more than one.
@@ -541,7 +538,7 @@ All events bubble and are composed.
 | ------------------------------------------ | ------------------------------- | -------------------------------------------------------------- |
 | `forge-data-table-sort`                    | `SortingState`                  | Sort changes (header, menu, tool panel, `setSorting`).         |
 | `forge-data-table-sort-config-change`      | none                            | `sortable`, `multiSort` or `maxMultiSortColCount` change.      |
-| `forge-data-table-filter`                  | `ColumnFiltersState`            | Column filters or facets change (`manualFilter` only reports). |
+| `forge-data-table-filter`                  | `ColumnFiltersState`            | Column filters or facets change (`manual` only reports).       |
 | `forge-data-table-filter-fn-change`        | `{ columnId, filterFn, index }` | A column's filter function is chosen. Before the filter event. |
 | `forge-data-table-global-filter`           | `string`                        | The global filter text changes.                                |
 | `forge-data-table-global-filter-fn-change` | `{ filterFn, index }`           | Global filter function chosen or `filter` set.                 |

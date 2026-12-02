@@ -477,7 +477,7 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   data?: TData[];
   /**
-   * Loads the rows whenever the sorting, filters or page change, and makes sorting, filtering and pagination manual.
+   * Loads the rows whenever the sorting, filters or page change, and makes the table manual.
    */
   loadData?: LoadDataFn<TData>;
   /**
@@ -529,23 +529,16 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   facetSource?: FacetSource;
   /**
-   * Whether sorting is left to the consumer, who sorts the data in response to the sort event. The table does not sort the rows itself.
+   * Whether the data is managed by the consumer (server-side). The table does not sort, filter or paginate the rows itself: `data` holds the processed page,
+   * and the consumer processes it in response to the sort, filter and pagination events.
    */
-  manualSort?: boolean;
-  /**
-   * Whether filtering is left to the consumer, who filters the data in response to the filter events. The table does not filter the rows itself.
-   */
-  manualFilter?: boolean;
+  manual?: boolean;
   /**
    * The aggregate of each column that sets `aggregate`, by column id, over every row of the table.
    */
   aggregates?: Readonly<Record<string, unknown>>;
   /**
-   * Whether pagination is left to the consumer, who supplies only the current page in `data` and the total in `rowCount`. The table does not cut pages itself.
-   */
-  manualPagination?: boolean;
-  /**
-   * The total number of rows across every page, for a table that paginates manually.
+   * The total number of rows across every page, for a manual table.
    */
   rowCount?: number;
   /**

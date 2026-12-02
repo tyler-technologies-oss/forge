@@ -75,8 +75,7 @@ const meta = {
           row-selection=${args.rowSelection}
           ?cell-selection=${args.cellSelection}
           ?allow-row-click=${args.allowRowClick}
-          ?manual-sort=${args.manualSort}
-          ?manual-filter=${args.manualFilter}
+          ?manual=${args.manual}
           @forge-data-table-sort=${sortAction}
           @forge-data-table-filter=${filterAction}
           @forge-data-table-row-select=${rowSelectAction}
@@ -120,8 +119,7 @@ const meta = {
     },
     cellSelection: { control: 'boolean' },
     allowRowClick: { control: 'boolean' },
-    manualSort: { control: 'boolean' },
-    manualFilter: { control: 'boolean' },
+    manual: { control: 'boolean' },
     toolbar: { control: 'boolean' },
     toolbarFeatures: { control: 'multi-select', options: TOOLBAR_FEATURES, if: { arg: 'toolbar' } }
   },
@@ -149,8 +147,7 @@ const meta = {
     rowSelection: 'off',
     cellSelection: false,
     allowRowClick: false,
-    manualSort: false,
-    manualFilter: false,
+    manual: false,
     toolbar: false,
     toolbarFeatures: TOOLBAR_FEATURES
   }
@@ -1044,7 +1041,7 @@ export const ServerSide: Story = {
     docs: {
       description: {
         story:
-          "Set `loadData` to let the table ask for its rows. It is called when the table first has it and whenever the sorting, filters or page change, with the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose, and returns (or resolves with) the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table makes sorting, filtering and pagination manual, sets `busy` while it waits, ignores a result that a newer call replaced (and aborts that call's `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it fails. Changes made in the same task, such as a sort and the return to the first page, are one call. Set `getRowId` so selection and expansion survive a new page, and `debounce` on the search so it does not load on every keystroke. Call `reload()` to load again. The sort, filter and pagination events are still dispatched, for apps that prefer to fetch themselves."
+          "Set `loadData` to let the table ask for its rows. It is called when the table first has it and whenever the sorting, filters or page change, with the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose, and returns (or resolves with) the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table becomes manual, sets `busy` while it waits, ignores a result that a newer call replaced (and aborts that call's `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it fails. Changes made in the same task, such as a sort and the return to the first page, are one call. Set `getRowId` so selection and expansion survive a new page, and `debounce` on the search so it does not load on every keystroke. Call `reload()` to load again. The sort, filter and pagination events are still dispatched, for apps that prefer to fetch themselves."
       },
       source: {
         language: 'ts',

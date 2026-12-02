@@ -76,7 +76,6 @@ include('./src/partials/page.ejs', {
       },
       section('Sorting'),
       { type: 'switch', label: 'Sortable', id: 'opt-sortable' },
-      { type: 'switch', label: 'Manual sort', id: 'opt-manual-sort' },
       { type: 'switch', label: 'Multi-column sort', id: 'opt-multi-sort' },
       {
         type: 'select',
@@ -104,8 +103,8 @@ include('./src/partials/page.ejs', {
       },
       section('Filtering'),
       { type: 'switch', label: 'Filterable', id: 'opt-filterable' },
-      { type: 'switch', label: 'Manual filter', id: 'opt-manual-filter' },
       section('Server'),
+      { type: 'switch', label: 'Manual', id: 'opt-manual' },
       { type: 'switch', label: 'Fake server', id: 'opt-server-mode' },
       {
         type: 'select',

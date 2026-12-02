@@ -53,7 +53,7 @@ export class SearchElement extends LitElement {
   /**
    * How long, in milliseconds, after the last keystroke the table's `globalFilter()` is called with the text. `0` calls it on every keystroke.
    *
-   * Set it when the table filters on a server (`manualFilter`), so typing does not send a request per keystroke.
+   * Set it when the table filters on a server (`manual`), so typing does not send a request per keystroke.
    */
   @property({ type: Number })
   public debounce = 0;

@@ -173,9 +173,9 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Assign a new array to change the rows, because changing the array in place is not detected. The table never fetches: it displays what it is given,
    * and the rows are there in the same update (`await element.updateComplete`).
    *
-   * **Client mode** (the default): pass every row and leave the `manual*` properties off. The table sorts, filters, groups and paginates the rows itself.
+   * **Client mode** (the default): pass every row and leave `manual` off. The table sorts, filters, groups and paginates the rows itself.
    *
-   * **Server mode**: pass the already processed page. Set `manualSort`, `manualFilter` and `manualPagination` for the stages the server owns, `rowCount` for the
+   * **Server mode**: pass the already processed page. Set `manual`, `rowCount` for the
    * total, and `getRowId` so selection and expansion survive a new `data`. Listen to `forge-data-table-sort`, `forge-data-table-filter`,
    * `forge-data-table-global-filter` and `forge-data-table-pagination` (or read `sorting`, `columnFilters` and `pagination`), fetch, and assign the response.
    * Requesting data, ignoring stale responses and toggling `busy` are up to the app. The table returns to the first page when sorting or filters change, so
@@ -196,7 +196,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * `LoadDataResult`: the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table sets `busy` while it waits, ignores the result of a
    * call that a newer one replaced (and aborts its `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it throws or rejects.
    *
-   * Setting it makes sorting, filtering and pagination manual, as if `manualSort`, `manualFilter` and `manualPagination` were on, so the table never processes the rows
+   * Setting it makes the table manual, as if `manual` were on, so the table never processes the rows
    * it is given. The sort, filter and pagination events are still dispatched. Set `getRowId` so selection and expansion survive the new rows.
    */
   @property({ attribute: false })
@@ -286,43 +286,29 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public facetSource: FacetSource | undefined;
 
   /**
-   * Controls whether the table is sorted manually or automatically (it is manual while `loadData` is set). When manual, the table does not sort the rows: sort them where the data comes from, in response
-   * to `forge-data-table-sort`.
-   */
-  @property({ type: Boolean, attribute: 'manual-sort' })
-  public manualSort = false;
-
-  /**
-   * Controls whether the table is filtered manually or automatically. The table then does not filter the rows, and a faceted column lists only what `facetSource`
-   * supplies.
+   * Controls whether the table manages its data manually (server-side) or automatically. When manual, the table does not sort, filter or paginate the rows:
+   * `data` holds the already processed page, `rowCount` the total, and the app processes the data in response to `forge-data-table-sort`,
+   * `forge-data-table-filter`, `forge-data-table-global-filter` and `forge-data-table-pagination`. It is manual while `loadData` is set.
    *
-   * `forge-data-table-filter` carries the column filters, with the facet values chosen for a column as an entry whose `id` is `__facet__:` and the column's id
-   * and whose `value` is the list of chosen values. `forge-data-table-filter-fn-change` tells which of a column's filter functions is chosen (the first is the
-   * default), and it comes before the filter event.
+   * A faceted column lists only what `facetSource` supplies. `forge-data-table-filter` carries the column filters, with the facet values chosen for a
+   * column as an entry whose `id` is `__facet__:` and the column's id and whose `value` is the list of chosen values. `forge-data-table-filter-fn-change`
+   * tells which of a column's filter functions is chosen (the first is the default), and it comes before the filter event.
    */
-  @property({ type: Boolean, attribute: 'manual-filter' })
-  public manualFilter = false;
+  @property({ type: Boolean })
+  public manual = false;
 
   /**
    * The aggregate of each column that sets `aggregate`, by column id, over every row of the table rather than the loaded ones.
    *
    * It is what the footer shows for those columns (raw values, formatted like the aggregate the table computes). Without a value for a column the table
-   * computes it from the loaded rows, unless `manualFilter` or `manualPagination` is on, where the footer is then empty. Group rows always aggregate
+   * computes it from the loaded rows, unless `manual` is on, where the footer is then empty. Group rows always aggregate
    * their loaded rows.
    */
   @property({ attribute: false })
   public aggregates: Readonly<Record<string, unknown>> | undefined;
 
   /**
-   * Controls whether the table is paginated manually, by the consumer, or automatically. When manual, `data` holds only the current page and `rowCount`
-   * the total, and the table does not cut pages itself. It returns to the first page when sorting, column filters or the global filter change, and
-   * `forge-data-table-pagination` carries every change of the page. It only has an effect while `paginate` is on.
-   */
-  @property({ type: Boolean, attribute: 'manual-pagination' })
-  public manualPagination = false;
-
-  /**
-   * The total number of rows across every page, for a table that paginates manually. It is what the paginator and `aria-rowcount` count.
+   * The total number of rows across every page, for a manual table. It is what the paginator and `aria-rowcount` count.
    *
    * Without it the table counts the rows it has loaded.
    */
@@ -365,7 +351,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Allow rows to be selected.
    *
-   * Rows are selected by id (see `getRowId`). With `manualPagination` the ids of rows on other pages stay selected, and the header checkbox selects the loaded rows.
+   * Rows are selected by id (see `getRowId`). With `manual` the ids of rows on other pages stay selected, and the header checkbox selects the loaded rows.
    */
   @property({ attribute: 'row-selection' })
   public rowSelection: RowSelectionType = 'off';
@@ -422,7 +408,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * the aggregate of each column that sets `aggregate`. Groups are collapsed until they are expanded. Users change this through
    * the column menu of a column that sets `groupable`, which dispatches `forge-data-table-grouping`.
    *
-   * Grouping is a client feature: it groups the loaded rows, so with `manualPagination` or `manualFilter` the groups only cover the current page.
+   * Grouping is a client feature: it groups the loaded rows, so with `manual` the groups only cover the current page.
    */
   @property({ type: Array })
   public grouping: string[] = [];
@@ -448,7 +434,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Place a `forge-paginator` in the `paginator` slot to let users change the page and the page size. The table adopts the paginator's `page-size`
    * when it first finds it and starts on the first page, then keeps its `total`, `page-index` and `page-size` in sync with the table. Pages are made from the
    * sorted, filtered and grouped rows, and the page resets to the first when those change. Without a paginator the table shows the first page of
-   * 25 rows. Set `manualPagination` and `rowCount` to paginate on a server. Every change of the page dispatches `forge-data-table-pagination`.
+   * 25 rows. Set `manual` and `rowCount` to paginate on a server. Every change of the page dispatches `forge-data-table-pagination`.
    */
   @property({ type: Boolean })
   public paginate = false;
@@ -736,21 +722,21 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       enableMultiRemove: this.multiSortRemove,
       enableSortingRemoval: this.multiSortRemove,
       isMultiSortEvent: evt => isMultiSortEvent(this.multiSortKey, evt),
-      manualSorting: this.#sortsManually,
+      manualSorting: this.#isManual,
       onSortingChange: updaterOrValue => this.#onSort(updaterOrValue),
       enableColumnFilters: this.filterable,
-      manualFiltering: this.#filtersManually,
+      manualFiltering: this.#isManual,
       onColumnFiltersChange: updaterOrValue => this.#onFilter(updaterOrValue),
-      meta: { facetSource: this.facetSource, aggregates: this.aggregates, serverRows: this.#hasServerRows },
-      manualAggregation: this.#hasServerRows,
+      meta: { facetSource: this.facetSource, aggregates: this.aggregates, serverRows: this.#isManual },
+      manualAggregation: this.#isManual,
       globalFilterFn: this.#globalFiltering.activeFilter?.filterFn ?? 'auto',
       onGlobalFilterChange: updaterOrValue => this.#globalFiltering.set(updaterOrValue),
       enableRowSelection: this.rowSelection !== 'off',
       enableMultiRowSelection: this.rowSelection === 'multiple',
       onRowSelectionChange: updaterOrValue => this.#onRowSelect(updaterOrValue),
-      manualPagination: !this.paginate || this.#paginatesManually,
+      manualPagination: !this.paginate || this.#isManual,
       rowCount: this.rowCount,
-      autoResetExpanded: this.#isServerSide ? false : undefined,
+      autoResetExpanded: this.#isManual ? false : undefined,
       onPaginationChange: updaterOrValue => this.#onPagination(updaterOrValue),
       enableCellSelection: this.cellSelection && (cell => this.#cellSelection.canSelect(cell)),
       onCellSelectionChange: updaterOrValue => this.#cellSelection.onSelectionChange(updaterOrValue),
@@ -857,14 +843,12 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     const needsRecreation =
       changedProperties.has('columns') ||
       changedProperties.has('sortable') ||
-      changedProperties.has('manualSort') ||
+      changedProperties.has('manual') ||
       changedProperties.has('multiSort') ||
       changedProperties.has('maxMultiSortColCount') ||
       changedProperties.has('multiSortRemove') ||
       changedProperties.has('multiSortKey') ||
       changedProperties.has('filterable') ||
-      changedProperties.has('manualFilter') ||
-      changedProperties.has('manualPagination') ||
       changedProperties.has('loadData') ||
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||
@@ -964,7 +948,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #onFilter(updaterOrValue: Updater<ColumnFiltersState>): void {
     this._columnFilters = typeof updaterOrValue === 'function' ? updaterOrValue(this._columnFilters) : updaterOrValue;
-    if (this.#filtersManually) {
+    if (this.#isManual) {
       this.dispatchEvent(new CustomEvent('forge-data-table-filter', { detail: this._columnFilters, bubbles: true, composed: true }));
     }
     this.#resetPageIndex();
@@ -981,24 +965,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#requestData();
   }
 
-  get #sortsManually(): boolean {
-    return this.manualSort || !!this.loadData;
-  }
-
-  get #filtersManually(): boolean {
-    return this.manualFilter || !!this.loadData;
-  }
-
-  get #paginatesManually(): boolean {
-    return this.manualPagination || !!this.loadData;
-  }
-
-  get #isServerSide(): boolean {
-    return this.#sortsManually || this.#hasServerRows;
-  }
-
-  get #hasServerRows(): boolean {
-    return this.#filtersManually || this.#paginatesManually;
+  get #isManual(): boolean {
+    return this.manual || !!this.loadData;
   }
 
   #cancelDataRequest(): void {
@@ -1075,10 +1043,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   /**
-   * TanStack only returns to the first page by itself when it paginates, so a table that paginates manually does it when what the rows are made from changes.
+   * TanStack only returns to the first page by itself when it paginates, so a manual table does it when what the rows are made from changes.
    */
   #resetPageIndex(): void {
-    if (this.paginate && this.#paginatesManually) {
+    if (this.paginate && this.#isManual) {
       this.#onPagination(pagination => ({ ...pagination, pageIndex: 0 }));
     }
   }
@@ -1157,7 +1125,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   }
 
   /**
-   * The column filters, in the order they were applied, including the facet values chosen for a column (see `manualFilter`).
+   * The column filters, in the order they were applied, including the facet values chosen for a column (see `manual`).
    */
   public get columnFilters(): ColumnFiltersState {
     return this._columnFilters;
@@ -1228,7 +1196,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Downloads the table's data as a CSV file.
    *
    * The file contains the visible columns and the rows as currently displayed, so it reflects the column order, hidden columns,
-   * column renames, sorting and filtering. It only covers the loaded rows, so with `manualPagination` or `manualFilter` it holds just the rows the app
+   * column renames, sorting and filtering. It only covers the loaded rows, so with `manual` it holds just the rows the app
    * has supplied, such as the current page.
    * @param {string} filename - The name of the downloaded file.
    */
@@ -1243,7 +1211,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Opens the browser's print dialog for the table's data.
    *
    * The printout contains the visible columns and every row as currently displayed (not only the rows scrolled into view), so it reflects
-   * the column order, hidden columns, column renames, sorting and filtering. It only covers the loaded rows, so with `manualPagination` or `manualFilter`
+   * the column order, hidden columns, column renames, sorting and filtering. It only covers the loaded rows, so with `manual`
    * it holds just the rows the app has supplied, such as the current page.
    * @param {string} title - An optional heading printed above the table, also used as the document title.
    */
@@ -1304,7 +1272,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * when any of those columns matches, and the filter combines with the column filters.
    *
    * Pass an empty string to remove the filter. Works whether or not `filterable` is on, and before the table has rendered. Emits
-   * `forge-data-table-global-filter` when the text changes. With `manualFilter` the rows are not filtered; use the event to filter them.
+   * `forge-data-table-global-filter` when the text changes. With `manual` the rows are not filtered; use the event to filter them.
    * @param {string} value - The text to filter by.
    */
   public globalFilter(value: string): void {

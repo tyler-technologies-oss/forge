@@ -50,8 +50,7 @@ table.loadData = async ({ sorting, columnFilters, globalFilter, pagination, sign
 ```
 
 It is called when the table first has it and whenever the sorting, filters, global filter or page change (changes made in the same task are one call), and by
-`reload()`. It can also return `aggregates` and `facetSource`; a property the result does not contain keeps its value. The table makes sorting, filtering and
-pagination manual, sets `busy` while it waits, ignores the result of a call that a newer one replaced (and aborts that call's `signal`), and dispatches
+`reload()`. It can also return `aggregates` and `facetSource`; a property the result does not contain keeps its value. The table becomes manual, sets `busy` while it waits, ignores the result of a call that a newer one replaced (and aborts that call's `signal`), and dispatches
 `forge-data-table-load-error` and keeps its rows when the function throws or rejects. The sort, filter and pagination events are still dispatched.
 
 To fetch yourself instead, listen to the events and assign `data`:
@@ -60,9 +59,7 @@ By default the table works on every row you give it: it sorts, filters, groups a
 and give the table only the rows to display:
 
 ```ts
-table.manualSort = true;
-table.manualFilter = true;
-table.manualPagination = true;
+table.manual = true;
 table.paginate = true;
 table.getRowId = row => row.id;
 
@@ -85,8 +82,7 @@ page, so one change can dispatch several events: wait a microtask (or debounce, 
 - `rowCount` is the total number of rows, which the paginator and `aria-rowcount` use. Without it the table counts the rows it has loaded.
 - `getRowId` identifies a row. Row selection and expanded rows are kept by id, so they survive a new `data` (ids of other pages stay selected, and the header
   checkbox selects the loaded rows). Without it the id is the row's index.
-- `aggregates` supplies the footer value of each column that sets `aggregate`, and `facetSource` the values of facets, by column id. With `manualFilter` or
-  `manualPagination`, a column without them shows an empty footer and no facets rather than the numbers of the loaded page. Give a `select` filter field its
+- `aggregates` supplies the footer value of each column that sets `aggregate`, and `facetSource` the values of facets, by column id. With `manual`, a column without them shows an empty footer and no facets rather than the numbers of the loaded page. Give a `select` filter field its
   `options`, because it cannot list the values of rows it has not loaded.
 - `forge-data-table-filter-fn-change` tells which of a column's filter functions is chosen (the first is the default). `fuzzyFilter` and `fuzzySort` only work
   on rows the table has.

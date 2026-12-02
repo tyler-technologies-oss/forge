@@ -50,7 +50,7 @@ interface FixtureOptions {
   rows?: Product[];
   facetSource?: FacetSource;
   filterable?: boolean;
-  manualFilter?: boolean;
+  manual?: boolean;
 }
 
 interface FacetItem {
@@ -133,10 +133,10 @@ class FacetHarness {
 
 async function createFixture(
   columns: ColumnDef<Product>[],
-  { rows = PRODUCTS, facetSource, filterable = true, manualFilter = false }: FixtureOptions = {}
+  { rows = PRODUCTS, facetSource, filterable = true, manual = false }: FixtureOptions = {}
 ): Promise<FacetHarness> {
   const screen = render(html`
-    <forge-data-table .data=${rows} .columns=${columns} .facetSource=${facetSource} .filterable=${filterable} .manualFilter=${manualFilter}></forge-data-table>
+    <forge-data-table .data=${rows} .columns=${columns} .facetSource=${facetSource} .filterable=${filterable} .manual=${manual}></forge-data-table>
   `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Product>;
   await settle(element);
@@ -692,7 +692,7 @@ describe('DataTable faceting', () => {
     };
 
     it('should not filter the rows, and report the chosen values in the filter event', async () => {
-      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true, facetSource });
+      const harness = await createFixture(withColumn('category', { facet: true }), { manual: true, facetSource });
       const filters: unknown[] = [];
       harness.element.addEventListener('forge-data-table-filter', evt => filters.push(evt.detail));
 
@@ -704,7 +704,7 @@ describe('DataTable faceting', () => {
     });
 
     it('should report the chosen values with the filter function filters', async () => {
-      const harness = await createFixture(withColumn('category', { facet: true }), { manualFilter: true, facetSource });
+      const harness = await createFixture(withColumn('category', { facet: true }), { manual: true, facetSource });
       const filters: unknown[] = [];
       harness.element.addEventListener('forge-data-table-filter', evt => filters.push(evt.detail));
 
