@@ -2,7 +2,8 @@ import type { Table } from '@tanstack/lit-table';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
-import { getTableRowCount } from './capabilities.js';
+import { getCenterRows, getTableRowCount } from './capabilities.js';
+import { getDisplayedPinnedRows, type RowPinPosition } from './row-pinning.js';
 import { DEFAULT_PAGINATION } from './pagination.js';
 
 /**
@@ -13,6 +14,8 @@ export interface RowIndexing {
   bodyRowCount: number;
   footerRowCount: number;
   bodyOffset: number;
+  pinnedTopRowCount: number;
+  pinnedBottomRowCount: number;
 }
 
 export function hasTableFooter<TData extends Row>(table: Table<DataTableFeatures, TData>): boolean {
@@ -31,8 +34,10 @@ export function getRowIndexing<TData extends Row>(host: DataTableElement<TData>,
     return undefined;
   }
 
-  const renderedRowCount = table.getRowModel().rows.length;
-  if (!renderedRowCount) {
+  const renderedRowCount = getCenterRows(table).length;
+  const pinnedTopRowCount = getDisplayedPinnedRows(table, 'top').length;
+  const pinnedBottomRowCount = getDisplayedPinnedRows(table, 'bottom').length;
+  if (!renderedRowCount && !pinnedTopRowCount && !pinnedBottomRowCount) {
     return undefined;
   }
 
@@ -41,17 +46,31 @@ export function getRowIndexing<TData extends Row>(host: DataTableElement<TData>,
     headerRowCount: table.getHeaderGroups().length,
     bodyRowCount: host.paginate ? getTableRowCount(table) : renderedRowCount,
     footerRowCount: hasTableFooter(table) ? table.getFooterGroups().length : 0,
-    bodyOffset: host.paginate ? pageIndex * pageSize : 0
+    bodyOffset: host.paginate ? pageIndex * pageSize : 0,
+    pinnedTopRowCount,
+    pinnedBottomRowCount
   };
 }
 
-export const getAriaRowCount = ({ headerRowCount, bodyRowCount, footerRowCount }: RowIndexing): number => headerRowCount + bodyRowCount + footerRowCount;
+export const getAriaRowCount = ({ headerRowCount, bodyRowCount, footerRowCount, pinnedTopRowCount, pinnedBottomRowCount }: RowIndexing): number =>
+  headerRowCount + pinnedTopRowCount + bodyRowCount + pinnedBottomRowCount + footerRowCount;
 
 export const getHeaderRowIndex = (indexing: RowIndexing | undefined, headerRowPosition: number): number | undefined =>
   indexing ? headerRowPosition + 1 : undefined;
 
 export const getBodyRowIndex = (indexing: RowIndexing | undefined, bodyRowPosition: number): number | undefined =>
-  indexing ? indexing.headerRowCount + indexing.bodyOffset + bodyRowPosition + 1 : undefined;
+  indexing ? indexing.headerRowCount + indexing.pinnedTopRowCount + indexing.bodyOffset + bodyRowPosition + 1 : undefined;
 
 export const getFooterRowIndex = (indexing: RowIndexing | undefined, footerRowPosition: number): number | undefined =>
-  indexing ? indexing.headerRowCount + indexing.bodyRowCount + footerRowPosition + 1 : undefined;
+  indexing ? indexing.headerRowCount + indexing.pinnedTopRowCount + indexing.bodyRowCount + indexing.pinnedBottomRowCount + footerRowPosition + 1 : undefined;
+
+/**
+ * The `aria-rowindex` of a pinned row. The rows pinned to the top come right after the header, and the ones pinned to the bottom after the rows of the table.
+ */
+export const getPinnedRowIndex = (indexing: RowIndexing | undefined, position: RowPinPosition, pinnedRowPosition: number): number | undefined => {
+  if (!indexing) {
+    return undefined;
+  }
+  const start = position === 'top' ? indexing.headerRowCount : indexing.headerRowCount + indexing.pinnedTopRowCount + indexing.bodyRowCount;
+  return start + pinnedRowPosition + 1;
+};

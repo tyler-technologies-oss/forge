@@ -4,7 +4,7 @@ import { CELL_SELECTION_KEY_DIRECTIONS } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
-import { canSelectCell, getFocusedCell, getPinnedLeafColumns, getVisibleCells, isGroupRow } from './capabilities.js';
+import { canSelectCell, getCenterRows, getFocusedCell, getPinnedLeafColumns, getVisibleCells, isGroupRow, isRowPinned } from './capabilities.js';
 import { CellSelectionAutoScroller, type AutoScrollInsets } from './cell-selection-autoscroll.js';
 
 export interface CellSelectionControllerOptions<TData extends Row> {
@@ -70,7 +70,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
   }
 
   public canSelect(cell: Cell<DataTableFeatures, TData, any>): boolean {
-    if (isGroupRow(cell.row)) {
+    if (isGroupRow(cell.row) || isRowPinned(cell.row)) {
       return false;
     }
     const columnOption = cell.column.columnDef.meta?.enableCellSelection ?? this.#host.enableCellSelection;
@@ -142,7 +142,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
     if (focusedCell && canSelectCell(focusedCell)) {
       return focusedCell.id;
     }
-    const firstRow = table.getRowModel().rows.find(row => !isGroupRow(row));
+    const firstRow = getCenterRows(table).find(row => !isGroupRow(row));
     return firstRow && getVisibleCells(firstRow).find(cell => canSelectCell(cell))?.id;
   }
 
@@ -196,7 +196,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
     // The cell is in a row the virtualizer has not rendered; scrolling to it triggers another update that retries the focus
     const table = this.#options.getTable();
     const focusedCell = table && getFocusedCell(table);
-    const rowIndex = focusedCell ? (table?.getRowModel().rows.findIndex(row => row.id === focusedCell.row.id) ?? -1) : -1;
+    const rowIndex = focusedCell ? (table ? getCenterRows(table).findIndex(row => row.id === focusedCell.row.id) : -1) : -1;
     if (rowIndex >= 0) {
       this.#options.scrollToRow(rowIndex);
     }

@@ -18,6 +18,7 @@ import type {
   rowAggregationFeature,
   rowExpandingFeature,
   rowPaginationFeature,
+  rowPinningFeature,
   rowSelectionFeature,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -53,6 +54,7 @@ export type DataTableFeatures = ReturnType<
     rowAggregationFeature: typeof rowAggregationFeature;
     rowExpandingFeature: typeof rowExpandingFeature;
     rowPaginationFeature: typeof rowPaginationFeature;
+    rowPinningFeature: typeof rowPinningFeature;
     rowSelectionFeature: typeof rowSelectionFeature;
     rowSortingFeature: typeof rowSortingFeature;
     expandedRowModel: ReturnType<typeof createExpandedRowModel>;

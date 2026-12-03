@@ -125,6 +125,34 @@ describe('Feature registration', () => {
     });
   });
 
+  describe('row pinning', () => {
+    it('should pin a row when pinRow is called on a table that was not configured for it', async () => {
+      const element = await createTable();
+
+      element.pinRow('3', 'top');
+      await element.updateComplete;
+
+      expect(Array.from(element.shadowRoot?.querySelectorAll('tbody.pinned-top-tbody tr') ?? [], row => row.getAttribute('aria-label'))).toHaveLength(1);
+      expect(getBodyTexts(element)[0]).toContain('Charlie');
+    });
+
+    it('should pin the rows of a rowPinning state that is set before the first render', async () => {
+      const element = await createTable();
+
+      element.setRowPinning({ top: [], bottom: ['1'] });
+      await element.updateComplete;
+
+      expect(element.shadowRoot?.querySelectorAll('tbody.pinned-bottom-tbody tr')).toHaveLength(1);
+    });
+
+    it('should not offer pinned rows while nothing is pinned', async () => {
+      const element = await createTable();
+
+      expect(element.shadowRoot?.querySelectorAll('tbody.pinned-tbody')).toHaveLength(0);
+      expect(element.rowPinning).toEqual({ top: [], bottom: [] });
+    });
+  });
+
   describe('selection, pagination, resizing and expanding', () => {
     it('should select rows when rowSelection is turned on after the first render', async () => {
       const element = await createTable();

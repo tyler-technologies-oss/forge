@@ -106,3 +106,21 @@ export const getVisibleCells = <TData extends Row>(row: TableRow<TData>): Cell<D
     ? [...row.getStartVisibleCells(), ...row.getCenterVisibleCells(), ...row.getEndVisibleCells()]
     : row.getAllCells();
 };
+
+/**
+ * The rows pinned to the top or bottom, which are none while the table has no row pinning.
+ */
+export const getPinnedRows = <TData extends Row>(table: Table<DataTableFeatures, TData>, position: 'top' | 'bottom'): TableRow<TData>[] => {
+  if (typeof table.getTopRows !== 'function') {
+    return [];
+  }
+  return position === 'top' ? table.getTopRows() : table.getBottomRows();
+};
+
+/**
+ * The rows of the current page that are not pinned to the top or bottom: every row of the row model while nothing is pinned.
+ */
+export const getCenterRows = <TData extends Row>(table: Table<DataTableFeatures, TData>): TableRow<TData>[] =>
+  typeof table.getCenterRows === 'function' && table.getIsSomeRowsPinned() ? table.getCenterRows() : table.getRowModel().rows;
+
+export const isRowPinned = <TData extends Row>(row: TableRow<TData>): boolean => typeof row.getIsPinned === 'function' && row.getIsPinned() !== false;

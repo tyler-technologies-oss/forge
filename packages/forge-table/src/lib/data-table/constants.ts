@@ -38,6 +38,7 @@ export const COLUMN_ORDER_EVENT = 'forge-data-table-column-order';
 export const SORT_EVENT = 'forge-data-table-sort';
 export const PAGINATION_EVENT = 'forge-data-table-pagination';
 export const EXPAND_EVENT = 'forge-data-table-expand';
+export const ROW_PINNING_EVENT = 'forge-data-table-row-pinning';
 export const LOAD_ERROR_EVENT = 'forge-data-table-load-error';
 export const SORT_CONFIG_CHANGE_EVENT = 'forge-data-table-sort-config-change';
 
@@ -87,6 +88,7 @@ export const DATA_TABLE_DEF_KEYS = {
   memoizeRows: false,
   paginate: false,
   paginateExpandedRows: false,
+  keepPinnedRows: false,
   busy: false,
   stickyHeader: false,
   stickyFooter: false,
@@ -94,6 +96,7 @@ export const DATA_TABLE_DEF_KEYS = {
   getSubRows: true,
   getRowHasDetail: true,
   getRowCanExpand: true,
+  getRowCanPin: true,
   getRowDetail: true,
   getSelectionClipboardValue: false,
   onCellRender: true

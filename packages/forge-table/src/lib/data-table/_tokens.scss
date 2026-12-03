@@ -28,6 +28,7 @@ $tokens: (
   selected-color: utils.module-val(data-table, selected-color, theme.variable(on-primary-container-low)),
   selected-hover-background: utils.module-val(data-table, selected-hover-background, theme.variable(primary-container-minimum)),
   pinned-background: utils.module-val(data-table, pinned-background, theme.variable(surface)),
+  pinned-row-background: utils.module-val(data-table, pinned-row-background, theme.variable(surface)),
   // Dense
   dense-row-height: utils.module-val(data-table, dense-row-height, 32px),
   dense-padding-inline: utils.module-val(data-table, dense-padding-inline, spacing.variable(xsmall)),

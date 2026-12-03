@@ -11,6 +11,7 @@ import {
   GroupingState,
   LitTable,
   PaginationState,
+  RowPinningState,
   RowSelectionState,
   SelectCellRangeOptions,
   SortingState,
@@ -41,6 +42,7 @@ import {
   DATA_TABLE_DEF_KEYS,
   DEFAULT_COLUMN_WIDTH,
   EXPAND_EVENT,
+  ROW_PINNING_EVENT,
   GROUPS_COLUMN_ID,
   LOAD_ERROR_EVENT,
   PAGINATION_EVENT,
@@ -54,6 +56,16 @@ import { CellRenderController } from './features/cell-render.js';
 import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
 import { getDisplayedLeafColumns, hasPinnedColumns } from './features/capabilities.js';
+import {
+  canPinRow,
+  createRowPinningState,
+  isSameRowPinning,
+  normalizeRowPinning,
+  pinRowInState,
+  PinnedRowOffsets,
+  unpinRowInState,
+  type RowPinPosition
+} from './features/row-pinning.js';
 import { getRequestedFeatures } from './features/feature-requests.js';
 import { getRegisteredFeatures } from './features/feature-registry.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
@@ -128,6 +140,8 @@ export { ratingCell, type RatingOptions } from './templates/rating-cell.js';
 export { linkCell, type LinkCellOptions, type LinkCellType } from './templates/link-cell.js';
 export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOptions } from './templates/badge-cell.js';
 export { meterCell, type MeterCellOptions } from './templates/meter-cell.js';
+export type { RowPinningState } from '@tanstack/lit-table';
+export type { RowPinPosition } from './features/row-pinning.js';
 export type { CellSelectionRange, CellSelectionState, SelectCellRangeOptions } from '@tanstack/lit-table';
 export type { ColumnFacet, ColumnFacetOption, ColumnFacets, FacetSort, FacetSource, FacetValue } from './features/faceting.js';
 export type {
@@ -621,6 +635,23 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public getRowCanExpand: ((row: TData, index: number) => boolean) | undefined;
 
   /**
+   * Returns whether a row can be pinned to the top or bottom of the table. Rows can be pinned unless it returns `false`, and group rows never can.
+   *
+   * It decides what `pinRow()` accepts; ids set through `setRowPinning()` are not checked.
+   */
+  @property({ attribute: false })
+  public getRowCanPin: ((row: TData, index: number) => boolean) | undefined;
+
+  /**
+   * Keeps a pinned row in the table when the filters or the page would leave it out. When `false`, a pinned row is only shown while it is on the page and passes
+   * the filters, like any other row. Set it to `false` through the property.
+   *
+   * With `manual` a pinned row is shown only while it is in the loaded `data`.
+   */
+  @property({ type: Boolean, attribute: 'keep-pinned-rows' })
+  public keepPinnedRows = true;
+
+  /**
    * Returns the detail element for a given row.
    *
    * When not set, the detail of a row that has one (see `getRowHasDetail`) is the content in its `expanded:row-<id>` slot.
@@ -654,6 +685,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   @state() private _columnFilters: ColumnFiltersState = [];
   @state() private _columnPinning: ColumnPinningState = { start: [], end: [] };
   @state() private _rowSelection: RowSelectionState = {};
+  @state() private _rowPinning: RowPinningState = createRowPinningState();
   @state() private _pagination: PaginationState = { ...DEFAULT_PAGINATION };
   @state() private _expanded: ExpandedState = {};
   @state() private _columnSizing: ColumnSizingState = {};
@@ -662,6 +694,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #tableController = new TableController<DataTableFeatures, TData>(this);
   #bodyVersion = 0;
   #rowEpoch = 0;
+  readonly #pinnedRowOffsets = new PinnedRowOffsets();
   #resizingEnabled = false;
   #featureSet: ReadonlySet<FeatureName> = new Set(BASELINE_FEATURES);
   #features = createDataTableFeatures(this.#featureSet);
@@ -770,6 +803,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     super.disconnectedCallback();
     this.removeEventListener(COLUMN_MENU_ACTION_EVENT, this.#onColumnMenuAction);
     this.#cancelDataRequest();
+    this.#pinnedRowOffsets.disconnect();
   }
 
   #onColumnMenuAction = (evt: CustomEvent<ColumnMenuActionEventDetail>): void => {
@@ -782,6 +816,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public updated(changedProperties: PropertyValues<this>): void {
     this.#columnReorderAnimator.play();
+    this.#pinnedRowOffsets.sync(
+      this.#tableContainerRef.value,
+      (this._rowPinning.top.length > 0 || this._rowPinning.bottom.length > 0) && { header: this.stickyHeader, footer: this.stickyFooter }
+    );
 
     if (changedProperties.get('busy') === true && !this.busy) {
       LiveAnnouncer.instance.announce(BUSY_DONE_ANNOUNCEMENT, 'polite');
@@ -901,6 +939,9 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       enableRowSelection: this.rowSelection !== 'off',
       enableMultiRowSelection: this.rowSelection === 'multiple',
       enableSubRowSelection: this.subRowSelection,
+      enableRowPinning: row => canPinRow(this, row),
+      keepPinnedRows: this.keepPinnedRows,
+      onRowPinningChange: updaterOrValue => this.#onRowPinningChange(updaterOrValue),
       onRowSelectionChange: updaterOrValue => this.#onRowSelect(updaterOrValue),
       manualPagination: !this.paginate || this.#isManual,
       paginateExpandedRows: this.paginateExpandedRows,
@@ -927,6 +968,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         columnPinning: this._columnPinning,
         grouping: this.grouping,
         rowSelection: this._rowSelection,
+        rowPinning: this._rowPinning,
         pagination: this._pagination,
         expanded: this._expanded,
         cellSelection: this.#cellSelection.state
@@ -1066,6 +1108,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         hasAggregates: !!this.aggregates,
         hasExpandableRowCallbacks: !!(this.getSubRows || this.getRowHasDetail || this.getRowCanExpand),
         hasSlottedRowContent: this.#expandedSlots.hasContent,
+        rowPinning: this._rowPinning,
+        hasRowCanPin: !!this.getRowCanPin,
         requested: getRequestedFeatures(this)
       })
     );
@@ -1089,6 +1133,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('filterable') ||
       changedProperties.has('filterFromLeafRows') ||
       changedProperties.has('maxLeafRowFilterDepth') ||
+      changedProperties.has('keepPinnedRows') ||
       changedProperties.has('loadData') ||
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||
@@ -1299,6 +1344,15 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.dispatchEvent(new CustomEvent(EXPAND_EVENT, { detail: this._expanded, bubbles: true, composed: true }));
   }
 
+  #onRowPinningChange(updaterOrValue: Updater<RowPinningState>): void {
+    const next = normalizeRowPinning(typeof updaterOrValue === 'function' ? updaterOrValue(this._rowPinning) : updaterOrValue);
+    if (isSameRowPinning(this._rowPinning, next)) {
+      return;
+    }
+    this._rowPinning = next;
+    this.dispatchEvent(new CustomEvent(ROW_PINNING_EVENT, { detail: this._rowPinning, bubbles: true, composed: true }));
+  }
+
   #onRowSelect(updaterOrValue: Updater<RowSelectionState>): void {
     this._rowSelection = typeof updaterOrValue === 'function' ? updaterOrValue(this._rowSelection) : updaterOrValue;
     this.dispatchEvent(new CustomEvent('forge-data-table-row-select', { detail: this._rowSelection, bubbles: true, composed: true }));
@@ -1362,6 +1416,49 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   public get sorting(): SortingState {
     return this._sorting;
+  }
+
+  /**
+   * The ids of the rows pinned to the top and to the bottom of the table, in the order they were pinned.
+   */
+  public get rowPinning(): RowPinningState {
+    return this._rowPinning;
+  }
+
+  /**
+   * Pins a row to the top or bottom of the table, or moves it from one to the other. A pinned row stays in view while the other rows scroll, and shows
+   * in the order it was pinned, whatever the sorting. Emits `forge-data-table-row-pinning`.
+   *
+   * Does nothing when the row does not exist (once the table has rendered), is a group row, or `getRowCanPin` returns `false` for it. Pinned rows are kept
+   * by id (see `getRowId`: without it the id is the row's index in `data`).
+   * @param {string} rowId - The id of the row.
+   * @param {RowPinPosition} position - Where to pin the row.
+   */
+  public pinRow(rowId: string, position: RowPinPosition): void {
+    if (this.#table) {
+      const row = this.getRow(rowId);
+      if (!row || !canPinRow(this, row)) {
+        return;
+      }
+    }
+    this.#onRowPinningChange(current => pinRowInState(current, rowId, position));
+  }
+
+  /**
+   * Unpins a row, which returns to its place among the other rows. Emits `forge-data-table-row-pinning` when it was pinned.
+   * @param {string} rowId - The id of the row.
+   */
+  public unpinRow(rowId: string): void {
+    this.#onRowPinningChange(current => unpinRowInState(current, rowId));
+  }
+
+  /**
+   * Sets the pinned rows, by row id. Emits `forge-data-table-row-pinning` when it changes. Ids are not validated: an id that matches no row is kept and
+   * shows once a row with that id is loaded. An id in both lists is pinned to the top.
+   * @param {RowPinningState} rowPinning - The ids of the rows to pin to the `top` and to the `bottom`.
+   */
+  public setRowPinning(rowPinning: RowPinningState): void {
+    this.#onRowPinningChange(rowPinning);
   }
 
   /**
@@ -1646,6 +1743,7 @@ declare global {
     'forge-data-table-filter': CustomEvent<ColumnFiltersState>;
     'forge-data-table-pagination': CustomEvent<PaginationState>;
     'forge-data-table-expand': CustomEvent<ExpandedState>;
+    'forge-data-table-row-pinning': CustomEvent<RowPinningState>;
     'forge-data-table-load-error': CustomEvent<unknown>;
     'forge-data-table-global-filter': CustomEvent<string>;
     'forge-data-table-global-filter-fn-change': CustomEvent<GlobalFilterFnChangeEventDetail<any>>;

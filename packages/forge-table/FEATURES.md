@@ -270,6 +270,27 @@ The global filter combines with column filters (a row must pass both). Add `forg
 - With `allowRowClick`, clicking a row toggles its selection.
 - The toolbar's `select` toggle switches between `multiple` and `off` and shows an "N selected" summary with a `selection-actions` slot.
 
+### Row pinning
+
+Pins rows to the top or bottom of the table so they stay in view while the other rows scroll. Registered by the `row-pinning` feature entry point (`@tylertech/forge-table/features/row-pinning`), which a table needs once a row is pinned or `getRowCanPin` is set.
+
+| Property / method               | Attribute          | Type                                  | Default | Description                                                                                                    |
+| ------------------------------- | ------------------ | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `rowPinning`                    | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows, in the order they were pinned.                                                     |
+| `pinRow(id, 'top' \| 'bottom')` |                    |                                       |         | Pins a row, or moves it between regions. Ignored for unknown rows, group rows and rows `getRowCanPin` rejects. |
+| `unpinRow(id)`                  |                    |                                       |         | Unpins a row.                                                                                                  |
+| `setRowPinning(state)`          |                    |                                       |         | Sets both lists. Ids are not validated; an id in both lists is pinned to the top.                              |
+| `getRowCanPin`                  | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts. Group rows never can be pinned.                                                 |
+| `keepPinnedRows`                | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. Set `false` through the property.                |
+
+- Pinned rows are rendered in a `tbody` of their own (`tbody.pinned-top-tbody`, `tbody.pinned-bottom-tbody`, part `pinned-tbody`; each row has the `pinned-tr` part, the `pinned-row` class and `data-pinned`) that sticks to the edge of `.table-container`. With `stickyHeader` or `stickyFooter` they stick below the header and above the footer (the element measures them). The background is the `--forge-data-table-pinned-row-background` token.
+- They are outside the sorting, grouping and page: sorting leaves them in pin order, and a pinned row is not in the page or virtualized rows it came from. With `keepPinnedRows` a row that is filtered out or on another page stays; without it a pinned row shows only while it is in the current page.
+- Emits `forge-data-table-row-pinning` (detail: `{ top, bottom }`) when the state changes. Pinned ids are kept across new `data`, like selection; with `manual` a pinned row shows only while it is in the loaded `data`.
+- Pinned rows select, click and expand like other rows, but have no detail row and their cells cannot be part of a cell selection. Their sub rows stay among the other rows.
+- `aria-rowindex` numbers the rows pinned to the top first, then the rows of the table, then the ones pinned to the bottom, and `aria-rowcount` counts them (a pinned row that also passes the filters is counted twice in a paginated table, so the count can be higher than the rows there are).
+- CSV export and print list the rows pinned to the top first and the ones pinned to the bottom last.
+- The table has no pin control of its own: use `pinRow()` and `unpinRow()` from an action cell or a row menu.
+
 ---
 
 ## Cell selection and clipboard
@@ -549,6 +570,7 @@ All events bubble and are composed.
 | `forge-data-table-global-filter-fn-change` | `{ filterFn, index }`           | Global filter function chosen or `filter` set.                 |
 | `forge-data-table-pagination`              | `{ pageIndex, pageSize }`       | The page or page size really changes.                          |
 | `forge-data-table-expand`                  | `ExpandedState`                 | Expanded rows change.                                          |
+| `forge-data-table-row-pinning`             | `{ top, bottom }`               | The pinned rows change.                                        |
 | `forge-data-table-grouping`                | `string[]`                      | Grouping changes through the column menu.                      |
 | `forge-data-table-row-select`              | `RowSelectionState`             | Row selection changes.                                         |
 | `forge-data-table-row-click`               | `{ data, index }`               | A clickable row is clicked (`allowRowClick`).                  |
@@ -571,6 +593,7 @@ All events bubble and are composed.
 | `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility.                                  |
 | `setColumnOrder(ids)`                                            | Set the column order (works whether or not `reorderable`). |
 | `setSorting(sorting)`                                            | Set the sort.                                              |
+| `pinRow(id, position)`, `unpinRow(id)`, `setRowPinning(state)`   | Pin rows to the top or bottom of the table.                |
 | `globalFilter(text)`                                             | Set the global filter text.                                |
 | `setGlobalFilterFn(index)`                                       | Choose a global filter function.                           |
 | `selectCellRange(range, options?)`                               | Select cells programmatically.                             |
@@ -603,6 +626,7 @@ Read-only getters: `sorting`, `columnFilters`, `pagination`, `expanded`, `global
 - The tool panel's `filters` tab and the toolbar's `search` feature have no behavior yet.
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
 - Detail rows are not rendered when `virtualized`, and they are not counted by `aria-rowcount`.
+- Pinned rows have no detail row, cannot be part of a cell selection, and are positioned at the constant row height when `virtualized`.
 - The page filler is an estimate from constant row heights, so rows taller than 48px (32px dense) make page heights differ.
 - `useTemplateSlot` cells are not labelled through `aria-labelledby` because it cannot cross shadow roots.
 - The package is private and not published.

@@ -25,7 +25,9 @@ const IDLE: FeatureDemand = {
   hasFacetSource: false,
   hasAggregates: false,
   hasExpandableRowCallbacks: false,
-  hasSlottedRowContent: false
+  hasSlottedRowContent: false,
+  rowPinning: { top: [], bottom: [] },
+  hasRowCanPin: false
 };
 
 const required = (demand: Partial<FeatureDemand>): Set<FeatureName> => getRequiredFeatures({ ...IDLE, ...demand });
@@ -93,6 +95,18 @@ describe('getRequiredFeatures', () => {
     ['content is slotted into a row', { hasSlottedRowContent: true }]
   ])('should require expanding when %s', (_, demand) => {
     expect(required(demand).has('expanding')).toBe(true);
+  });
+
+  it.each<[string, Partial<FeatureDemand>]>([
+    ['a row is pinned to the top', { rowPinning: { top: ['a'], bottom: [] } }],
+    ['a row is pinned to the bottom', { rowPinning: { top: [], bottom: ['a'] } }],
+    ['getRowCanPin is set', { hasRowCanPin: true }]
+  ])('should require row pinning when %s', (_, demand) => {
+    expect(required(demand).has('rowPinning')).toBe(true);
+  });
+
+  it('should not require row pinning when no row is pinned', () => {
+    expect(required({}).has('rowPinning')).toBe(false);
   });
 
   it('should require row selection, cell selection and pagination for the properties that turn them on', () => {

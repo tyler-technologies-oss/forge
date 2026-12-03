@@ -702,6 +702,10 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   paginateExpandedRows?: boolean;
   /**
+   * Whether pinned rows stay in the table when the filters or the page leave them out.
+   */
+  keepPinnedRows?: boolean;
+  /**
    * Whether the table is loading. The body shows placeholder skeleton rows instead of the data.
    */
   busy?: boolean;
@@ -729,6 +733,10 @@ export interface DataTableDef<TData extends Row = Row> {
    * Returns whether a row can be expanded even though its children are not loaded yet. Expanding it dispatches `forge-data-table-expand`.
    */
   getRowCanExpand?: (row: TData, index: number) => boolean;
+  /**
+   * Returns whether a row can be pinned to the top or bottom of the table. Rows can be pinned unless this returns `false`.
+   */
+  getRowCanPin?: (row: TData, index: number) => boolean;
   /**
    * Returns the element shown in a row's detail when it is expanded.
    */

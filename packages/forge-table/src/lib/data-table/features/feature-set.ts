@@ -10,6 +10,7 @@ export type FeatureName =
   | 'pagination'
   | 'pinning'
   | 'resizing'
+  | 'rowPinning'
   | 'rowSelection'
   | 'sizing'
   | 'sorting'
@@ -30,6 +31,7 @@ export const FEATURE_NAMES: ReadonlyArray<FeatureName> = [
   'aggregation',
   'expanding',
   'pagination',
+  'rowPinning',
   'rowSelection',
   'sorting'
 ];
@@ -66,6 +68,8 @@ export interface FeatureDemand {
   hasAggregates: boolean;
   hasExpandableRowCallbacks: boolean;
   hasSlottedRowContent: boolean;
+  rowPinning: Readonly<{ top: ReadonlyArray<string>; bottom: ReadonlyArray<string> }>;
+  hasRowCanPin: boolean;
   requested?: ReadonlySet<FeatureName>;
 }
 
@@ -121,6 +125,10 @@ export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
 
   if (demand.alwaysShowExpanderColumn || demand.hasExpandableRowCallbacks || demand.hasSlottedRowContent) {
     add('expanding');
+  }
+
+  if (demand.hasRowCanPin || demand.rowPinning.top.length > 0 || demand.rowPinning.bottom.length > 0) {
+    add('rowPinning');
   }
 
   if (demand.rowSelection !== 'off') {

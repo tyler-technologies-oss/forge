@@ -1,12 +1,12 @@
 import type { Row as TanstackRow } from '@tanstack/lit-table';
-import { html, TemplateResult } from 'lit';
+import { html, nothing, TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
-import { getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowExpanded, isRowSelected } from '../features/capabilities.js';
+import { getCenterRows, getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowExpanded, isRowSelected } from '../features/capabilities.js';
 import { getColumnLayoutsKey } from '../features/column-layout.js';
 import { CLICKABLE_CLASS, hasRowClickAction, type RowClickController } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
@@ -21,6 +21,7 @@ import type { Row } from '../types.js';
 import { renderBodyCell, type BodyCellContext } from './body-cell.js';
 import { renderEmptyState } from './empty-state.js';
 import { renderPageFiller } from './page-filler.js';
+import { renderPinnedRows } from './pinned-rows.js';
 import { renderSkeletonBody } from './skeleton-body.js';
 
 export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
@@ -44,21 +45,28 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
       context.pagination.getPaddingHeight(BUSY_SKELETON_ROW_COUNT)
     )}`;
   }
-  if (!table.getRowModel().rows.length) {
-    return renderEmptyState({
-      colSpan: Math.max(getVisibleLeafColumns(table).length, 1),
-      filtered,
-      onClearFilters: () => {
-        table.setColumnFilters([]);
-        table.setGlobalFilter(undefined);
-      }
-    });
+  const pinnedTop = renderPinnedRows(context, 'top');
+  const pinnedBottom = renderPinnedRows(context, 'bottom');
+  if (!getCenterRows(table).length) {
+    const hasPinnedRows = pinnedTop !== nothing || pinnedBottom !== nothing;
+    const emptyState =
+      hasPinnedRows && !filtered
+        ? nothing
+        : renderEmptyState({
+            colSpan: Math.max(getVisibleLeafColumns(table).length, 1),
+            filtered,
+            onClearFilters: () => {
+              table.setColumnFilters([]);
+              table.setGlobalFilter(undefined);
+            }
+          });
+    return html`${pinnedTop}${emptyState}${pinnedBottom}`;
   }
   if (host.virtualized) {
     const virtualizer = context.virtualization.getVirtualizer();
-    return virtualizer ? renderVirtualizedTableBody(context, virtualizer) : html`<tbody class="virtualized-tbody"></tbody>`;
+    return html`${pinnedTop}${virtualizer ? renderVirtualizedTableBody(context, virtualizer) : html`<tbody class="virtualized-tbody"></tbody>`}${pinnedBottom}`;
   }
-  return html`${renderTableBody(context)}${renderPageFiller(
+  return html`${pinnedTop}${renderTableBody(context)}${pinnedBottom}${renderPageFiller(
     Math.max(getVisibleLeafColumns(table).length, 1),
     context.pagination.getPaddingHeight(table.getRowModel().rows.length)
   )}`;
@@ -77,7 +85,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
   const layoutKey = rowMemo ? getColumnLayoutsKey(context.columnLayouts, groupStartColumnIds) : '';
   return html`<tbody class="standard-tbody" @click=${rowClick.onClick} @dblclick=${rowClick.onDoubleClick}>
     ${repeat(
-      table.getRowModel().rows,
+      getCenterRows(table),
       row => row.id,
       (row, position) => {
         const { name, nameId } = getRowMeta(context, row);
@@ -123,7 +131,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
 // TODO: how to handle expanded content in virtualized rows?
 function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TData>, virtualizer: RowVirtualizer): TemplateResult {
   const { host, table, rowClick } = context;
-  const rows = table.getRowModel().rows;
+  const rows = getCenterRows(table);
   if (virtualizer.options.count !== rows.length) {
     virtualizer.setOptions({ ...virtualizer.options, count: rows.length });
   }

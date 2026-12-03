@@ -43,6 +43,7 @@ describe('Feature entry points', () => {
     expect(getFeatureEntryPoint('cellSelection')).toBe('@tylertech/forge-table/features/cell-selection');
     expect(getFeatureEntryPoint('rowSelection')).toBe('@tylertech/forge-table/features/row-selection');
     expect(getFeatureEntryPoint('sorting')).toBe('@tylertech/forge-table/features/sorting');
+    expect(getFeatureEntryPoint('rowPinning')).toBe('@tylertech/forge-table/features/row-pinning');
   });
 
   describe('a table without the features it needs', () => {
@@ -87,6 +88,7 @@ describe('Feature entry points', () => {
       ['grouping', { grouping: ['name'] }],
       ['single group column', { singleGroupColumn: true, grouping: ['name'] }],
       ['expandable rows', { getRowHasDetail: () => true }],
+      ['pinnable rows', { getRowCanPin: () => true }],
       ['hideable and pinnable columns', { hideable: true, pinnable: true }],
       [
         'filtered, aggregated and pinned by its columns',

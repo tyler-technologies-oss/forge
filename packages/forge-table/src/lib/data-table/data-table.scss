@@ -747,6 +747,34 @@ table.sticky-footer tfoot th {
   z-index: 1;
 }
 
+//
+// Pinned rows
+//
+
+// The pinned rows are a `tbody` of their own that sticks to the edge of the scroll container, below a sticky header and above a sticky footer
+// (`--pinned-row-top` and `--pinned-row-bottom` are their heights, measured by the element)
+table tbody.pinned-tbody {
+  position: sticky;
+  z-index: 2;
+  background-color: #{token(pinned-row-background)};
+}
+
+table tbody.pinned-top-tbody {
+  top: var(--pinned-row-top, 0px);
+
+  tr:last-child > :is(td, th) {
+    box-shadow: inset 0 -1px 0 #{token(border-color)};
+  }
+}
+
+table tbody.pinned-bottom-tbody {
+  bottom: var(--pinned-row-bottom, 0px);
+
+  tr:first-child > :is(td, th) {
+    box-shadow: inset 0 1px 0 #{token(border-color)};
+  }
+}
+
 // A header being renamed grows with its text, so it overlays the neighboring headers instead of clipping
 table thead th.renaming,
 table.has-pinned-columns thead th.pinned.renaming {

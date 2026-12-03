@@ -15,6 +15,7 @@ const FEATURE_ENTRY_POINTS: Readonly<Record<FeatureName, string>> = {
   pagination: 'pagination',
   pinning: 'pinning',
   resizing: 'resizing',
+  rowPinning: 'row-pinning',
   rowSelection: 'row-selection',
   sizing: 'sizing',
   sorting: 'sorting',

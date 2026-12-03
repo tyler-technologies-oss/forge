@@ -9,6 +9,7 @@ import { renderExpandToggle } from '../templates/expand-toggle.js';
 import type { Row } from '../types.js';
 import { formatAggregationValue } from './aggregation.js';
 import { getVisibleCells, isGroupRow } from './capabilities.js';
+import { getDisplayedPinnedRows } from './row-pinning.js';
 import { getCellLabelledBy } from './row-meta.js';
 
 import '@tylertech/forge/checkbox';
@@ -102,12 +103,19 @@ export function getGroupRowName<TData extends Row>(table: Table<DataTableFeature
 
 /**
  * The data rows of the table in display order (sorted and filtered), without group rows and regardless of which groups are expanded.
+ * Pinned rows come first (pinned to the top) and last (pinned to the bottom), as the table shows them.
  *
- * Without grouping these are the same rows as `table.getRowModel().rows`.
+ * Without grouping or pinned rows these are the same rows as `table.getRowModel().rows`.
  */
 export function getDataRows<TData extends Row>(table: Table<DataTableFeatures, TData>): GroupingRow<TData>[] {
   const collect = (rows: GroupingRow<TData>[]): GroupingRow<TData>[] => rows.flatMap(row => (isGroupRow(row) ? collect(row.subRows) : [row]));
-  return collect(table.getSortedRowModel().rows);
+  const top = getDisplayedPinnedRows(table, 'top');
+  const bottom = getDisplayedPinnedRows(table, 'bottom');
+  if (!top.length && !bottom.length) {
+    return collect(table.getSortedRowModel().rows);
+  }
+  const pinnedIds = new Set([...top, ...bottom].map(row => row.id));
+  return [...top, ...collect(table.getSortedRowModel().rows).filter(row => !pinnedIds.has(row.id)), ...bottom];
 }
 
 /**
