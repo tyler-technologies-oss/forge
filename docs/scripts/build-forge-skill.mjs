@@ -60,8 +60,8 @@ const TEMPLATE_GUIDES = [
   },
   {
     name: "ui-plan",
-    title: "UI plan contract",
-    description: "The UI plan contract for generate_ui_plan and validate_ui_plan.",
+    title: "Planning Forge UI",
+    description: "How to call plan_forge_ui and what it returns.",
     docsPath: "ui-plan.md",
   },
 ];
@@ -333,6 +333,33 @@ function buildRulesNodes(rulesNode) {
     });
   }
   return nodes;
+}
+
+/** Collects a page's `<Rules>` blocks as `{ do: [...], dont: [...] }`, the rule text kept as written (markdown). */
+export function extractRules(body) {
+  const rules = { do: [], dont: [] };
+  for (const rulesNode of findChildElements(mdxParser.parse(body), "Rules")) {
+    for (const rule of findChildElements(rulesNode, "Rule")) {
+      const rulesAttr = getAttr(rule, "rules");
+      const items = rulesAttr?.value && typeof rulesAttr.value === "object" ? evalExpression(rulesAttr.value.value) : [];
+      rules[getAttr(rule, "variant")?.value === "dont" ? "dont" : "do"].push(...items);
+    }
+  }
+  return rules;
+}
+
+/** Do/Don't rules for every component page, keyed by tag name (`forge-card`), for plan_forge_ui. */
+async function collectComponentRules() {
+  const entries = await readdir(COMPONENTS_DIR, { withFileTypes: true });
+  const componentRules = {};
+  for (const slug of entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
+    const raw = await readFile(path.join(COMPONENTS_DIR, slug, "usage.mdx"), "utf8");
+    const rules = extractRules(raw.replace(/^---\n[\s\S]*?\n---\n?/, ""));
+    if (rules.do.length || rules.dont.length) {
+      componentRules[`forge-${slug}`] = rules;
+    }
+  }
+  return componentRules;
 }
 
 /** InlineMessage's `title` prop is meaningful content, not styling — keep it as a lead-in. */
@@ -611,6 +638,9 @@ function replaceBetweenMarkers(template, marker, replacement) {
   return template.replace(pattern, `${start}\n${replacement}\n${end}`);
 }
 
+const indexLink = (page) => `[${page.title}](references/${page.docsPath})${page.status === "experimental" ? " (experimental)" : ""}`;
+
+/** One line per category, linking each component page, to keep the always-loaded skill short. */
 function buildComponentIndex(components) {
   const byCategory = new Map();
   for (const c of components) {
@@ -619,32 +649,25 @@ function buildComponentIndex(components) {
     byCategory.get(key).push(c);
   }
 
-  const sections = [...byCategory.keys()].sort().map((category) => {
-    const label = CATEGORY_LABELS[category] ?? category;
-    const items = byCategory
-      .get(category)
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((c) => `- [${c.title}](references/${c.docsPath}) — ${c.description}`)
-      .join("\n");
-    return `#### ${label}\n\n${items}`;
-  });
-
-  return sections.join("\n\n");
+  return [...byCategory.keys()]
+    .sort()
+    .map((category) => {
+      const items = byCategory.get(category).sort((a, b) => a.title.localeCompare(b.title));
+      return `- **${CATEGORY_LABELS[category] ?? category}:** ${items.map(indexLink).join(", ")}`;
+    })
+    .join("\n");
 }
 
-function buildGuideIndex(guides) {
-  return guides
-    .slice()
-    .sort((a, b) => a.title.localeCompare(b.title))
-    .map((d) => `- [${d.title}](references/${d.docsPath})${d.status === "experimental" ? " (experimental)" : ""} — ${d.description}`)
-    .join("\n");
+function buildGuideIndex(label, guides) {
+  const items = guides.slice().sort((a, b) => a.title.localeCompare(b.title));
+  return `- **${label}:** ${items.map(indexLink).join(", ")}`;
 }
 
 async function writeSkillMd(components, design, development) {
   const template = await readFile(TEMPLATE_PATH, "utf8");
   let skillMd = replaceBetweenMarkers(template, "COMPONENT-INDEX", buildComponentIndex(components));
-  skillMd = replaceBetweenMarkers(skillMd, "DESIGN-INDEX", buildGuideIndex(design));
-  skillMd = replaceBetweenMarkers(skillMd, "DEVELOPMENT-INDEX", buildGuideIndex(development));
+  skillMd = replaceBetweenMarkers(skillMd, "DESIGN-INDEX", buildGuideIndex("Design guides", design));
+  skillMd = replaceBetweenMarkers(skillMd, "DEVELOPMENT-INDEX", buildGuideIndex("Developer guides", development));
   await writeFile(path.join(OUT_DIR, "SKILL.md"), skillMd, "utf8");
 }
 
@@ -652,7 +675,14 @@ const RULES_START_HEADING = "## Top-level rules";
 const RULES_END_HEADING = "## References";
 const RULES_INTRO = `# Tyler Forge rules and workflow
 
-You build Forge UI with the Forge MCP server. Every generation must be grounded in tools (blocks, plans, validators) and the Forge guidance — never memory. The guidance is generated from the Forge docs site (${SITE_URL}), so it is the source of truth. The index of every guidance page is at ${SITE_SKILL_URL}/manifest.json.`;
+You build Forge UI with the Forge MCP server. Ground every generation in its tools and the Forge guidance, never in memory. The guidance is generated from the Forge docs site (${SITE_URL}), so it is the source of truth. The index of every guidance page is at ${SITE_SKILL_URL}/manifest.json.`;
+
+/**
+ * forge-mcp sends rules.md plus a short footer as its server instructions, and Claude Code cuts
+ * instructions off at 4,096 characters. This leaves room for the footer
+ * (packages/forge-mcp/templates/guidance/instructions.md, checked by server-instructions.test.ts).
+ */
+export const RULES_MD_MAX_CHARS = 3850;
 
 /**
  * The rules, workflow and tool list from the skill template, with links made absolute so the
@@ -665,7 +695,13 @@ export function buildRulesMd(template) {
     throw new BuildError(`${TEMPLATE_PATH} needs "${RULES_START_HEADING}" followed by "${RULES_END_HEADING}" to build rules.md`);
   }
   const body = template.slice(start, end).trim().replaceAll("](references/", `](${SITE_SKILL_URL}/references/`);
-  return `${RULES_INTRO}\n\n${body}\n`;
+  const rules = `${RULES_INTRO}\n\n${body}\n`;
+  if (rules.length > RULES_MD_MAX_CHARS) {
+    throw new BuildError(
+      `rules.md is ${rules.length} characters, over the ${RULES_MD_MAX_CHARS} budget. MCP clients truncate server instructions past that, so trim the rules in ${TEMPLATE_PATH} (move detail into a reference page).`,
+    );
+  }
+  return rules;
 }
 
 /** Relative imports and re-exports (`from './x/index.js'`, `import './x.js'`) in a TypeScript source. */
@@ -744,7 +780,11 @@ async function writeSiteGuidance(index) {
 
   const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
   const manifest = { schemaVersion: SITE_SCHEMA_VERSION, baseUrl: `${SITE_SKILL_URL}/references/`, guides: TEMPLATE_GUIDES, ...index };
-  const rules = { schemaVersion: SITE_SCHEMA_VERSION, subpathOnlyComponents: await findSubpathOnlyComponents() };
+  const rules = {
+    schemaVersion: SITE_SCHEMA_VERSION,
+    subpathOnlyComponents: await findSubpathOnlyComponents(),
+    componentRules: await collectComponentRules(),
+  };
 
   await writeFile(path.join(SITE_OUT_DIR, "manifest.json"), json(manifest), "utf8");
   await writeFile(path.join(SITE_OUT_DIR, "rules.json"), json(rules), "utf8");

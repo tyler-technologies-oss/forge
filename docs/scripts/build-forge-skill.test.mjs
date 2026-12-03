@@ -10,8 +10,10 @@ import {
   cleanMdxBody,
   rewriteSiteLink,
   buildRulesMd,
+  RULES_MD_MAX_CHARS,
   buildLlmsTxt,
   findSubpathOnlyComponents,
+  extractRules,
 } from "./build-forge-skill.mjs";
 
 const url = (p) => `https://forge.tylerdev.io/blocks/v1/${p}`;
@@ -119,6 +121,20 @@ test("cleanMdxBody: renders backtick spans in <Rule> strings as inline code", ()
   assert.doesNotMatch(out, /\\`/);
 });
 
+test("extractRules: collects every Rule block's items by variant, keeping backtick spans", () => {
+  const body = [
+    "## Rules",
+    "",
+    "<Rules>",
+    '  <Rule variant="do" rules={["Use `no-padding` on the card.", "Keep one topic per card."]} />',
+    '  <Rule variant="dont" rules={["Nest cards."]} />',
+    "</Rules>",
+  ].join("\n");
+
+  assert.deepEqual(extractRules(body), { do: ["Use `no-padding` on the card.", "Keep one topic per card."], dont: ["Nest cards."] });
+  assert.deepEqual(extractRules("# No rules here"), { do: [], dont: [] });
+});
+
 test("rewriteSiteLink: links to shipped pages resolve to reference files relative to the source", () => {
   assert.equal(rewriteSiteLink("/designing/color/#text", { outDir: "design" }), "./color.md#text");
   assert.equal(rewriteSiteLink("/designing/layout/", { outDir: "components" }), "../design/layout.md");
@@ -157,6 +173,11 @@ test("buildRulesMd: should keep the rules through the tool list and make referen
   assert.match(out, /\[layout\]\(https:\/\/tylerforge\.design\/skill\/forge-design\/references\/design\/layout\.md\)/);
   assert.match(out, /## Workflow\n\nStep one\./);
   assert.doesNotMatch(out, /## References|Skill intro|components\/card/);
+});
+
+test("buildRulesMd: should fail when the rules are over the instructions budget", () => {
+  const long = RULES_TEMPLATE.replace("Step one.", "x".repeat(RULES_MD_MAX_CHARS));
+  assert.throws(() => buildRulesMd(long), /over the 3850 budget/);
 });
 
 test("buildRulesMd: should fail when the template no longer has the rules headings", () => {

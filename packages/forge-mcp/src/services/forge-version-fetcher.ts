@@ -44,3 +44,28 @@ export async function fetchLatestForgeManifest(): Promise<PackageManifest | null
     return null;
   }
 }
+
+const EXACT_VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+/**
+ * Normalize a version or range from a package.json (e.g. "^3.24.0") to an exact version, or null
+ * when it is not a plain version.
+ */
+export function normalizeForgeVersion(version: string): string | null {
+  const stripped = version.trim().replace(/^[\^~=v]+/, '');
+  return EXACT_VERSION.test(stripped) ? stripped : null;
+}
+
+/**
+ * Fetch the custom-elements.json for a specific published @tylertech/forge version.
+ * Returns null on any failure.
+ */
+export async function fetchForgeManifestForVersion(version: string): Promise<PackageManifest | null> {
+  try {
+    const manifestUrl = UNPKG_MANIFEST_URL(version);
+    const content = (await fetchJson(manifestUrl)) as CustomElementsManifest;
+    return { packageName: '@tylertech/forge', manifestPath: manifestUrl, content, source: 'latest', version };
+  } catch {
+    return null;
+  }
+}
