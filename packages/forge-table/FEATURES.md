@@ -236,7 +236,6 @@ Behavior:
 - Chosen values live in `columnFilters` as an entry with id `__facet__:<columnId>`.
 - `getColumnFacets(columnId)` and `getGlobalFacets()` return `{ rows, values: { value, label, count }[], minMax? }` for any column. `minMax` is `[min, max]` of the column's numeric values (dates as times) among `rows`, for range filters, and `undefined` when there are none.
 - `facetSource` (`{ uniqueValues(columnId) => [value, count][] | undefined, minMax?(columnId) => [min, max] | undefined }`, `__global__` for global facets) supplies server-side facets. In server mode `minMax` is `undefined` unless the source supplies it.
-- No range (min/max) faceting.
 
 ---
 
@@ -650,6 +649,8 @@ Read-only getters: `sorting`, `columnFilters`, `pagination`, `expanded`, `global
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
 - Detail rows are not rendered when `virtualized`, unless `variableRowHeight` is on, and they are not counted by `aria-rowcount`.
 - Pinned rows have no detail row, cannot be part of a cell selection, and are positioned at the constant row height when `virtualized`.
+- `spanRows` is ignored when `virtualized` (one `console.error` per column), and a run of merged rows is not merged while a detail row is open inside it.
+- `virtualizedColumns` needs a fixed width for every column, so columns cannot size to their content, and its skeleton body, detail rows and empty state are not windowed.
 - The page filler is an estimate from constant row heights, so rows taller than 48px (32px dense) make page heights differ.
 - `useTemplateSlot` cells are not labelled through `aria-labelledby` because it cannot cross shadow roots.
 - The package is private and not published.

@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning), 3 (dynamic row measurement), 4 (column virtualization) and 5 (cell spanning) are implemented. Stage 6 (documentation and hardening) is not.
+Accepted and implemented (2026-12-03). All six stages are done.
 
 ## Context
 
@@ -79,3 +79,11 @@ Stage 5, cell spanning (2026-12-03):
 - **CSV and clipboard text keep the real value of every cell**, merged or not (the plan said to pick repeat or blank): `buildCsv` reads accessor values per row and `getSelectedCellRangesData` is TanStack's, so nothing is blank and no value is lost when a `spanRows` function merges different values.
 - Cell selection needs nothing of its own: TanStack's feature is merge-aware when both are registered (ranges grow to whole merged cells, navigation crosses a merge in one step).
 - `memoizeRows` keeps a row only while the span index (and the positions of detail rows) are the same, because a row's spans depend on the rows around it.
+
+Stage 6, documentation and hardening (2026-12-03):
+
+- `FEATURES.md`, the package `CLAUDE.md` and the dev page cover every stage. The dev page options drawer has switches for pinned rows, variable row height, virtualized columns and cell spanning. Two statements that Stage 1 made untrue (no min/max faceting) were removed, and the known limitations list the spanning and column virtualization limits.
+- `package.json` needed no change: the `./*` export resolves `features/row-pinning` and `features/cell-spanning` like every other entry.
+- **The custom elements manifest had no attributes at all** (a difference from the plan, found while regenerating the VS Code data): the analyzer only reads Lit `@property` decorators with `litelement: true`, which the config did not set. It is on now, so `custom-elements.json` and `vscode.html-custom-data.json` list every attribute, not only the ones of this ADR.
+- A table that imports no new entry point does not grow: the modules reachable from the main entry import no TanStack value except through the entries, and `column-virtualizer.js` (with TanStack Virtual) is loaded with `import()` the first time `virtualizedColumns` is on.
+- `forge-react` and `forge-angular` have no `forge-data-table` proxy (their `forge-table` is the unrelated element of `@tylertech/forge`), so there is nothing to update.

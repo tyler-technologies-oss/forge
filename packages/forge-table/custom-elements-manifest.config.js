@@ -12,6 +12,7 @@ export default {
   globs: ['src/lib/**/*.ts'],
   exclude: ['**/*.test.ts'],
   packagejson: false,
+  litelement: true,
   plugins: [
     forgeBranchNamePlugin(),
     forgeFilterIgnored(),
