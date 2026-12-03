@@ -1,6 +1,8 @@
 import type { ColumnDef as TanstackColumnDef, ExpandedState, Row as TanstackRow } from '@tanstack/lit-table';
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { guard } from 'lit/directives/guard.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { ref } from 'lit/directives/ref.js';
 import { EXPANDED_SLOT_PREFIX, EXPANDER_COLUMN_ID, EXPANDER_COLUMN_LABEL, EXPANDER_COLUMN_WIDTH } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -183,29 +185,52 @@ export function toggleRowOnDoubleClick(evt: MouseEvent, row: { getCanExpand(): b
 }
 
 /**
+ * Returns whether an expanded row has a detail row to render: it has a detail, or content in its `expanded:row-<id>` slot.
+ */
+export function hasRowDetailToRender<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
+  return isRowExpanded(row) && !isGroupRow(row) && (rowHasDetail(host, row) || rowHasSlottedContent(host, row));
+}
+
+const ignoreElement = (): void => {};
+
+/**
+ * How a detail row is placed when it is a virtual item of a virtualized table that measures its rows.
+ */
+export interface VirtualRowDetail {
+  index: number;
+  start: number;
+  measure: (element?: Element) => void;
+}
+
+/**
  * Renders the full span row under an expanded row: for a row that has a detail, the element from `getRowDetail`, or the `expanded:row-<id>`
  * slot when `getRowDetail` is not set. The slot is also used for a row that has content in it.
  *
- * Sub rows follow the detail row because TanStack lists them after their parent in the row model.
+ * Sub rows follow the detail row because TanStack lists them after their parent in the row model. In a virtualized table the detail row is a virtual item
+ * of its own (`virtual`), so the virtualizer measures it apart from its row.
  */
-export function renderRowDetail<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): TemplateResult | typeof nothing {
-  if (!isRowExpanded(row) || isGroupRow(row)) {
-    return nothing;
-  }
-
-  const hasDetail = rowHasDetail(host, row);
-  if (!hasDetail && !rowHasSlottedContent(host, row)) {
+export function renderRowDetail<TData extends Row>(
+  host: ExpandableHost<TData>,
+  row: TanstackRow<DataTableFeatures, TData>,
+  virtual?: VirtualRowDetail
+): TemplateResult | typeof nothing {
+  if (!hasRowDetailToRender(host, row)) {
     return nothing;
   }
 
   const { getRowDetail } = host;
   const content =
-    hasDetail && getRowDetail
+    rowHasDetail(host, row) && getRowDetail
       ? guard([row.original, row.index, getRowDetail], () => getRowDetail(row.original, row.index))
       : html`<slot name=${getExpandedSlotName(row)}></slot>`;
 
   return html`
-    <tr part="body-tr tr detail-tr">
+    <tr
+      part="body-tr tr detail-tr"
+      class=${ifDefined(virtual && 'virtualized-tr')}
+      data-index=${ifDefined(virtual?.index)}
+      style=${ifDefined(virtual && `transform: translateY(${virtual.start}px)`)}
+      ${ref(virtual?.measure ?? ignoreElement)}>
       <td part="body-cell cell detail-cell" colspan=${getVisibleCells(row).length}>
         <div class="expanded-content">${content}</div>
       </td>

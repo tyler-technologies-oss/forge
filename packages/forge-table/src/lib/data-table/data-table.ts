@@ -550,6 +550,18 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public virtualized = false;
 
   /**
+   * Measure the rows of a virtualized table instead of giving every row the same height.
+   *
+   * A row is as tall as its content (the height of a normal or dense row is the least), so wrapped text and cells of different heights work, and a
+   * row that gets taller or shorter later (content loads, the table is resized) moves the rows below it. It also renders the detail rows of expanded rows
+   * (`getRowDetail`, or content in the `expanded:row-<id>` slots), which a virtualized table of fixed height rows leaves out. It has no effect unless `virtualized` is on.
+   *
+   * Rendering is a little more work than with fixed heights, because the rendered rows are observed for size changes.
+   */
+  @property({ type: Boolean, attribute: 'variable-row-height' })
+  public variableRowHeight = false;
+
+  /**
    * Leave the rows that did not change alone when the table renders again, instead of rendering every row.
    *
    * It speeds up large tables that are not virtualized: selecting a row, expanding it or sorting renders the rows involved and keeps the others. A row is kept

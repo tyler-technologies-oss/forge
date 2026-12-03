@@ -326,7 +326,7 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 
 - A leading expander column with a toggle button appears automatically.
 - Double click on a group row or an expandable data row toggles it (ignored on interactive content).
-- Detail rows render a full-width `<tr part="body-tr tr detail-tr">` that is created once per expansion and preserved across renders. Not rendered when `virtualized`.
+- Detail rows render a full-width `<tr part="body-tr tr detail-tr">` that is created once per expansion and preserved across renders. Not rendered when `virtualized`, unless `variableRowHeight` is on.
 - Emits `forge-data-table-expand` on changes. In server mode, expansion survives new `data` (by row id); in client mode TanStack resets it when rows recompute.
 
 ---
@@ -381,15 +381,18 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 
 ## Virtualization
 
-| Property      | Attribute     | Type      | Default |
-| ------------- | ------------- | --------- | ------- |
-| `virtualized` | `virtualized` | `boolean` | `false` |
+| Property            | Attribute             | Type      | Default |
+| ------------------- | --------------------- | --------- | ------- |
+| `virtualized`       | `virtualized`         | `boolean` | `false` |
+| `variableRowHeight` | `variable-row-height` | `boolean` | `false` |
 
 - Only rows in view are rendered, using TanStack Virtual with an overscan of 5. The row count follows the row model, so grouping and expansion are supported.
 - A focused row stays rendered when scrolled out of view.
 - The table container needs a constrained height to scroll.
-- Detail rows are not rendered, and `aria-rowcount` and `aria-rowindex` are set.
+- Rows have the fixed height of a normal or dense row, so detail rows are not rendered, unless `variableRowHeight` is on. `aria-rowcount` and `aria-rowindex` are set.
 - Cell selection scrolls the target row into view.
+- `variableRowHeight` measures the rendered rows, so a row is as tall as its content (a normal or dense row is the least) and rows can have different heights. A row that grows or shrinks later (content loads, a column is resized) moves the rows below it, and the size measured for a row stays with it through sorting, filtering and expanding. It also renders the detail rows of expanded rows (`getRowDetail`, or `expanded:row-<id>` slot content), each measured apart from its row, and the sub rows and group rows of expanded rows are measured like any other row. The height of the body is an estimate (the height of a normal or dense row) for rows that have not been rendered yet.
+- Cells of a virtualized row size to their content, so content only wraps in a column that has a width: a `resizable` or pinned column.
 
 ---
 
@@ -625,7 +628,7 @@ Read-only getters: `sorting`, `columnFilters`, `pagination`, `expanded`, `global
 - Server-side grouping is out of scope.
 - The tool panel's `filters` tab and the toolbar's `search` feature have no behavior yet.
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
-- Detail rows are not rendered when `virtualized`, and they are not counted by `aria-rowcount`.
+- Detail rows are not rendered when `virtualized`, unless `variableRowHeight` is on, and they are not counted by `aria-rowcount`.
 - Pinned rows have no detail row, cannot be part of a cell selection, and are positioned at the constant row height when `virtualized`.
 - The page filler is an estimate from constant row heights, so rows taller than 48px (32px dense) make page heights differ.
 - `useTemplateSlot` cells are not labelled through `aria-labelledby` because it cannot cross shadow roots.

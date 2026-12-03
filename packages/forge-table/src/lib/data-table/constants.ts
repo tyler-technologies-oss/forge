@@ -86,6 +86,7 @@ export const DATA_TABLE_DEF_KEYS = {
   singleGroupColumn: false,
   virtualized: false,
   memoizeRows: false,
+  variableRowHeight: false,
   paginate: false,
   paginateExpandedRows: false,
   keepPinnedRows: false,

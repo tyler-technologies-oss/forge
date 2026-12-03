@@ -20,6 +20,7 @@ import { BUSY_SKELETON_ROW_COUNT } from '../constants.js';
 import type { Row } from '../types.js';
 import { renderBodyCell, type BodyCellContext } from './body-cell.js';
 import { renderEmptyState } from './empty-state.js';
+import { renderMeasuredTableBody } from './measured-body.js';
 import { renderPageFiller } from './page-filler.js';
 import { renderPinnedRows } from './pinned-rows.js';
 import { renderSkeletonBody } from './skeleton-body.js';
@@ -64,7 +65,13 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
   }
   if (host.virtualized) {
     const virtualizer = context.virtualization.getVirtualizer();
-    return html`${pinnedTop}${virtualizer ? renderVirtualizedTableBody(context, virtualizer) : html`<tbody class="virtualized-tbody"></tbody>`}${pinnedBottom}`;
+    if (!virtualizer) {
+      return html`${pinnedTop}
+        <tbody class="virtualized-tbody"></tbody>
+        ${pinnedBottom}`;
+    }
+    const virtualBody = host.variableRowHeight ? renderMeasuredTableBody(context, virtualizer) : renderVirtualizedTableBody(context, virtualizer);
+    return html`${pinnedTop}${virtualBody}${pinnedBottom}`;
   }
   return html`${pinnedTop}${renderTableBody(context)}${pinnedBottom}${renderPageFiller(
     Math.max(getVisibleLeafColumns(table).length, 1),
@@ -72,7 +79,7 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
   )}`;
 }
 
-function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: TanstackRow<DataTableFeatures, TData>): RowMeta {
+export function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: TanstackRow<DataTableFeatures, TData>): RowMeta {
   const { host, table, rowClick } = context;
   const meta = setRowName(row, isGroupRow(row) ? getGroupRowName(table, row) : host.getRowName(row.original, row.index));
   rowClick.registerRow(meta.nameId, row);
@@ -132,6 +139,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
 function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TData>, virtualizer: RowVirtualizer): TemplateResult {
   const { host, table, rowClick } = context;
   const rows = getCenterRows(table);
+  context.virtualization.clearItems();
   if (virtualizer.options.count !== rows.length) {
     virtualizer.setOptions({ ...virtualizer.options, count: rows.length });
   }

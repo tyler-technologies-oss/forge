@@ -874,6 +874,16 @@ table.virtualized {
       align-items: center;
       box-sizing: border-box;
     }
+
+    // The detail row of a table that measures its rows: it is as tall as the detail, and its only cell holds the detail, which fills the row
+    &[part~='detail-tr'] {
+      height: auto;
+    }
+
+    .expanded-content {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
   }
 }
 

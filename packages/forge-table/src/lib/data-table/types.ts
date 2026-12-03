@@ -694,6 +694,10 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   memoizeRows?: boolean;
   /**
+   * Whether a virtualized table measures its rows, so they can have different heights and show detail rows.
+   */
+  variableRowHeight?: boolean;
+  /**
    * Whether rows are split into pages, which a `forge-paginator` in the `paginator` slot controls.
    */
   paginate?: boolean;
