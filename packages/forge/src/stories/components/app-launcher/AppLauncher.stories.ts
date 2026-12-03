@@ -63,7 +63,12 @@ const meta = {
 
     return html`
       <forge-app-bar theme-mode="scoped" title-text="App Launcher">
-        <forge-app-launcher slot="end" .allApps=${currentAllApps} .relatedApps=${currentRelatedApps} search-placeholder=${args.searchPlaceholder}>
+        <forge-app-launcher
+          slot="end"
+          .allApps=${currentAllApps}
+          .relatedApps=${currentRelatedApps}
+          ?loaded=${args.loaded}
+          search-placeholder=${args.searchPlaceholder}>
           <span slot="header-title">${args.headerTitle}</span>
           <span slot="related-apps-title">${args.relatedAppsTitle}</span>
           <span slot="all-apps-title">${args.allAppsTitle}</span>
@@ -97,6 +102,10 @@ const meta = {
       control: 'boolean',
       description: 'Simulates loading state by removing all app data'
     },
+    loaded: {
+      control: 'boolean',
+      description: 'Marks the app lists as complete, so empty lists show the empty state instead of the loading skeleton'
+    },
     headerTitle: { control: 'text' },
     relatedAppsTitle: { control: 'text' },
     allAppsTitle: { control: 'text' },
@@ -109,6 +118,7 @@ const meta = {
     showRelatedApps: true,
     showAppLauncherLinks: true,
     simulateLoading: false,
+    loaded: false,
     headerTitle: 'App Launcher',
     relatedAppsTitle: 'Related apps',
     allAppsTitle: 'All apps',
