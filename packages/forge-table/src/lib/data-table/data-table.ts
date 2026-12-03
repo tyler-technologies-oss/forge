@@ -53,7 +53,7 @@ import { ColumnVisibilityController } from './controllers/column-visibility-cont
 import { CellRenderController } from './features/cell-render.js';
 import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
-import { hasPinnedColumns } from './features/capabilities.js';
+import { getDisplayedLeafColumns, hasPinnedColumns } from './features/capabilities.js';
 import { getRequestedFeatures } from './features/feature-requests.js';
 import { getRegisteredFeatures } from './features/feature-registry.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
@@ -86,7 +86,12 @@ import type {
   CellRenderFn,
   ColumnDef,
   ColumnFilterOption,
+  DataTableColumn,
   DataTableDef,
+  DataTableHeader,
+  DataTableHeaderGroup,
+  DataTableRow,
+  DataTableRowModel,
   EnableCellSelectionFn,
   FilterFnChangeEventDetail,
   GlobalFilterFnChangeEventDetail,
@@ -134,6 +139,11 @@ export type {
   ColumnFilter,
   ColumnFilterFn,
   ColumnFilterOption,
+  DataTableColumn,
+  DataTableHeader,
+  DataTableHeaderGroup,
+  DataTableRow,
+  DataTableRowModel,
   DataType,
   FilterFieldConfig,
   FilterFieldOption,
@@ -1440,6 +1450,110 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   public getGlobalFacets(): ColumnFacets<TData> | undefined {
     return this.#table && this.#featureSet.has('filtering') ? getGlobalFacets(this.#table) : undefined;
+  }
+
+  /**
+   * Every column of the table, including column groups, as TanStack's `Column`s. Nested columns are under their group's `columns`.
+   *
+   * It is the table's own list, so it also has the columns the table adds: the row selection, expander and groups columns (`SELECT_COLUMN_ID`, ...). Columns that
+   * are hidden are included. Like the other column, row and header getters, it reflects the latest render, so `await element.updateComplete` after changing the
+   * table, and it is empty before the first render.
+   */
+  public getAllColumns(): DataTableColumn<TData>[] {
+    return this.#table?.getAllColumns() ?? [];
+  }
+
+  /**
+   * Every column of the table, groups and the columns inside them as one flat list, with hidden columns included. See `getAllColumns()`.
+   */
+  public getAllFlatColumns(): DataTableColumn<TData>[] {
+    return this.#table?.getAllFlatColumns() ?? [];
+  }
+
+  /**
+   * Every column that is not a group, in definition order, with hidden columns included. See `getAllColumns()`.
+   */
+  public getAllLeafColumns(): DataTableColumn<TData>[] {
+    return this.#table?.getAllLeafColumns() ?? [];
+  }
+
+  /**
+   * The columns that are shown, without groups, in the order they are displayed: the ones pinned to the start, the others, then the ones pinned to the end.
+   * Hidden columns are left out, and so are the columns that grouping removes with `singleGroupColumn`. See `getAllColumns()`.
+   */
+  public getVisibleLeafColumns(): DataTableColumn<TData>[] {
+    return this.#table ? getDisplayedLeafColumns(this.#table) : [];
+  }
+
+  /**
+   * A column by its id (see `ColumnDef.id`), including column groups and hidden columns, or `undefined` for an id that does not exist or before the first render.
+   * @param {string} columnId - The id of the column.
+   */
+  public getColumn(columnId: string): DataTableColumn<TData> | undefined {
+    return this.#table?.getColumn(columnId);
+  }
+
+  /**
+   * The rows the table displays, after sorting, filtering, grouping, expanding and pagination (TanStack's row model). Group rows are included, and so are the
+   * rows of expanded rows and groups, as the table shows them. Its `rows` are the top level rows, `flatRows` has every row and `rowsById` finds one.
+   *
+   * Each row is TanStack's `Row`, not the original row, which is its `original`. Group rows have no meaningful `original` (see `getRow()`).
+   * Returns `undefined` before the first render. Reflects the latest render: see `getAllColumns()`.
+   */
+  public getRowModel(): DataTableRowModel<TData> | undefined {
+    return this.#table?.getRowModel();
+  }
+
+  /**
+   * Every row of `data`, before any sorting, filtering, grouping or pagination (TanStack's core row model). Sub rows from `getSubRows` are in `flatRows`
+   * and `rowsById`. It is the same whatever the table is showing, so it is where to look for a row that is filtered out or on another page.
+   *
+   * Returns `undefined` before the first render. Reflects the latest render: see `getAllColumns()`.
+   */
+  public getCoreRowModel(): DataTableRowModel<TData> | undefined {
+    return this.#table?.getCoreRowModel();
+  }
+
+  /**
+   * A row by its id (see `getRowId`: without it the id is the row's index in `data`). It looks at the displayed rows first, then at every row of `data`,
+   * so a row that is filtered out or on another page is found too. Returns `undefined` for an id that does not exist, which TanStack's own `getRow` throws for.
+   * @param {string} rowId - The id of the row.
+   */
+  public getRow(rowId: string): DataTableRow<TData> | undefined {
+    const table = this.#table;
+    return table ? (table.getRowModel().rowsById[rowId] ?? table.getCoreRowModel().rowsById[rowId]) : undefined;
+  }
+
+  /**
+   * The header rows of the table, one `HeaderGroup` per level of column groups, with the headers of the visible columns in display order. A table without column groups
+   * has one. It is what the table renders in its `thead`, so it follows column visibility, order and pinning. Empty before the first render.
+   * Reflects the latest render: see `getAllColumns()`.
+   */
+  public getHeaderGroups(): DataTableHeaderGroup<TData>[] {
+    return this.#table?.getHeaderGroups() ?? [];
+  }
+
+  /**
+   * The footer rows of the table, in the same shape as `getHeaderGroups()` but in the reverse order, so the first group is the one at the bottom of the
+   * header. Empty before the first render.
+   */
+  public getFooterGroups(): DataTableHeaderGroup<TData>[] {
+    return this.#table?.getFooterGroups() ?? [];
+  }
+
+  /**
+   * Every header of every header group as one flat list, including the headers of column groups and placeholders. Empty before the first render.
+   */
+  public getFlatHeaders(): DataTableHeader<TData>[] {
+    return this.#table?.getFlatHeaders() ?? [];
+  }
+
+  /**
+   * TanStack's leaf headers of the header tree. Without column groups that is the header of each visible column in display order. With column groups it also has the
+   * placeholder headers and the headers of the groups, so filter on `header.column.columns.length === 0` and `!header.isPlaceholder` for the leaf columns. Empty before the first render.
+   */
+  public getLeafHeaders(): DataTableHeader<TData>[] {
+    return this.#table?.getLeafHeaders() ?? [];
   }
 
   /**

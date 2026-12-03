@@ -6,8 +6,12 @@ import type {
   ColumnOrderState,
   ColumnVisibilityState,
   FilterFn,
+  Header,
+  HeaderGroup,
   PaginationState,
   RowData,
+  RowModel,
+  Row as TanstackRow,
   SortFn,
   SortingState
 } from '@tanstack/lit-table';
@@ -127,6 +131,31 @@ export interface ColumnDefMeta {
  * The shape of a row of data. Any object, as in TanStack's `RowData`.
  */
 export type Row = RowData;
+
+/**
+ * TanStack's column, as the table's `getColumn()`, `getAllColumns()` and the other column getters return it.
+ */
+export type DataTableColumn<TData extends Row = Row> = Column<DataTableFeatures, TData>;
+
+/**
+ * TanStack's row, as the table's `getRow()` and `getRowModel()` return it. It is not the original row of `data`: that is its `original`.
+ */
+export type DataTableRow<TData extends Row = Row> = TanstackRow<DataTableFeatures, TData>;
+
+/**
+ * TanStack's row model: the `rows`, `flatRows` and `rowsById` the table has at one stage of processing.
+ */
+export type DataTableRowModel<TData extends Row = Row> = RowModel<DataTableFeatures, TData>;
+
+/**
+ * TanStack's header: the cell of a column in a header or footer row.
+ */
+export type DataTableHeader<TData extends Row = Row> = Header<DataTableFeatures, TData>;
+
+/**
+ * TanStack's header group: one row of headers (or footers).
+ */
+export type DataTableHeaderGroup<TData extends Row = Row> = HeaderGroup<DataTableFeatures, TData>;
 
 /**
  * How rows can be selected: `off` disables selection, `single` allows one row, and `multiple` allows any number.
