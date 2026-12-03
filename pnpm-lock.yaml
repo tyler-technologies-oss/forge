@@ -405,6 +405,9 @@ importers:
       '@wc-toolkit/jsdoc-tags':
         specifier: ^1.1.0
         version: 1.1.0
+      '@wc-toolkit/type-parser':
+        specifier: ~1.3.1
+        version: 1.3.1
       axe-core:
         specifier: ^4.11.2
         version: 4.11.2
@@ -5852,6 +5855,9 @@ packages:
 
   '@wc-toolkit/jsdoc-tags@1.2.1':
     resolution: {integrity: sha512-O58tdyiKcTiVCeacGBPZ2lulY7EoTbLay1YlmsXxTOU1UgPxTwGpi5USWXbkstr1HZgWmPjEiIVEyL+3ABBaAg==}
+
+  '@wc-toolkit/type-parser@1.3.1':
+    resolution: {integrity: sha512-xmRf9B3L37IO7HXSf/37Uv1xWlsA3GluslA4Ao8S0pFFlo5qEwrlgsnBxcxtnSh36zkoLC7p8VpW5dvRNbk8vg==}
 
   '@web/config-loader@0.1.3':
     resolution: {integrity: sha512-XVKH79pk4d3EHRhofete8eAnqto1e8mCRAqPV00KLNFzCWSe8sWmLnqKCqkPNARC6nksMaGrATnA5sPDRllMpQ==}
@@ -15802,6 +15808,8 @@ snapshots:
   '@wc-toolkit/jsdoc-tags@1.1.0': {}
 
   '@wc-toolkit/jsdoc-tags@1.2.1': {}
+
+  '@wc-toolkit/type-parser@1.3.1': {}
 
   '@web/config-loader@0.1.3':
     dependencies:

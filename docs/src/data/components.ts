@@ -16,6 +16,8 @@ import richTextEditorCem from "@tylertech/forge-rich-text-editor/custom-elements
 export interface ComponentAttribute {
   name: string;
   type: string;
+  /** The values a type alias allows, e.g. `StepperLayoutMode` → `fixed`, `clustered`. */
+  values?: string[];
   description: string;
   default?: string;
 }
@@ -23,6 +25,7 @@ export interface ComponentAttribute {
 export interface ComponentProperty {
   name: string;
   type: string;
+  values?: string[];
   description: string;
   default?: string;
 }
@@ -37,6 +40,7 @@ export interface ComponentPropAttr {
   property?: string;
   attribute?: string;
   type: string;
+  values?: string[];
   description: string;
   default?: string;
 }
@@ -92,10 +96,16 @@ export interface ComponentApi {
 // CEM Types (internal, matches Custom Elements Manifest schema)
 // ============================================================================
 
+interface CemType {
+  text: string;
+}
+
 interface CemMember {
   kind: string;
   name: string;
-  type?: { text: string };
+  type?: CemType;
+  /** The type with its aliases expanded, set when it's a union of literals. */
+  parsedType?: CemType;
   description?: string;
   default?: string;
   privacy?: string;
@@ -110,7 +120,13 @@ interface CemDeclaration {
   summary?: string;
   members?: CemMember[];
   events?: Array<{ name: string; type?: { text: string }; description?: string }>;
-  attributes?: Array<{ name: string; type?: { text: string }; description?: string; default?: string }>;
+  attributes?: Array<{
+    name: string;
+    type?: CemType;
+    parsedType?: CemType;
+    description?: string;
+    default?: string;
+  }>;
   slots?: Array<{ name: string; description?: string }>;
   cssParts?: Array<{ name: string; description?: string }>;
   cssProperties?: Array<{ name: string; description?: string }>;
@@ -134,6 +150,34 @@ function isPublicMember(member: CemMember): boolean {
     !member.name.startsWith("#") &&
     !member.name.startsWith("_")
   );
+}
+
+const NULLISH_TYPE = /^(undefined|null)$/;
+const QUOTED_LITERAL = /^(['"])(.*)\1$/;
+const OTHER_LITERAL = /^(true|false|-?\d+(\.\d+)?)$/;
+const MIN_VALUES = 2;
+
+/**
+ * The values to list for a type, from the CEM's `parsedType`:
+ * `'fixed' | 'clustered' | undefined` → `["fixed", "clustered"]`. A type that
+ * also allows any string or number has no fixed list, so it gets none.
+ */
+function literalValues(parsedType: CemType | undefined): string[] | undefined {
+  if (!parsedType) {
+    return undefined;
+  }
+  const values: string[] = [];
+  for (const member of parsedType.text.split("|").map((m) => m.trim())) {
+    if (NULLISH_TYPE.test(member)) {
+      continue;
+    }
+    const quoted = member.match(QUOTED_LITERAL);
+    if (!quoted && !OTHER_LITERAL.test(member)) {
+      return undefined;
+    }
+    values.push(quoted?.[2] ?? member);
+  }
+  return values.length >= MIN_VALUES ? values : undefined;
 }
 
 /** `fullWidth` → `full-width` */
@@ -174,6 +218,7 @@ function mergePropsAndAttrs(
       property: prop.name,
       attribute: attr?.name,
       type: attr?.type ?? prop.type,
+      values: attr?.values ?? prop.values,
       description: attr?.description || prop.description,
       default: attr?.default ?? prop.default,
     });
@@ -184,6 +229,7 @@ function mergePropsAndAttrs(
     rows.push({
       attribute: attr.name,
       type: attr.type,
+      values: attr.values,
       description: attr.description,
       default: attr.default,
     });
@@ -245,6 +291,7 @@ function transformCemToApi(
     api.attributes = declaration.attributes.map((attr) => ({
       name: attr.name,
       type: attr.type?.text ?? "unknown",
+      values: literalValues(attr.parsedType),
       description: attr.description ?? "",
       default: attr.default,
     }));
@@ -258,6 +305,7 @@ function transformCemToApi(
       api.properties = publicFields.map((prop) => ({
         name: prop.name,
         type: prop.type?.text ?? "unknown",
+        values: literalValues(prop.parsedType),
         description: prop.description ?? "",
         default: prop.default,
       }));

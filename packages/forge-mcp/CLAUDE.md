@@ -65,3 +65,16 @@ When suggesting code changes or additions, please adhere to the following guidel
 ## Hosted deployment
 
 - The hosted HTTP server (`dist/http.js`) runs on Heroku and is deployed manually with `node scripts/deploy-heroku.js --push --app <app>`. It builds the package and force-pushes a minimal artifact, not the monorepo.
+- Heroku pipeline `forge-mcp` (team `tyler-forge-prototyping`): `forge-mcp-next` is staging, `forge-mcp` is production. Deploy branches to staging only; production gets what's on `main`.
+
+## Tools and rules
+
+- `plan_forge_ui` (`src/tools/plan/plan-forge-ui-tool.ts`) is the entry point for building UI: one call returns blocks with code, component rules, icons and imports. See `docs/adr/0002-plan-forge-ui-server-does-lookups.md`.
+- `validate_markup` enforces the component API and the design rules. Design rules live in `src/services/markup-rules.ts`, one entry per rule id with its fix and guidance topic. Add a rule there (with a fixture in `markup-rules.test.ts`) rather than in the plugin hooks; the hooks only gate on tool calls.
+- `block-catalog.test.ts` runs the validator over every block. `KNOWN_DRIFT` (API) and `KNOWN_RULE_DRIFT` (design rules) list blocks that still fail; remove an entry when its block is fixed.
+- Legacy tools (`LEGACY_TOOL_NAMES` in `src/tools/index.ts`) stay registered unless `FORGE_MCP_LEGACY_TOOLS=false`, which the current plugin's `.mcp.json` sets. Older plugins still call them.
+- `evals/run-evals.mjs` measures tool calls, tokens and validator errors per prompt with `claude -p`; see `evals/README.md`.
+
+## Guidance from the docs site
+
+The server instructions, `get_forge_guidance`, the `forge_mode` prompt, and the plan tool's subpath-only list come from the docs site at runtime (`src/services/guidance-service.ts`), published by `docs/scripts/build-forge-skill.mjs`. Change guidance in the docs, not here. `scripts/bundle-guidance.js` bundles `rules.md`, `rules.json` and `manifest.json` into `dist/bundled-guidance/` as the offline fallback. `FORGE_GUIDANCE_URL` overrides the base URL. Point hints at `get_forge_guidance(topic: "...")`, never at local `references/` paths.

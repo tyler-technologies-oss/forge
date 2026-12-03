@@ -10,7 +10,7 @@
 - [Using `<forge-stack>` for general layout](#using-forge-stack-for-general-layout)
 - [Passing table rows as HTML children](#passing-table-rows-as-html-children)
 
-These are patterns to avoid when building Forge UI. Each entry pairs the anti-pattern with the correct Forge-native approach. **Before writing UI, fetch a block with `get_forge_blocks` and follow the pattern shown there — most anti-patterns below come from reinventing structure a block already provides.**
+These are patterns to avoid when building Forge UI. Each entry pairs the anti-pattern with the correct Forge-native approach. **Before writing UI, get blocks from `plan_forge_ui` (or `get_forge_blocks` for one component) and follow the pattern shown there — most anti-patterns below come from reinventing structure a block already provides.**
 
 ---
 
@@ -127,12 +127,12 @@ Or Tailwind (when `@tylertech/forge-tailwind` is installed): `class="p-large bg-
 
 **Do instead:**
 
-1. Call `get_forge_blocks` with a `query` (feature you're building) or a `component` (specific Forge element).
+1. Call `plan_forge_ui` with the features you're building, or `get_forge_blocks` with a `component` (specific Forge element).
 2. Read the block as a whole to understand how components compose.
 3. Extract only the pattern you need and adapt content — do not rewrite structure.
 4. If you need layout inside a container, also fetch a scaffold-based block.
 
-The `PreToolUse` hook will block Forge markup writes that lack a `get_forge_blocks` call earlier in the turn.
+The Claude Code plugin blocks Forge markup writes that lack a `plan_forge_ui` or `get_forge_blocks` call earlier in the turn.
 
 ---
 
