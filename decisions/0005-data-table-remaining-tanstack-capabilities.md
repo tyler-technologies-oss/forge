@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (2026-12-03). Stage 1 (option pass-throughs) is the first to be implemented.
+In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning) and 3 (dynamic row measurement) are implemented. Stages 4 (column virtualization), 5 (cell spanning) and 6 (documentation and hardening) are not.
 
 ## Context
 
@@ -38,3 +38,21 @@ Stage 1 (2026-12-03):
 - **`filterFromLeafRows` and `maxLeafRowFilterDepth` recreate the `TableController`** when they change, because TanStack reads them inside the filtered row model's memo. The other three options take effect on the next render.
 - The faceted min and max use TanStack's `createFacetedMinMaxValues` through the `filtering` entry (`facetedMinMaxValues` slot), which computes nothing until `getColumnFacets()` asks. In server mode (`manual`) a column has no range unless `facetSource.minMax` supplies it, like the unique values.
 - `getFacetedMinMaxValues` reads the column's value as a number, not what `getUniqueValues` returns.
+
+Stage 2, row pinning (2026-12-03):
+
+- `rowPinningFeature` is registered by the `row-pinning` entry. New API: `rowPinning`, `pinRow`, `unpinRow`, `setRowPinning`, `getRowCanPin`, `keepPinnedRows` and `forge-data-table-row-pinning`. The pin state is the element's `_rowPinning`, and the write helpers do not need the TanStack feature, so `pinRow()` registers it on demand.
+- Pinned rows render in sticky `tbody`s outside the paginated and virtualized rows. With `keepPinnedRows` they stay when filtered out or on another page, and in server mode they show only while they are in the loaded `data`.
+- Pinned rows have no detail row, are not cell-selectable, and sit at the constant row height when virtualized.
+- `aria-rowindex` numbers top-pinned rows first, then the table, then bottom-pinned rows. A pinned row that also passes the filters is counted twice in a paginated table's `aria-rowcount`. CSV and print list top-pinned rows first and bottom-pinned rows last.
+- The table has no pin control of its own: an app calls `pinRow()`, for example from an `actionCell`. Pinning a row does not pin its sub rows.
+
+Stage 3, dynamic row measurement (2026-12-03):
+
+- `variableRowHeight` (attribute `variable-row-height`, `DataTableDef.variableRowHeight`) makes a virtualized table measure its rows. It is opt-in, and the fixed-height path is unchanged.
+- The detail row of an expanded row is a virtual item of its own, not part of its row's item, because a `tbody` cannot wrap two `tr`s and a detail that loads later should move only the rows below it. Items are keyed `row:<id>` and `detail:<id>`, so a measured size follows its row through sorting, filtering and expanding. The key list is only handed to the virtualizer when it changes, because the virtualizer measures every item again when `getItemKey` changes.
+- `data-index` is the virtual index. `aria-rowindex` and `scrollToRow()` use the row's position among the rows that are not pinned.
+- Measuring turns on `useAnimationFrameWithResizeObserver`, which avoids "ResizeObserver loop" errors.
+- Cells of a virtualized row size to their content, so content only wraps in a column that has a width (`resizable` or pinned). That is a limit of the existing virtualized layout and was not changed.
+- Detail rows are still not rendered in a virtualized table with fixed row heights.
+- Pinned rows (Stage 2) render outside the measured items, so they stay at a constant height. The two stages were merged together, and `measured-body.ts` builds its items from the rows that are not pinned.
