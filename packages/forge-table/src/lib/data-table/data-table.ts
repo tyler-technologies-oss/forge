@@ -55,6 +55,7 @@ import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
 import { hasPinnedColumns } from './features/capabilities.js';
 import { getRequestedFeatures } from './features/feature-requests.js';
+import { getRegisteredFeatures } from './features/feature-registry.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
 import { getColumnLayouts } from './features/column-layout.js';
 import { ColumnRenameController } from './features/column-rename.js';
@@ -69,16 +70,10 @@ import { createColumnResizingState, fitColumnToContent, getColumnSizeStyles } fr
 import { buildCsv, buildSelectionCsv, DEFAULT_CSV_FILENAME, downloadCsv } from './features/csv-export.js';
 import { HostSemantics } from './features/host-semantics.js';
 import { buildPrintDocument, printDocument } from './features/print.js';
-import {
-  canExpandRow,
-  ExpandedSlotController,
-  hasExpandableData,
-  hasSlottedRowContent,
-  isSameExpandedState,
-  prependExpanderColumn
-} from './features/expander.js';
+import { canExpandRow, ExpandedSlotController, hasExpandableData, isSameExpandedState, prependExpanderColumn } from './features/expander.js';
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
+import { whenLoaded } from './features/lazy-load.js';
 import { RowVirtualization } from './features/virtualization.js';
 import { createDataTableFeatures, type DataTableFeatures } from './table-features.js';
 import { BASELINE_FEATURES, getRequiredFeatures, isResizingEnabled, isSameFeatureSet, mergeFeatureSets, type FeatureName } from './features/feature-set.js';
@@ -104,7 +99,6 @@ import type {
 } from './types.js';
 
 import '@tylertech/forge/checkbox';
-import '@tylertech/forge/date-picker';
 import '@tylertech/forge/icon-button';
 import '@tylertech/forge/list';
 import '@tylertech/forge/popover';
@@ -158,6 +152,20 @@ export type {
 
 const DEFAULT_COLUMN = { size: DEFAULT_COLUMN_WIDTH };
 const SIZING_STATE_KEYS: ReadonlySet<PropertyKey> = new Set(['_columnSizing', '_columnResizing']);
+
+const ROW_STATE_PROPERTIES: ReadonlySet<PropertyKey> = new Set([
+  '_data',
+  '_sorting',
+  '_rowSelection',
+  '_expanded',
+  '_pagination',
+  '_columnFilters',
+  '_columnSizing',
+  '_columnResizing'
+]);
+
+const isRowStateOnlyUpdate = (changedProperties: PropertyValues): boolean =>
+  changedProperties.size > 0 && [...changedProperties.keys()].every(key => ROW_STATE_PROPERTIES.has(key));
 
 const isSizingOnlyUpdate = (changedProperties: PropertyValues): boolean =>
   changedProperties.size > 0 && [...changedProperties.keys()].every(key => SIZING_STATE_KEYS.has(key));
@@ -489,6 +497,20 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public virtualized = false;
 
   /**
+   * Leave the rows that did not change alone when the table renders again, instead of rendering every row.
+   *
+   * It speeds up large tables that are not virtualized: selecting a row, expanding it or sorting renders the rows involved and keeps the others. A row is kept
+   * while the row itself (its data), its name, its selection and expansion, its position when the table is paginated, the cell selection and the layout of the
+   * columns are the same, and every row is rendered again when anything else about the table changes (a property, the columns, a companion element) or
+   * `requestUpdate()` is called.
+   *
+   * It assumes that what a cell shows is a function of its row, so leave it off, or call `requestUpdate()` when it changes, if a cell `template`, `onCellRender`
+   * or a formatter reads other state. Group rows are always rendered, and so are the rows of a virtualized table.
+   */
+  @property({ type: Boolean, attribute: 'memoize-rows' })
+  public memoizeRows = false;
+
+  /**
    * Show the rows one page at a time.
    *
    * Place a `forge-paginator` in the `paginator` slot to let users change the page and the page size. The table adopts the paginator's `page-size`
@@ -593,6 +615,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #tableController = new TableController<DataTableFeatures, TData>(this);
   #bodyVersion = 0;
+  #rowEpoch = 0;
   #resizingEnabled = false;
   #featureSet: ReadonlySet<FeatureName> = new Set(BASELINE_FEATURES);
   #features = createDataTableFeatures(this.#featureSet);
@@ -635,6 +658,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#requestData();
   });
   readonly #cellRender = new CellRenderController<TData>(this);
+  readonly #expandedSlots = new ExpandedSlotController(this);
   readonly #cellSlot = new CellSlotController(this);
   readonly #rowClick = new RowClickController<TData>(this);
   readonly #pagination = new PaginationController<TData>(this, {
@@ -651,7 +675,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   constructor() {
     super();
     this.#hostSemantics = new HostSemantics(this, this.attachInternals());
-    new ExpandedSlotController(this);
   }
 
   /**
@@ -676,6 +699,17 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public override set ariaDescribedByElements(elements: ReadonlyArray<Element> | null) {
     this.#describedByElements = elements;
     this.requestUpdate();
+  }
+
+  // eslint-disable-next-line @tylertech-eslint/require-private-modifier -- Lit's hook for making `updateComplete` wait for more than the update; the rule reads the name as an accessor
+  protected override async getUpdateComplete(): Promise<boolean> {
+    let complete = await super.getUpdateComplete();
+    await whenLoaded();
+    while (this.isUpdatePending) {
+      complete = await super.getUpdateComplete();
+      await whenLoaded();
+    }
+    return complete;
   }
 
   public override connectedCallback(): void {
@@ -719,6 +753,9 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public willUpdate(changedProperties: PropertyValues<this>): void {
     this.#hostSemantics.updateStates(changedProperties);
     this.#sizingOnlyUpdate = this.hasUpdated && isSizingOnlyUpdate(changedProperties);
+    if (!this.hasUpdated || !isRowStateOnlyUpdate(changedProperties)) {
+      this.#rowEpoch++;
+    }
 
     if (changedProperties.has('loadData')) {
       this.#cancelDataRequest();
@@ -899,6 +936,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               cellSlot: this.#cellSlot,
               rowClick: this.#rowClick,
               columnLayouts: getColumnLayouts(table),
+              rowMemo: this.memoizeRows ? { epoch: this.#rowEpoch } : undefined,
               virtualization: this.#virtualization,
               pagination: this.#pagination,
               rowIndexing
@@ -952,32 +990,34 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #syncFeatures(changedProperties: PropertyValues<this>): void {
     this.#resizingEnabled = isResizingEnabled(this.resizable, this.columns);
-    const required = getRequiredFeatures({
-      columns: this.columns,
-      sortable: this.sortable,
-      filterable: this.filterable,
-      resizable: this.resizable,
-      hideable: this.hideable,
-      pinnable: this.pinnable,
-      groupable: this.groupable,
-      reorderable: this.reorderable,
-      cellSelection: this.cellSelection,
-      paginate: this.paginate,
-      singleGroupColumn: this.singleGroupColumn,
-      alwaysShowExpanderColumn: this.alwaysShowExpanderColumn,
-      rowSelection: this.rowSelection,
-      grouping: this.grouping,
-      columnVisibility: this.columnVisibility,
-      columnOrder: this.columnOrder,
-      columnFilters: this._columnFilters,
-      hasGlobalFilter: this.#globalFiltering.active,
-      hasGlobalFilterFns: !!this.filter,
-      hasFacetSource: !!this.facetSource,
-      hasAggregates: !!this.aggregates,
-      hasExpandableRowCallbacks: !!(this.getSubRows || this.getRowHasDetail || this.getRowCanExpand),
-      hasSlottedRowContent: hasSlottedRowContent(this),
-      requested: getRequestedFeatures(this)
-    });
+    const required = getRegisteredFeatures(
+      getRequiredFeatures({
+        columns: this.columns,
+        sortable: this.sortable,
+        filterable: this.filterable,
+        resizable: this.resizable,
+        hideable: this.hideable,
+        pinnable: this.pinnable,
+        groupable: this.groupable,
+        reorderable: this.reorderable,
+        cellSelection: this.cellSelection,
+        paginate: this.paginate,
+        singleGroupColumn: this.singleGroupColumn,
+        alwaysShowExpanderColumn: this.alwaysShowExpanderColumn,
+        rowSelection: this.rowSelection,
+        grouping: this.grouping,
+        columnVisibility: this.columnVisibility,
+        columnOrder: this.columnOrder,
+        columnFilters: this._columnFilters,
+        hasGlobalFilter: this.#globalFiltering.active,
+        hasGlobalFilterFns: !!this.filter,
+        hasFacetSource: !!this.facetSource,
+        hasAggregates: !!this.aggregates,
+        hasExpandableRowCallbacks: !!(this.getSubRows || this.getRowHasDetail || this.getRowCanExpand),
+        hasSlottedRowContent: this.#expandedSlots.hasContent,
+        requested: getRequestedFeatures(this)
+      })
+    );
     const next = changedProperties.has('columns') && this.hasUpdated ? required : mergeFeatureSets(this.#featureSet, required);
     if (!isSameFeatureSet(next, this.#featureSet)) {
       this.#featureSet = next;
@@ -1034,7 +1074,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     ) {
       this.#hasExpandableData = hasExpandableData(this, this._data);
     }
-    const visible = this.alwaysShowExpanderColumn || this.#hasExpandableData || hasSlottedRowContent(this);
+    const visible = this.alwaysShowExpanderColumn || this.#hasExpandableData || this.#expandedSlots.hasContent;
     const changed = visible !== this.#expanderColumnVisible;
     this.#expanderColumnVisible = visible;
     return changed;

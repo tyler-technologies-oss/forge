@@ -1,18 +1,3 @@
-/* eslint-disable camelcase -- TanStack exports its built-in aggregation functions with underscores */
-import {
-  aggregationFn_count,
-  aggregationFn_extent,
-  aggregationFn_first,
-  aggregationFn_last,
-  aggregationFn_max,
-  aggregationFn_mean,
-  aggregationFn_median,
-  aggregationFn_min,
-  aggregationFn_sum,
-  aggregationFn_unique,
-  aggregationFn_uniqueCount,
-  constructAggregationFn
-} from '@tanstack/lit-table';
 import type { Formatter } from '@tylertech/forge-core';
 import type { AggregationFnDef, Row as TanstackRow } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
@@ -23,26 +8,18 @@ const LIST_SEPARATOR = ', ';
 const UNIT_PRESERVING_AGGREGATIONS = new Set<string>(['sum', 'mean', 'median', 'min', 'max', 'extent', 'first', 'last', 'unique']);
 
 /**
- * The built-in TanStack aggregation functions registered with the table, keyed by the names that `ColumnDef.aggregate` accepts.
+ * The names `ColumnDef.aggregate` accepts for TanStack's built-in aggregation functions.
  */
-export const dataTableAggregationFns = {
-  count: aggregationFn_count,
-  extent: aggregationFn_extent,
-  first: aggregationFn_first,
-  last: aggregationFn_last,
-  max: aggregationFn_max,
-  mean: aggregationFn_mean,
-  median: aggregationFn_median,
-  min: aggregationFn_min,
-  sum: aggregationFn_sum,
-  unique: aggregationFn_unique,
-  uniqueCount: aggregationFn_uniqueCount
-};
-
-export type BuiltInColumnAggregation = keyof typeof dataTableAggregationFns;
+export type BuiltInColumnAggregation = 'count' | 'extent' | 'first' | 'last' | 'max' | 'mean' | 'median' | 'min' | 'sum' | 'unique' | 'uniqueCount';
 
 /**
- * Resolves a `ColumnDef.aggregate` option to a TanStack aggregation definition.
+ * The aggregation functions the table can look up by the names `ColumnDef.aggregate` accepts. The aggregation feature
+ * (`@tylertech/forge-table/features/aggregation`) registers the built-in ones.
+ */
+export const dataTableAggregationFns: Record<string, AggregationFnDef<any, any>> = {};
+
+/**
+ * Resolves a `ColumnDef.aggregate` option to a TanStack aggregation definition, or `undefined` when it is the name of a function that is not registered.
  *
  * When `getValue` is provided, the aggregation reads each row's value through it instead of the column's accessor. This
  * keeps columns with a `Formatter` aggregating the raw property rather than its formatted string.
@@ -50,15 +27,14 @@ export type BuiltInColumnAggregation = keyof typeof dataTableAggregationFns;
 export function createAggregationFn<TData extends Row>(
   aggregate: ColumnAggregation<TData>,
   getValue?: (row: TData) => unknown
-): AggregationFnDef<DataTableFeatures, TData> {
-  const definition: AggregationFnDef<DataTableFeatures, TData> =
-    typeof aggregate === 'string' ? (dataTableAggregationFns[aggregate] as AggregationFnDef) : aggregate;
-  if (!getValue) {
+): AggregationFnDef<DataTableFeatures, TData> | undefined {
+  const definition: AggregationFnDef<DataTableFeatures, TData> | undefined = typeof aggregate === 'string' ? dataTableAggregationFns[aggregate] : aggregate;
+  if (!definition || !getValue) {
     return definition;
   }
 
   const readValue = (row: TanstackRow<DataTableFeatures, TData>): unknown => getValue(row.original);
-  return constructAggregationFn<DataTableFeatures, TData>({ aggregate: context => definition.aggregate({ ...context, getValue: readValue }) });
+  return { aggregate: context => definition.aggregate({ ...context, getValue: readValue }) } as AggregationFnDef<DataTableFeatures, TData>;
 }
 
 /**

@@ -1,6 +1,5 @@
 import { FlexRender, type Cell, type Table } from '@tanstack/lit-table';
-import { nothing, TemplateResult } from 'lit';
-import { html, literal } from 'lit/static-html.js';
+import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { guard } from 'lit/directives/guard.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -8,7 +7,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { EXPANDER_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import { queueCellRender } from '../directives/cell-render.js';
-import { isGroupRow } from '../features/capabilities.js';
+import { canSelectCell, isGroupRow } from '../features/capabilities.js';
 import { formatAttribute } from '../directives/format-attribute.js';
 import { lightDomRender } from '../directives/light-dom-render.js';
 import type { CellRenderController } from '../features/cell-render.js';
@@ -38,52 +37,90 @@ export function renderBodyCell<TData extends Row>(
   const { host, cellSelection, cellRender, columnLayouts } = context;
   const layout = columnLayouts.get(cell.column.id) ?? getColumnLayout(cell.column);
   const editable = !isGroupRow(cell.row) && isCellEditable(cell as Cell<DataTableFeatures, any>);
-  const selectable = host.cellSelection && cell.getCanSelect();
+  const selectable = host.cellSelection && canSelectCell(cell);
   const selected = selectable && cell.getIsSelected();
   const edges = selected ? cell.getSelectionEdges() : undefined;
   const headerColumn = !!cell.column.columnDef.meta?.headerColumn && !isGroupRow(cell.row);
-  const tag = headerColumn ? literal`th` : literal`td`;
   const isGroupLabel = isGroupRow(cell.row) && getGroupLabelCell(cell.row)?.id === cell.id;
+  const cellClasses = classMap({
+    ...layout.classes,
+    'cell-selectable': selectable,
+    'cell-selected': selected,
+    'selection-top': !!edges?.top,
+    'selection-right': !!edges?.right,
+    'selection-bottom': !!edges?.bottom,
+    'selection-left': !!edges?.left,
+    'select-column': host.rowSelection && cell.column.columnDef.id === SELECT_COLUMN_ID,
+    'expander-column': cell.column.columnDef.id === EXPANDER_COLUMN_ID,
+    'editable-cell': editable,
+    'header-column-cell': headerColumn,
+    'group-start': groupStartColumnIds.has(cell.column.id)
+  });
+  const cellStyle = styleMap(layout.style);
+  const tabindex = ifDefined(selectable ? (cell.id === cellSelection.tabStopId ? 0 : -1) : undefined);
+  const stopRowClickPropagation =
+    cell.column.columnDef.meta?.stopRowClickPropagation ||
+    cell.column.columnDef.id === SELECT_COLUMN_ID ||
+    cell.column.columnDef.id === EXPANDER_COLUMN_ID ||
+    editable;
+  const content = html`<div class="cell-content" part="body-cell-content cell-content">${renderCellContent(context, cell, rowId)}</div>`;
+  const onMouseDown = selectable ? (evt: MouseEvent) => cellSelection.onCellMouseDown(evt, cell) : nothing;
+  const onMouseEnter = selectable ? cell.getSelectionExtendHandler() : nothing;
+  const onKeydown = selectable ? (evt: KeyboardEvent) => cellSelection.onCellKeydown(evt, cell) : nothing;
+  const onFocus = selectable ? () => cellSelection.onCellFocus(cell) : nothing;
+  const align = ifDefined(isGroupLabel ? undefined : cell.column.columnDef.meta?.align);
+  const format = formatAttribute(isGroupLabel ? undefined : cell.column.columnDef.meta?.formatAttribute);
+  const dataRowId = ifDefined(selectable ? cell.row.id : undefined);
+  const dataColumnId = ifDefined(selectable ? cell.column.id : undefined);
+  const ariaSelected = ifDefined(selectable ? String(selected) : undefined);
+
+  if (headerColumn) {
+    return html`
+      <th
+        scope="row"
+        part="body-cell cell"
+        style=${cellStyle}
+        class=${cellClasses}
+        id=${cell.column.id}
+        data-column-key=${cell.column.id}
+        data-row-id=${dataRowId}
+        data-column-id=${dataColumnId}
+        tabindex=${tabindex}
+        aria-selected=${ariaSelected}
+        @mousedown=${onMouseDown}
+        @mouseenter=${onMouseEnter}
+        @keydown=${onKeydown}
+        @focus=${onFocus}
+        ${queueCellRender(cellRender, cell as Cell<DataTableFeatures, any>)}
+        data-align=${align}
+        ${format}
+        ?data-forge-stop-row-click-propagation=${stopRowClickPropagation}>
+        ${content}
+      </th>
+    `;
+  }
+
   return html`
-    <${tag}
-      scope=${ifDefined(headerColumn ? 'row' : undefined)}
+    <td
       part="body-cell cell"
-      style=${styleMap(layout.style)}
-      class=${classMap({
-        ...layout.classes,
-        'cell-selectable': selectable,
-        'cell-selected': selected,
-        'selection-top': !!edges?.top,
-        'selection-right': !!edges?.right,
-        'selection-bottom': !!edges?.bottom,
-        'selection-left': !!edges?.left,
-        'select-column': host.rowSelection && cell.column.columnDef.id === SELECT_COLUMN_ID,
-        'expander-column': cell.column.columnDef.id === EXPANDER_COLUMN_ID,
-        'editable-cell': editable,
-        'header-column-cell': headerColumn,
-        'group-start': groupStartColumnIds.has(cell.column.id)
-      })}
+      style=${cellStyle}
+      class=${cellClasses}
       id=${cell.column.id}
       data-column-key=${cell.column.id}
-      data-row-id=${ifDefined(selectable ? cell.row.id : undefined)}
-      data-column-id=${ifDefined(selectable ? cell.column.id : undefined)}
-      tabindex=${ifDefined(selectable ? (cell.id === cellSelection.tabStopId ? 0 : -1) : undefined)}
-      aria-selected=${ifDefined(selectable ? String(selected) : undefined)}
-      @mousedown=${selectable ? (evt: MouseEvent) => cellSelection.onCellMouseDown(evt, cell) : nothing}
-      @mouseenter=${selectable ? cell.getSelectionExtendHandler() : nothing}
-      @keydown=${selectable ? (evt: KeyboardEvent) => cellSelection.onCellKeydown(evt, cell) : nothing}
-      @focus=${selectable ? () => cellSelection.onCellFocus(cell) : nothing}
+      data-row-id=${dataRowId}
+      data-column-id=${dataColumnId}
+      tabindex=${tabindex}
+      aria-selected=${ariaSelected}
+      @mousedown=${onMouseDown}
+      @mouseenter=${onMouseEnter}
+      @keydown=${onKeydown}
+      @focus=${onFocus}
       ${queueCellRender(cellRender, cell as Cell<DataTableFeatures, any>)}
-      data-align=${ifDefined(isGroupLabel ? undefined : cell.column.columnDef.meta?.align)}
-      ${formatAttribute(isGroupLabel ? undefined : cell.column.columnDef.meta?.formatAttribute)}
-      ?data-forge-stop-row-click-propagation=${
-        cell.column.columnDef.meta?.stopRowClickPropagation ||
-        cell.column.columnDef.id === SELECT_COLUMN_ID ||
-        cell.column.columnDef.id === EXPANDER_COLUMN_ID ||
-        editable
-      }>
-      <div class="cell-content" part="body-cell-content cell-content">${renderCellContent(context, cell, rowId)}</div>
-    </${tag}>
+      data-align=${align}
+      ${format}
+      ?data-forge-stop-row-click-propagation=${stopRowClickPropagation}>
+      ${content}
+    </td>
   `;
 }
 

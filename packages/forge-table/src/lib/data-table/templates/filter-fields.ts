@@ -5,6 +5,7 @@ import { keyed } from 'lit/directives/keyed.js';
 import { ref } from 'lit/directives/ref.js';
 import { getColumnDataType } from '../columns/data-type.js';
 import { resolveFilterField, type ResolvedFilterField } from '../features/filter-field.js';
+import { loadDatePicker } from '../features/lazy-elements.js';
 import type { ColumnFilterFnController } from '../features/filter-fn.js';
 import { getColumnHeaderTextId } from '../features/row-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -66,6 +67,7 @@ function renderValueInput<TData extends Row>(
 ): TemplateResult {
   const { id, label, size, value, onValue } = options;
   if (dataType === 'date') {
+    loadDatePicker();
     return html`<forge-date-picker
       @forge-date-picker-change=${(evt: CustomEvent<Date | null>) => onValue(evt.detail ?? undefined)}
       .value=${(value as Date) ?? null}>

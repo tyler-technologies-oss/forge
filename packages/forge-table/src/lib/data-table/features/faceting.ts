@@ -1,9 +1,8 @@
 import type { Column, Table } from '@tanstack/lit-table';
-import { createFacetedUniqueValues } from '@tanstack/lit-table';
 import { getColumnDataType } from '../columns/data-type.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { ColumnDefMeta, DataType, Row } from '../types.js';
-import { getTableMeta, hasServerRows, type MetaTable } from './table-meta.js';
+import { getTableMeta, type MetaTable } from './table-meta.js';
 
 export const DEFAULT_FACET_LIMIT = 10;
 
@@ -166,23 +165,3 @@ export function getGlobalFacets<TData extends Row>(table: Table<DataTableFeature
     values: toFacetValues(table.getGlobalFacetedUniqueValues())
   };
 }
-
-const facetedUniqueValues = createFacetedUniqueValues();
-
-/**
- * TanStack's faceted unique values, unless the table's `facetSource` supplies the column's (custom, such as server-side, faceting).
- */
-export const dataTableFacetedUniqueValues = (table: any, columnId: string): (() => Map<any, number>) => {
-  const computed = facetedUniqueValues(table, columnId);
-  return () => {
-    const supplied = getSuppliedFacets(table, columnId);
-    if (supplied) {
-      return new Map(supplied);
-    }
-    if (hasServerRows(table)) {
-      warnMissingFacets(table, columnId);
-      return new Map();
-    }
-    return computed();
-  };
-};

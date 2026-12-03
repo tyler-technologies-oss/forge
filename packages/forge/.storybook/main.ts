@@ -62,6 +62,10 @@ const config: StorybookConfig = {
           },
           // The data table ships as its own package for the same reason, and resolves to its built `esm/` output too.
           {
+            find: '@tylertech/forge-table/features',
+            replacement: fileURLToPath(new URL('../../forge-table/esm/features/index.js', import.meta.url))
+          },
+          {
             find: '@tylertech/forge-table',
             replacement: fileURLToPath(new URL('../../forge-table/esm/index.js', import.meta.url))
           }

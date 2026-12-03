@@ -21,8 +21,10 @@ type ExpandableHost<TData extends Row> = Pick<
  */
 export class ExpandedSlotController implements ReactiveController {
   readonly #host: ReactiveControllerHost & HTMLElement;
+  #hasContent = false;
   readonly #observer = new MutationObserver(mutations => {
     if (mutations.some(mutation => this.#affectsExpandedSlot(mutation))) {
+      this.#hasContent = this.#scan();
       this.#host.requestUpdate();
     }
   });
@@ -32,12 +34,24 @@ export class ExpandedSlotController implements ReactiveController {
     host.addController(this);
   }
 
+  /**
+   * Whether any child of the host is assigned to an `expanded:row-<id>` slot. Kept up to date by the observer, so it costs nothing to ask on every update.
+   */
+  public get hasContent(): boolean {
+    return this.#hasContent;
+  }
+
   public hostConnected(): void {
+    this.#hasContent = this.#scan();
     this.#observer.observe(this.#host, { childList: true, attributes: true, attributeFilter: ['slot'], attributeOldValue: true });
   }
 
   public hostDisconnected(): void {
     this.#observer.disconnect();
+  }
+
+  #scan(): boolean {
+    return Array.from(this.#host.children).some(child => isExpandedSlotName(child.getAttribute('slot')));
   }
 
   #affectsExpandedSlot(mutation: MutationRecord): boolean {
@@ -54,13 +68,6 @@ function isExpandedSlotName(name: string | null | undefined): boolean {
 
 function getExpandedSlotName<TData extends Row>(row: TanstackRow<DataTableFeatures, TData>): string {
   return `${EXPANDED_SLOT_PREFIX}${row.id}`;
-}
-
-/**
- * Returns whether any child of the host is assigned to an `expanded:row-<id>` slot.
- */
-export function hasSlottedRowContent<TData extends Row>(host: ExpandableHost<TData>): boolean {
-  return [...host.children].some(child => isExpandedSlotName(child.getAttribute('slot')));
 }
 
 /**

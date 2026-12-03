@@ -1,6 +1,4 @@
-/* eslint-disable camelcase -- TanStack exports its built-in filter functions with underscores */
 import type { Column, ColumnDef as TanstackColumnDef, FilterFn } from '@tanstack/lit-table';
-import { filterFn_includesString } from '@tanstack/lit-table';
 import type { DataTableElement } from '../data-table.js';
 import { FILTER_FN_CHANGE_EVENT } from '../constants.js';
 import { getFilterFieldShape, resolveFilterField } from './filter-field.js';
@@ -27,12 +25,10 @@ const FILTER_FN_NAME_LABELS: Readonly<Record<string, string>> = {
  * The filter functions the table can look up by name: for a `ColumnDef.filterFn` given as a string, for TanStack's `'auto'`
  * resolution (columns without a `filterFn`) and for the labels of the filter function menu.
  *
- * Only `includesString`, the default text filter, is registered up front. Everything else is opt-in through
- * `registerFilterFns`, so filter functions that are never imported are left out of a consumer's bundle.
+ * The filtering feature (`@tylertech/forge-table/features/filtering`) registers `includesString`, the default text filter. Everything else is
+ * opt-in through `registerFilterFns`, so filter functions that are never imported are left out of a consumer's bundle.
  */
-export const dataTableFilterFns: Record<string, RegisteredFilterFn> = {
-  includesString: filterFn_includesString
-};
+export const dataTableFilterFns: Record<string, RegisteredFilterFn> = {};
 
 /**
  * Registers filter functions by name. Register before setting `columns` so that names used in `ColumnDef.filterFn` resolve.

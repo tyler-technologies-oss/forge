@@ -15,7 +15,7 @@ import type { ColumnRenameController } from '../features/column-rename.js';
 import type { ColumnFilterFnController } from '../features/filter-fn.js';
 import { getPinnedColumnClasses, getPinnedColumnStyle } from '../features/column-pinning.js';
 import { isColumnResizable } from '../features/column-opt-in.js';
-import { getColumnSortDirection } from '../features/capabilities.js';
+import { canFilterColumn, canSortColumn, getColumnSortDirection } from '../features/capabilities.js';
 
 import { getColumnWidthStyle } from '../features/column-sizing.js';
 import { getHeaderRowIndex, type RowIndexing } from '../features/row-indexing.js';
@@ -70,17 +70,17 @@ function renderHeaderCell<TData extends Row>(
   const canBeDragged = canAcceptDrop && hasHeader && !header.isPlaceholder && !isRenaming && canColumnBeReordered(column);
   const canRename = !header.isPlaceholder && !isRenaming && rename.canRename(column);
   const sortClickHandler =
-    host.sortable && !canBeDragged
+    host.sortable && canSortColumn(column) && !canBeDragged
       ? column.getToggleSortingHandler()
       : canBeDragged
         ? (evt: MouseEvent) => {
-            if (!reorder?.consumeDragClick() && host.sortable && column.getCanSort()) {
+            if (!reorder?.consumeDragClick() && host.sortable && canSortColumn(column)) {
               column.getToggleSortingHandler()?.(evt);
             }
           }
         : null;
   const sortDirection = getColumnSortDirection(column);
-  const isSortable = host.sortable && !header.isPlaceholder && !isRenaming && column.getCanSort();
+  const isSortable = host.sortable && !header.isPlaceholder && !isRenaming && canSortColumn(column);
   const toggleSorting = isSortable ? column.getToggleSortingHandler() : undefined;
   const onSortKeydown = (evt: KeyboardEvent): void => {
     if (evt.target !== evt.currentTarget || (evt.key !== 'Enter' && evt.key !== ' ')) {
@@ -127,7 +127,7 @@ function renderHeaderCell<TData extends Row>(
         @dragstart=${canBeDragged ? (evt: DragEvent) => reorder?.onDragStart(evt, column) : nothing}
         @dragend=${canBeDragged ? (evt: DragEvent) => reorder?.onDragEnd(evt) : nothing}
         style=${styleMap({
-          cursor: host.sortable && column.getCanSort() ? 'default' : canBeDragged ? 'grab' : 'default',
+          cursor: host.sortable && canSortColumn(column) ? 'default' : canBeDragged ? 'grab' : 'default',
           userSelect: canBeDragged ? 'none' : null
         })}>
         <div
@@ -152,13 +152,13 @@ function renderHeaderCell<TData extends Row>(
           ? html`<forge-data-table-column-menu .table=${table} .column=${column} .reorderable=${host.reorderable}></forge-data-table-column-menu>`
           : nothing}
       </div>
-      ${host.filterable && column.getCanFilter() ? renderFilterContainer(column, filterFn) : nothing} ${renderResizer(context, header)}
+      ${host.filterable && canFilterColumn(column) ? renderFilterContainer(column, filterFn) : nothing} ${renderResizer(context, header)}
     </th>
   `;
 }
 
 function renderSortIndicator<TData extends Row>({ host, sorting }: HeaderContext<TData>, header: TableHeader<TData>): TemplateResult | typeof nothing {
-  if (!host.sortable || !header.column.getIsSorted()) {
+  if (!host.sortable || !getColumnSortDirection(header.column)) {
     return nothing;
   }
 

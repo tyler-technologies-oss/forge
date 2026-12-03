@@ -1,5 +1,6 @@
 /* eslint-disable camelcase -- TanStack exports its built-in sort functions with underscores */
-import {
+import { metaHelper, tableFeatures } from '@tanstack/lit-table';
+import type {
   cellSelectionFeature,
   columnFacetingFeature,
   columnFilteringFeature,
@@ -14,7 +15,6 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   globalFilteringFeature,
-  metaHelper,
   rowAggregationFeature,
   rowExpandingFeature,
   rowPaginationFeature,
@@ -22,109 +22,65 @@ import {
   rowSortingFeature,
   sortFn_alphanumeric,
   sortFn_datetime,
-  sortFn_text,
-  tableFeatures
+  sortFn_text
 } from '@tanstack/lit-table';
-import { dataTableAggregationFns } from './features/aggregation.js';
-import { dataTableFacetedRowModel, dataTableFilteredRowModel } from './features/facet-filter.js';
-import { dataTableFacetedUniqueValues } from './features/faceting.js';
+import type { dataTableAggregationFns } from './features/aggregation.js';
+import type { dataTableFacetedUniqueValues } from './features/faceted-unique-values.js';
+import type { dataTableFacetedRowModel, dataTableFilteredRowModel } from './features/facet-row-models.js';
+import type { dataTableFilterFns } from './features/filter-fn.js';
+import { getDataTableFeatureSlots, type FeatureSlots } from './features/feature-registry.js';
+import { FEATURE_NAMES, getFeatureSetKey, type FeatureName } from './features/feature-set.js';
 import type { DataTableMeta } from './features/table-meta.js';
-import { dataTableFilterFns } from './features/filter-fn.js';
 import type { ColumnDefMeta } from './types.js';
-import { getFeatureSetKey, type FeatureName } from './features/feature-set.js';
-
-export const dataTableFeatures = tableFeatures({
-  cellSelectionFeature,
-  columnFacetingFeature,
-  columnFilteringFeature,
-  columnGroupingFeature,
-  columnOrderingFeature,
-  columnPinningFeature,
-  columnSizingFeature,
-  columnResizingFeature,
-  columnVisibilityFeature,
-  globalFilteringFeature,
-  rowAggregationFeature,
-  rowExpandingFeature,
-  rowPaginationFeature,
-  rowSelectionFeature,
-  rowSortingFeature,
-  expandedRowModel: createExpandedRowModel(),
-  facetedRowModel: dataTableFacetedRowModel,
-  facetedUniqueValues: dataTableFacetedUniqueValues,
-  filteredRowModel: dataTableFilteredRowModel,
-  groupedRowModel: createGroupedRowModel(),
-  paginatedRowModel: createPaginatedRowModel(),
-  sortedRowModel: createSortedRowModel(),
-  aggregationFns: dataTableAggregationFns,
-  filterFns: dataTableFilterFns,
-  sortFns: {
-    alphanumeric: sortFn_alphanumeric,
-    datetime: sortFn_datetime,
-    text: sortFn_text
-  },
-  columnMeta: metaHelper<ColumnDefMeta>(),
-  tableMeta: metaHelper<DataTableMeta>()
-});
-
-export type DataTableFeatures = typeof dataTableFeatures;
-
-type FeatureSlots = Record<string, unknown>;
 
 /**
- * Registration order of the features. A feature comes after the ones it builds on, and the filtering group registers its row models and function registry with it.
+ * Every feature the table can register, as a type only: a table has the features its configuration needs (see `createDataTableFeatures`), and the types
+ * of the TanStack APIs are those of all of them. It has no value, so the TanStack features are not part of the table's bundle.
  */
-const FEATURE_ORDER: ReadonlyArray<FeatureName> = [
-  'cellSelection',
-  'filtering',
-  'grouping',
-  'ordering',
-  'pinning',
-  'sizing',
-  'resizing',
-  'visibility',
-  'aggregation',
-  'expanding',
-  'pagination',
-  'rowSelection',
-  'sorting'
-];
-
-const FEATURE_SLOTS: Record<FeatureName, () => FeatureSlots> = {
-  aggregation: () => ({ rowAggregationFeature, aggregationFns: dataTableAggregationFns }),
-  cellSelection: () => ({ cellSelectionFeature }),
-  expanding: () => ({ rowExpandingFeature, expandedRowModel: createExpandedRowModel() }),
-  filtering: () => ({
-    columnFacetingFeature,
-    columnFilteringFeature,
-    globalFilteringFeature,
-    facetedRowModel: dataTableFacetedRowModel,
-    facetedUniqueValues: dataTableFacetedUniqueValues,
-    filteredRowModel: dataTableFilteredRowModel,
-    filterFns: dataTableFilterFns
-  }),
-  grouping: () => ({ columnGroupingFeature, groupedRowModel: createGroupedRowModel() }),
-  ordering: () => ({ columnOrderingFeature }),
-  pagination: () => ({ rowPaginationFeature, paginatedRowModel: createPaginatedRowModel() }),
-  pinning: () => ({ columnPinningFeature }),
-  resizing: () => ({ columnResizingFeature }),
-  rowSelection: () => ({ rowSelectionFeature }),
-  sizing: () => ({ columnSizingFeature }),
-  sorting: () => ({
-    rowSortingFeature,
-    sortedRowModel: createSortedRowModel(),
-    sortFns: { alphanumeric: sortFn_alphanumeric, datetime: sortFn_datetime, text: sortFn_text }
-  }),
-  visibility: () => ({ columnVisibilityFeature })
-};
+export type DataTableFeatures = ReturnType<
+  typeof tableFeatures<{
+    cellSelectionFeature: typeof cellSelectionFeature;
+    columnFacetingFeature: typeof columnFacetingFeature;
+    columnFilteringFeature: typeof columnFilteringFeature;
+    columnGroupingFeature: typeof columnGroupingFeature;
+    columnOrderingFeature: typeof columnOrderingFeature;
+    columnPinningFeature: typeof columnPinningFeature;
+    columnSizingFeature: typeof columnSizingFeature;
+    columnResizingFeature: typeof columnResizingFeature;
+    columnVisibilityFeature: typeof columnVisibilityFeature;
+    globalFilteringFeature: typeof globalFilteringFeature;
+    rowAggregationFeature: typeof rowAggregationFeature;
+    rowExpandingFeature: typeof rowExpandingFeature;
+    rowPaginationFeature: typeof rowPaginationFeature;
+    rowSelectionFeature: typeof rowSelectionFeature;
+    rowSortingFeature: typeof rowSortingFeature;
+    expandedRowModel: ReturnType<typeof createExpandedRowModel>;
+    facetedRowModel: typeof dataTableFacetedRowModel;
+    facetedUniqueValues: typeof dataTableFacetedUniqueValues;
+    filteredRowModel: typeof dataTableFilteredRowModel;
+    groupedRowModel: ReturnType<typeof createGroupedRowModel>;
+    paginatedRowModel: ReturnType<typeof createPaginatedRowModel>;
+    sortedRowModel: ReturnType<typeof createSortedRowModel>;
+    aggregationFns: typeof dataTableAggregationFns;
+    filterFns: typeof dataTableFilterFns;
+    sortFns: {
+      alphanumeric: typeof sortFn_alphanumeric;
+      datetime: typeof sortFn_datetime;
+      text: typeof sortFn_text;
+    };
+    columnMeta: ReturnType<typeof metaHelper<ColumnDefMeta>>;
+    tableMeta: ReturnType<typeof metaHelper<DataTableMeta>>;
+  }>
+>;
 
 const featureRegistry = new Map<string, DataTableFeatures>();
 
 /**
  * Returns the TanStack feature registry for a set of features, creating it the first time the set is asked for.
  *
- * The same set always gives the same object, because TanStack needs the `features` option to be stable. The result is typed as the full
- * `DataTableFeatures` although it only has the APIs of the features in the set, so code that can run without a feature goes through `capabilities.ts`.
+ * The slots of a feature come from its registration (`registerDataTableFeature`), which the entry points in `@tylertech/forge-table/features` make. The same
+ * set always gives the same object, because TanStack needs the `features` option to be stable. The result is typed as the full `DataTableFeatures` although it
+ * only has the APIs of the features in the set, so code that can run without a feature goes through `capabilities.ts`.
  */
 export function createDataTableFeatures(names: ReadonlySet<FeatureName>): DataTableFeatures {
   const key = getFeatureSetKey(names);
@@ -134,7 +90,7 @@ export function createDataTableFeatures(names: ReadonlySet<FeatureName>): DataTa
   }
 
   const slots: FeatureSlots = { columnMeta: metaHelper<ColumnDefMeta>(), tableMeta: metaHelper<DataTableMeta>() };
-  FEATURE_ORDER.filter(name => names.has(name)).forEach(name => Object.assign(slots, FEATURE_SLOTS[name]()));
+  FEATURE_NAMES.filter(name => names.has(name)).forEach(name => Object.assign(slots, getDataTableFeatureSlots(name)));
   const features = tableFeatures(slots as never) as unknown as DataTableFeatures;
   featureRegistry.set(key, features);
   return features;

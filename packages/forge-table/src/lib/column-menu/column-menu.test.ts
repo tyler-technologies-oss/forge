@@ -5,7 +5,8 @@ import { render } from 'vitest-browser-lit';
 import { userEvent } from 'vitest/browser';
 import './column-menu.js';
 import type { ColumnMenuElement } from './column-menu.js';
-import { dataTableFeatures, type DataTableFeatures } from '../data-table/table-features.js';
+import { FEATURE_NAMES } from '../data-table/features/feature-set.js';
+import { createDataTableFeatures, type DataTableFeatures } from '../data-table/table-features.js';
 
 interface TestData {
   id: number;
@@ -43,7 +44,7 @@ function createTestTable(
     updateComplete: Promise.resolve(true)
   };
   return new TableController<DataTableFeatures, TestData>(host).table({
-    features: dataTableFeatures,
+    features: createDataTableFeatures(new Set(FEATURE_NAMES)),
     data: DATA,
     columns: options.columns ?? COLUMNS,
     enableSorting: options.enableSorting ?? true,

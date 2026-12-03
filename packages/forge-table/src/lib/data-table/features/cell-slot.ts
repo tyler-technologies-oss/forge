@@ -61,7 +61,7 @@ export class CellSlotController implements ReactiveController {
    * Returns whether the consumer slotted content into the cell.
    */
   public hasContent(rowId: string, columnId: string): boolean {
-    return this.#slotNames.has(getCellSlotName(rowId, columnId));
+    return this.#slotNames.size > 0 && this.#slotNames.has(getCellSlotName(rowId, columnId));
   }
 
   #sync(): void {

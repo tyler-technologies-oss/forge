@@ -4,7 +4,7 @@ import { CELL_SELECTION_KEY_DIRECTIONS } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
-import { getPinnedLeafColumns, getVisibleCells, isGroupRow } from './capabilities.js';
+import { canSelectCell, getFocusedCell, getPinnedLeafColumns, getVisibleCells, isGroupRow } from './capabilities.js';
 import { CellSelectionAutoScroller, type AutoScrollInsets } from './cell-selection-autoscroll.js';
 
 export interface CellSelectionControllerOptions<TData extends Row> {
@@ -138,12 +138,12 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
   }
 
   #getTabStopId(table: LitTable<DataTableFeatures, TData>): string | undefined {
-    const focusedCell = table.getFocusedCell();
-    if (focusedCell?.getCanSelect()) {
+    const focusedCell = getFocusedCell(table);
+    if (focusedCell && canSelectCell(focusedCell)) {
       return focusedCell.id;
     }
     const firstRow = table.getRowModel().rows.find(row => !isGroupRow(row));
-    return firstRow && getVisibleCells(firstRow).find(cell => cell.getCanSelect())?.id;
+    return firstRow && getVisibleCells(firstRow).find(cell => canSelectCell(cell))?.id;
   }
 
   #getStickyInsets(): AutoScrollInsets {
@@ -195,7 +195,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
 
     // The cell is in a row the virtualizer has not rendered; scrolling to it triggers another update that retries the focus
     const table = this.#options.getTable();
-    const focusedCell = table?.getFocusedCell();
+    const focusedCell = table && getFocusedCell(table);
     const rowIndex = focusedCell ? (table?.getRowModel().rows.findIndex(row => row.id === focusedCell.row.id) ?? -1) : -1;
     if (rowIndex >= 0) {
       this.#options.scrollToRow(rowIndex);

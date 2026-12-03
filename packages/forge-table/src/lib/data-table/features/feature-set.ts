@@ -16,6 +16,25 @@ export type FeatureName =
   | 'visibility';
 
 /**
+ * Every feature, in the order they are registered with TanStack: a feature comes after the ones it builds on.
+ */
+export const FEATURE_NAMES: ReadonlyArray<FeatureName> = [
+  'cellSelection',
+  'filtering',
+  'grouping',
+  'ordering',
+  'pinning',
+  'sizing',
+  'resizing',
+  'visibility',
+  'aggregation',
+  'expanding',
+  'pagination',
+  'rowSelection',
+  'sorting'
+];
+
+/**
  * The features every table registers, whatever it is configured to do.
  */
 export const BASELINE_FEATURES: ReadonlyArray<FeatureName> = [];

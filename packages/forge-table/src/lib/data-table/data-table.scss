@@ -813,13 +813,20 @@ table.has-pinned-columns {
 // Virtualized
 //
 
-table.virtualized {
-  .table-container {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: auto;
-  }
+// The rows the virtualizer renders depend on the height of the scroll element, so the host fills the height it is given and the container scrolls inside it.
+:host(:state(virtualized)) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 
+  .table-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+table.virtualized {
   .virtualized-tbody {
     position: relative;
     width: 100%;

@@ -2,6 +2,7 @@ import type { Table } from '@tanstack/lit-table';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { getTableRowCount } from './capabilities.js';
 import { DEFAULT_PAGINATION } from './pagination.js';
 
 /**
@@ -38,7 +39,7 @@ export function getRowIndexing<TData extends Row>(host: DataTableElement<TData>,
   const { pageIndex, pageSize } = table.options.state?.pagination ?? DEFAULT_PAGINATION;
   return {
     headerRowCount: table.getHeaderGroups().length,
-    bodyRowCount: host.paginate ? table.getRowCount() : renderedRowCount,
+    bodyRowCount: host.paginate ? getTableRowCount(table) : renderedRowCount,
     footerRowCount: hasTableFooter(table) ? table.getFooterGroups().length : 0,
     bodyOffset: host.paginate ? pageIndex * pageSize : 0
   };

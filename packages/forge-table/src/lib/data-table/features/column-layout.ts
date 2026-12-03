@@ -23,3 +23,15 @@ export function getColumnLayout<TData extends Row>(column: Column<DataTableFeatu
 export function getColumnLayouts<TData extends Row>(table: Table<DataTableFeatures, TData>): ReadonlyMap<string, ColumnLayout> {
   return new Map(getVisibleLeafColumns(table).map(column => [column.id, getColumnLayout(column)]));
 }
+
+/**
+ * A string that is the same for two renders whose columns are laid out the same: which columns are visible and in what order, their widths, sticky offsets and
+ * pinned classes. A row that was rendered with one key can be kept while the key stays the same.
+ */
+export function getColumnLayoutsKey(layouts: ReadonlyMap<string, ColumnLayout>, groupStartColumnIds: ReadonlySet<string>): string {
+  const columns = [...layouts].map(([id, { style, classes }]) => {
+    const pinned = Object.keys(classes).filter(name => classes[name]);
+    return `${id}:${JSON.stringify(style)}:${pinned.join(' ')}`;
+  });
+  return `${columns.join(';')}|${[...groupStartColumnIds].join(',')}`;
+}

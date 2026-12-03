@@ -16,7 +16,7 @@ import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { createAggregationFn, formatAggregationValue } from '../features/aggregation.js';
 import { createDefaultUniqueValuesFn, resolveColumnFacet } from '../features/faceting.js';
-import { getVisibleLeafColumns } from '../features/capabilities.js';
+import { canSelectRow, getVisibleLeafColumns } from '../features/capabilities.js';
 import { getTableMeta } from '../features/table-meta.js';
 import { resolveColumnFilters } from '../features/filter-fn.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
@@ -157,6 +157,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         enableColumnFilter: false
       } satisfies TanstackColumnDef<DataTableFeatures, TData>;
     } else {
+      const aggregationFn = column.aggregate ? createAggregationFn(column.aggregate, getRawValueReader(column)) : undefined;
       const leafColumn = {
         ...baseColumn,
         accessorKey: column.property,
@@ -168,10 +169,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.sortFn && { sortFn: column.sortFn }),
         ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
         ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
-        ...(column.aggregate && {
-          aggregationFn: createAggregationFn(column.aggregate, getRawValueReader(column)),
-          getAggregationValue: getSuppliedAggregate
-        }),
+        ...(aggregationFn && { aggregationFn, getAggregationValue: getSuppliedAggregate }),
         ...(column.editable
           ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }
           : typeof column.template === 'function' && { cell: column.template })
@@ -245,21 +243,26 @@ export function prependSelectColumn<TData extends Row>(
     header:
       rowSelection === 'multiple'
         ? ({ table }) =>
-            html`<forge-checkbox
-                @change="${table.getToggleAllRowsSelectedHandler()}"
-                .checked="${table.getIsAllRowsSelected()}"
-                .indeterminate="${table.getIsSomeRowsSelected()}"></forge-checkbox>
-              <forge-tooltip>Toggle all rows</forge-tooltip>`
+            typeof table.getToggleAllRowsSelectedHandler !== 'function'
+              ? nothing
+              : html`<forge-checkbox
+                    @change="${table.getToggleAllRowsSelectedHandler()}"
+                    .checked="${table.getIsAllRowsSelected()}"
+                    .indeterminate="${table.getIsSomeRowsSelected()}"></forge-checkbox>
+                  <forge-tooltip>Toggle all rows</forge-tooltip>`
         : undefined,
-    cell: ({ row, cell }) => html`
-      <forge-checkbox
-        aria-labelledby="${ifDefined(getCellLabelledBy(cell))}"
-        @change="${row.getToggleSelectedHandler()}"
-        .checked="${row.getIsSelected()}"
-        ?disabled="${!row.getCanSelect()}"
-        .indeterminate="${row.getIsSomeSelected()}"></forge-checkbox>
-      <forge-tooltip>Select row</forge-tooltip>
-    `
+    cell: ({ row, cell }) =>
+      typeof row.getToggleSelectedHandler !== 'function'
+        ? nothing
+        : html`
+            <forge-checkbox
+              aria-labelledby="${ifDefined(getCellLabelledBy(cell))}"
+              @change="${row.getToggleSelectedHandler()}"
+              .checked="${row.getIsSelected()}"
+              ?disabled="${!canSelectRow(row)}"
+              .indeterminate="${row.getIsSomeSelected()}"></forge-checkbox>
+            <forge-tooltip>Select row</forge-tooltip>
+          `
   };
 
   return [selectColumn, ...columns];

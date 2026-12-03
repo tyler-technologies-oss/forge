@@ -1,6 +1,7 @@
 /* eslint-disable camelcase -- TanStack exports its built-in filter functions with underscores */
 import '$src/shared';
 import '@tylertech/forge-table';
+import '@tylertech/forge-table/features';
 import '@tylertech/forge-table/data-table/features/filter';
 import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
 import './data-table.scss';

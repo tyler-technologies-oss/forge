@@ -1,19 +1,26 @@
-import { defaultRangeExtractor, VirtualizerController, type Range } from '@tanstack/lit-virtual';
+import type { VirtualizerController } from '@tanstack/lit-virtual';
 import type { DataTableElement } from '../data-table.js';
-import { DENSE_ROW_HEIGHT, DEFAULT_ROW_HEIGHT, VIRTUALIZER_OVERSCAN } from '../constants.js';
+import { DENSE_ROW_HEIGHT, DEFAULT_ROW_HEIGHT } from '../constants.js';
 import type { Row } from '../types.js';
+import { trackLoad } from './lazy-load.js';
 
 const FOCUSABLE_ROW_SELECTOR = 'tr[data-index]';
 
-export type RowVirtualizer = ReturnType<VirtualizerController<HTMLElement, HTMLElement>['getVirtualizer']>;
+type RowVirtualizerController = VirtualizerController<HTMLElement, HTMLElement>;
+
+export type RowVirtualizer = ReturnType<RowVirtualizerController['getVirtualizer']>;
 
 /**
  * Creates and removes the row virtualizer as the host's `virtualized` property changes.
+ *
+ * TanStack Virtual is loaded the first time a table is virtualized, so the virtualizer is there one update later, which `updateComplete` waits for.
  */
 export class RowVirtualization<TData extends Row> {
   readonly #host: DataTableElement<TData>;
   readonly #getScrollElement: () => HTMLElement | undefined;
-  #controller: VirtualizerController<HTMLElement, HTMLElement> | null = null;
+  #controller: RowVirtualizerController | null = null;
+  #loading = false;
+  #rowCount = 0;
 
   constructor(host: DataTableElement<TData>, getScrollElement: () => HTMLElement | undefined) {
     this.#host = host;
@@ -29,6 +36,7 @@ export class RowVirtualization<TData extends Row> {
   }
 
   public sync(rowCount: number): void {
+    this.#rowCount = rowCount;
     if (!this.#host.virtualized) {
       if (this.#controller) {
         this.#host.removeController(this.#controller);
@@ -37,29 +45,32 @@ export class RowVirtualization<TData extends Row> {
       return;
     }
 
-    if (!this.#controller) {
-      this.#controller = new VirtualizerController(this.#host, {
-        getScrollElement: () => this.#getScrollElement() as HTMLElement,
-        estimateSize: () => (this.#host.dense ? DENSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT),
-        overscan: VIRTUALIZER_OVERSCAN,
-        rangeExtractor: range => this.#extractRange(range),
-        count: rowCount
-      });
-      this.#host.addController(this.#controller);
+    if (this.#controller) {
+      const virtualizer = this.#controller.getVirtualizer();
+      virtualizer.setOptions({ ...virtualizer.options, count: rowCount });
       return;
     }
 
-    const virtualizer = this.#controller.getVirtualizer();
-    virtualizer.setOptions({ ...virtualizer.options, count: rowCount });
+    if (!this.#loading) {
+      this.#loading = true;
+      void trackLoad(this.#load());
+    }
   }
 
-  #extractRange(range: Range): number[] {
-    const indexes = defaultRangeExtractor(range);
-    const focusedIndex = this.#getFocusedRowIndex();
-    if (focusedIndex === undefined || focusedIndex >= range.count || indexes.includes(focusedIndex)) {
-      return indexes;
+  async #load(): Promise<void> {
+    const { createRowVirtualizerController } = await import('./virtualizer.js');
+    this.#loading = false;
+    if (!this.#host.virtualized || this.#controller || !this.#host.isConnected) {
+      return;
     }
-    return [...indexes, focusedIndex].sort((a, b) => a - b);
+
+    this.#controller = createRowVirtualizerController(this.#host, {
+      getScrollElement: this.#getScrollElement,
+      getRowHeight: () => (this.#host.dense ? DENSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT),
+      getFocusedRowIndex: () => this.#getFocusedRowIndex(),
+      rowCount: this.#rowCount
+    });
+    this.#host.requestUpdate();
   }
 
   #getFocusedRowIndex(): number | undefined {

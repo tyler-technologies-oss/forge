@@ -80,6 +80,7 @@ export const DATA_TABLE_DEF_KEYS = {
   grouping: false,
   singleGroupColumn: false,
   virtualized: false,
+  memoizeRows: false,
   paginate: false,
   busy: false,
   stickyHeader: false,

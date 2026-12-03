@@ -1,6 +1,7 @@
 import type { PaginationState, Table } from '@tanstack/lit-table';
 import type { IPaginatorChangeEventData, IPaginatorComponent } from '@tylertech/forge';
 import type { ReactiveController } from 'lit';
+import { getTableRowCount } from './capabilities.js';
 import { DENSE_ROW_HEIGHT, DEFAULT_PAGE_SIZE, DEFAULT_ROW_HEIGHT, PAGINATOR_SELECTOR } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -59,7 +60,7 @@ export class PaginationController<TData extends Row> implements ReactiveControll
     }
 
     const { pageIndex, pageSize } = this.#options.getPagination();
-    paginator.total = table.getRowCount();
+    paginator.total = getTableRowCount(table);
     paginator.pageSize = pageSize;
     paginator.pageIndex = pageIndex;
   }

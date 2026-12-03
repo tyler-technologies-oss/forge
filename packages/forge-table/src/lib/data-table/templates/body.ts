@@ -1,11 +1,13 @@
 import type { Row as TanstackRow } from '@tanstack/lit-table';
 import { html, TemplateResult } from 'lit';
+import { guard } from 'lit/directives/guard.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
-import { getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowSelected } from '../features/capabilities.js';
+import { getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowExpanded, isRowSelected } from '../features/capabilities.js';
+import { getColumnLayoutsKey } from '../features/column-layout.js';
 import { CLICKABLE_CLASS, hasRowClickAction, type RowClickController } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
 import { getBodyRowIndex, type RowIndexing } from '../features/row-indexing.js';
@@ -27,6 +29,10 @@ export interface BodyContext<TData extends Row> extends BodyCellContext<TData> {
   virtualization: RowVirtualization<TData>;
   pagination: PaginationController<TData>;
   rowIndexing?: RowIndexing;
+  /**
+   * Set while `memoizeRows` is on: `epoch` changes whenever something other than a row's own state changed, which renders every row again.
+   */
+  rowMemo?: { epoch: number };
 }
 
 export function renderBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
@@ -48,9 +54,9 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
       }
     });
   }
-  const virtualizer = host.virtualized ? context.virtualization.getVirtualizer() : undefined;
-  if (virtualizer) {
-    return renderVirtualizedTableBody(context, virtualizer);
+  if (host.virtualized) {
+    const virtualizer = context.virtualization.getVirtualizer();
+    return virtualizer ? renderVirtualizedTableBody(context, virtualizer) : html`<tbody class="virtualized-tbody"></tbody>`;
   }
   return html`${renderTableBody(context)}${renderPageFiller(
     Math.max(getVisibleLeafColumns(table).length, 1),
@@ -66,19 +72,21 @@ function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: Tanstac
 }
 
 function renderTableBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
-  const { host, table, rowClick } = context;
+  const { host, table, rowClick, rowMemo, cellSelection } = context;
   const groupStartColumnIds = getGroupStartColumnIds(table);
+  const layoutKey = rowMemo ? getColumnLayoutsKey(context.columnLayouts, groupStartColumnIds) : '';
   return html`<tbody class="standard-tbody" @click=${rowClick.onClick} @dblclick=${rowClick.onDoubleClick}>
     ${repeat(
       table.getRowModel().rows,
       row => row.id,
       (row, position) => {
         const { name, nameId } = getRowMeta(context, row);
-        return html`
+        const ariaRowIndex = getBodyRowIndex(context.rowIndexing, position);
+        const renderRow = (): TemplateResult => html`
           <tr
             id=${nameId}
             aria-label=${name}
-            aria-rowindex=${ifDefined(getBodyRowIndex(context.rowIndexing, position))}
+            aria-rowindex=${ifDefined(ariaRowIndex)}
             class=${classMap({
               selected: isRowSelected(row),
               'group-row': isGroupRow(row),
@@ -87,8 +95,26 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
             part=${isGroupRow(row) ? 'body-tr tr group-tr' : 'body-tr tr'}>
             ${getVisibleCells(row).map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds))}
           </tr>
-          ${renderRowDetail(host, row)}
         `;
+        const rowTemplate =
+          rowMemo && !isGroupRow(row)
+            ? guard(
+                [
+                  rowMemo.epoch,
+                  layoutKey,
+                  row,
+                  name,
+                  nameId,
+                  ariaRowIndex,
+                  isRowSelected(row),
+                  isRowExpanded(row),
+                  host.cellSelection ? cellSelection.state : undefined,
+                  host.cellSelection ? cellSelection.tabStopId : undefined
+                ],
+                renderRow
+              )
+            : renderRow();
+        return html`${rowTemplate}${renderRowDetail(host, row)}`;
       }
     )}
   </tbody>`;

@@ -639,6 +639,10 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   virtualized?: boolean;
   /**
+   * Whether a row that did not change is left alone when the table renders again, to keep large tables fast.
+   */
+  memoizeRows?: boolean;
+  /**
    * Whether rows are split into pages, which a `forge-paginator` in the `paginator` slot controls.
    */
   paginate?: boolean;

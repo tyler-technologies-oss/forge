@@ -11,6 +11,7 @@ import { employeeData, generateLargeDataset, sampleData, sampleDataColumns, type
 import '@tylertech/forge/button';
 import '@tylertech/forge/paginator';
 import '@tylertech/forge-table';
+import '@tylertech/forge-table/features';
 
 IconRegistry.define([tylIconBlock, tylIconCheckCircle, tylIconDelete, tylIconEdit, tylIconEmail, tylIconPauseCircle, tylIconVisibility]);
 

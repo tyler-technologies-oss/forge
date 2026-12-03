@@ -33,6 +33,17 @@ export const canResizeColumn = <TData extends Row>(column: TableColumn<TData>): 
 export const hasPinnedColumns = <TData extends Row>(table: Table<DataTableFeatures, TData>): boolean =>
   typeof table.getIsSomeColumnsPinned === 'function' && table.getIsSomeColumnsPinned();
 
+export const canFilterColumn = <TData extends Row>(column: TableColumn<TData>): boolean => typeof column.getCanFilter === 'function' && column.getCanFilter();
+
+/**
+ * The number of rows across every page, or the rows of the row model while the table has no pagination.
+ */
+export const getTableRowCount = <TData extends Row>(table: Table<DataTableFeatures, TData>): number =>
+  typeof table.getRowCount === 'function' ? table.getRowCount() : table.getRowModel().rows.length;
+
+export const getFocusedCell = <TData extends Row>(table: Table<DataTableFeatures, TData>): TableCell<TData> | undefined =>
+  typeof table.getFocusedCell === 'function' ? table.getFocusedCell() : undefined;
+
 export const canSortColumn = <TData extends Row>(column: TableColumn<TData>): boolean => typeof column.getCanSort === 'function' && column.getCanSort();
 
 /**
