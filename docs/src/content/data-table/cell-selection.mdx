@@ -55,8 +55,8 @@ Editable columns, columns with `stopRowClickPropagation`, the row selection colu
 
 ```ts
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'id', enableCellSelection: false },
-  { header: 'Total', property: 'total' }
+  { header: 'Order', accessor: 'id', enableCellSelection: false },
+  { header: 'Total', accessor: 'total' }
 ];
 
 table.enableCellSelection = cell => cell.row.original.status !== 'cancelled';
@@ -64,7 +64,7 @@ table.enableCellSelection = cell => cell.row.original.status !== 'cancelled';
 
 ## Selecting from code
 
-`selectCellRange()` selects a range defined by its anchor and focus cells, given as row and column ids. Without `getRowId`, row ids are the row's index in `data`. Column ids come from `ColumnDef.id`, or from `property` when there is no `id`.
+`selectCellRange()` selects a range defined by its anchor and focus cells, given as row and column ids. Without `getRowId`, row ids are the row's index in `data`. Column ids come from `ColumnDef.id`, or from a string `accessor` when there is no `id`.
 
 ```ts
 table.getRowId = row => row.region;

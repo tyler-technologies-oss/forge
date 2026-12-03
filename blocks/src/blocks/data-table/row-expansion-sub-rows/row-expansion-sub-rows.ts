@@ -12,10 +12,10 @@ interface Task {
 }
 
 const columns: ColumnDef<Task>[] = [
-  { header: 'Task', property: 'name' },
-  { header: 'Owner', property: 'owner' },
-  { header: 'Status', property: 'status' },
-  { header: 'Due', property: 'due', dataType: 'date', format: row => row.due.toLocaleDateString() }
+  { header: 'Task', accessor: 'name' },
+  { header: 'Owner', accessor: 'owner' },
+  { header: 'Status', accessor: 'status' },
+  { header: 'Due', accessor: 'due', dataType: 'date', format: row => row.due.toLocaleDateString() }
 ];
 
 const data: Task[] = [

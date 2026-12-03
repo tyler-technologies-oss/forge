@@ -31,9 +31,9 @@ const items: Item[] = Array.from({ length: ROW_COUNT }, (_, id) => ({
 }));
 
 const columns: ColumnDef<Item>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'description', header: 'Description', property: 'description' },
-  { id: 'code', header: 'Code', property: 'code' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'description', header: 'Description', accessor: 'description' },
+  { id: 'code', header: 'Code', accessor: 'code' }
 ];
 
 const createFixture = async (overrides: Partial<Record<'virtualized' | 'rowSelection' | 'resizable', unknown>> = {}): Promise<DataTableElement<Item>> => {

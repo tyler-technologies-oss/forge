@@ -23,7 +23,7 @@ export function buildColumnTree<TData extends Row>(
     if (children.length && !hasHeader) {
       return children;
     }
-    const sortable = !hasChildColumns(column) && !!(column.property || column.format);
+    const sortable = !hasChildColumns(column) && !!(column.accessor || column.format);
     return [{ id, label: hasHeader ? (column.header as string) : id, hideable: column.hideable !== false, sortable, children }];
   });
 

@@ -26,7 +26,7 @@ function getTooltipText({ value, min, max, valueMode }: MeterComponent): string 
  *
  * @example
  * ```ts
- * { header: 'Usage', property: 'usage', template: meterCell({ min: 0, max: 100, low: 30, high: 70, optimum: 100, valueMode: 'percentage' }) }
+ * { header: 'Usage', accessor: 'usage', template: meterCell({ min: 0, max: 100, low: 30, high: 70, optimum: 100, valueMode: 'percentage' }) }
  * ```
  */
 export function meterCell(options: MeterCellOptions = {}): TemplateFn {

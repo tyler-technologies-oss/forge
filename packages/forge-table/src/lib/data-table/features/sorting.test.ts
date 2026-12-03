@@ -19,8 +19,8 @@ const settle = async (element: DataTableElement<Entry>): Promise<void> => {
 
 const createFixture = async (rankColumn: Partial<ColumnDef<Entry>>, sortDescFirst?: boolean): Promise<DataTableElement<Entry>> => {
   const columns: ColumnDef<Entry>[] = [
-    { id: 'name', header: 'Name', property: 'name' },
-    { id: 'rank', header: 'Rank', property: 'rank', ...rankColumn }
+    { id: 'name', header: 'Name', accessor: 'name' },
+    { id: 'rank', header: 'Rank', accessor: 'rank', ...rankColumn }
   ];
   const screen = render(html` <forge-data-table .data=${ENTRIES} .columns=${columns} .sortable=${true} .sortDescFirst=${sortDescFirst}></forge-data-table> `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Entry>;

@@ -80,11 +80,11 @@ const fetchTickets = async ({ sorting, globalFilter, pagination, signal }: LoadD
 };
 
 const columns: ColumnDef<Ticket>[] = [
-  { id: 'id', header: 'Ticket', property: 'id' },
-  { id: 'title', header: 'Title', property: 'title' },
-  { id: 'assignee', header: 'Assignee', property: 'assignee' },
-  { id: 'priority', header: 'Priority', property: 'priority' },
-  { id: 'opened', header: 'Opened', property: 'opened', format: row => new Date(row.opened).toLocaleDateString() }
+  { id: 'id', header: 'Ticket', accessor: 'id' },
+  { id: 'title', header: 'Title', accessor: 'title' },
+  { id: 'assignee', header: 'Assignee', accessor: 'assignee' },
+  { id: 'priority', header: 'Priority', accessor: 'priority' },
+  { id: 'opened', header: 'Opened', accessor: 'opened', format: row => new Date(row.opened).toLocaleDateString() }
 ];
 
 const table = document.querySelector<DataTableElement<Ticket>>('#server-table')!;

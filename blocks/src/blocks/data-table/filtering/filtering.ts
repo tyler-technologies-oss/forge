@@ -22,17 +22,17 @@ interface Employee {
 const columns: ColumnDef<Employee>[] = [
   {
     header: 'Name',
-    property: 'name',
+    accessor: 'name',
     filter: [filterFn_includesString, { filterFn: filterFn_startsWith, label: 'Starts with' }, { filterFn: filterFn_equals, label: 'Equals' }]
   },
   {
     header: 'Department',
-    property: 'department',
+    accessor: 'department',
     filter: { filterFn: filterFn_equals, field: { type: 'select' } }
   },
   {
     header: 'Salary',
-    property: 'salary',
+    accessor: 'salary',
     dataType: 'number',
     align: 'end',
     format: row => `$${row.salary.toLocaleString()}`,
@@ -40,7 +40,7 @@ const columns: ColumnDef<Employee>[] = [
   },
   {
     header: 'Start date',
-    property: 'startDate',
+    accessor: 'startDate',
     dataType: 'date',
     format: row => row.startDate.toLocaleDateString(),
     filter: filterFn_inDateRange

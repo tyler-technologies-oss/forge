@@ -17,13 +17,13 @@ const DATA: Person[] = [
 ];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'age', header: 'Age', property: 'age' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'age', header: 'Age', accessor: 'age' }
 ];
 
 const GROUPED_COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'details', header: 'Details', columns: [{ id: 'age', header: 'Age', property: 'age' }] }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'details', header: 'Details', columns: [{ id: 'age', header: 'Age', accessor: 'age' }] }
 ];
 
 const createTable = async (options: Partial<DataTableElement<Person>> = {}): Promise<DataTableElement<Person>> => {

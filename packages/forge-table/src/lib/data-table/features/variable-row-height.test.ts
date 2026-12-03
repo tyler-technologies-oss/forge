@@ -35,19 +35,19 @@ const frames = async (element: DataTableElement<Item>, count = 4): Promise<void>
 const createItems = (heights: number[]): Item[] => heights.map((height, id) => ({ id, name: `Item ${id}`, height }));
 
 const COLUMNS: ColumnDef<Item>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
-  { id: 'kind', header: 'Kind', property: 'kind' },
+  { id: 'id', header: 'ID', accessor: 'id' },
+  { id: 'kind', header: 'Kind', accessor: 'kind' },
   {
     id: 'name',
     header: 'Name',
-    property: 'name',
+    accessor: 'name',
     template: ({ row }) => html`<div class="content" style="height: ${row.original.height}px">${row.original.name}</div>`
   }
 ];
 
 const WRAPPING_COLUMNS: ColumnDef<Item>[] = [
-  { id: 'id', header: 'ID', property: 'id', resizable: true },
-  { id: 'name', header: 'Name', property: 'name', resizable: true, template: () => html`<div class="content" style="white-space: normal">${LONG_TEXT}</div>` }
+  { id: 'id', header: 'ID', accessor: 'id', resizable: true },
+  { id: 'name', header: 'Name', accessor: 'name', resizable: true, template: () => html`<div class="content" style="white-space: normal">${LONG_TEXT}</div>` }
 ];
 
 interface FixtureOptions {

@@ -55,7 +55,16 @@ const matchesColumnFilter = (value: unknown, filter: unknown): boolean => {
 const getLeafColumns = <T extends Row>(columns: ColumnDef<T>[]): ColumnDef<T>[] =>
   columns.flatMap(column => (column.columns ? getLeafColumns(column.columns) : [column]));
 
-const getColumnId = <T extends Row>(column: ColumnDef<T>): string => column.id ?? String(column.property ?? column.header);
+const getColumnId = <T extends Row>(column: ColumnDef<T>): string =>
+  column.id ?? (typeof column.accessor === 'string' ? column.accessor.replaceAll('.', '_') : String(column.header));
+
+const readValue = <T extends Row>(row: T, column: ColumnDef<T> | undefined, index = 0): unknown => {
+  const accessor = column?.accessor;
+  if (typeof accessor === 'function') {
+    return accessor(row, index);
+  }
+  return accessor?.split('.').reduce<any>((value, key) => value?.[key], row);
+};
 
 /**
  * A stand-in for a server that sorts, filters, aggregates, facets and pages a list of rows after a delay, from the same column definitions the table uses, so the
@@ -88,7 +97,7 @@ export class FakeServer<T extends Row> {
   }
 
   #getValues(row: T, column: ColumnDef<T>, index: number): unknown[] {
-    const values = column.getUniqueValues ? column.getUniqueValues(row, index) : [row[column.property as string]];
+    const values = column.getUniqueValues ? column.getUniqueValues(row, index) : [readValue(row, column, index)];
     return values.flatMap(value => (Array.isArray(value) ? value : [value])).filter(value => !isEmpty(value));
   }
 
@@ -96,9 +105,12 @@ export class FakeServer<T extends Row> {
     if (!text) {
       return [...rows];
     }
-    const properties = columns.map(searchable => searchable.property as string).filter(Boolean);
-    return rows.filter(row =>
-      properties.some(property => ['string', 'number'].includes(typeof row[property]) && String(row[property]).toLowerCase().includes(text.toLowerCase()))
+    const searchable = columns.filter(column => column.accessor);
+    return rows.filter((row, index) =>
+      searchable.some(column => {
+        const value = readValue(row, column, index);
+        return ['string', 'number'].includes(typeof value) && String(value).toLowerCase().includes(text.toLowerCase());
+      })
     );
   }
 
@@ -114,7 +126,7 @@ export class FakeServer<T extends Row> {
           );
         }
         const column = columns.find(candidate => getColumnId(candidate) === id);
-        return !column?.property || matchesColumnFilter(row[column.property as string], value);
+        return !column?.accessor || matchesColumnFilter(readValue(row, column, index), value);
       })
     );
   }
@@ -122,8 +134,8 @@ export class FakeServer<T extends Row> {
   #sort(rows: T[], columns: ColumnDef<T>[], sorting: Sorting): T[] {
     return [...rows].sort((a, b) => {
       for (const { id, desc } of sorting) {
-        const property = columns.find(column => getColumnId(column) === id)?.property as string | undefined;
-        const result = property ? compareValues(a[property], b[property]) : 0;
+        const column = columns.find(candidate => getColumnId(candidate) === id);
+        const result = column?.accessor ? compareValues(readValue(a, column), readValue(b, column)) : 0;
         if (result !== 0) {
           return desc ? -result : result;
         }
@@ -135,11 +147,11 @@ export class FakeServer<T extends Row> {
   #aggregate(rows: readonly T[], columns: ColumnDef<T>[]): Record<string, unknown> {
     const aggregates: Record<string, unknown> = {};
     columns.forEach(column => {
-      const { aggregate, property } = column;
-      if (typeof aggregate !== 'string' || !property) {
+      const { aggregate, accessor } = column;
+      if (typeof aggregate !== 'string' || !accessor) {
         return;
       }
-      const values = rows.map(row => row[property as string]).filter(value => !isEmpty(value));
+      const values = rows.map((row, index) => readValue(row, column, index)).filter(value => !isEmpty(value));
       const sorted = [...values].sort(compareValues);
       const numbers = values.map(Number);
       const sum = numbers.reduce((total, value) => total + value, 0);

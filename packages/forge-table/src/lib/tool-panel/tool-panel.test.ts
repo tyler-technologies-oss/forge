@@ -21,21 +21,21 @@ const TEST_DATA: TestData[] = [
 ];
 
 const TEST_COLUMNS: ColumnDef<TestData>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
-  { id: 'name', header: 'Name', property: 'name' }
+  { id: 'id', header: 'ID', accessor: 'id' },
+  { id: 'name', header: 'Name', accessor: 'name' }
 ];
 
 const GROUPED_COLUMNS: ColumnDef<TestData>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
+  { id: 'id', header: 'ID', accessor: 'id' },
   {
     id: 'contact',
     header: 'Contact',
     columns: [
-      { id: 'name', header: 'Name', property: 'name' },
-      { id: 'email', header: 'Email', property: 'email' }
+      { id: 'name', header: 'Name', accessor: 'name' },
+      { id: 'email', header: 'Email', accessor: 'email' }
     ]
   },
-  { id: 'city', header: 'City', property: 'city' }
+  { id: 'city', header: 'City', accessor: 'city' }
 ];
 
 interface Fixture {
@@ -234,7 +234,7 @@ describe('ToolPanelElement', () => {
     });
 
     it('should list the columns of a group without a header at the level of the group', async () => {
-      const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', property: 'id' }, { columns: [{ id: 'name', header: 'Name', property: 'name' }] }];
+      const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', accessor: 'id' }, { columns: [{ id: 'name', header: 'Name', accessor: 'name' }] }];
       const { toolPanel } = await createFixture({ tableId: 'people', columns });
 
       expect(getItems(toolPanel).map(item => item.level)).toEqual([0, 0]);
@@ -344,7 +344,7 @@ describe('ToolPanelElement', () => {
       });
 
       it('should not hide a column that is not hideable', async () => {
-        const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', property: 'id', hideable: false }, ...TEST_COLUMNS.slice(1)];
+        const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', accessor: 'id', hideable: false }, ...TEST_COLUMNS.slice(1)];
         const { toolPanel, table } = await createFixture({ tableId: 'people', columns });
 
         expect(getItem(toolPanel, 'id').disabled).toBe(true);
@@ -361,8 +361,8 @@ describe('ToolPanelElement', () => {
             id: 'contact',
             header: 'Contact',
             columns: [
-              { id: 'name', header: 'Name', property: 'name', hideable: false },
-              { id: 'email', header: 'Email', property: 'email' }
+              { id: 'name', header: 'Name', accessor: 'name', hideable: false },
+              { id: 'email', header: 'Email', accessor: 'email' }
             ]
           }
         ];
@@ -552,7 +552,7 @@ describe('ToolPanelElement', () => {
       });
 
       it('should not hide a column that is not hideable', async () => {
-        const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', property: 'id', hideable: false }, ...TEST_COLUMNS.slice(1)];
+        const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', accessor: 'id', hideable: false }, ...TEST_COLUMNS.slice(1)];
         const { toolPanel, table } = await createFixture({ tableId: 'people', columns });
 
         await clickSelectAll(toolPanel);
@@ -645,9 +645,9 @@ describe('ToolPanelElement', () => {
 
   describe('sorting', () => {
     const SORT_COLUMNS: ColumnDef<TestData>[] = [
-      { id: 'id', header: 'ID', property: 'id' },
-      { id: 'name', header: 'Name', property: 'name' },
-      { id: 'city', header: 'City', property: 'city' },
+      { id: 'id', header: 'ID', accessor: 'id' },
+      { id: 'name', header: 'Name', accessor: 'name' },
+      { id: 'city', header: 'City', accessor: 'city' },
       { id: 'actions', header: 'Actions', template: () => '' }
     ];
 

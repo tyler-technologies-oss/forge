@@ -258,11 +258,11 @@ export const CellSelection: Story = {
 export const ColumnVisibility: Story = {
   args: {
     columns: [
-      { header: 'ID', property: 'id' },
-      { header: 'Name', property: 'name', hidden: true },
-      { header: 'Email', property: 'email' },
-      { header: 'Status', property: 'status', hideable: false },
-      { header: 'Created Date', property: 'createdAt' }
+      { header: 'ID', accessor: 'id' },
+      { header: 'Name', accessor: 'name', hidden: true },
+      { header: 'Email', accessor: 'email' },
+      { header: 'Status', accessor: 'status', hideable: false },
+      { header: 'Created Date', accessor: 'createdAt' }
     ]
   }
 };
@@ -338,7 +338,7 @@ const STATUS_BADGES: Record<EmployeeStatus, { text: string; icon: string; theme:
 
 const employeeColumn = <K extends keyof EmployeeData>(property: K, header: string, rest: Partial<ColumnDef<EmployeeData>> = {}): ColumnDef<EmployeeData> => ({
   header,
-  property,
+  accessor: property,
   ...rest
 });
 
@@ -371,10 +371,10 @@ export const BadgeCell: Story = exampleStory({
   code: `import { badgeCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Department', property: 'department', template: badgeCell() },
+  { header: 'Department', accessor: 'department', template: badgeCell() },
   {
     header: 'Status',
-    property: 'status',
+    accessor: 'status',
     template: badgeCell({
       badges: ({ cell }) => {
         switch (cell.getValue()) {
@@ -390,7 +390,7 @@ const columns: ColumnDef<Employee>[] = [
   },
   {
     header: 'Highlights',
-    property: 'rating',
+    accessor: 'rating',
     template: badgeCell({
       // Return an array to render several badges in one cell
       badges: ({ cell }) => {
@@ -422,11 +422,11 @@ export const LinkCell: Story = exampleStory({
   code: `import { linkCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Phone', property: 'phone', template: linkCell({ type: 'phone' }) },
+  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
+  { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) },
   {
     header: 'Website',
-    property: 'website',
+    accessor: 'website',
     template: linkCell({
       text: value => value.replace(/^https?:\\/\\//, ''),
       target: '_blank',
@@ -454,10 +454,10 @@ export const MeterCell: Story = exampleStory({
 const columns: ColumnDef<Employee>[] = [
   {
     header: 'Utilization',
-    property: 'utilization',
+    accessor: 'utilization',
     template: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
   },
-  { header: 'Salary', property: 'salary', template: meterCell({ min: 0, max: 160000 }) }
+  { header: 'Salary', accessor: 'salary', template: meterCell({ min: 0, max: 160000 }) }
 ];`
 });
 
@@ -474,8 +474,8 @@ export const RatingCell: Story = exampleStory({
   code: `import { ratingCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Rating', property: 'rating', template: ratingCell({ min: 0, max: 5, steps: 5 }) },
-  { header: 'Utilization', property: 'utilization', template: ratingCell({ min: 0, max: 100, steps: 10 }) }
+  { header: 'Rating', accessor: 'rating', template: ratingCell({ min: 0, max: 5, steps: 5 }) },
+  { header: 'Utilization', accessor: 'utilization', template: ratingCell({ min: 0, max: 100, steps: 10 }) }
 ];`
 });
 
@@ -561,9 +561,9 @@ export const EditableCell: Story = exampleStory({
     columns: [employeeColumn('id', 'ID'), employeeColumn('name', 'Name', { editable: true }), employeeColumn('department', 'Department', { editable: true })]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'ID', property: 'id' },
-  { header: 'Name', property: 'name', editable: true },
-  { header: 'Department', property: 'department', editable: true }
+  { header: 'ID', accessor: 'id' },
+  { header: 'Name', accessor: 'name', editable: true },
+  { header: 'Department', accessor: 'department', editable: true }
 ];`
 });
 
@@ -599,7 +599,7 @@ export const CustomTemplate: Story = exampleStory({
   code: `const columns: ColumnDef<Employee>[] = [
   {
     header: 'Name',
-    property: 'name',
+    accessor: 'name',
     template: ({ cell }) => {
       const strong = document.createElement('strong');
       strong.textContent = String(cell.getValue());
@@ -609,13 +609,13 @@ export const CustomTemplate: Story = exampleStory({
   {
     id: 'tier',
     header: 'Salary tier',
-    property: 'salary',
+    accessor: 'salary',
     template: ({ cell }) => (cell.getValue() >= 120000 ? 'Senior' : 'Standard')
   },
   {
     // Rendered into the light DOM of the table
     header: 'Department',
-    property: 'department',
+    accessor: 'department',
     useTemplateSlot: true,
     stopRowClickPropagation: true,
     template: ({ cell }) => {
@@ -647,22 +647,22 @@ export const Formatters: Story = exampleStory({
 
 const columns: ColumnDef<Employee>[] = [
   // A function receives the whole row
-  { header: 'Name', property: 'name', format: row => \`\${row.name} (\${row.department})\` },
-  { header: 'Salary', property: 'salary', format: new CurrencyFormatter() },
+  { header: 'Name', accessor: 'name', format: row => \`\${row.name} (\${row.department})\` },
+  { header: 'Salary', accessor: 'salary', format: new CurrencyFormatter() },
   {
     id: 'salary-eur',
     header: 'Salary (EUR)',
-    property: 'salary',
+    accessor: 'salary',
     format: new CurrencyFormatter({ locale: 'de-DE', currency: 'EUR' })
   },
   {
     id: 'salary-compact',
     header: 'Salary (compact)',
-    property: 'salary',
+    accessor: 'salary',
     format: new NumberFormatter({ notation: 'compact', maximumFractionDigits: 1 })
   },
-  { header: 'Bonus', property: 'bonusRate', format: new NumberFormatter({ percentage: true, minimumFractionDigits: 1 }) },
-  { header: 'Hire date', property: 'hireDate', format: new DateFormatter({ pattern: 'MMM d, yyyy', timeZone: 'UTC' }) }
+  { header: 'Bonus', accessor: 'bonusRate', format: new NumberFormatter({ percentage: true, minimumFractionDigits: 1 }) },
+  { header: 'Hire date', accessor: 'hireDate', format: new DateFormatter({ pattern: 'MMM d, yyyy', timeZone: 'UTC' }) }
 ];`
 });
 
@@ -675,9 +675,9 @@ export const EmptyState: Story = exampleStory({
     columns: [employeeColumn('name', 'Name'), employeeColumn('department', 'Department'), employeeColumn('status', 'Status')]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Status', property: 'status' }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Department', accessor: 'department' },
+  { header: 'Status', accessor: 'status' }
 ];
 
 table.data = [];
@@ -693,9 +693,9 @@ export const EmptyStateFiltered: Story = {
       columns: [employeeColumn('name', 'Name'), employeeColumn('department', 'Department'), employeeColumn('status', 'Status')]
     },
     code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Status', property: 'status' }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Department', accessor: 'department' },
+  { header: 'Status', accessor: 'status' }
 ];
 
 table.filterable = true;
@@ -733,14 +733,14 @@ export const Aggregation: Story = exampleStory({
 
 const columns: ColumnDef<Employee>[] = [
   // A string footer is shown as-is
-  { header: 'Name', property: 'name', footer: 'Totals' },
-  { id: 'salary-sum', header: 'Salary (sum)', property: 'salary', aggregate: 'sum', format: new CurrencyFormatter() },
-  { id: 'salary-mean', header: 'Salary (mean)', property: 'salary', aggregate: 'mean', format: new CurrencyFormatter() },
-  { id: 'salary-median', header: 'Salary (median)', property: 'salary', aggregate: 'median', format: new CurrencyFormatter() },
-  { id: 'rating-min', header: 'Rating (min)', property: 'rating', aggregate: 'min' },
-  { id: 'rating-max', header: 'Rating (max)', property: 'rating', aggregate: 'max' },
+  { header: 'Name', accessor: 'name', footer: 'Totals' },
+  { id: 'salary-sum', header: 'Salary (sum)', accessor: 'salary', aggregate: 'sum', format: new CurrencyFormatter() },
+  { id: 'salary-mean', header: 'Salary (mean)', accessor: 'salary', aggregate: 'mean', format: new CurrencyFormatter() },
+  { id: 'salary-median', header: 'Salary (median)', accessor: 'salary', aggregate: 'median', format: new CurrencyFormatter() },
+  { id: 'rating-min', header: 'Rating (min)', accessor: 'rating', aggregate: 'min' },
+  { id: 'rating-max', header: 'Rating (max)', accessor: 'rating', aggregate: 'max' },
   // \`extent\` shows the range from the lowest to the highest value
-  { header: 'Utilization (extent)', property: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }
+  { header: 'Utilization (extent)', accessor: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }
 ];`
 });
 
@@ -761,14 +761,14 @@ export const RowGrouping: Story = exampleStory({
     ]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', groupable: true },
-  { header: 'Department', property: 'department', groupable: true },
-  { header: 'Status', property: 'status', groupable: true },
-  { header: 'Salary', property: 'salary', format: new CurrencyFormatter() },
-  { header: 'Hire date', property: 'hireDate', format: new DateFormatter(), groupable: true }
+  { header: 'Name', accessor: 'name', groupable: true },
+  { header: 'Department', accessor: 'department', groupable: true },
+  { header: 'Status', accessor: 'status', groupable: true },
+  { header: 'Salary', accessor: 'salary', format: new CurrencyFormatter() },
+  { header: 'Hire date', accessor: 'hireDate', format: new DateFormatter(), groupable: true }
 ];
 
-// Group by the id of a column. A column without an \`id\` uses its \`property\`.
+// Group by the id of a column. A column without an \`id\` uses its \`accessor\`.
 table.grouping = ['department'];
 
 table.addEventListener('forge-data-table-grouping', ({ detail }) => {
@@ -790,10 +790,10 @@ export const NestedRowGrouping: Story = exampleStory({
     ]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', groupable: true },
-  { header: 'Department', property: 'department', groupable: true },
-  { header: 'Status', property: 'status', groupable: true },
-  { header: 'Salary', property: 'salary', format: new CurrencyFormatter() }
+  { header: 'Name', accessor: 'name', groupable: true },
+  { header: 'Department', accessor: 'department', groupable: true },
+  { header: 'Status', accessor: 'status', groupable: true },
+  { header: 'Salary', accessor: 'salary', format: new CurrencyFormatter() }
 ];
 
 table.rowSelection = 'multiple';
@@ -838,15 +838,15 @@ export const GroupAggregation: Story = exampleStory({
   code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', groupable: true },
+  { header: 'Name', accessor: 'name', groupable: true },
   // A string footer is shown as-is. The grouped column is first, so its footer is too.
-  { header: 'Department', property: 'department', footer: 'All employees', groupable: true },
-  { id: 'salary-sum', header: 'Salary (sum)', property: 'salary', aggregate: 'sum', format: new CurrencyFormatter() },
-  { id: 'salary-mean', header: 'Salary (mean)', property: 'salary', aggregate: 'mean', format: new CurrencyFormatter() },
-  { header: 'Rating (mean)', property: 'rating', aggregate: 'mean' },
-  { header: 'Utilization (extent)', property: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) },
+  { header: 'Department', accessor: 'department', footer: 'All employees', groupable: true },
+  { id: 'salary-sum', header: 'Salary (sum)', accessor: 'salary', aggregate: 'sum', format: new CurrencyFormatter() },
+  { id: 'salary-mean', header: 'Salary (mean)', accessor: 'salary', aggregate: 'mean', format: new CurrencyFormatter() },
+  { header: 'Rating (mean)', accessor: 'rating', aggregate: 'mean' },
+  { header: 'Utilization (extent)', accessor: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) },
   // The number of different statuses in each group
-  { header: 'Status', property: 'status', aggregate: 'uniqueCount', groupable: true }
+  { header: 'Status', accessor: 'status', aggregate: 'uniqueCount', groupable: true }
 ];
 
 table.grouping = ['department'];`
@@ -867,11 +867,11 @@ export const ColumnRenaming: Story = exampleStory({
     ]
   },
   code: `const columns: ColumnDef<Employee>[] = [
-  { header: 'ID', property: 'id' },
-  { header: 'Name', property: 'name', renamable: true },
-  { header: 'Department', property: 'department', renamable: true },
-  { header: 'Status', property: 'status', renamable: true },
-  { header: 'Salary', property: 'salary' }
+  { header: 'ID', accessor: 'id' },
+  { header: 'Name', accessor: 'name', renamable: true },
+  { header: 'Department', accessor: 'department', renamable: true },
+  { header: 'Status', accessor: 'status', renamable: true },
+  { header: 'Salary', accessor: 'salary' }
 ];
 
 table.addEventListener('forge-data-table-column-rename', ({ detail }) => {
@@ -1005,7 +1005,7 @@ interface ServerQuery {
   pageSize: number;
 }
 
-const serverColumns: ColumnDef<ServerRow>[] = sampleDataColumns.map(column => (column.property === 'age' ? { ...column, aggregate: 'mean' } : column));
+const serverColumns: ColumnDef<ServerRow>[] = sampleDataColumns.map(column => (column.accessor === 'age' ? { ...column, aggregate: 'mean' } : column));
 
 const queryServer = async ({ sorting, globalFilter, pageIndex, pageSize }: ServerQuery): Promise<{ rows: ServerRow[]; total: number; averageAge: number }> => {
   await new Promise(resolve => setTimeout(resolve, SERVER_LATENCY_MS));

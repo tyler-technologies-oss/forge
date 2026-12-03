@@ -14,12 +14,12 @@ interface LineItem {
 const formatCurrency = (value: unknown): string => `$${Number(value).toFixed(2)}`;
 
 const columns: ColumnDef<LineItem>[] = [
-  { header: 'Description', property: 'description', footer: 'Totals' },
-  { header: 'Category', property: 'category', aggregate: 'uniqueCount', footer: ({ aggregate }) => `${aggregate} categories` },
-  { header: 'Quantity', property: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
+  { header: 'Description', accessor: 'description', footer: 'Totals' },
+  { header: 'Category', accessor: 'category', aggregate: 'uniqueCount', footer: ({ aggregate }) => `${aggregate} categories` },
+  { header: 'Quantity', accessor: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
   {
     header: 'Unit price',
-    property: 'unitPrice',
+    accessor: 'unitPrice',
     dataType: 'number',
     align: 'end',
     aggregate: 'mean',
@@ -28,7 +28,7 @@ const columns: ColumnDef<LineItem>[] = [
   },
   {
     header: 'Line total',
-    property: 'total',
+    accessor: 'total',
     dataType: 'number',
     align: 'end',
     aggregate: 'sum',

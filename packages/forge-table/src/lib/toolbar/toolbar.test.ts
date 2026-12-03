@@ -23,9 +23,9 @@ const TEST_DATA: TestData[] = [
 ];
 
 const TEST_COLUMNS: ColumnDef<TestData>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'age', header: 'Age', property: 'age' }
+  { id: 'id', header: 'ID', accessor: 'id' },
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'age', header: 'Age', accessor: 'age' }
 ];
 
 interface Fixture {

@@ -33,11 +33,11 @@ const data: Order[] = Array.from({ length: ROW_COUNT }, (_, index) => ({
 }));
 
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'id', dataType: 'number', width: ID_COLUMN_WIDTH },
-  { header: 'Customer', property: 'customer', width: CUSTOMER_COLUMN_WIDTH },
-  { header: 'Region', property: 'region', width: DEFAULT_COLUMN_WIDTH },
-  { header: 'Status', property: 'status', width: DEFAULT_COLUMN_WIDTH },
-  { header: 'Total', property: 'total', dataType: 'number', align: 'end', width: DEFAULT_COLUMN_WIDTH, format: row => `$${row.total.toLocaleString()}` }
+  { header: 'Order', accessor: 'id', dataType: 'number', width: ID_COLUMN_WIDTH },
+  { header: 'Customer', accessor: 'customer', width: CUSTOMER_COLUMN_WIDTH },
+  { header: 'Region', accessor: 'region', width: DEFAULT_COLUMN_WIDTH },
+  { header: 'Status', accessor: 'status', width: DEFAULT_COLUMN_WIDTH },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: DEFAULT_COLUMN_WIDTH, format: row => `$${row.total.toLocaleString()}` }
 ];
 
 const table = document.querySelector<DataTableElement<Order>>('#virtualization-table')!;

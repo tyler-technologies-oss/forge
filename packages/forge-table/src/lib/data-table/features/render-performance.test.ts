@@ -25,14 +25,14 @@ describe('Render performance', () => {
         {
           id: 'name',
           header: 'Name',
-          property: 'name',
+          accessor: 'name',
           template: ({ cell }) => {
             const person = cell.row.original as Person;
             renders.set(person.id, (renders.get(person.id) ?? 0) + 1);
             return person.name;
           }
         },
-        { id: 'age', header: 'Age', property: 'age' }
+        { id: 'age', header: 'Age', accessor: 'age' }
       ];
       const screen = render(
         html`<forge-data-table
@@ -155,7 +155,7 @@ describe('Render performance', () => {
     it('should render only the rows in view when the table is given a height by its parent', async () => {
       const screen = render(html`<div style="height: 300px"><forge-data-table virtualized></forge-data-table></div>`);
       const element = screen.container.querySelector('forge-data-table') as unknown as DataTableElement<Person>;
-      element.columns = [{ id: 'name', header: 'Name', property: 'name' }];
+      element.columns = [{ id: 'name', header: 'Name', accessor: 'name' }];
       element.data = createRows(1000);
       await element.updateComplete;
       await nextFrame();
@@ -173,7 +173,7 @@ describe('Render performance', () => {
     it('should render only the rows in view when the table itself is given a height', async () => {
       const screen = render(html`<forge-data-table virtualized style="height: 300px"></forge-data-table>`);
       const element = screen.container.querySelector('forge-data-table') as unknown as DataTableElement<Person>;
-      element.columns = [{ id: 'name', header: 'Name', property: 'name' }];
+      element.columns = [{ id: 'name', header: 'Name', accessor: 'name' }];
       element.data = createRows(1000);
       await element.updateComplete;
       await nextFrame();
@@ -186,7 +186,7 @@ describe('Render performance', () => {
     it('should have the virtualized rows when the update completes', async () => {
       const screen = render(html`<div style="height: 300px"><forge-data-table virtualized></forge-data-table></div>`);
       const element = screen.container.querySelector('forge-data-table') as unknown as DataTableElement<Person>;
-      element.columns = [{ id: 'name', header: 'Name', property: 'name' }];
+      element.columns = [{ id: 'name', header: 'Name', accessor: 'name' }];
       element.data = createRows(100);
       await element.updateComplete;
       await nextFrame();
@@ -198,7 +198,7 @@ describe('Render performance', () => {
     it('should stop virtualizing when virtualized is turned off', async () => {
       const screen = render(html`<div style="height: 300px"><forge-data-table virtualized></forge-data-table></div>`);
       const element = screen.container.querySelector('forge-data-table') as unknown as DataTableElement<Person>;
-      element.columns = [{ id: 'name', header: 'Name', property: 'name' }];
+      element.columns = [{ id: 'name', header: 'Name', accessor: 'name' }];
       element.data = createRows(100);
       await element.updateComplete;
       await nextFrame();
@@ -215,7 +215,7 @@ describe('Render performance', () => {
     const COLUMN_COUNT = 400;
     const ROW_COUNT = 100;
     const createWideColumns = (): ColumnDef<Record<string, unknown>>[] =>
-      Array.from({ length: COLUMN_COUNT }, (_, index) => ({ id: `c${index}`, header: `Column ${index}`, property: `c${index}`, width: 150 }));
+      Array.from({ length: COLUMN_COUNT }, (_, index) => ({ id: `c${index}`, header: `Column ${index}`, accessor: `c${index}`, width: 150 }));
     const createWideRows = (): Record<string, unknown>[] =>
       Array.from({ length: ROW_COUNT }, (_, id) => ({
         id,

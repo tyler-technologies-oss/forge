@@ -91,7 +91,7 @@ It takes precedence over selecting and expanding the row.
 const columns: ColumnDef<Employee>[] = [
   {
     header: 'Name',
-    property: 'name',
+    accessor: 'name',
     template: ({ row }) => html`<a href=${`/employees/${row.original.id}`} forge-default-action>${row.original.name}</a>`
   }
 ];

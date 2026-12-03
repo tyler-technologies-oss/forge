@@ -27,10 +27,10 @@ const totalHours = assignments.reduce((sum, { hours }) => sum + hours, 0);
 const data: Assignment[] = [...assignments, { id: 'total', office: 'Total hours', team: '', member: '', hours: totalHours, isTotal: true }];
 
 const columns: ColumnDef<Assignment>[] = [
-  { id: 'office', header: 'Office', property: 'office', spanRows: true, spanColumns: ({ row }) => (row.original.isTotal ? TOTAL_LABEL_COLUMN_SPAN : 1) },
-  { id: 'team', header: 'Team', property: 'team', spanRows: true },
-  { id: 'member', header: 'Member', property: 'member' },
-  { id: 'hours', header: 'Hours', property: 'hours', dataType: 'number', align: 'end' }
+  { id: 'office', header: 'Office', accessor: 'office', spanRows: true, spanColumns: ({ row }) => (row.original.isTotal ? TOTAL_LABEL_COLUMN_SPAN : 1) },
+  { id: 'team', header: 'Team', accessor: 'team', spanRows: true },
+  { id: 'member', header: 'Member', accessor: 'member' },
+  { id: 'hours', header: 'Hours', accessor: 'hours', dataType: 'number', align: 'end' }
 ];
 
 const table = document.querySelector<DataTableElement<Assignment>>('#spanning-table')!;

@@ -24,12 +24,12 @@ const data: Reading[] = Array.from({ length: ROW_COUNT }, (_, row) => {
 });
 
 const columns: ColumnDef<Reading>[] = [
-  { id: 'id', header: 'Reading', property: 'id', dataType: 'number', width: ID_COLUMN_WIDTH, pin: 'start' },
+  { id: 'id', header: 'Reading', accessor: 'id', dataType: 'number', width: ID_COLUMN_WIDTH, pin: 'start' },
   ...sensorKeys.map(
     (key, index): ColumnDef<Reading> => ({
       id: key,
       header: `Sensor ${index + 1}`,
-      property: key,
+      accessor: key,
       dataType: 'number',
       align: 'end',
       width: SENSOR_COLUMN_WIDTH

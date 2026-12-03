@@ -57,7 +57,7 @@ const createSafeUrl = (url: string): string => {
  *
  * @example
  * ```ts
- * { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) }
+ * { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) }
  * ```
  */
 export function linkCell(options: LinkCellOptions = {}): TemplateFn {

@@ -161,17 +161,17 @@ const makeGroupable = (columns: ColumnDef<RowData>[]): ColumnDef<RowData>[] =>
   columns.map(column => (column.columns ? { ...column, columns: makeGroupable(column.columns as ColumnDef<RowData>[]) } : { ...column, groupable: true }));
 
 const flatColumns: ColumnDef<RowData>[] = makeGroupable([
-  { header: 'Id', property: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns },
-  { header: 'First Name', property: 'firstName', renamable: true, filter: textFilterFns, facet: true },
-  { header: 'Last Name', property: 'lastName', renamable: true, filter: fuzzyFilter, sortFn: fuzzySort, facet: true },
-  { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Phone', property: 'phone', template: linkCell({ type: 'phone' }) },
-  { header: 'Department', property: 'department', renamable: true, facet: true },
-  { header: 'Position', property: 'position', renamable: true, facet: true },
+  { header: 'Id', accessor: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns },
+  { header: 'First Name', accessor: 'firstName', renamable: true, filter: textFilterFns, facet: true },
+  { header: 'Last Name', accessor: 'lastName', renamable: true, filter: fuzzyFilter, sortFn: fuzzySort, facet: true },
+  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
+  { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) },
+  { header: 'Department', accessor: 'department', renamable: true, facet: true },
+  { header: 'Position', accessor: 'position', renamable: true, facet: true },
   { header: 'Tags', id: 'tags', template: tagsBadges },
   {
     header: 'Salary',
-    property: 'salary',
+    accessor: 'salary',
     dataType: 'number',
     format: new CurrencyFormatter(),
     getUniqueValues: getSalaryBucket,
@@ -180,7 +180,7 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   },
   {
     header: 'Performance rating',
-    property: 'performanceRating',
+    accessor: 'performanceRating',
     dataType: 'number',
     filter: numberFilterFns,
     facet: true,
@@ -189,7 +189,7 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   },
   {
     header: 'Performance',
-    property: 'performanceRating',
+    accessor: 'performanceRating',
     id: 'performanceMeter',
     dataType: 'number',
     filter: numberFilterFns,
@@ -199,7 +199,7 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   },
   {
     header: 'Bonus rate',
-    property: 'bonusRate',
+    accessor: 'bonusRate',
     dataType: 'number',
     format: bonusRateFormatter,
     getUniqueValues: getBonusRateBucket,
@@ -207,38 +207,38 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   },
   {
     header: 'Start date',
-    property: 'startDate',
+    accessor: 'startDate',
     dataType: 'date',
     format: new DateFormatter(),
     getUniqueValues: getStartDateBucket,
     facet: true
   },
-  { header: 'City', property: 'city', renamable: true, facet: true },
-  { header: 'State', property: 'state', renamable: true, facet: { limit: 5 } },
-  { header: 'Notes', property: 'notes', editable: true },
+  { header: 'City', accessor: 'city', renamable: true, facet: true },
+  { header: 'State', accessor: 'state', renamable: true, facet: { limit: 5 } },
+  { header: 'Notes', accessor: 'notes', editable: true },
   actionsColumn
 ]);
 
 const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
-  { header: 'Id', property: 'id', dataType: 'number', filter: numberFilterFns },
+  { header: 'Id', accessor: 'id', dataType: 'number', filter: numberFilterFns },
   {
     header: 'Personal Info',
     columns: [
-      { header: 'First Name', property: 'firstName', renamable: true, facet: true },
-      { header: 'Last Name', property: 'lastName', renamable: true, facet: true },
-      { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
-      { header: 'Phone', property: 'phone', template: linkCell({ type: 'phone' }) }
+      { header: 'First Name', accessor: 'firstName', renamable: true, facet: true },
+      { header: 'Last Name', accessor: 'lastName', renamable: true, facet: true },
+      { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
+      { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) }
     ]
   },
   {
     header: 'Employment',
     columns: [
-      { header: 'Department', property: 'department', renamable: true, facet: true },
-      { header: 'Position', property: 'position', renamable: true, facet: true },
+      { header: 'Department', accessor: 'department', renamable: true, facet: true },
+      { header: 'Position', accessor: 'position', renamable: true, facet: true },
       { header: 'Tags', id: 'tags', template: tagsBadges },
       {
         header: 'Salary',
-        property: 'salary',
+        accessor: 'salary',
         dataType: 'number',
         format: new CurrencyFormatter(),
         getUniqueValues: getSalaryBucket,
@@ -246,7 +246,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
       },
       {
         header: 'Performance rating',
-        property: 'performanceRating',
+        accessor: 'performanceRating',
         dataType: 'number',
         filter: numberFilterFns,
         facet: true,
@@ -254,7 +254,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
       },
       {
         header: 'Performance',
-        property: 'performanceRating',
+        accessor: 'performanceRating',
         id: 'performanceMeter',
         dataType: 'number',
         filter: numberFilterFns,
@@ -263,7 +263,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
       },
       {
         header: 'Bonus rate',
-        property: 'bonusRate',
+        accessor: 'bonusRate',
         dataType: 'number',
         format: bonusRateFormatter,
         getUniqueValues: getBonusRateBucket,
@@ -271,7 +271,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
       },
       {
         header: 'Start date',
-        property: 'startDate',
+        accessor: 'startDate',
         dataType: 'date',
         format: new DateFormatter(),
         getUniqueValues: getStartDateBucket,
@@ -282,11 +282,11 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
   {
     header: 'Location',
     columns: [
-      { header: 'City', property: 'city', renamable: true, facet: true },
-      { header: 'State', property: 'state', renamable: true, facet: { limit: 5 } }
+      { header: 'City', accessor: 'city', renamable: true, facet: true },
+      { header: 'State', accessor: 'state', renamable: true, facet: { limit: 5 } }
     ]
   },
-  { header: 'Notes', property: 'notes', editable: true },
+  { header: 'Notes', accessor: 'notes', editable: true },
   actionsColumn
 ]);
 
@@ -576,9 +576,9 @@ mergeCellsToggle.addEventListener('forge-switch-change', ({ detail: selected }) 
     columns.forEach(column => {
       if (column.columns) {
         updateColumns(column.columns as ColumnDef<RowData>[]);
-      } else if (column.property === 'department') {
+      } else if (column.accessor === 'department') {
         column.spanRows = selected ? true : undefined;
-      } else if (column.property === 'position') {
+      } else if (column.accessor === 'position') {
         column.spanColumns = selected ? ({ row }) => (row.original.department === HR_DEPARTMENT ? 2 : 1) : undefined;
       }
     });
@@ -597,7 +597,7 @@ const customCellTemplateToggle = document.querySelector('#opt-custom-cell-templa
 customCellTemplateToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
   const findColumn = (columns: ColumnDef<RowData>[]): ColumnDef<RowData> | undefined => {
     for (const column of columns) {
-      if (column.property === 'email') {
+      if (column.accessor === 'email') {
         return column;
       }
       if (column.columns) {
@@ -654,13 +654,13 @@ showFooterToggle.addEventListener('forge-switch-change', ({ detail: selected }) 
     columns.forEach(column => {
       if (column.columns) {
         updateColumnFooters(column.columns);
-      } else if (column.property === 'id') {
+      } else if (column.accessor === 'id') {
         if (selected) {
           column.footer = ({ data }) => `Count: ${data.length}`;
         } else {
           delete column.footer;
         }
-      } else if (column.property === 'salary') {
+      } else if (column.accessor === 'salary') {
         if (selected) {
           column.footer = ({ data }) => {
             const total = data.reduce((acc, row) => acc + row.salary, 0);
@@ -688,7 +688,7 @@ aggregationSelect.addEventListener('change', ({ detail }) => {
         return;
       }
 
-      const property = column.property as string;
+      const property = column.accessor as string;
       const isAggregated = NUMERIC_AGGREGATION_PROPERTIES.has(property) || (DATE_AGGREGATION_PROPERTIES.has(property) && DATE_AGGREGATIONS.has(detail));
       if (aggregate && isAggregated) {
         column.aggregate = aggregate;

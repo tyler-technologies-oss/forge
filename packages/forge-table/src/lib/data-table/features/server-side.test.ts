@@ -23,8 +23,8 @@ const TOTAL = 20;
 const DEPARTMENTS = ['Sales', 'Support', 'Finance'];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'department', header: 'Department', property: 'department' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'department', header: 'Department', accessor: 'department' }
 ];
 
 const SALARY_STEP = 100;
@@ -537,7 +537,7 @@ describe('DataTable server-side data', () => {
   });
 
   describe('aggregates', () => {
-    const SALARY_COLUMNS: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', property: 'salary', aggregate: 'sum' }];
+    const SALARY_COLUMNS: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', accessor: 'salary', aggregate: 'sum' }];
     const LOADED_SUM = 100 + 200;
 
     it('should total the loaded rows in client mode', async () => {
@@ -580,7 +580,7 @@ describe('DataTable server-side data', () => {
     });
 
     it('should only use the supplied value of the columns it has one for', async () => {
-      const columns: ColumnDef<Person>[] = [...SALARY_COLUMNS, { id: 'bonus', header: 'Bonus', property: 'salary', aggregate: 'sum' }];
+      const columns: ColumnDef<Person>[] = [...SALARY_COLUMNS, { id: 'bonus', header: 'Bonus', accessor: 'salary', aggregate: 'sum' }];
       const harness = await createFixture({ data: createPeople(0, 2), columns, aggregates: { salary: 7 } });
 
       expect(harness.getFooterText('salary')).toBe('7');
@@ -589,7 +589,7 @@ describe('DataTable server-side data', () => {
 
     it('should run the supplied raw value through the formatter of the column', async () => {
       const formatter = new CurrencyFormatter();
-      const columns: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', property: 'salary', aggregate: 'sum', format: formatter }];
+      const columns: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', accessor: 'salary', aggregate: 'sum', format: formatter }];
       const harness = await createFixture({ data: createPeople(0, 2), columns, aggregates: { salary: 1234.5 } });
 
       expect(harness.getFooterText('salary')).toBe(String(formatter.format(1234.5)));
@@ -677,9 +677,9 @@ describe('DataTable server-side data', () => {
   describe('column filters', () => {
     const SELECT_COLUMNS: ColumnDef<Person>[] = [
       COLUMNS[0],
-      { id: 'department', header: 'Department', property: 'department', filter: { filterFn: filterFn_equals, field: { type: 'select' } } }
+      { id: 'department', header: 'Department', accessor: 'department', filter: { filterFn: filterFn_equals, field: { type: 'select' } } }
     ];
-    const SALARY_FILTER_COLUMNS: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', property: 'salary' }];
+    const SALARY_FILTER_COLUMNS: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', accessor: 'salary' }];
 
     it('should derive the options of a select field from the loaded rows in client mode', async () => {
       const harness = await createFixture({ mode: 'client', paginate: false, data: createPeople(0, 4), columns: SELECT_COLUMNS, filterable: true });
@@ -883,7 +883,7 @@ describe('DataTable server-side data', () => {
 
     it('should show the rows, the total and the aggregates it resolves with', async () => {
       const loader = createLoader();
-      const columns: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', property: 'salary', aggregate: 'sum' }];
+      const columns: ColumnDef<Person>[] = [...COLUMNS, { id: 'salary', header: 'Salary', accessor: 'salary', aggregate: 'sum' }];
       const harness = await createLoaderFixture(loader.loadData, { columns });
 
       loader.calls[0].resolve(page(0, { aggregates: { salary: 777 } }));

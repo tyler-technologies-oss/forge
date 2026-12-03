@@ -26,14 +26,14 @@ export const dataTableAggregationFns: Record<string, AggregationFnDef<any, any>>
  */
 export function createAggregationFn<TData extends Row>(
   aggregate: ColumnAggregation<TData>,
-  getValue?: (row: TData) => unknown
+  getValue?: (row: TData, index: number) => unknown
 ): AggregationFnDef<DataTableFeatures, TData> | undefined {
   const definition: AggregationFnDef<DataTableFeatures, TData> | undefined = typeof aggregate === 'string' ? dataTableAggregationFns[aggregate] : aggregate;
   if (!definition || !getValue) {
     return definition;
   }
 
-  const readValue = (row: TanstackRow<DataTableFeatures, TData>): unknown => getValue(row.original);
+  const readValue = (row: TanstackRow<DataTableFeatures, TData>): unknown => getValue(row.original, row.index);
   return { aggregate: context => definition.aggregate({ ...context, getValue: readValue }) } as AggregationFnDef<DataTableFeatures, TData>;
 }
 

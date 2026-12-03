@@ -19,8 +19,8 @@ const DATA: Person[] = [
 ];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'age', header: 'Age', property: 'age' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'age', header: 'Age', accessor: 'age' }
 ];
 
 const createTable = async (props: Partial<DataTableElement<Person>> = {}): Promise<DataTableElement<Person>> => {
@@ -94,8 +94,8 @@ describe('Feature entry points', () => {
         'spanning cells',
         {
           columns: [
-            { id: 'name', header: 'Name', property: 'name', spanRows: true },
-            { id: 'age', header: 'Age', property: 'age', spanColumns: 2 }
+            { id: 'name', header: 'Name', accessor: 'name', spanRows: true },
+            { id: 'age', header: 'Age', accessor: 'age', spanColumns: 2 }
           ] as ColumnDef<Person>[]
         }
       ],
@@ -104,8 +104,8 @@ describe('Feature entry points', () => {
         'filtered, aggregated and pinned by its columns',
         {
           columns: [
-            { id: 'name', header: 'Name', property: 'name', filter: 'includesString', pin: 'start' },
-            { id: 'age', header: 'Age', property: 'age', aggregate: 'sum', footer: 'Total' }
+            { id: 'name', header: 'Name', accessor: 'name', filter: 'includesString', pin: 'start' },
+            { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', footer: 'Total' }
           ] as ColumnDef<Person>[]
         }
       ]

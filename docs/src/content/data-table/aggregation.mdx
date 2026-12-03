@@ -25,9 +25,9 @@ The Quantity column sums its values. Category counts its distinct values, and th
 
 ```ts
 table.columns = [
-  { header: 'Description', property: 'description', footer: 'Totals' },
-  { header: 'Quantity', property: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
-  { header: 'Unit price', property: 'unitPrice', dataType: 'number', align: 'end', aggregate: 'mean' }
+  { header: 'Description', accessor: 'description', footer: 'Totals' },
+  { header: 'Quantity', accessor: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
+  { header: 'Unit price', accessor: 'unitPrice', dataType: 'number', align: 'end', aggregate: 'mean' }
 ];
 ```
 
@@ -54,13 +54,13 @@ The aggregate is computed over the filtered rows and ignores pagination, so the 
 `footer` can be a string or a function:
 
 - A string is shown as is, and it replaces the aggregate.
-- A function receives `{ property, data, aggregate }` and returns the text. `data` is the filtered rows, and `aggregate` is the column's aggregate when `aggregate` is set.
+- A function receives `{ columnId, data, aggregate }` and returns the text. `columnId` is the column's id. `data` is the filtered rows, and `aggregate` is the column's aggregate when `aggregate` is set.
 - Without `footer`, a column with `aggregate` shows its aggregate.
 
 ```ts
 {
   header: 'Line total',
-  property: 'total',
+  accessor: 'total',
   dataType: 'number',
   align: 'end',
   aggregate: 'sum',
@@ -74,13 +74,13 @@ Set `sticky-footer` to keep the footer in view while the body scrolls.
 
 How a column's value is formatted decides how its aggregate is read and shown:
 
-- With a Forge `Formatter` (for example a currency or number formatter from `@tylertech/forge-core`), the column aggregates the raw property and then formats the result. For `extent`, each end of the range is formatted. `count`, `uniqueCount` and custom aggregation functions aren't formatted.
-- With a function `format`, the column's value is whatever the function returns, so an aggregate reads that text and can't add it up. Keep the property raw and use `template` to control what the body cell shows, as the example above does. Format the footer with a `footer` function.
+- With a Forge `Formatter` (for example a currency or number formatter from `@tylertech/forge-core`), the column aggregates the raw value and then formats the result. For `extent`, each end of the range is formatted. `count`, `uniqueCount` and custom aggregation functions aren't formatted.
+- With a function `format`, the column's value is whatever the function returns, so an aggregate reads that text and can't add it up. Keep the value raw and use `template` to control what the body cell shows, as the example above does. Format the footer with a `footer` function.
 
 ```ts
 {
   header: 'Unit price',
-  property: 'unitPrice',
+  accessor: 'unitPrice',
   dataType: 'number',
   aggregate: 'mean',
   template: ({ row }) => `$${row.original.unitPrice.toFixed(2)}`,
@@ -108,7 +108,7 @@ With `manual` set, a column with no supplied value has an empty footer instead o
 | Property / option     | Attribute       | Type                                                   | Description                                                |
 | --------------------- | --------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
 | `ColumnDef.aggregate` |                 | built-in name or TanStack aggregation function         | How the column's values are summarized.                    |
-| `ColumnDef.footer`    |                 | `string \| ({ property, data, aggregate? }) => string` | Footer content. A string replaces the aggregate.           |
+| `ColumnDef.footer`    |                 | `string \| ({ columnId, data, aggregate? }) => string` | Footer content. A string replaces the aggregate.           |
 | `aggregates`          | no attribute    | `Record<string, unknown>`                              | Raw aggregate values by column id, for server-side totals. |
 | `stickyFooter`        | `sticky-footer` | `boolean`                                              | Keeps the footer in view.                                  |
 

@@ -15,10 +15,10 @@ interface Employee {
 }
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', hideable: false },
-  { header: 'Department', property: 'department' },
-  { header: 'Location', property: 'location' },
-  { header: 'Salary', property: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
+  { header: 'Name', accessor: 'name', hideable: false },
+  { header: 'Department', accessor: 'department' },
+  { header: 'Location', accessor: 'location' },
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
 ];
 
 const data: Employee[] = [

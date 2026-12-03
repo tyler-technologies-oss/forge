@@ -19,20 +19,20 @@ interface Employee {
 }
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', width: 180, pin: 'start', hideable: false, headerColumn: true },
-  { id: 'employee-id', header: 'Employee ID', property: 'employeeId', width: 140, hidden: true },
+  { header: 'Name', accessor: 'name', width: 180, pin: 'start', hideable: false, headerColumn: true },
+  { id: 'employee-id', header: 'Employee ID', accessor: 'employeeId', width: 140, hidden: true },
   {
     header: 'Contact',
     columns: [
-      { header: 'Email', property: 'email', width: 260 },
-      { header: 'Phone', property: 'phone', width: 160 }
+      { header: 'Email', accessor: 'email', width: 260 },
+      { header: 'Phone', accessor: 'phone', width: 160 }
     ]
   },
-  { header: 'Department', property: 'department', width: 160 },
-  { header: 'Title', property: 'title', width: 200 },
-  { header: 'Location', property: 'location', width: 160 },
-  { header: 'Salary', property: 'salary', width: 130, dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
-  { header: 'Start date', property: 'startDate', width: 150, dataType: 'date', format: row => row.startDate.toLocaleDateString() }
+  { header: 'Department', accessor: 'department', width: 160 },
+  { header: 'Title', accessor: 'title', width: 200 },
+  { header: 'Location', accessor: 'location', width: 160 },
+  { header: 'Salary', accessor: 'salary', width: 130, dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
+  { header: 'Start date', accessor: 'startDate', width: 150, dataType: 'date', format: row => row.startDate.toLocaleDateString() }
 ];
 
 const data: Employee[] = [

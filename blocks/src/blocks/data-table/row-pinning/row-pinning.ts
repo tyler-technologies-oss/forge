@@ -59,11 +59,11 @@ const getPinLabel = (id: string, position: 'top' | 'bottom'): string => {
 };
 
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'id', width: 120 },
-  { header: 'Customer', property: 'customer', width: 200 },
-  { header: 'Product', property: 'product', width: 160 },
-  { header: 'Qty', property: 'quantity', dataType: 'number', align: 'end', width: 80 },
-  { header: 'Total', property: 'total', dataType: 'number', align: 'end', width: 110, format: row => `$${row.total.toLocaleString()}` },
+  { header: 'Order', accessor: 'id', width: 120 },
+  { header: 'Customer', accessor: 'customer', width: 200 },
+  { header: 'Product', accessor: 'product', width: 160 },
+  { header: 'Qty', accessor: 'quantity', dataType: 'number', align: 'end', width: 80 },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: 110, format: row => `$${row.total.toLocaleString()}` },
   {
     id: 'pin',
     header: 'Pin',

@@ -10,10 +10,10 @@ interface Employee {
 }
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Salary', property: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
-  { header: 'Start date', property: 'startDate', dataType: 'date', format: row => row.startDate.toLocaleDateString() }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Department', accessor: 'department' },
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
+  { header: 'Start date', accessor: 'startDate', dataType: 'date', format: row => row.startDate.toLocaleDateString() }
 ];
 
 const data: Employee[] = [

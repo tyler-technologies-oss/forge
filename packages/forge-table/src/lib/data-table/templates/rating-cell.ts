@@ -22,7 +22,7 @@ const DEFAULT_LABEL = 'Rating';
  *
  * @example
  * ```ts
- * { header: 'Score', property: 'score', template: ratingCell({ min: 0, max: 10, steps: 5 }) }
+ * { header: 'Score', accessor: 'score', template: ratingCell({ min: 0, max: 10, steps: 5 }) }
  * ```
  */
 export function ratingCell(options: RatingOptions = {}): TemplateFn {

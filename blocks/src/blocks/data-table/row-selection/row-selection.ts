@@ -13,11 +13,11 @@ interface Ticket {
 }
 
 const columns: ColumnDef<Ticket>[] = [
-  { header: 'Ticket', property: 'id', width: 110 },
-  { header: 'Title', property: 'title' },
-  { header: 'Assignee', property: 'assignee', width: 160 },
-  { header: 'Priority', property: 'priority', width: 120 },
-  { header: 'Status', property: 'status', width: 140 }
+  { header: 'Ticket', accessor: 'id', width: 110 },
+  { header: 'Title', accessor: 'title' },
+  { header: 'Assignee', accessor: 'assignee', width: 160 },
+  { header: 'Priority', accessor: 'priority', width: 120 },
+  { header: 'Status', accessor: 'status', width: 140 }
 ];
 
 const data: Ticket[] = [

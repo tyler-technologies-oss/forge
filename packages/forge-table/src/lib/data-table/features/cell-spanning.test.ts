@@ -25,10 +25,10 @@ const ITEMS: Item[] = [
 ];
 
 const COLUMNS: ColumnDef<Item>[] = [
-  { id: 'region', header: 'Region', property: 'region', spanRows: true },
-  { id: 'team', header: 'Team', property: 'team', spanRows: true },
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'amount', header: 'Amount', property: 'amount' }
+  { id: 'region', header: 'Region', accessor: 'region', spanRows: true },
+  { id: 'team', header: 'Team', accessor: 'team', spanRows: true },
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'amount', header: 'Amount', accessor: 'amount' }
 ];
 
 const SCATTERED_ITEMS: Item[] = [
@@ -37,7 +37,7 @@ const SCATTERED_ITEMS: Item[] = [
   { id: 3, region: 'North', team: 'A', name: 'Cy', amount: 30 }
 ];
 
-const TEAM_COLUMNS: ColumnDef<Item>[] = [{ id: 'team', header: 'Team', property: 'team', spanRows: true }, ...COLUMNS.slice(2)];
+const TEAM_COLUMNS: ColumnDef<Item>[] = [{ id: 'team', header: 'Team', accessor: 'team', spanRows: true }, ...COLUMNS.slice(2)];
 
 const settle = async (element: DataTableElement<Item>): Promise<void> => {
   await element.updateComplete;
@@ -161,7 +161,7 @@ describe('Cell spanning', () => {
 
     it('should merge the rows a function decides to merge, empty values included', async () => {
       const columns: ColumnDef<Item>[] = [
-        { id: 'region', header: 'Region', property: 'region', spanRows: ({ value, anchorValue }) => value === anchorValue },
+        { id: 'region', header: 'Region', accessor: 'region', spanRows: ({ value, anchorValue }) => value === anchorValue },
         ...COLUMNS.slice(2)
       ];
       const element = await createFixture({ columns });
@@ -272,7 +272,7 @@ describe('Cell spanning', () => {
 
     it('should show the cells of a column that opts out', async () => {
       const columns: ColumnDef<Item>[] = [
-        { id: 'region', header: 'Region', property: 'region', spanRows: true, enableCellSpanning: false },
+        { id: 'region', header: 'Region', accessor: 'region', spanRows: true, enableCellSpanning: false },
         ...COLUMNS.slice(1)
       ];
       const element = await createFixture({ columns });
@@ -294,7 +294,7 @@ describe('Cell spanning', () => {
   describe('columns', () => {
     const SUMMARY_ITEMS: Item[] = [...ITEMS.slice(0, 2), { id: 8, region: 'Total', team: '', name: '', amount: 0, summary: true }];
     const summaryColumns = (span: number | ((context: { row: { original: Item } }) => number), extra: Partial<ColumnDef<Item>> = {}): ColumnDef<Item>[] => [
-      { id: 'region', header: 'Region', property: 'region', spanColumns: span as never, ...extra },
+      { id: 'region', header: 'Region', accessor: 'region', spanColumns: span as never, ...extra },
       ...COLUMNS.slice(1)
     ];
 
@@ -325,10 +325,10 @@ describe('Cell spanning', () => {
 
     it('should stick a cell that spans the columns pinned to the end by the columns after the last one it covers', async () => {
       const columns: ColumnDef<Item>[] = [
-        { id: 'region', header: 'Region', property: 'region' },
-        { id: 'team', header: 'Team', property: 'team', pin: 'end', spanColumns: ({ row }) => (row.original.summary ? 2 : 1) },
-        { id: 'name', header: 'Name', property: 'name', pin: 'end' },
-        { id: 'amount', header: 'Amount', property: 'amount', pin: 'end' }
+        { id: 'region', header: 'Region', accessor: 'region' },
+        { id: 'team', header: 'Team', accessor: 'team', pin: 'end', spanColumns: ({ row }) => (row.original.summary ? 2 : 1) },
+        { id: 'name', header: 'Name', accessor: 'name', pin: 'end' },
+        { id: 'amount', header: 'Amount', accessor: 'amount', pin: 'end' }
       ];
       const element = await createFixture({ items: SUMMARY_ITEMS, columns });
 
@@ -363,7 +363,7 @@ describe('Cell spanning', () => {
 
   describe('header column cells', () => {
     it('should merge the row header cells of a column that spans rows', async () => {
-      const columns: ColumnDef<Item>[] = [{ id: 'region', header: 'Region', property: 'region', spanRows: true, headerColumn: true }, ...COLUMNS.slice(1)];
+      const columns: ColumnDef<Item>[] = [{ id: 'region', header: 'Region', accessor: 'region', spanRows: true, headerColumn: true }, ...COLUMNS.slice(1)];
       const element = await createFixture({ columns });
 
       const merged = element.shadowRoot?.querySelector('tbody th[data-column-key="region"]');
@@ -398,10 +398,10 @@ describe('Cell spanning', () => {
 
     it('should span columns, as wide as the columns it covers', async () => {
       const columns: ColumnDef<Item>[] = [
-        { id: 'region', header: 'Region', property: 'region', width: 100, spanColumns: ({ row }) => (row.original.id === 1 ? 2 : 1) },
-        { id: 'team', header: 'Team', property: 'team', width: 120 },
-        { id: 'name', header: 'Name', property: 'name', width: 140 },
-        { id: 'amount', header: 'Amount', property: 'amount', width: 160 }
+        { id: 'region', header: 'Region', accessor: 'region', width: 100, spanColumns: ({ row }) => (row.original.id === 1 ? 2 : 1) },
+        { id: 'team', header: 'Team', accessor: 'team', width: 120 },
+        { id: 'name', header: 'Name', accessor: 'name', width: 140 },
+        { id: 'amount', header: 'Amount', accessor: 'amount', width: 160 }
       ];
       const element = await createFixture({ virtualized: true, columns: columns.map(column => ({ ...column, resizable: true })) });
 
@@ -420,7 +420,7 @@ describe('Cell spanning', () => {
       Array.from({ length: WIDE_COUNT }, (_, index) => ({
         id: `c${index}`,
         header: `C${index}`,
-        property: `c${index}`,
+        accessor: `c${index}`,
         width: WIDTH,
         ...(index === 1 && { spanColumns })
       }));

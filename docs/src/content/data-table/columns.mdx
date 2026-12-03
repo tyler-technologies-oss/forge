@@ -45,16 +45,16 @@ This table pins the Name column, groups Email and Phone under Contact, and start
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', width: 180, pin: 'start', hideable: false, headerColumn: true },
-  { id: 'employee-id', header: 'Employee ID', property: 'employeeId', hidden: true },
+  { header: 'Name', accessor: 'name', width: 180, pin: 'start', hideable: false, headerColumn: true },
+  { id: 'employee-id', header: 'Employee ID', accessor: 'employeeId', hidden: true },
   {
     header: 'Contact',
     columns: [
-      { header: 'Email', property: 'email', width: 260 },
-      { header: 'Phone', property: 'phone', width: 160 }
+      { header: 'Email', accessor: 'email', width: 260 },
+      { header: 'Phone', accessor: 'phone', width: 160 }
     ]
   },
-  { header: 'Salary', property: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
 ];
 
 table.columns = columns;
@@ -63,24 +63,48 @@ table.data = employees;
 
 ## Column definition
 
-| Field          | Type                                                               | Description                                                                                           |
-| -------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `id`           | `string`                                                           | Unique column id. Defaults to `property`, then to the header text in lowercase with dashes.           |
-| `header`       | `string`                                                           | Header text.                                                                                          |
-| `property`     | `string`                                                           | Property of the row that holds the value.                                                             |
-| `footer`       | `string \| FooterCallback`                                         | Footer content. Without a string, a column with `aggregate` shows its aggregate.                      |
-| `columns`      | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested. |
-| `hidden`       | `boolean`                                                          | Initially hidden.                                                                                     |
-| `hideable`     | `boolean`                                                          | Whether the column menu offers to hide it. `false` keeps it always visible.                           |
-| `pinnable`     | `boolean`                                                          | Whether the column menu offers to pin it.                                                             |
-| `resizable`    | `boolean`                                                          | Whether the user can resize it.                                                                       |
-| `reorderable`  | `boolean`                                                          | Whether the user can reorder it.                                                                      |
-| `renamable`    | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                     |
-| `width`        | `number`                                                           | Initial width in pixels. Columns are 172px wide by default.                                           |
-| `align`        | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                    |
-| `pin`          | `'start' \| 'end'`                                                 | Pins the column; on a group it applies to its children.                                               |
-| `headerColumn` | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                             |
-| `dataType`     | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                         |
+| Field          | Type                                                               | Description                                                                                                                     |
+| -------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `string`                                                           | Unique column id. Defaults to a string `accessor` (with `.` replaced by `_`), then to the header text in lowercase with dashes. |
+| `header`       | `string`                                                           | Header text.                                                                                                                    |
+| `accessor`     | `string \| ColumnAccessorFn`                                       | Where the value comes from: a path into the row, or a function that reads it. See Accessors.                                    |
+| `footer`       | `string \| FooterCallback`                                         | Footer content. Without a string, a column with `aggregate` shows its aggregate.                                                |
+| `columns`      | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested.                           |
+| `hidden`       | `boolean`                                                          | Initially hidden.                                                                                                               |
+| `hideable`     | `boolean`                                                          | Whether the column menu offers to hide it. `false` keeps it always visible.                                                     |
+| `pinnable`     | `boolean`                                                          | Whether the column menu offers to pin it.                                                                                       |
+| `resizable`    | `boolean`                                                          | Whether the user can resize it.                                                                                                 |
+| `reorderable`  | `boolean`                                                          | Whether the user can reorder it.                                                                                                |
+| `renamable`    | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                                               |
+| `width`        | `number`                                                           | Initial width in pixels. Columns are 172px wide by default.                                                                     |
+| `align`        | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                                              |
+| `pin`          | `'start' \| 'end'`                                                 | Pins the column; on a group it applies to its children.                                                                         |
+| `headerColumn` | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                                                       |
+| `dataType`     | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                                                   |
+
+## Accessors
+
+A column's `accessor` says where its value comes from. It is either a string or a function.
+
+A string is a path into the row, so it works as an object key, a deep key or an array index:
+
+```ts
+columns = [
+  { header: 'Name', accessor: 'name' },
+  { header: 'City', accessor: 'address.city' },
+  { header: 'First tag', accessor: 'tags.0' }
+];
+```
+
+A row that is an array can use its index on its own (`accessor: '0'`). A path that runs into a missing value gives an empty cell instead of an error.
+
+A function receives the row and its index and returns the value, which is how you compute a value that the row doesn't hold:
+
+```ts
+columns = [{ id: 'full-name', header: 'Name', accessor: row => `${row.firstName} ${row.lastName}` }];
+```
+
+A string names the column when there is no `id`, with `.` replaced by `_` (`'address.city'` is `address_city`). A function can't name the column, so give it an `id` or a `header`. Sorting, filtering, grouping, aggregation, facets and export all read the value the accessor gives, and `format` runs on top of it.
 
 Cell content options (`format`, `template`, `useTemplateSlot`, `editable`) are covered in <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>. Sorting, filtering, aggregation, grouping and spanning options each have their own page.
 
@@ -90,13 +114,13 @@ A column with a `columns` array is a group. It renders a header cell that spans 
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
+  { header: 'Name', accessor: 'name' },
   {
     header: 'Compensation',
     pin: 'end',
     columns: [
-      { header: 'Salary', property: 'salary' },
-      { header: 'Bonus', property: 'bonus' }
+      { header: 'Salary', accessor: 'salary' },
+      { header: 'Bonus', accessor: 'bonus' }
     ]
   }
 ];

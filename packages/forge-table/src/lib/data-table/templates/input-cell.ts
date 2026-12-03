@@ -34,7 +34,7 @@ export function isCellEditable(cell: AnyCell): boolean {
  *
  * @example
  * ```ts
- * { header: 'Name', property: 'name', cell: inputCell() }
+ * { header: 'Name', accessor: 'name', cell: inputCell() }
  * ```
  */
 export function inputCell(fallback?: TemplateFn) {

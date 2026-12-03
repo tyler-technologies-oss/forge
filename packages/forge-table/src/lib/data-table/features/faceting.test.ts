@@ -28,14 +28,14 @@ const PRICEY_FROM = 10;
 const getPriceBucket = ({ price }: Product): string[] => [price < PRICEY_FROM ? 'Cheap' : 'Pricey'];
 
 const baseColumns: ColumnDef<Product>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'category', header: 'Category', property: 'category' },
-  { id: 'price', header: 'Price', property: 'price' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'category', header: 'Category', accessor: 'category' },
+  { id: 'price', header: 'Price', accessor: 'price' }
 ];
 
-const tagsColumn: ColumnDef<Product> = { id: 'tags', header: 'Tags', property: 'tags', facet: true, filter: filterFn_arrIncludesSome };
+const tagsColumn: ColumnDef<Product> = { id: 'tags', header: 'Tags', accessor: 'tags', facet: true, filter: filterFn_arrIncludesSome };
 
-const releasedColumn: ColumnDef<Product> = { id: 'released', header: 'Released', property: 'released', dataType: 'date', facet: true };
+const releasedColumn: ColumnDef<Product> = { id: 'released', header: 'Released', accessor: 'released', dataType: 'date', facet: true };
 
 const withColumn = (id: string, changes: Partial<ColumnDef<Product>>): ColumnDef<Product>[] =>
   baseColumns.map(column => (column.id === id ? { ...column, ...changes } : column));

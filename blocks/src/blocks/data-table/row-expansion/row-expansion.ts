@@ -17,10 +17,10 @@ interface Order {
 }
 
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'id' },
-  { header: 'Customer', property: 'customer' },
-  { header: 'Placed', property: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() },
-  { header: 'Status', property: 'status' },
+  { header: 'Order', accessor: 'id' },
+  { header: 'Customer', accessor: 'customer' },
+  { header: 'Placed', accessor: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() },
+  { header: 'Status', accessor: 'status' },
   { header: 'Items', id: 'items', align: 'end', format: row => String(row.items.length) }
 ];
 

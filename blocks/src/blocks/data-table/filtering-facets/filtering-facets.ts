@@ -21,12 +21,12 @@ const getSalaryBucket = ({ salary }: Employee): string[] => {
 };
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department', facet: true },
-  { header: 'Location', property: 'location', facet: { limit: 3 } },
+  { header: 'Name', accessor: 'name' },
+  { header: 'Department', accessor: 'department', facet: true },
+  { header: 'Location', accessor: 'location', facet: { limit: 3 } },
   {
     header: 'Salary',
-    property: 'salary',
+    accessor: 'salary',
     dataType: 'number',
     align: 'end',
     format: row => `$${row.salary.toLocaleString()}`,

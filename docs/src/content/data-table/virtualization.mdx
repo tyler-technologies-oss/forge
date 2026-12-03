@@ -35,9 +35,9 @@ const table = document.querySelector<DataTableElement<Order>>('forge-data-table'
 
 table.getRowId = row => String(row.id);
 table.columns = [
-  { header: 'Order', property: 'id', dataType: 'number', width: 100 },
-  { header: 'Customer', property: 'customer', width: 220 },
-  { header: 'Total', property: 'total', dataType: 'number', align: 'end', width: 160 }
+  { header: 'Order', accessor: 'id', dataType: 'number', width: 100 },
+  { header: 'Customer', accessor: 'customer', width: 220 },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: 160 }
 ];
 table.data = orders;
 ```
@@ -105,8 +105,8 @@ import '@tylertech/forge-table/features/sizing';
 table.virtualized = true;
 table.virtualizedColumns = true;
 table.columns = [
-  { id: 'id', header: 'Reading', property: 'id', dataType: 'number', width: 100, pin: 'start' },
-  ...sensorKeys.map(key => ({ id: key, header: key, property: key, dataType: 'number', width: 120 }))
+  { id: 'id', header: 'Reading', accessor: 'id', dataType: 'number', width: 100, pin: 'start' },
+  ...sensorKeys.map(key => ({ id: key, header: key, accessor: key, dataType: 'number', width: 120 }))
 ];
 ```
 

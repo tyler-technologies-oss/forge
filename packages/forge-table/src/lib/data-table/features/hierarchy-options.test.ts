@@ -24,7 +24,7 @@ const NODES: Node[] = [
   { id: 'd', name: 'Delta' }
 ];
 
-const COLUMNS: ColumnDef<Node>[] = [{ id: 'name', header: 'Name', property: 'name' }];
+const COLUMNS: ColumnDef<Node>[] = [{ id: 'name', header: 'Name', accessor: 'name' }];
 
 const settle = async (element: DataTableElement<Node>): Promise<void> => {
   await element.updateComplete;

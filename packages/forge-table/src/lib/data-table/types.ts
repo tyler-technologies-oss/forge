@@ -116,6 +116,10 @@ export interface ColumnDefMeta {
    */
   aggregateFormatter?: Formatter<unknown, unknown>;
   /**
+   * Reads the column's raw value from a row: the `accessor`, before `format`. `undefined` for a column without one.
+   */
+  getRawValue?: ColumnAccessorFn<any>;
+  /**
    * Decides whether a cell of the column is editable.
    */
   canEdit?: CellEditablePredicate;
@@ -298,12 +302,46 @@ export interface GlobalFilterFnChangeEventDetail<TData extends Row = Row> {
 
 /**
  * Builds the text of a column's footer cell.
- * @param props.property The `property` of the column.
+ * @param props.columnId The id of the column.
  * @param props.data The data of the table's rows.
  * @param props.aggregate The column's aggregate, when it has an `aggregate` set.
  * @returns The footer text.
  */
-export type FooterCallback<TData extends Row = Row> = (props: { property: string; data: TData[]; aggregate?: unknown }) => string;
+export type FooterCallback<TData extends Row = Row> = (props: { columnId: string; data: TData[]; aggregate?: unknown }) => string;
+
+type AccessorPathKey<T> = T extends readonly unknown[] ? (number extends T['length'] ? `${number}` : Extract<keyof T, `${number}`>) : keyof T & string;
+
+type AccessorPathValue<T, K> = T extends readonly (infer TItem)[]
+  ? number extends T['length']
+    ? TItem
+    : K extends keyof T
+      ? T[K]
+      : never
+  : K extends keyof T
+    ? T[K]
+    : never;
+
+/**
+ * Every path into a row that a column's `accessor` can take: a key (`'name'`), a deep key (`'address.city'`) or an array index (`'tags.0'`, or `'0'` for a
+ * tuple), up to five levels deep. A row type that is not known (`any`) accepts any string.
+ */
+export type ColumnAccessorPath<T, TDepth extends unknown[] = []> = TDepth['length'] extends 5
+  ? never
+  : unknown extends T
+    ? string
+    : T extends Date | ((...args: never[]) => unknown)
+      ? never
+      : T extends object
+        ? { [K in AccessorPathKey<T>]: K | `${K}.${ColumnAccessorPath<AccessorPathValue<T, K>, [...TDepth, 0]>}` }[AccessorPathKey<T>]
+        : never;
+
+/**
+ * Reads a column's value from its row.
+ * @param row The row's data.
+ * @param index The index of the row.
+ * @returns The column's value for the row.
+ */
+export type ColumnAccessorFn<TData extends Row = Row> = (row: TData, index: number) => unknown;
 
 /**
  * Builds a cell's value from its row, instead of reading a property of it.
@@ -371,9 +409,11 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   canGlobalFilter?: boolean;
   /**
-   * The name of the property of a row that holds the column's value.
+   * Where the column's value comes from. A string is a path into the row: an object key (`'name'`), a deep key (`'address.city'`) or an array index
+   * (`'tags.0'`, or `'0'` for a row that is an array), the same paths as TanStack's `accessorKey`. A function reads the value from the row, like
+   * TanStack's `accessorFn`. Without an `id`, a string also names the column (with `.` replaced by `_`).
    */
-  property?: string & keyof TData;
+  accessor?: ColumnAccessorPath<TData> | ColumnAccessorFn<TData>;
   /**
    * Whether the column is hidden.
    */
@@ -411,7 +451,7 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   width?: number;
   /**
-   * Turns the column's value into what the cell shows: a Forge `Formatter` that formats the property's value, or a function that builds it from the whole row.
+   * Turns the column's value into what the cell shows: a Forge `Formatter` that formats the `accessor`'s value, or a function that builds it from the whole row.
    */
   format?: Formatter<unknown, unknown> | CustomFormatter<TData>;
   /**

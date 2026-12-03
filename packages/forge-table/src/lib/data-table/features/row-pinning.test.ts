@@ -25,8 +25,8 @@ const PEOPLE: Person[] = [
 ];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'dept', header: 'Dept', property: 'dept' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'dept', header: 'Dept', accessor: 'dept' }
 ];
 
 const ROW_HEIGHT = 48;
@@ -580,7 +580,7 @@ describe('Row pinning', () => {
     });
 
     it('should stick above a sticky footer', async () => {
-      const columns: ColumnDef<Person>[] = [{ id: 'name', header: 'Name', property: 'name', footer: 'Footer' }, COLUMNS[1]];
+      const columns: ColumnDef<Person>[] = [{ id: 'name', header: 'Name', accessor: 'name', footer: 'Footer' }, COLUMNS[1]];
       const element = await createFixture({ rows: MANY_ROWS, columns, containerHeight: 240, props: { stickyFooter: true } });
       await pin(element, '5', 'bottom');
 

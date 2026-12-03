@@ -27,12 +27,12 @@ const data: Order[] = [
 ];
 
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'orderNumber', footer: `${data.length} orders` },
-  { header: 'Customer', property: 'customer', width: 220 },
-  { header: 'Item', property: 'item', width: 200 },
-  { header: 'Quantity', property: 'quantity', dataType: 'number', align: 'end' },
-  { header: 'Total', property: 'total', dataType: 'number', align: 'end', format: row => `$${row.total.toLocaleString()}` },
-  { header: 'Placed', property: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() }
+  { header: 'Order', accessor: 'orderNumber', footer: `${data.length} orders` },
+  { header: 'Customer', accessor: 'customer', width: 220 },
+  { header: 'Item', accessor: 'item', width: 200 },
+  { header: 'Quantity', accessor: 'quantity', dataType: 'number', align: 'end' },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', format: row => `$${row.total.toLocaleString()}` },
+  { header: 'Placed', accessor: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() }
 ];
 
 const table = document.querySelector<DataTableElement<Order>>('#appearance-table')!;

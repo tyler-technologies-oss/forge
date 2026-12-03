@@ -185,8 +185,8 @@ A column's footer is computed from the loaded rows, which in server mode is only
 
 ```ts
 table.columns = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'total', header: 'Total', property: 'total', dataType: 'number', aggregate: 'sum' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'total', header: 'Total', accessor: 'total', dataType: 'number', aggregate: 'sum' }
 ];
 
 table.loadData = async query => {

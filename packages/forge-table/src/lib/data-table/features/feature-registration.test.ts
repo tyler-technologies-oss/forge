@@ -18,9 +18,9 @@ const DATA: Person[] = [
 ];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name' },
-  { id: 'age', header: 'Age', property: 'age' },
-  { id: 'dept', header: 'Dept', property: 'dept' }
+  { id: 'name', header: 'Name', accessor: 'name' },
+  { id: 'age', header: 'Age', accessor: 'age' },
+  { id: 'dept', header: 'Dept', accessor: 'dept' }
 ];
 
 const createTable = async (props: Partial<DataTableElement<Person>> = {}): Promise<DataTableElement<Person>> => {
@@ -158,7 +158,7 @@ describe('Feature registration', () => {
       const element = await createTable();
       expect(element.shadowRoot?.querySelector('tbody [rowspan]')).toBeNull();
 
-      element.columns = [{ id: 'dept', header: 'Dept', property: 'dept', spanRows: true }, ...COLUMNS.slice(0, 2)];
+      element.columns = [{ id: 'dept', header: 'Dept', accessor: 'dept', spanRows: true }, ...COLUMNS.slice(0, 2)];
       element.data = [DATA[0], DATA[2], DATA[1]];
       await element.updateComplete;
 

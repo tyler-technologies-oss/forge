@@ -15,10 +15,10 @@ const PRIORITIES = ['Low', 'Medium', 'High'];
 const TICKET_COUNT = 47;
 
 const columns: ColumnDef<Ticket>[] = [
-  { header: 'Ticket', property: 'id', dataType: 'number' },
-  { header: 'Title', property: 'title' },
-  { header: 'Assignee', property: 'assignee' },
-  { header: 'Priority', property: 'priority' }
+  { header: 'Ticket', accessor: 'id', dataType: 'number' },
+  { header: 'Title', accessor: 'title' },
+  { header: 'Assignee', accessor: 'assignee' },
+  { header: 'Priority', accessor: 'priority' }
 ];
 
 const data: Ticket[] = Array.from({ length: TICKET_COUNT }, (_, index) => ({

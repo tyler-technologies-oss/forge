@@ -14,10 +14,10 @@ interface TimeEntry {
 }
 
 const columns: ColumnDef<TimeEntry>[] = [
-  { header: 'Employee', property: 'employee' },
-  { header: 'Project', property: 'project' },
-  { header: 'Role', property: 'role' },
-  { header: 'Hours', property: 'hours', dataType: 'number', align: 'end', aggregate: 'sum' }
+  { header: 'Employee', accessor: 'employee' },
+  { header: 'Project', accessor: 'project' },
+  { header: 'Role', accessor: 'role' },
+  { header: 'Hours', accessor: 'hours', dataType: 'number', align: 'end', aggregate: 'sum' }
 ];
 
 const data: TimeEntry[] = [

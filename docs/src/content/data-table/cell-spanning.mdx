@@ -26,10 +26,10 @@ The Office and Team columns merge adjacent rows with the same value, and the las
 
 ```ts
 const columns: ColumnDef<Assignment>[] = [
-  { id: 'office', header: 'Office', property: 'office', spanRows: true, spanColumns: ({ row }) => (row.original.isTotal ? 3 : 1) },
-  { id: 'team', header: 'Team', property: 'team', spanRows: true },
-  { id: 'member', header: 'Member', property: 'member' },
-  { id: 'hours', header: 'Hours', property: 'hours', align: 'end' }
+  { id: 'office', header: 'Office', accessor: 'office', spanRows: true, spanColumns: ({ row }) => (row.original.isTotal ? 3 : 1) },
+  { id: 'team', header: 'Team', accessor: 'team', spanRows: true },
+  { id: 'member', header: 'Member', accessor: 'member' },
+  { id: 'hours', header: 'Hours', accessor: 'hours', align: 'end' }
 ];
 ```
 
@@ -52,7 +52,7 @@ A `spanRows` function is called for each row that could join a run. Its context 
 {
   id: 'region',
   header: 'Region',
-  property: 'region',
+  accessor: 'region',
   spanRows: ({ value, anchorValue }) => value === anchorValue
 }
 ```
@@ -73,7 +73,7 @@ A column that is grouped doesn't merge. A run with an open detail row inside it 
 {
   id: 'name',
   header: 'Name',
-  property: 'name',
+  accessor: 'name',
   spanColumns: ({ row }) => (row.original.isSummary ? Infinity : 1)
 }
 ```
@@ -87,7 +87,7 @@ A span never crosses the boundary of the pinned columns. The cells it covers are
 ```ts
 table.enableCellSpanning = false;
 
-const columns: ColumnDef<Row>[] = [{ header: 'Notes', property: 'notes', spanRows: true, enableCellSpanning: false }];
+const columns: ColumnDef<Row>[] = [{ header: 'Notes', accessor: 'notes', spanRows: true, enableCellSpanning: false }];
 ```
 
 ## Cell selection, export and print

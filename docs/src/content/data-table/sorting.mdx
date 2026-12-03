@@ -52,9 +52,9 @@ Each column can override how it sorts:
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Rank', property: 'rank', sortFn: (a, b) => RANKS.indexOf(a.original.rank) - RANKS.indexOf(b.original.rank) },
-  { header: 'Score', property: 'score', dataType: 'number', sortDescFirst: true, sortUndefined: 'last' }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Rank', accessor: 'rank', sortFn: (a, b) => RANKS.indexOf(a.original.rank) - RANKS.indexOf(b.original.rank) },
+  { header: 'Score', accessor: 'score', dataType: 'number', sortDescFirst: true, sortUndefined: 'last' }
 ];
 ```
 

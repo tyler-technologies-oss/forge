@@ -47,10 +47,10 @@ import { filterFn_equals, filterFn_includesString, filterFn_startsWith, filterFn
 const columns: ColumnDef<Employee>[] = [
   {
     header: 'Name',
-    property: 'name',
+    accessor: 'name',
     filter: [filterFn_includesString, { filterFn: filterFn_startsWith, label: 'Starts with' }, { filterFn: filterFn_equals, label: 'Equals' }]
   },
-  { header: 'Salary', property: 'salary', dataType: 'number', filter: filterFn_inNumberRange }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', filter: filterFn_inNumberRange }
 ];
 ```
 
@@ -81,7 +81,7 @@ import { registerFilterFns, filterFn_startsWith } from '@tylertech/forge-table';
 
 registerFilterFns({ startsWith: filterFn_startsWith });
 
-const columns: ColumnDef<Employee>[] = [{ header: 'Name', property: 'name', filter: ['includesString', 'startsWith'] }];
+const columns: ColumnDef<Employee>[] = [{ header: 'Name', accessor: 'name', filter: ['includesString', 'startsWith'] }];
 ```
 
 ## Filter fields
@@ -98,7 +98,7 @@ A `ColumnFilter`'s `field` (`FilterFieldConfig`) configures the field that filte
 ```ts
 {
   header: 'Status',
-  property: 'status',
+  accessor: 'status',
   filter: { filterFn: filterFn_equals, field: { type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }] } }
 }
 ```
@@ -118,11 +118,11 @@ Facets list a column's unique values with row counts in the filter menu, below t
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Department', property: 'department', facet: true },
-  { header: 'Location', property: 'location', facet: { limit: 3 } },
+  { header: 'Department', accessor: 'department', facet: true },
+  { header: 'Location', accessor: 'location', facet: { limit: 3 } },
   {
     header: 'Salary',
-    property: 'salary',
+    accessor: 'salary',
     dataType: 'number',
     getUniqueValues: ({ salary }) => [salary < 100000 ? 'Under $100,000' : '$100,000 and over'],
     facet: true,
@@ -158,7 +158,7 @@ Fuzzy filtering is opt-in and tree-shakable. It ranks the cell value against the
 ```ts
 import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
 
-const columns: ColumnDef<Employee>[] = [{ header: 'Name', property: 'name', filter: fuzzyFilter, sortFn: fuzzySort }];
+const columns: ColumnDef<Employee>[] = [{ header: 'Name', accessor: 'name', filter: fuzzyFilter, sortFn: fuzzySort }];
 ```
 
 `fuzzyFilter` works as a column filter or a global filter function. `fuzzySort` is a `sortFn` that orders by rank, best match first, and falls back to alphanumeric order. Nothing sorts by rank unless the column sets `sortFn: fuzzySort`. Fuzzy filtering and sorting only work in client mode.

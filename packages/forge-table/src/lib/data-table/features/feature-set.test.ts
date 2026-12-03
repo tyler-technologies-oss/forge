@@ -32,7 +32,7 @@ const IDLE: FeatureDemand = {
 
 const required = (demand: Partial<FeatureDemand>): Set<FeatureName> => getRequiredFeatures({ ...IDLE, ...demand });
 const optional = (demand: Partial<FeatureDemand>): FeatureName[] => [...required(demand)].filter(name => !BASELINE_FEATURES.includes(name)).sort();
-const NAME_COLUMN: ColumnDef<any> = { header: 'Name', property: 'name' };
+const NAME_COLUMN: ColumnDef<any> = { header: 'Name', accessor: 'name' };
 
 describe('getRequiredFeatures', () => {
   it('should require only the baseline when the table is not configured', () => {
@@ -46,16 +46,16 @@ describe('getRequiredFeatures', () => {
       ['global filter functions are set', { hasGlobalFilterFns: true }],
       ['a facet source is set', { hasFacetSource: true }],
       ['a column filter is applied', { columnFilters: [{ id: 'name', value: 'a' }] }],
-      ['a column sets filter', { columns: [{ header: 'Name', property: 'name', filter: 'includesString' }] }],
-      ['a column sets facet', { columns: [{ header: 'Name', property: 'name', facet: true }] }],
-      ['a column sets getUniqueValues', { columns: [{ header: 'Name', property: 'name', getUniqueValues: () => [] }] }],
-      ['a column of a group sets filter', { columns: [{ header: 'Group', columns: [{ header: 'Name', property: 'name', filter: 'includesString' }] }] }]
+      ['a column sets filter', { columns: [{ header: 'Name', accessor: 'name', filter: 'includesString' }] }],
+      ['a column sets facet', { columns: [{ header: 'Name', accessor: 'name', facet: true }] }],
+      ['a column sets getUniqueValues', { columns: [{ header: 'Name', accessor: 'name', getUniqueValues: () => [] }] }],
+      ['a column of a group sets filter', { columns: [{ header: 'Group', columns: [{ header: 'Name', accessor: 'name', filter: 'includesString' }] }] }]
     ])('should require filtering when %s', (_, demand) => {
       expect(required(demand).has('filtering')).toBe(true);
     });
 
     it('should not require filtering when nothing filters', () => {
-      expect(required({ columns: [{ header: 'Name', property: 'name' }] }).has('filtering')).toBe(false);
+      expect(required({ columns: [{ header: 'Name', accessor: 'name' }] }).has('filtering')).toBe(false);
     });
   });
 
@@ -63,7 +63,7 @@ describe('getRequiredFeatures', () => {
     it.each<[string, Partial<FeatureDemand>]>([
       ['rows are grouped', { grouping: ['name'] }],
       ['singleGroupColumn is set', { singleGroupColumn: true }],
-      ['a column is groupable', { columns: [{ header: 'Name', property: 'name', groupable: true }] }]
+      ['a column is groupable', { columns: [{ header: 'Name', accessor: 'name', groupable: true }] }]
     ])('should require grouping and expanding when %s', (_, demand) => {
       const features = required(demand);
       expect(features.has('grouping')).toBe(true);
@@ -79,12 +79,12 @@ describe('getRequiredFeatures', () => {
     });
 
     it('should not require grouping when nothing groups', () => {
-      expect(required({ columns: [{ header: 'Name', property: 'name' }] }).has('grouping')).toBe(false);
+      expect(required({ columns: [{ header: 'Name', accessor: 'name' }] }).has('grouping')).toBe(false);
     });
   });
 
   it('should require aggregation for a column that aggregates or supplied aggregates', () => {
-    expect(required({ columns: [{ header: 'Age', property: 'age', aggregate: 'sum' }] }).has('aggregation')).toBe(true);
+    expect(required({ columns: [{ header: 'Age', accessor: 'age', aggregate: 'sum' }] }).has('aggregation')).toBe(true);
     expect(required({ hasAggregates: true }).has('aggregation')).toBe(true);
     expect(required({}).has('aggregation')).toBe(false);
   });
@@ -106,15 +106,15 @@ describe('getRequiredFeatures', () => {
   });
 
   it.each<[string, ColumnDef<any>]>([
-    ['a column merges rows', { id: 'a', header: 'A', property: 'a', spanRows: true }],
-    ['a column spans columns', { id: 'a', header: 'A', property: 'a', spanColumns: 2 }],
-    ['a column spans columns by function', { id: 'a', header: 'A', property: 'a', spanColumns: () => 2 }]
+    ['a column merges rows', { id: 'a', header: 'A', accessor: 'a', spanRows: true }],
+    ['a column spans columns', { id: 'a', header: 'A', accessor: 'a', spanColumns: 2 }],
+    ['a column spans columns by function', { id: 'a', header: 'A', accessor: 'a', spanColumns: () => 2 }]
   ])('should require cell spanning when %s', (_, column) => {
     expect(required({ columns: [column] }).has('cellSpanning')).toBe(true);
   });
 
   it('should not require cell spanning when no column spans', () => {
-    expect(required({ columns: [{ id: 'a', header: 'A', property: 'a', spanRows: false }] }).has('cellSpanning')).toBe(false);
+    expect(required({ columns: [{ id: 'a', header: 'A', accessor: 'a', spanRows: false }] }).has('cellSpanning')).toBe(false);
   });
 
   it('should not require row pinning when no row is pinned', () => {
@@ -136,7 +136,7 @@ describe('getRequiredFeatures', () => {
   });
 
   it('should require pinning and sizing when a column is pinned', () => {
-    const columns: ColumnDef<any>[] = [{ header: 'Name', property: 'name', pin: 'start' }];
+    const columns: ColumnDef<any>[] = [{ header: 'Name', accessor: 'name', pin: 'start' }];
     const features = required({ columns });
     expect(features.has('pinning')).toBe(true);
     expect(features.has('sizing')).toBe(true);

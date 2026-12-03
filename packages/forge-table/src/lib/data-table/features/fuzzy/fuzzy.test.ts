@@ -44,7 +44,7 @@ const getNames = (element: DataTableElement<Person>): string[] =>
 describe('Fuzzy filtering', () => {
   describe('fuzzyFilter', () => {
     it('should keep rows that match the filter text approximately', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter }]);
 
       await filterBy(element, 'ace');
 
@@ -52,7 +52,7 @@ describe('Fuzzy filtering', () => {
     });
 
     it('should match regardless of case', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter }]);
 
       await filterBy(element, 'BOB');
 
@@ -60,7 +60,7 @@ describe('Fuzzy filtering', () => {
     });
 
     it('should show every row when the filter text is cleared', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter }]);
 
       await filterBy(element, 'ace');
       await filterBy(element, '');
@@ -70,7 +70,7 @@ describe('Fuzzy filtering', () => {
 
     it('should filter when registered by name', async () => {
       registerFilterFns({ fuzzy: fuzzyFilter });
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: 'fuzzy' }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: 'fuzzy' }]);
 
       await filterBy(element, 'ace');
 
@@ -80,7 +80,7 @@ describe('Fuzzy filtering', () => {
 
   describe('fuzzySort', () => {
     it('should sort the best matches first when the column is filtered', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter, sortFn: fuzzySort }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter, sortFn: fuzzySort }]);
 
       await filterBy(element, 'mal');
       await sortAscending(element);
@@ -89,7 +89,7 @@ describe('Fuzzy filtering', () => {
     });
 
     it('should sort alphanumerically when the column is not filtered', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter, sortFn: fuzzySort }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter, sortFn: fuzzySort }]);
 
       await sortAscending(element);
 
@@ -97,7 +97,7 @@ describe('Fuzzy filtering', () => {
     });
 
     it('should not sort by match rank without the sort function', async () => {
-      const element = await createFixture([{ id: 'name', header: 'Name', property: 'name', filter: fuzzyFilter }]);
+      const element = await createFixture([{ id: 'name', header: 'Name', accessor: 'name', filter: fuzzyFilter }]);
 
       await filterBy(element, 'mal');
       await sortAscending(element);

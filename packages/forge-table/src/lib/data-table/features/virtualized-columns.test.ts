@@ -39,7 +39,7 @@ const createColumns = (overrides: Record<string, Partial<ColumnDef<Item>>> = {})
   Array.from({ length: COLUMN_COUNT }, (_, index) => ({
     id: `c${index}`,
     header: `Column ${index}`,
-    property: `c${index}`,
+    accessor: `c${index}`,
     width: COLUMN_WIDTH,
     ...overrides[`c${index}`]
   }));

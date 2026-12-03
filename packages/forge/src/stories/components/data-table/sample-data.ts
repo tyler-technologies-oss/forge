@@ -88,12 +88,12 @@ export const generateLargeDataset = (count = 100): SampleData[] => {
 type SampleData = (typeof sampleData)[number];
 
 export const sampleDataColumns: ColumnDef<SampleData>[] = [
-  { header: 'ID', property: 'id' },
-  { header: 'Name', property: 'name' },
-  { header: 'Age', property: 'age' },
-  { header: 'Email', property: 'email', width: 256 },
-  { header: 'Status', property: 'status' },
-  { header: 'Created Date', property: 'createdAt', filterType: 'date' }
+  { header: 'ID', accessor: 'id' },
+  { header: 'Name', accessor: 'name' },
+  { header: 'Age', accessor: 'age' },
+  { header: 'Email', accessor: 'email', width: 256 },
+  { header: 'Status', accessor: 'status' },
+  { header: 'Created Date', accessor: 'createdAt', filterType: 'date' }
 ];
 
 export type EmployeeStatus = 'Active' | 'On leave' | 'Terminated';

@@ -5,7 +5,7 @@ description: Control what each body cell shows with formatters, templates, built
 
 import Example from '../../components/Example.astro';
 
-By default a body cell shows the value of its column's `property`. Several column options change that. When more than one is set, the first match in this order wins:
+By default a body cell shows the value of its column's `accessor`. Several column options change that. When more than one is set, the first match in this order wins:
 
 1. Content slotted into the cell by the app
 2. `useTemplateSlot`
@@ -31,9 +31,9 @@ This table uses the built-in cell helpers for a link, a badge, a rating, a meter
 import { CurrencyFormatter, DateFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Invoice>[] = [
-  { header: 'Amount', property: 'amount', dataType: 'number', format: new CurrencyFormatter() },
-  { header: 'Due', property: 'due', dataType: 'date', format: new DateFormatter() },
-  { header: 'Customer', property: 'customer', format: (row, index) => `${index + 1}. ${row.customer}` }
+  { header: 'Amount', accessor: 'amount', dataType: 'number', format: new CurrencyFormatter() },
+  { header: 'Due', accessor: 'due', dataType: 'date', format: new DateFormatter() },
+  { header: 'Customer', accessor: 'customer', format: (row, index) => `${index + 1}. ${row.customer}` }
 ];
 ```
 
@@ -49,7 +49,7 @@ const columns: ColumnDef<Invoice>[] = [
 const columns: ColumnDef<Ticket>[] = [
   {
     header: 'Priority',
-    property: 'priority',
+    accessor: 'priority',
     template: ({ cell }) => {
       const element = document.createElement('strong');
       element.textContent = String(cell.getValue()).toUpperCase();
@@ -77,12 +77,12 @@ The package exports helpers that build common templates. Pass the result as `tem
 import { actionCell, badgeCell, linkCell, meterCell, ratingCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Member>[] = [
-  { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Rating', property: 'rating', template: ratingCell({ min: 0, max: 5 }) },
-  { header: 'Usage', property: 'usage', template: meterCell({ min: 0, max: 100, valueMode: 'percentage' }) },
+  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
+  { header: 'Rating', accessor: 'rating', template: ratingCell({ min: 0, max: 5 }) },
+  { header: 'Usage', accessor: 'usage', template: meterCell({ min: 0, max: 100, valueMode: 'percentage' }) },
   {
     header: 'Status',
-    property: 'status',
+    accessor: 'status',
     template: badgeCell({
       badges: ({ cell }) => ({ text: String(cell.getValue()), theme: cell.getValue() === 'Active' ? 'success' : 'warning' })
     })
@@ -133,7 +133,7 @@ Set `useTemplateSlot` to render a column's `template` in the light DOM and proje
 const columns: ColumnDef<Ticket>[] = [
   {
     header: 'Owner',
-    property: 'owner',
+    accessor: 'owner',
     useTemplateSlot: true,
     template: ({ cell }) => {
       const link = document.createElement('a');
@@ -165,8 +165,8 @@ The callback runs after every render of the table, so it must be idempotent. It 
 
 ```ts
 const columns: ColumnDef<Member>[] = [
-  { header: 'Notes', property: 'notes', editable: true },
-  { header: 'Rate', property: 'rate', editable: row => row.status !== 'Contractor' }
+  { header: 'Notes', accessor: 'notes', editable: true },
+  { header: 'Rate', accessor: 'rate', editable: row => row.status !== 'Contractor' }
 ];
 ```
 

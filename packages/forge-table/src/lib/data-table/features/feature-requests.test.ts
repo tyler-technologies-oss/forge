@@ -20,8 +20,8 @@ const DATA: Person[] = [
 ];
 
 const COLUMNS: ColumnDef<Person>[] = [
-  { id: 'name', header: 'Name', property: 'name', renamable: true },
-  { id: 'age', header: 'Age', property: 'age' }
+  { id: 'name', header: 'Name', accessor: 'name', renamable: true },
+  { id: 'age', header: 'Age', accessor: 'age' }
 ];
 
 type AnyTable = Record<string, unknown> & { getAllLeafColumns(): Array<Record<string, unknown>> };

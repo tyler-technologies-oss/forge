@@ -82,9 +82,9 @@ interface Project {
 }
 
 const columns: ColumnDef<Project>[] = [
-  { header: 'Project', property: 'name' },
-  { header: 'Owner', property: 'owner' },
-  { header: 'Budget', property: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
+  { header: 'Project', accessor: 'name' },
+  { header: 'Owner', accessor: 'owner' },
+  { header: 'Budget', accessor: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
 ];
 
 const table = document.querySelector<DataTableElement<Project>>('#projects')!;
@@ -118,7 +118,7 @@ table.getRowId = row => row.id;
 
 ## Columns
 
-Each `ColumnDef` needs a `header` and a `property` (the key of the row that holds the value). Columns can also be nested to build header groups. See <a href={`${import.meta.env.BASE_URL}data-table/columns/`}>Columns</a> for visibility, order, resizing and pinning, and <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> to control what a cell shows.
+Each `ColumnDef` needs a `header` and an `accessor` (the key of the row that holds the value, or a function that reads it). Columns can also be nested to build header groups. See <a href={`${import.meta.env.BASE_URL}data-table/columns/`}>Columns</a> for visibility, order, resizing and pinning, and <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> to control what a cell shows.
 
 ## Configure everything as one object
 

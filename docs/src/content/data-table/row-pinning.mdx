@@ -48,7 +48,7 @@ Use `actionCell` to put pin buttons in each row. The `row` in the callbacks is t
 import { actionCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Order>[] = [
-  { header: 'Order', property: 'id' },
+  { header: 'Order', accessor: 'id' },
   {
     id: 'pin',
     header: 'Pin',

@@ -11,10 +11,10 @@ interface Employee {
 }
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Department', property: 'department' },
-  { header: 'Title', property: 'title' },
-  { header: 'Location', property: 'location' }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Department', accessor: 'department' },
+  { header: 'Title', accessor: 'title' },
+  { header: 'Location', accessor: 'location' }
 ];
 
 const data: Employee[] = [

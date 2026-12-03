@@ -17,8 +17,8 @@ interface GroupedRow extends TestRow {
 }
 
 const COLUMNS: ColumnDef<TestRow>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
-  { id: 'name', header: 'Name', property: 'name' }
+  { id: 'id', header: 'ID', accessor: 'id' },
+  { id: 'name', header: 'Name', accessor: 'name' }
 ];
 
 const createRows = (count: number, prefix = 'Row'): TestRow[] => Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `${prefix} ${i + 1}` }));
@@ -205,9 +205,9 @@ describe('DataTable pagination', () => {
   it('should count the rows of an expanded group toward the page and keep the page when a group is expanded', async () => {
     const rows = Array.from({ length: 8 }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}`, group: `Group ${Math.floor(i / 2) + 1}` }));
     const columns: ColumnDef<GroupedRow>[] = [
-      { id: 'id', header: 'ID', property: 'id' },
-      { id: 'name', header: 'Name', property: 'name' },
-      { id: 'group', header: 'Group', property: 'group' }
+      { id: 'id', header: 'ID', accessor: 'id' },
+      { id: 'name', header: 'Name', accessor: 'name' },
+      { id: 'group', header: 'Group', accessor: 'group' }
     ];
     const screen = render(html`
       <forge-data-table .data=${rows} .columns=${columns} .grouping=${['group']} paginate>

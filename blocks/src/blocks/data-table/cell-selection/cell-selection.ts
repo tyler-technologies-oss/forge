@@ -14,11 +14,11 @@ interface RegionSales {
 const formatCurrency = (value: number): string => `$${value.toLocaleString()}`;
 
 const columns: ColumnDef<RegionSales>[] = [
-  { id: 'region', header: 'Region', property: 'region' },
-  { id: 'q1', header: 'Q1', property: 'q1', dataType: 'number', align: 'end', format: row => formatCurrency(row.q1) },
-  { id: 'q2', header: 'Q2', property: 'q2', dataType: 'number', align: 'end', format: row => formatCurrency(row.q2) },
-  { id: 'q3', header: 'Q3', property: 'q3', dataType: 'number', align: 'end', format: row => formatCurrency(row.q3) },
-  { id: 'q4', header: 'Q4', property: 'q4', dataType: 'number', align: 'end', format: row => formatCurrency(row.q4) }
+  { id: 'region', header: 'Region', accessor: 'region' },
+  { id: 'q1', header: 'Q1', accessor: 'q1', dataType: 'number', align: 'end', format: row => formatCurrency(row.q1) },
+  { id: 'q2', header: 'Q2', accessor: 'q2', dataType: 'number', align: 'end', format: row => formatCurrency(row.q2) },
+  { id: 'q3', header: 'Q3', accessor: 'q3', dataType: 'number', align: 'end', format: row => formatCurrency(row.q3) },
+  { id: 'q4', header: 'Q4', accessor: 'q4', dataType: 'number', align: 'end', format: row => formatCurrency(row.q4) }
 ];
 
 const data: RegionSales[] = [

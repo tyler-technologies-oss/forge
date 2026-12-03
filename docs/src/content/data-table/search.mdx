@@ -65,9 +65,9 @@ By default a column takes part when its first non-empty value is a string or a n
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name' },
-  { header: 'Employee id', property: 'id', canGlobalFilter: false },
-  { header: 'Active', property: 'active', canGlobalFilter: true }
+  { header: 'Name', accessor: 'name' },
+  { header: 'Employee id', accessor: 'id', canGlobalFilter: false },
+  { header: 'Active', accessor: 'active', canGlobalFilter: true }
 ];
 ```
 

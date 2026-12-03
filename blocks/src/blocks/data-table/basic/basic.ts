@@ -9,10 +9,10 @@ interface Project {
 }
 
 const columns: ColumnDef<Project>[] = [
-  { header: 'Project', property: 'name' },
-  { header: 'Owner', property: 'owner' },
-  { header: 'Status', property: 'status' },
-  { header: 'Budget', property: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
+  { header: 'Project', accessor: 'name' },
+  { header: 'Owner', accessor: 'owner' },
+  { header: 'Status', accessor: 'status' },
+  { header: 'Budget', accessor: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
 ];
 
 const data: Project[] = [

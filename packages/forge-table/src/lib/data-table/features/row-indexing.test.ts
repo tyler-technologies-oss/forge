@@ -16,13 +16,13 @@ const SCROLLED_ROW_COUNT = 50;
 const createRows = (count: number): TestRow[] => Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Row ${i + 1}` }));
 
 const COLUMNS: ColumnDef<TestRow>[] = [
-  { id: 'id', header: 'ID', property: 'id' },
-  { id: 'name', header: 'Name', property: 'name' }
+  { id: 'id', header: 'ID', accessor: 'id' },
+  { id: 'name', header: 'Name', accessor: 'name' }
 ];
 
 const COLUMNS_WITH_FOOTER: ColumnDef<TestRow>[] = [
-  { id: 'id', header: 'ID', property: 'id', footer: 'Total' },
-  { id: 'name', header: 'Name', property: 'name' }
+  { id: 'id', header: 'ID', accessor: 'id', footer: 'Total' },
+  { id: 'name', header: 'Name', accessor: 'name' }
 ];
 
 async function settle(element: DataTableElement<TestRow>): Promise<void> {

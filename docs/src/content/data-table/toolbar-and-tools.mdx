@@ -107,8 +107,8 @@ table.reorderable = true;
 table.hideable = true;
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', property: 'name', hideable: false, pinnable: true },
-  { header: 'Department', property: 'department' }
+  { header: 'Name', accessor: 'name', hideable: false, pinnable: true },
+  { header: 'Department', accessor: 'department' }
 ];
 ```
 

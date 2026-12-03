@@ -49,7 +49,7 @@ const createBadge = ({ text, icon, theme = DEFAULT_THEME, strong }: BadgeCellCon
  * ```ts
  * {
  *   header: 'Status',
- *   property: 'status',
+ *   accessor: 'status',
  *   template: badgeCell({ badges: ({ cell }) => ({ text: cell.getValue(), theme: 'success', icon: 'check', strong: true }) })
  * }
  * ```

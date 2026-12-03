@@ -10,7 +10,7 @@ import {
   SELECT_COLUMN_ID,
   SELECT_COLUMN_WIDTH
 } from '../constants.js';
-import type { ColumnDef, CustomFormatter, Row, RowSelectionType } from '../types.js';
+import type { ColumnAccessorFn, ColumnDef, CustomFormatter, Row, RowSelectionType } from '../types.js';
 import { Formatter } from '@tylertech/forge-core';
 import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -32,8 +32,8 @@ export function resolveColumnId<TData extends Row>(column: ColumnDef<TData>, ind
     return column.id;
   }
 
-  if (column.property) {
-    return column.property.toString();
+  if (typeof column.accessor === 'string') {
+    return column.accessor.replaceAll('.', '_');
   }
 
   if (typeof column.header === 'string' && column.header.length > 0) {
@@ -53,8 +53,16 @@ interface FooterContext<TData extends Row> {
   table: Table<DataTableFeatures, TData>;
 }
 
-function getRawValueReader<TData extends Row>(column: ColumnDef<TData>): ((row: TData) => unknown) | undefined {
-  return column.format instanceof Formatter && column.property ? row => row[column.property as keyof TData] : undefined;
+function readPath(row: unknown, path: string): unknown {
+  return path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | null | undefined)?.[key], row);
+}
+
+function getRawValueReader<TData extends Row>({ accessor }: ColumnDef<TData>): ColumnAccessorFn<TData> | undefined {
+  return typeof accessor === 'string' ? row => readPath(row, accessor) : accessor;
+}
+
+function getFormattedValueReader<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> | undefined {
+  return column.format instanceof Formatter ? getRawValueReader(column) : undefined;
 }
 
 function getSuppliedAggregate<TData extends Row>({
@@ -80,22 +88,25 @@ function mapFooter<TData extends Row>(column: ColumnDef<TData>): TanstackColumnD
       return formatAggregationValue(value, aggregate, column.format instanceof Formatter ? column.format : undefined);
     }
 
-    const propertyId = (column.property ?? tableColumn.id) as string;
     const data = table.getFilteredRowModel().rows.map(row => row.original);
-    return footer({ property: propertyId, data, aggregate: value });
+    return footer({ columnId: tableColumn.id, data, aggregate: value });
   };
 }
 
-function getAccessorFn<TData extends Row>(column: ColumnDef<TData>): ((row: TData, index: number) => unknown) | undefined {
-  const { format, property } = column;
+function getAccessorFn<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> | undefined {
+  const { format, accessor } = column;
   if (format instanceof Formatter) {
-    return row => format.format(row[property as keyof TData]);
+    const readValue = getRawValueReader(column);
+    return (row, index) => format.format(readValue?.(row, index));
   }
-  return format ? (row, index = 0) => (format as CustomFormatter<TData>)(row, index) : undefined;
+  if (format) {
+    return (row, index = 0) => (format as CustomFormatter<TData>)(row, index);
+  }
+  return typeof accessor === 'function' ? accessor : undefined;
 }
 
-function getValueReader<TData extends Row>(column: ColumnDef<TData>): (row: TData, index: number) => unknown {
-  return getAccessorFn(column) ?? (row => row[column.property as keyof TData]);
+function getValueReader<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> {
+  return getAccessorFn(column) ?? getRawValueReader(column) ?? (() => undefined);
 }
 
 function getStaticCellSelection<TData extends Row>({ enableCellSelection, stopRowClickPropagation, editable }: ColumnDef<TData>): false | undefined {
@@ -141,6 +152,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         aggregated: !!column.aggregate && typeof column.footer !== 'string',
         aggregate: column.aggregate,
         aggregateFormatter: column.format instanceof Formatter ? column.format : undefined,
+        getRawValue: getRawValueReader(column),
         canEdit: createCellEditablePredicate(column),
         enableCellSelection: column.enableCellSelection,
         onCellRender: column.onCellRender
@@ -157,10 +169,10 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         enableColumnFilter: false
       } satisfies TanstackColumnDef<DataTableFeatures, TData>;
     } else {
-      const aggregationFn = column.aggregate ? createAggregationFn(column.aggregate, getRawValueReader(column)) : undefined;
+      const aggregationFn = column.aggregate ? createAggregationFn(column.aggregate, getFormattedValueReader(column)) : undefined;
       const leafColumn = {
         ...baseColumn,
-        accessorKey: column.property,
+        accessorKey: typeof column.accessor === 'string' ? column.accessor : undefined,
         accessorFn: getAccessorFn(column),
         ...(getUniqueValues && { getUniqueValues }),
         ...(column.getUniqueValues && { getGroupingValue: (row: TData, rowIndex: number) => column.getUniqueValues?.(row, rowIndex)[0] }),
