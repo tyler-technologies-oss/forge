@@ -17,12 +17,12 @@ const settle = async (element: DataTableElement<Entry>): Promise<void> => {
   await element.updateComplete;
 };
 
-const createFixture = async (rankColumn: Partial<ColumnDef<Entry>>): Promise<DataTableElement<Entry>> => {
+const createFixture = async (rankColumn: Partial<ColumnDef<Entry>>, sortDescFirst?: boolean): Promise<DataTableElement<Entry>> => {
   const columns: ColumnDef<Entry>[] = [
     { id: 'name', header: 'Name', property: 'name' },
     { id: 'rank', header: 'Rank', property: 'rank', ...rankColumn }
   ];
-  const screen = render(html` <forge-data-table .data=${ENTRIES} .columns=${columns} .sortable=${true}></forge-data-table> `);
+  const screen = render(html` <forge-data-table .data=${ENTRIES} .columns=${columns} .sortable=${true} .sortDescFirst=${sortDescFirst}></forge-data-table> `);
   const element = screen.container.querySelector('forge-data-table') as DataTableElement<Entry>;
   await settle(element);
   return element;
@@ -80,6 +80,46 @@ describe('Column sorting options', () => {
       await sortRank(element, 'descending');
 
       expect(getNames(element)).toEqual(['Dana', 'Alice', 'Charlie', 'Bob']);
+    });
+  });
+
+  describe('sortDescFirst', () => {
+    const clickHeader = async (element: DataTableElement<Entry>, columnId: string): Promise<string | null> => {
+      const header = element.shadowRoot?.querySelector(`thead th[data-column-id="${columnId}"]`) as HTMLElement;
+      (header.querySelector('.cell-content') as HTMLElement).click();
+      await settle(element);
+      return header.getAttribute('aria-sort');
+    };
+
+    it('should sort numbers descending first and text ascending first when it is unset', async () => {
+      const element = await createFixture({});
+
+      expect(await clickHeader(element, 'rank')).toBe('descending');
+      expect(await clickHeader(element, 'name')).toBe('ascending');
+    });
+
+    it('should sort ascending first when the column sets it to false', async () => {
+      const element = await createFixture({ sortDescFirst: false });
+
+      expect(await clickHeader(element, 'rank')).toBe('ascending');
+    });
+
+    it('should sort descending first when the table sets it', async () => {
+      const element = await createFixture({}, true);
+
+      expect(await clickHeader(element, 'name')).toBe('descending');
+    });
+
+    it('should sort ascending first when the table sets it to false', async () => {
+      const element = await createFixture({}, false);
+
+      expect(await clickHeader(element, 'rank')).toBe('ascending');
+    });
+
+    it('should prefer the column over the table', async () => {
+      const element = await createFixture({ sortDescFirst: false }, true);
+
+      expect(await clickHeader(element, 'rank')).toBe('ascending');
     });
   });
 

@@ -206,7 +206,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Reading it returns the current value of every configuration property. Setting it assigns each field it contains to the property of the
    * same name, and leaves the others as they are, so it can be combined with setting individual properties or attributes. A field set to
-   * `undefined` is ignored, except `data` and `maxMultiSortColCount`, where `undefined` clears the value.
+   * `undefined` is ignored, except `data`, `maxMultiSortColCount`, `sortDescFirst` and `maxLeafRowFilterDepth`, where `undefined` clears the value.
    */
   public get config(): DataTableDef<TData> {
     return Object.fromEntries(Object.keys(DATA_TABLE_DEF_KEYS).map(key => [key, this[key as keyof DataTableDef]]));
@@ -329,6 +329,15 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public multiSortRemove = true;
 
   /**
+   * Whether a column sorts in descending order first when its header is clicked. A column's own `sortDescFirst` takes precedence.
+   *
+   * Unset by default, which lets the column's values decide: numbers and dates sort descending first, everything else ascending. `true` makes every
+   * column descending first, and `false` (through the property) ascending first. `undefined` clears it.
+   */
+  @property({ type: Boolean, attribute: 'sort-desc-first' })
+  public sortDescFirst: boolean | undefined = undefined;
+
+  /**
    * Modifier key required to trigger multi-column sorting.
    */
   @property({ attribute: 'multi-sort-key' })
@@ -339,6 +348,19 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   @property({ type: Boolean })
   public filterable = false;
+
+  /**
+   * Filters hierarchical rows (`getSubRows`) by their leaf rows: a parent stays when any of its sub rows passes, and the sub rows that pass are kept
+   * even when their parent does not. By default a parent is filtered on its own, and its sub rows are only kept when it passes.
+   */
+  @property({ type: Boolean, attribute: 'filter-from-leaf-rows' })
+  public filterFromLeafRows = false;
+
+  /**
+   * How many levels of sub rows `filterFromLeafRows` looks at. Defaults to every level.
+   */
+  @property({ type: Number, attribute: 'max-leaf-row-filter-depth' })
+  public maxLeafRowFilterDepth: number | undefined = undefined;
 
   /**
    * The filter functions that `globalFilter()` matches its text with, in the same form as `ColumnDef.filter`: a filter function, the name it was
@@ -433,6 +455,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   @property({ attribute: 'row-selection' })
   public rowSelection: RowSelectionType = 'off';
+
+  /**
+   * Whether selecting a row that has sub rows (`getSubRows`, or the rows of a group) selects its sub rows too, and the header checkbox counts them.
+   * Set it to `false` to select each row on its own.
+   */
+  @property({ type: Boolean, attribute: 'sub-row-selection' })
+  public subRowSelection = true;
 
   /**
    * Allow individual cells to be selected, either one at a time or as ranges.
@@ -530,6 +559,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   @property({ type: Boolean })
   public paginate = false;
+
+  /**
+   * Whether expanded sub rows count toward the page size. When `false`, a page is made of the top level rows and the sub rows of the ones that are expanded
+   * follow them, so the page grows when a row is expanded. It has no effect with `manual`, where the app decides what is on the page.
+   */
+  @property({ type: Boolean, attribute: 'paginate-expanded-rows' })
+  public paginateExpandedRows = true;
 
   /**
    * Whether the table is loading.
@@ -840,10 +876,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       maxMultiSortColCount: this.maxMultiSortColCount,
       enableMultiRemove: this.multiSortRemove,
       enableSortingRemoval: this.multiSortRemove,
+      ...(this.sortDescFirst !== undefined && { sortDescFirst: this.sortDescFirst }),
       isMultiSortEvent: evt => isMultiSortEvent(this.multiSortKey, evt),
       manualSorting: this.#isManual,
       onSortingChange: updaterOrValue => this.#onSort(updaterOrValue),
       enableColumnFilters: this.filterable,
+      filterFromLeafRows: this.filterFromLeafRows,
+      ...(this.maxLeafRowFilterDepth !== undefined && { maxLeafRowFilterDepth: this.maxLeafRowFilterDepth }),
       manualFiltering: this.#isManual,
       onColumnFiltersChange: updaterOrValue => this.#onFilter(updaterOrValue),
       meta: {
@@ -861,8 +900,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       onGlobalFilterChange: updaterOrValue => this.#globalFiltering.set(updaterOrValue),
       enableRowSelection: this.rowSelection !== 'off',
       enableMultiRowSelection: this.rowSelection === 'multiple',
+      enableSubRowSelection: this.subRowSelection,
       onRowSelectionChange: updaterOrValue => this.#onRowSelect(updaterOrValue),
       manualPagination: !this.paginate || this.#isManual,
+      paginateExpandedRows: this.paginateExpandedRows,
       rowCount: this.rowCount,
       autoResetExpanded: this.#isManual ? false : undefined,
       onPaginationChange: updaterOrValue => this.#onPagination(updaterOrValue),
@@ -1046,6 +1087,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('multiSortRemove') ||
       changedProperties.has('multiSortKey') ||
       changedProperties.has('filterable') ||
+      changedProperties.has('filterFromLeafRows') ||
+      changedProperties.has('maxLeafRowFilterDepth') ||
       changedProperties.has('loadData') ||
       changedProperties.has('rowSelection') ||
       changedProperties.has('cellSelection') ||

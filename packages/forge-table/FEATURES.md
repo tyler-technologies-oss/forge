@@ -75,35 +75,35 @@ Cell template helpers exported from the root: `actionCell`, `ratingCell`, `linkC
 
 ### Column definition (`ColumnDef`)
 
-| Field                                      | Type                                                               | Description                                                                                              |
-| ------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `id`                                       | `string`                                                           | Unique column id.                                                                                        |
-| `header`                                   | `string`                                                           | Header text.                                                                                             |
-| `property`                                 | `string`                                                           | Property of the row that holds the value.                                                                |
-| `footer`                                   | `string \| FooterCallback`                                         | Footer content. Without a string, a column with `aggregate` shows its aggregate.                         |
-| `columns`                                  | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested.    |
-| `hidden`                                   | `boolean`                                                          | Initially hidden.                                                                                        |
-| `hideable`                                 | `boolean`                                                          | Set to `false` to keep it always visible (hide actions, toolbar items and tool panel selection skip it). |
-| `resizable`                                | `boolean`                                                          | Whether the user can resize it.                                                                          |
-| `reorderable`                              | `boolean`                                                          | Whether the user can reorder it.                                                                         |
-| `renamable`                                | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                        |
-| `width`                                    | `number`                                                           | Initial width in pixels.                                                                                 |
-| `align`                                    | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                       |
-| `pin`                                      | `'start' \| 'end'`                                                 | Pins the column; on a group it applies to its children.                                                  |
-| `headerColumn`                             | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                                |
-| `dataType`                                 | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                            |
-| `format`                                   | `Formatter \| CustomFormatter`                                     | Turns the value into what the cell shows, from a Forge `Formatter` or a function of the whole row.       |
-| `template`                                 | `string \| TemplateFn`                                             | Custom cell content (markup or a function).                                                              |
-| `useTemplateSlot`                          | `boolean`                                                          | Renders `template` in the light DOM, projected through a named slot.                                     |
-| `editable`                                 | `boolean \| (row) => boolean`                                      | Renders an input in the cells, optionally per row.                                                       |
-| `stopRowClickPropagation`                  | `boolean`                                                          | Keeps clicks on the cells from triggering row click.                                                     |
-| `onCellRender`                             | `CellRenderFn`                                                     | Post-render hook for the column's cells (wins over the table's).                                         |
-| `enableCellSelection`                      | `boolean \| (cell) => boolean`                                     | Per-column cell selection control (wins over the table's).                                               |
-| `sortFn`, `invertSorting`, `sortUndefined` |                                                                    | See [Sorting](#sorting).                                                                                 |
-| `filter`, `canGlobalFilter`                |                                                                    | See [Filtering](#filtering) and [Global filter](#global-filter-and-search).                              |
-| `facet`, `facetSort`, `getUniqueValues`    |                                                                    | See [Faceting](#faceting).                                                                               |
-| `aggregate`                                |                                                                    | See [Aggregation](#aggregation-and-footer).                                                              |
-| `groupable`                                | `boolean`                                                          | Offers "Group" in the column menu. See [Row grouping](#row-grouping).                                    |
+| Field                                                       | Type                                                               | Description                                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `id`                                                        | `string`                                                           | Unique column id.                                                                                        |
+| `header`                                                    | `string`                                                           | Header text.                                                                                             |
+| `property`                                                  | `string`                                                           | Property of the row that holds the value.                                                                |
+| `footer`                                                    | `string \| FooterCallback`                                         | Footer content. Without a string, a column with `aggregate` shows its aggregate.                         |
+| `columns`                                                   | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested.    |
+| `hidden`                                                    | `boolean`                                                          | Initially hidden.                                                                                        |
+| `hideable`                                                  | `boolean`                                                          | Set to `false` to keep it always visible (hide actions, toolbar items and tool panel selection skip it). |
+| `resizable`                                                 | `boolean`                                                          | Whether the user can resize it.                                                                          |
+| `reorderable`                                               | `boolean`                                                          | Whether the user can reorder it.                                                                         |
+| `renamable`                                                 | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                        |
+| `width`                                                     | `number`                                                           | Initial width in pixels.                                                                                 |
+| `align`                                                     | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                       |
+| `pin`                                                       | `'start' \| 'end'`                                                 | Pins the column; on a group it applies to its children.                                                  |
+| `headerColumn`                                              | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                                |
+| `dataType`                                                  | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                            |
+| `format`                                                    | `Formatter \| CustomFormatter`                                     | Turns the value into what the cell shows, from a Forge `Formatter` or a function of the whole row.       |
+| `template`                                                  | `string \| TemplateFn`                                             | Custom cell content (markup or a function).                                                              |
+| `useTemplateSlot`                                           | `boolean`                                                          | Renders `template` in the light DOM, projected through a named slot.                                     |
+| `editable`                                                  | `boolean \| (row) => boolean`                                      | Renders an input in the cells, optionally per row.                                                       |
+| `stopRowClickPropagation`                                   | `boolean`                                                          | Keeps clicks on the cells from triggering row click.                                                     |
+| `onCellRender`                                              | `CellRenderFn`                                                     | Post-render hook for the column's cells (wins over the table's).                                         |
+| `enableCellSelection`                                       | `boolean \| (cell) => boolean`                                     | Per-column cell selection control (wins over the table's).                                               |
+| `sortFn`, `invertSorting`, `sortUndefined`, `sortDescFirst` |                                                                    | See [Sorting](#sorting).                                                                                 |
+| `filter`, `canGlobalFilter`                                 |                                                                    | See [Filtering](#filtering) and [Global filter](#global-filter-and-search).                              |
+| `facet`, `facetSort`, `getUniqueValues`                     |                                                                    | See [Faceting](#faceting).                                                                               |
+| `aggregate`                                                 |                                                                    | See [Aggregation](#aggregation-and-footer).                                                              |
+| `groupable`                                                 | `boolean`                                                          | Offers "Group" in the column menu. See [Row grouping](#row-grouping).                                    |
 
 ### Column state and behavior
 
@@ -152,16 +152,17 @@ Ways to control what a body cell shows, in order of precedence: slotted content,
 
 ## Sorting
 
-| Property               | Attribute                  | Type                                   | Default   | Description                                           |
-| ---------------------- | -------------------------- | -------------------------------------- | --------- | ----------------------------------------------------- |
-| `sortable`             | `sortable`                 | `boolean`                              | `false`   | Enables sorting by clicking headers.                  |
-| `multiSort`            | `multi-sort`               | `boolean`                              | `true`    | Allows sorting by several columns.                    |
-| `maxMultiSortColCount` | `max-multi-sort-col-count` | `number`                               | unlimited | Maximum columns sorted at once.                       |
-| `multiSortRemove`      | `multi-sort-remove`        | `boolean`                              | `true`    | Whether cycling a header can remove it from the sort. |
-| `multiSortKey`         | `multi-sort-key`           | `'shift' \| 'ctrl' \| 'meta' \| 'alt'` | `'shift'` | Modifier that adds a column to the sort.              |
-| `sorting`              | getter                     | `SortingState`                         |           | Current sort, in priority order.                      |
+| Property               | Attribute                  | Type                                   | Default   | Description                                                                                                                     |
+| ---------------------- | -------------------------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `sortable`             | `sortable`                 | `boolean`                              | `false`   | Enables sorting by clicking headers.                                                                                            |
+| `multiSort`            | `multi-sort`               | `boolean`                              | `true`    | Allows sorting by several columns.                                                                                              |
+| `maxMultiSortColCount` | `max-multi-sort-col-count` | `number`                               | unlimited | Maximum columns sorted at once.                                                                                                 |
+| `multiSortRemove`      | `multi-sort-remove`        | `boolean`                              | `true`    | Whether cycling a header can remove it from the sort.                                                                           |
+| `multiSortKey`         | `multi-sort-key`           | `'shift' \| 'ctrl' \| 'meta' \| 'alt'` | `'shift'` | Modifier that adds a column to the sort.                                                                                        |
+| `sortDescFirst`        | `sort-desc-first`          | `boolean`                              | unset     | `true`: columns sort descending first; `false`: ascending first. Unset: numbers and dates descending first, the rest ascending. |
+| `sorting`              | getter                     | `SortingState`                         |           | Current sort, in priority order.                                                                                                |
 
-Per column: `sortFn` (custom TanStack sort function, no registration needed), `invertSorting` (ascending shows highest first) and `sortUndefined` (`1` default, `-1`, `'first'`, `'last'` or `false`).
+Per column: `sortFn` (custom TanStack sort function, no registration needed), `invertSorting` (ascending shows highest first) and `sortUndefined` (`1` default, `-1`, `'first'`, `'last'` or `false`) and `sortDescFirst` (overrides the table's).
 
 Features:
 
@@ -175,10 +176,12 @@ Features:
 
 ## Filtering
 
-| Property        | Attribute    | Type                 | Default | Description                                         |
-| --------------- | ------------ | -------------------- | ------- | --------------------------------------------------- |
-| `filterable`    | `filterable` | `boolean`            | `false` | Shows filter fields in the column headers.          |
-| `columnFilters` | getter       | `ColumnFiltersState` |         | Current column filters, including facet selections. |
+| Property                | Attribute                   | Type                 | Default     | Description                                                                                        |
+| ----------------------- | --------------------------- | -------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
+| `filterable`            | `filterable`                | `boolean`            | `false`     | Shows filter fields in the column headers.                                                         |
+| `filterFromLeafRows`    | `filter-from-leaf-rows`     | `boolean`            | `false`     | Filters hierarchical rows (`getSubRows`) by their leaf rows: a parent stays when a sub row passes. |
+| `maxLeafRowFilterDepth` | `max-leaf-row-filter-depth` | `number`             | every level | How many levels of sub rows `filterFromLeafRows` looks at.                                         |
+| `columnFilters`         | getter                      | `ColumnFiltersState` |             | Current column filters, including facet selections.                                                |
 
 ### Column filter definition
 
@@ -231,8 +234,8 @@ Behavior:
 - A column's facet counts are narrowed by its own filter function and other columns' selections, but not its own facet selections.
 - Selections that no longer match any row stay listed with a count of 0 so they can be unchosen.
 - Chosen values live in `columnFilters` as an entry with id `__facet__:<columnId>`.
-- `getColumnFacets(columnId)` and `getGlobalFacets()` return `{ rows, values: { value, label, count }[] }` for any column.
-- `facetSource` (`{ uniqueValues(columnId) => [value, count][] | undefined }`, `__global__` for global facets) supplies server-side facets.
+- `getColumnFacets(columnId)` and `getGlobalFacets()` return `{ rows, values: { value, label, count }[], minMax? }` for any column. `minMax` is `[min, max]` of the column's numeric values (dates as times) among `rows`, for range filters, and `undefined` when there are none.
+- `facetSource` (`{ uniqueValues(columnId) => [value, count][] | undefined, minMax?(columnId) => [min, max] | undefined }`, `__global__` for global facets) supplies server-side facets. In server mode `minMax` is `undefined` unless the source supplies it.
 - No range (min/max) faceting.
 
 ---
@@ -255,9 +258,10 @@ The global filter combines with column filters (a row must pass both). Add `forg
 
 ## Row selection
 
-| Property       | Attribute       | Type                              | Default | Description     |
-| -------------- | --------------- | --------------------------------- | ------- | --------------- |
-| `rowSelection` | `row-selection` | `'off' \| 'single' \| 'multiple'` | `'off'` | Selection mode. |
+| Property          | Attribute           | Type                              | Default | Description                                                                                         |
+| ----------------- | ------------------- | --------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| `rowSelection`    | `row-selection`     | `'off' \| 'single' \| 'multiple'` | `'off'` | Selection mode.                                                                                     |
+| `subRowSelection` | `sub-row-selection` | `boolean`                         | `true`  | Whether selecting a row also selects its sub rows (`getSubRows`). Set `false` through the property. |
 
 - A selection column with checkboxes (header select-all in `multiple` mode, which selects every filtered row, not only the page).
 - Selection is by row id (`getRowId`), so ids on other pages stay selected in server mode.
@@ -337,11 +341,12 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 
 ## Pagination
 
-| Property     | Attribute   | Type                      | Default      | Description                                |
-| ------------ | ----------- | ------------------------- | ------------ | ------------------------------------------ |
-| `paginate`   | `paginate`  | `boolean`                 | `false`      | Shows rows one page at a time.             |
-| `rowCount`   | `row-count` | `number`                  | loaded rows  | Total rows across all pages (manual mode). |
-| `pagination` | getter      | `{ pageIndex, pageSize }` | page size 25 | Current page state.                        |
+| Property               | Attribute                | Type                      | Default      | Description                                                                                                                                                  |
+| ---------------------- | ------------------------ | ------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `paginate`             | `paginate`               | `boolean`                 | `false`      | Shows rows one page at a time.                                                                                                                               |
+| `paginateExpandedRows` | `paginate-expanded-rows` | `boolean`                 | `true`       | `false`: expanded sub rows do not count toward the page size, so a page is the top level rows plus the sub rows of the expanded ones. Ignored with `manual`. |
+| `rowCount`             | `row-count`              | `number`                  | loaded rows  | Total rows across all pages (manual mode).                                                                                                                   |
+| `pagination`           | getter                   | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                                                                                                          |
 
 - Add a `forge-paginator` as a direct child with `slot="paginator"`. The table adopts its `page-size`, then keeps `total`, `page-index` and `page-size` in sync. The table does not import `forge-paginator`; the app does.
 - Pages are cut from sorted, filtered, grouped and expanded rows, so group rows and expanded rows count toward the page size.

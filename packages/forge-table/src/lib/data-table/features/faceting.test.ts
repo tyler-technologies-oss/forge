@@ -840,4 +840,45 @@ describe('DataTable faceting', () => {
       expect(harness.getLabels('category')).toEqual(['Later']);
     });
   });
+
+  describe('min and max', () => {
+    it('should give the lowest and highest value of a numeric column', async () => {
+      const harness = await createFixture(baseColumns);
+
+      expect(harness.element.getColumnFacets('price')?.minMax).toEqual([1, 120]);
+    });
+
+    it('should give the dates of a column as times', async () => {
+      const harness = await createFixture([...baseColumns, releasedColumn]);
+
+      expect(harness.element.getColumnFacets('released')?.minMax).toEqual([new Date(2024, 0, 1).getTime(), new Date(2024, 11, 1).getTime()]);
+    });
+
+    it('should be undefined for a column without numbers', async () => {
+      const harness = await createFixture(baseColumns);
+
+      expect(harness.element.getColumnFacets('category')?.minMax).toBeUndefined();
+    });
+
+    it('should follow the rows the other filters leave', async () => {
+      const harness = await createFixture(baseColumns);
+
+      await harness.typeFilter('category', 'Dairy');
+
+      expect(harness.element.getColumnFacets('price')?.minMax).toEqual([3, 12]);
+    });
+
+    it('should use the range that the facet source supplies', async () => {
+      const facetSource: FacetSource = { minMax: columnId => (columnId === 'price' ? [0, 1000] : undefined) };
+      const harness = await createFixture(baseColumns, { facetSource });
+
+      expect(harness.element.getColumnFacets('price')?.minMax).toEqual([0, 1000]);
+    });
+
+    it('should not report the range of a page in server mode unless the facet source supplies it', async () => {
+      const harness = await createFixture(baseColumns, { manual: true });
+
+      expect(harness.element.getColumnFacets('price')?.minMax).toBeUndefined();
+    });
+  });
 });

@@ -53,6 +53,12 @@ export interface ColumnFacets<TData extends Row = Row> {
    * The unique values (what `getUniqueValues` returns for each row) and the number of occurrences of each.
    */
   values: FacetValue[];
+  /**
+   * The lowest and highest value of the column among `rows`, read as numbers (dates as their time), for a range filter. Values that are not numbers are
+   * skipped, and it is `undefined` when there are none, or in server mode when `facetSource` supplies no `minMax`. For the global facets it spans every
+   * column that takes part in global filtering.
+   */
+  minMax?: [number, number];
 }
 
 /**
@@ -61,6 +67,10 @@ export interface ColumnFacets<TData extends Row = Row> {
  */
 export interface FacetSource {
   uniqueValues?: (columnId: string) => Iterable<readonly [unknown, number]> | undefined;
+  /**
+   * The lowest and highest value of a column (dates as their time), for `ColumnFacets.minMax`. A function returns `undefined` to leave a column to the table.
+   */
+  minMax?: (columnId: string) => readonly [number, number] | undefined;
 }
 
 type FacetColumn<TData extends Row> = Column<DataTableFeatures, TData>;
@@ -70,6 +80,12 @@ type FacetColumn<TData extends Row> = Column<DataTableFeatures, TData>;
  */
 export const getSuppliedFacets = (table: MetaTable, columnId: string): Iterable<readonly [unknown, number]> | undefined =>
   getTableMeta(table)?.facetSource?.uniqueValues?.(columnId);
+
+/**
+ * Returns the range `facetSource` supplies for a column, or `undefined` when it supplies none.
+ */
+export const getSuppliedMinMax = (table: MetaTable, columnId: string): readonly [number, number] | undefined =>
+  getTableMeta(table)?.facetSource?.minMax?.(columnId);
 
 const warnedFacetColumns = new WeakMap<object, Set<string>>();
 
@@ -152,7 +168,8 @@ export function getColumnFacets<TData extends Row>(column: FacetColumn<TData>): 
   const meta = column.columnDef.meta;
   return {
     rows: column.getFacetedRowModel().flatRows.map(row => row.original),
-    values: toFacetValues(column.getFacetedUniqueValues(), meta, getColumnDataType(column))
+    values: toFacetValues(column.getFacetedUniqueValues(), meta, getColumnDataType(column)),
+    minMax: column.getFacetedMinMaxValues()
   };
 }
 
@@ -162,6 +179,7 @@ export function getColumnFacets<TData extends Row>(column: FacetColumn<TData>): 
 export function getGlobalFacets<TData extends Row>(table: Table<DataTableFeatures, TData>): ColumnFacets<TData> {
   return {
     rows: table.getGlobalFacetedRowModel().flatRows.map(row => row.original),
-    values: toFacetValues(table.getGlobalFacetedUniqueValues())
+    values: toFacetValues(table.getGlobalFacetedUniqueValues()),
+    minMax: table.getGlobalFacetedMinMaxValues()
   };
 }

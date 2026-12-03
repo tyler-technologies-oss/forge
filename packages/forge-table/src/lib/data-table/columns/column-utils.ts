@@ -169,6 +169,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.sortFn && { sortFn: column.sortFn }),
         ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
         ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
+        ...(column.sortDescFirst !== undefined && { sortDescFirst: column.sortDescFirst }),
         ...(aggregationFn && { aggregationFn, getAggregationValue: getSuppliedAggregate }),
         ...(column.editable
           ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }

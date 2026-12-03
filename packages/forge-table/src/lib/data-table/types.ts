@@ -453,6 +453,11 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   sortUndefined?: false | -1 | 1 | 'first' | 'last';
   /**
+   * Sorts the column in descending order first (`true`) or ascending first (`false`) when its header is clicked. Defaults to the table's `sortDescFirst`,
+   * and when that is unset to the column's values: numbers and dates descending first, everything else ascending.
+   */
+  sortDescFirst?: boolean;
+  /**
    * Keeps clicks on the column's cells from triggering the row click, such as when the cells hold interactive content.
    */
   stopRowClickPropagation?: boolean;
@@ -583,6 +588,11 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   multiSortRemove?: boolean;
   /**
+   * Whether a column sorts in descending order first when its header is clicked. Unset lets the column's values decide: numbers and dates first
+   * descending, everything else ascending.
+   */
+  sortDescFirst?: boolean;
+  /**
    * The modifier key that adds a column to the sort when clicking its header.
    */
   multiSortKey?: MultiSortKey;
@@ -590,6 +600,14 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether columns can be filtered. It shows the filter fields in the column headers.
    */
   filterable?: boolean;
+  /**
+   * Whether hierarchical rows are filtered by their leaf rows.
+   */
+  filterFromLeafRows?: boolean;
+  /**
+   * How many levels of sub rows `filterFromLeafRows` looks at.
+   */
+  maxLeafRowFilterDepth?: number;
   /**
    * The functions of the global filter (`globalFilter()`), with the same API as `ColumnDef.filter`. The first is the default.
    */
@@ -636,6 +654,10 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   rowSelection?: RowSelectionType;
   /**
+   * Whether selecting a row also selects its sub rows.
+   */
+  subRowSelection?: boolean;
+  /**
    * Whether cells can be selected, as ranges, independently of row selection.
    */
   cellSelection?: boolean;
@@ -675,6 +697,10 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether rows are split into pages, which a `forge-paginator` in the `paginator` slot controls.
    */
   paginate?: boolean;
+  /**
+   * Whether expanded sub rows count toward the page size.
+   */
+  paginateExpandedRows?: boolean;
   /**
    * Whether the table is loading. The body shows placeholder skeleton rows instead of the data.
    */

@@ -25,6 +25,7 @@ import type {
   sortFn_text
 } from '@tanstack/lit-table';
 import type { dataTableAggregationFns } from './features/aggregation.js';
+import type { dataTableFacetedMinMaxValues } from './features/faceted-min-max-values.js';
 import type { dataTableFacetedUniqueValues } from './features/faceted-unique-values.js';
 import type { dataTableFacetedRowModel, dataTableFilteredRowModel } from './features/facet-row-models.js';
 import type { dataTableFilterFns } from './features/filter-fn.js';
@@ -56,6 +57,7 @@ export type DataTableFeatures = ReturnType<
     rowSortingFeature: typeof rowSortingFeature;
     expandedRowModel: ReturnType<typeof createExpandedRowModel>;
     facetedRowModel: typeof dataTableFacetedRowModel;
+    facetedMinMaxValues: typeof dataTableFacetedMinMaxValues;
     facetedUniqueValues: typeof dataTableFacetedUniqueValues;
     filteredRowModel: typeof dataTableFilteredRowModel;
     groupedRowModel: ReturnType<typeof createGroupedRowModel>;
