@@ -18,6 +18,7 @@ import { map } from 'lit/directives/map.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { getAllLeafColumns, resolveColumnId } from '../data-table/columns/column-utils.js';
 import type { DataTableElement } from '../data-table/data-table.js';
+import { releaseTableFeatures, requestTableFeatures } from '../data-table/features/feature-requests.js';
 import { TOOL_PANEL_TAG_NAME } from '../tool-panel/constants.js';
 import type { ToolPanelElement } from '../tool-panel/tool-panel.js';
 import type { ToolbarFeature } from './constants.js';
@@ -110,6 +111,8 @@ export class ToolbarElement extends LitElement {
     }
     if (changedProperties.has('tableElement') || this.tableElement !== this.#observedTable) {
       this.#observe(this.tableElement);
+    } else if (changedProperties.has('features')) {
+      this.#requestFeatures();
     }
   }
 
@@ -253,9 +256,22 @@ export class ToolbarElement extends LitElement {
 
   #observe(table: DataTableElement<any> | null): void {
     this.#observedTable?.removeEventListener(COLUMN_VISIBILITY_EVENT, this.#onTableChange);
+    if (this.#observedTable) {
+      releaseTableFeatures(this.#observedTable, this);
+    }
     this.#observedTable = table ?? undefined;
     table?.addEventListener(COLUMN_VISIBILITY_EVENT, this.#onTableChange);
+    this.#requestFeatures();
     this.#labelTable(table);
+  }
+
+  /**
+   * The columns menu shows and hides columns, so the table needs column visibility for it.
+   */
+  #requestFeatures(): void {
+    if (this.#observedTable) {
+      requestTableFeatures(this.#observedTable, this, this.features.includes('columns') ? ['visibility'] : []);
+    }
   }
 
   #labelTable(table: DataTableElement<any> | null): void {

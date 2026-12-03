@@ -7,6 +7,11 @@ export interface DataTableMeta {
   facetSource?: FacetSource;
   aggregates?: Readonly<Record<string, unknown>>;
   serverRows?: boolean;
+  hideable?: boolean;
+  pinnable?: boolean;
+  resizable?: boolean;
+  groupable?: boolean;
+  renamable?: boolean;
 }
 
 export interface MetaTable {

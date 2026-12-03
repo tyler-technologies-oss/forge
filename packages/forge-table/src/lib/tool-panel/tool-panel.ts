@@ -16,6 +16,7 @@ import { map } from 'lit/directives/map.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { COLUMN_ORDER_EVENT, COLUMN_VISIBILITY_EVENT, COLUMNS_CHANGE_EVENT, SORT_CONFIG_CHANGE_EVENT, SORT_EVENT } from '../data-table/constants.js';
 import type { DataTableElement } from '../data-table/data-table.js';
+import { releaseTableFeatures, requestTableFeatures } from '../data-table/features/feature-requests.js';
 import {
   buildColumnTree,
   type ColumnTreeNode,
@@ -345,6 +346,9 @@ export class ToolPanelElement extends LitElement {
   };
 
   #observe(table: DataTableElement<any> | null): void {
+    if (this.#observedTable) {
+      releaseTableFeatures(this.#observedTable, this);
+    }
     this.#observedTable?.removeEventListener(COLUMNS_CHANGE_EVENT, this.#onTableColumnsChange);
     this.#observedTable?.removeEventListener(COLUMN_VISIBILITY_EVENT, this.#onTableColumnsChange);
     this.#observedTable?.removeEventListener(COLUMN_ORDER_EVENT, this.#onTableColumnsChange);
@@ -356,6 +360,9 @@ export class ToolPanelElement extends LitElement {
     table?.addEventListener(COLUMN_ORDER_EVENT, this.#onTableColumnsChange);
     table?.addEventListener(SORT_EVENT, this.#onTableColumnsChange);
     table?.addEventListener(SORT_CONFIG_CHANGE_EVENT, this.#onTableColumnsChange);
+    if (table) {
+      requestTableFeatures(table, this, ['visibility', 'ordering']);
+    }
   }
 
   #onTableColumnsChange = (): void => this.requestUpdate();

@@ -16,6 +16,7 @@ import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { createAggregationFn, formatAggregationValue } from '../features/aggregation.js';
 import { createDefaultUniqueValuesFn, resolveColumnFacet } from '../features/faceting.js';
+import { getVisibleLeafColumns } from '../features/capabilities.js';
 import { getTableMeta } from '../features/table-meta.js';
 import { resolveColumnFilters } from '../features/filter-fn.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
@@ -118,7 +119,6 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
       header: column.header,
       footer: mapFooter(column),
       enableHiding: column.hideable ?? true,
-      enableGrouping: column.groupable ?? false,
       enableGlobalFilter: column.canGlobalFilter,
       enableCellSelection: getStaticCellSelection(column),
       size: column.width ?? DEFAULT_COLUMN_WIDTH,
@@ -131,6 +131,10 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         stopRowClickPropagation: column.stopRowClickPropagation,
         reorderable: column.reorderable,
         renamable: column.renamable,
+        groupable: column.groupable,
+        hideable: column.hideable,
+        pinnable: column.pinnable,
+        resizable: column.resizable,
         headerColumn: column.headerColumn,
         align: column.align,
         formatAttribute: getFormatterAttribute(column.format),
@@ -293,7 +297,7 @@ export function canColumnBeReordered<TData extends Row>(column: Column<DataTable
 
 export function getGroupStartColumnIds<TData extends Row>(table: Table<DataTableFeatures, TData>): ReadonlySet<string> {
   const groupStartColumnIds = new Set<string>();
-  table.getVisibleLeafColumns().forEach((column, index, columns) => {
+  getVisibleLeafColumns(table).forEach((column, index, columns) => {
     if (index > 0 && column.parent?.id !== columns[index - 1].parent?.id) {
       groupStartColumnIds.add(column.id);
     }

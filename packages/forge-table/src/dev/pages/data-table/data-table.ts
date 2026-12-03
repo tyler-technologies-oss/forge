@@ -293,6 +293,8 @@ const dataTable = document.querySelector('forge-data-table') as DataTableElement
 dataTable.columns = flatColumns;
 dataTable.filter = [filterFn_includesString, { filterFn: fuzzyFilter, label: 'Fuzzy' }];
 dataTable.reorderable = true;
+dataTable.hideable = true;
+dataTable.pinnable = true;
 dataTable.multiSort = false;
 dataTable.getSubRows = (row: RowData) => row.children ?? undefined;
 dataTable.getRowHasDetail = (row: RowData) => row.id === 2;
@@ -499,6 +501,18 @@ groupedColumnsToggle.addEventListener('forge-switch-change', ({ detail: selected
 
 const resizableToggle = document.querySelector('#opt-resizable') as ISwitchComponent;
 resizableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.resizable = selected));
+
+const hideableToggle = document.querySelector('#opt-hideable') as ISwitchComponent;
+hideableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.hideable = selected));
+
+const pinnableToggle = document.querySelector('#opt-pinnable') as ISwitchComponent;
+pinnableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.pinnable = selected));
+
+const groupableToggle = document.querySelector('#opt-groupable') as ISwitchComponent;
+groupableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.groupable = selected));
+
+const renamableToggle = document.querySelector('#opt-renamable') as ISwitchComponent;
+renamableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.renamable = selected));
 
 const reorderableToggle = document.querySelector('#opt-reorderable') as ISwitchComponent;
 reorderableToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.reorderable = selected));

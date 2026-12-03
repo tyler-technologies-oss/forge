@@ -4,6 +4,7 @@ import { CELL_SELECTION_KEY_DIRECTIONS } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { getPinnedLeafColumns, getVisibleCells, isGroupRow } from './capabilities.js';
 import { CellSelectionAutoScroller, type AutoScrollInsets } from './cell-selection-autoscroll.js';
 
 export interface CellSelectionControllerOptions<TData extends Row> {
@@ -69,7 +70,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
   }
 
   public canSelect(cell: Cell<DataTableFeatures, TData, any>): boolean {
-    if (cell.row.getIsGrouped()) {
+    if (isGroupRow(cell.row)) {
       return false;
     }
     const columnOption = cell.column.columnDef.meta?.enableCellSelection ?? this.#host.enableCellSelection;
@@ -141,11 +142,8 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
     if (focusedCell?.getCanSelect()) {
       return focusedCell.id;
     }
-    return table
-      .getRowModel()
-      .rows.find(row => !row.getIsGrouped())
-      ?.getVisibleCells()
-      .find(cell => cell.getCanSelect())?.id;
+    const firstRow = table.getRowModel().rows.find(row => !isGroupRow(row));
+    return firstRow && getVisibleCells(firstRow).find(cell => cell.getCanSelect())?.id;
   }
 
   #getStickyInsets(): AutoScrollInsets {
@@ -154,9 +152,9 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
     const sumSizes = (columns: Column<DataTableFeatures, TData>[]): number => columns.reduce((total, column) => total + column.getSize(), 0);
     return {
       top: stickyHeader ? (shadowRoot?.querySelector('thead')?.offsetHeight ?? 0) : 0,
-      right: sumSizes(table?.getEndVisibleLeafColumns() ?? []),
+      right: sumSizes(table ? getPinnedLeafColumns(table, 'end') : []),
       bottom: stickyFooter ? (shadowRoot?.querySelector('tfoot')?.offsetHeight ?? 0) : 0,
-      left: sumSizes(table?.getStartVisibleLeafColumns() ?? [])
+      left: sumSizes(table ? getPinnedLeafColumns(table, 'start') : [])
     };
   }
 
@@ -170,10 +168,11 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
       .getTable()
       ?.getRowModel()
       .rows.find(({ id }) => id === rowId);
-    row
-      ?.getVisibleCells()
-      .find(cell => cell.column.id === columnId)
-      ?.getSelectionExtendHandler()(evt);
+    if (row) {
+      getVisibleCells(row)
+        .find(cell => cell.column.id === columnId)
+        ?.getSelectionExtendHandler()(evt);
+    }
   }
 
   #copySelectedCells(evt: KeyboardEvent): void {

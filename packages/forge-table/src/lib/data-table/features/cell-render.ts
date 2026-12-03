@@ -2,6 +2,7 @@ import type { Cell } from '@tanstack/lit-table';
 import type { ReactiveController } from 'lit';
 import { EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
+import { isGroupRow } from './capabilities.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { CellRenderFn, Row } from '../types.js';
 
@@ -27,7 +28,7 @@ export class CellRenderController<TData extends Row> implements ReactiveControll
   }
 
   public queue(element: HTMLElement, cell: Cell<DataTableFeatures, TData>): void {
-    if (cell.row.getIsGrouped() || INTERNAL_COLUMN_IDS.has(cell.column.id) || !this.#resolve(cell)) {
+    if (isGroupRow(cell.row) || INTERNAL_COLUMN_IDS.has(cell.column.id) || !this.#resolve(cell)) {
       return;
     }
     this.#pending.set(element, cell);

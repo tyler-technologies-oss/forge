@@ -6,6 +6,7 @@ import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import { renderExpandToggle } from '../templates/expand-toggle.js';
 import type { Row } from '../types.js';
+import { canExpandRowModel, getVisibleCells, isGroupRow, isRowExpanded } from './capabilities.js';
 import { isFromInteractiveContent } from './interactive-content.js';
 import { getExpanderButtonId, getRowMeta } from './row-meta.js';
 
@@ -77,21 +78,21 @@ export function hasExpandableData<TData extends Row>(host: ExpandableHost<TData>
 
 function rowHasSlottedContent<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
   const name = getExpandedSlotName(row);
-  return !row.getIsGrouped() && [...host.children].some(child => child.getAttribute('slot') === name);
+  return !isGroupRow(row) && [...host.children].some(child => child.getAttribute('slot') === name);
 }
 
 /**
  * Returns whether `getRowHasDetail` says the row has a detail.
  */
 function rowHasDetail<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
-  return !row.getIsGrouped() && !!host.getRowHasDetail?.(row.original, row.index);
+  return !isGroupRow(row) && !!host.getRowHasDetail?.(row.original, row.index);
 }
 
 /**
  * Returns whether the host's `getRowCanExpand` says the row can expand, which is how a row whose children are not loaded yet gets a toggle.
  */
 function rowCanExpandByCallback<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
-  return !row.getIsGrouped() && !!host.getRowCanExpand?.(row.original, row.index);
+  return !isGroupRow(row) && !!host.getRowCanExpand?.(row.original, row.index);
 }
 
 /**
@@ -101,7 +102,7 @@ function rowCanExpandByCallback<TData extends Row>(host: ExpandableHost<TData>, 
  * `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for them, or the host's `getRowCanExpand` returns true for them.
  */
 export function canExpandRow<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): boolean {
-  return row.getIsGrouped() || row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row) || rowCanExpandByCallback(host, row);
+  return isGroupRow(row) || row.subRows.length > 0 || rowHasDetail(host, row) || rowHasSlottedContent(host, row) || rowCanExpandByCallback(host, row);
 }
 
 /**
@@ -140,13 +141,13 @@ export function prependExpanderColumn<TData extends Row>(
     enableGrouping: false,
     enableCellSelection: false,
     cell: ({ row }) => {
-      if (row.getIsGrouped() || !row.getCanExpand()) {
+      if (isGroupRow(row) || !canExpandRowModel(row)) {
         return nothing;
       }
       const id = getExpanderButtonId(row);
       return renderExpandToggle({
         id,
-        expanded: row.getIsExpanded(),
+        expanded: isRowExpanded(row),
         label: EXPANDER_COLUMN_LABEL,
         labelledBy: id ? `${id} ${getRowMeta(row)?.nameId}` : undefined,
         onToggle: () => row.toggleExpanded()
@@ -181,7 +182,7 @@ export function toggleRowOnDoubleClick(evt: MouseEvent, row: { getCanExpand(): b
  * Sub rows follow the detail row because TanStack lists them after their parent in the row model.
  */
 export function renderRowDetail<TData extends Row>(host: ExpandableHost<TData>, row: TanstackRow<DataTableFeatures, TData>): TemplateResult | typeof nothing {
-  if (!row.getIsExpanded() || row.getIsGrouped()) {
+  if (!isRowExpanded(row) || isGroupRow(row)) {
     return nothing;
   }
 
@@ -198,7 +199,7 @@ export function renderRowDetail<TData extends Row>(host: ExpandableHost<TData>, 
 
   return html`
     <tr part="body-tr tr detail-tr">
-      <td part="body-cell cell detail-cell" colspan=${row.getVisibleCells().length}>
+      <td part="body-cell cell detail-cell" colspan=${getVisibleCells(row).length}>
         <div class="expanded-content">${content}</div>
       </td>
     </tr>

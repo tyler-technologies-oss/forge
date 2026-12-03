@@ -8,6 +8,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { EXPANDER_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import { queueCellRender } from '../directives/cell-render.js';
+import { isGroupRow } from '../features/capabilities.js';
 import { formatAttribute } from '../directives/format-attribute.js';
 import { lightDomRender } from '../directives/light-dom-render.js';
 import type { CellRenderController } from '../features/cell-render.js';
@@ -35,14 +36,14 @@ export function renderBodyCell<TData extends Row>(
   groupStartColumnIds: ReadonlySet<string>
 ): TemplateResult {
   const { host, cellSelection, cellRender, columnLayouts } = context;
-  const layout = columnLayouts.get(cell.column.id) ?? getColumnLayout(cell.column, host.resizable);
-  const editable = !cell.row.getIsGrouped() && isCellEditable(cell as Cell<DataTableFeatures, any>);
+  const layout = columnLayouts.get(cell.column.id) ?? getColumnLayout(cell.column);
+  const editable = !isGroupRow(cell.row) && isCellEditable(cell as Cell<DataTableFeatures, any>);
   const selectable = host.cellSelection && cell.getCanSelect();
   const selected = selectable && cell.getIsSelected();
   const edges = selected ? cell.getSelectionEdges() : undefined;
-  const headerColumn = !!cell.column.columnDef.meta?.headerColumn && !cell.row.getIsGrouped();
+  const headerColumn = !!cell.column.columnDef.meta?.headerColumn && !isGroupRow(cell.row);
   const tag = headerColumn ? literal`th` : literal`td`;
-  const isGroupLabel = cell.row.getIsGrouped() && getGroupLabelCell(cell.row)?.id === cell.id;
+  const isGroupLabel = isGroupRow(cell.row) && getGroupLabelCell(cell.row)?.id === cell.id;
   return html`
     <${tag}
       scope=${ifDefined(headerColumn ? 'row' : undefined)}
@@ -87,7 +88,7 @@ export function renderBodyCell<TData extends Row>(
 }
 
 function renderCellContent<TData extends Row>(context: BodyCellContext<TData>, cell: Cell<DataTableFeatures, TData>, rowId: string): unknown {
-  if (cell.row.getIsGrouped()) {
+  if (isGroupRow(cell.row)) {
     return renderGroupRowCellContent(context, cell);
   }
 

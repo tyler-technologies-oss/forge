@@ -58,6 +58,10 @@ const meta = {
           ?sortable=${args.sortable}
           ?filterable=${args.filterable}
           ?resizable=${args.resizable}
+          ?hideable=${args.hideable}
+          ?pinnable=${args.pinnable}
+          ?groupable=${args.groupable}
+          ?renamable=${args.renamable}
           ?striped=${args.striped}
           ?hover=${args.hover}
           ?compact=${args.compact}
@@ -98,6 +102,10 @@ const meta = {
     sortable: { control: 'boolean' },
     filterable: { control: 'boolean' },
     resizable: { control: 'boolean' },
+    hideable: { control: 'boolean' },
+    pinnable: { control: 'boolean' },
+    groupable: { control: 'boolean' },
+    renamable: { control: 'boolean' },
     striped: { control: 'boolean' },
     hover: { control: 'boolean' },
     compact: { control: 'boolean' },
@@ -129,6 +137,10 @@ const meta = {
     sortable: false,
     filterable: false,
     resizable: false,
+    hideable: false,
+    pinnable: false,
+    groupable: false,
+    renamable: false,
     striped: false,
     hover: false,
     compact: false,
@@ -168,6 +180,10 @@ export const Interactive: Story = {
     sortable: true,
     filterable: true,
     resizable: true,
+    hideable: true,
+    pinnable: true,
+    groupable: true,
+    renamable: true,
     striped: true,
     hover: true,
     reorderable: true,

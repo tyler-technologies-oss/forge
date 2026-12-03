@@ -53,6 +53,8 @@ import { ColumnVisibilityController } from './controllers/column-visibility-cont
 import { CellRenderController } from './features/cell-render.js';
 import { CellSlotController } from './features/cell-slot.js';
 import { CellSelectionController } from './features/cell-selection.js';
+import { hasPinnedColumns } from './features/capabilities.js';
+import { getRequestedFeatures } from './features/feature-requests.js';
 import { getColumnPinningState, pinSelectColumn } from './features/column-pinning.js';
 import { getColumnLayouts } from './features/column-layout.js';
 import { ColumnRenameController } from './features/column-rename.js';
@@ -78,7 +80,8 @@ import {
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
 import { RowVirtualization } from './features/virtualization.js';
-import { dataTableFeatures, type DataTableFeatures } from './table-features.js';
+import { createDataTableFeatures, type DataTableFeatures } from './table-features.js';
+import { BASELINE_FEATURES, getRequiredFeatures, isResizingEnabled, isSameFeatureSet, mergeFeatureSets, type FeatureName } from './features/feature-set.js';
 import { renderBody } from './templates/body.js';
 import { renderColumnGroup } from './templates/column-group.js';
 import { renderTableFooter } from './templates/footer.js';
@@ -252,10 +255,36 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public columnOrder: ColumnOrderState = [];
 
   /**
-   * Whether the columns in the table can be resized.
+   * Whether the columns in the table can be resized. A column's own `resizable` takes precedence.
    */
   @property({ type: Boolean })
   public resizable = false;
+
+  /**
+   * Whether the column menu offers to hide a column. A column's own `hideable` takes precedence, and `hideable: false` on a column keeps it always visible.
+   *
+   * The table only supports hiding columns while something offers it: this, a column's `hideable: true`, a hidden column, or a connected toolbar or tool panel.
+   */
+  @property({ type: Boolean })
+  public hideable = false;
+
+  /**
+   * Whether the column menu offers to pin a column. A column's own `pinnable` takes precedence. A column that sets `pin` is pinned either way.
+   */
+  @property({ type: Boolean })
+  public pinnable = false;
+
+  /**
+   * Whether the column menu offers to group by a column. A column's own `groupable` takes precedence. Setting `grouping` groups the rows either way.
+   */
+  @property({ type: Boolean })
+  public groupable = false;
+
+  /**
+   * Whether the header of a column can be renamed, from its menu or by double clicking it (the header needs to be a string). A column's own `renamable` takes precedence.
+   */
+  @property({ type: Boolean })
+  public renamable = false;
 
   /**
    * Whether the columns in the table can be sorted.
@@ -437,7 +466,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Each group is a row that can be expanded and collapsed. It shows the grouped value and the number of rows, and
    * the aggregate of each column that sets `aggregate`. Groups are collapsed until they are expanded. Users change this through
-   * the column menu of a column that sets `groupable`, which dispatches `forge-data-table-grouping`.
+   * the column menu of a column that is `groupable`, which dispatches `forge-data-table-grouping`.
    *
    * Grouping is a client feature: it groups the loaded rows, so with `manual` the groups only cover the current page.
    */
@@ -564,6 +593,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   #tableController = new TableController<DataTableFeatures, TData>(this);
   #bodyVersion = 0;
+  #resizingEnabled = false;
+  #featureSet: ReadonlySet<FeatureName> = new Set(BASELINE_FEATURES);
+  #features = createDataTableFeatures(this.#featureSet);
+  #featuresChanged = false;
   #sizingOnlyUpdate = false;
   #columnOrderCache: { args: readonly unknown[]; value: ColumnOrderState } | null = null;
   #columnVisibilityCache: { args: readonly unknown[]; value: ColumnVisibilityState } | null = null;
@@ -714,6 +747,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       this.#globalFiltering.setFilters(this.filter);
     }
 
+    this.#syncFeatures(changedProperties);
     this.#checkRecreateTableController(changedProperties);
 
     if (changedProperties.has('reorderable') || changedProperties.has('rowSelection') || changedProperties.has('columns')) {
@@ -744,14 +778,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   public render(): TemplateResult {
     const table = this.#tableController.table({
-      features: dataTableFeatures,
+      features: this.#features,
       defaultColumn: DEFAULT_COLUMN,
       columns: this._tableColumns,
       data: this._data,
       getSubRows: this.getSubRows,
       getRowId: this.getRowId,
       columnResizeMode: 'onChange',
-      enableColumnResizing: this.resizable,
+      enableColumnResizing: this.#resizingEnabled,
       onColumnSizingChange: updaterOrValue => this.#onColumnSizingChange(updaterOrValue),
       onColumnResizingChange: updaterOrValue => this.#onColumnResizingChange(updaterOrValue),
       enableSorting: this.sortable,
@@ -765,7 +799,16 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       enableColumnFilters: this.filterable,
       manualFiltering: this.#isManual,
       onColumnFiltersChange: updaterOrValue => this.#onFilter(updaterOrValue),
-      meta: { facetSource: this.facetSource, aggregates: this.aggregates, serverRows: this.#isManual },
+      meta: {
+        facetSource: this.facetSource,
+        aggregates: this.aggregates,
+        serverRows: this.#isManual,
+        hideable: this.hideable,
+        pinnable: this.pinnable,
+        groupable: this.groupable,
+        renamable: this.renamable,
+        resizable: this.resizable
+      },
       manualAggregation: this.#isManual,
       globalFilterFn: this.#globalFiltering.activeFilter?.filterFn ?? 'auto',
       onGlobalFilterChange: updaterOrValue => this.#globalFiltering.set(updaterOrValue),
@@ -805,7 +848,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#cellSelection.updateTabStop(table);
     const rowIndexing = getRowIndexing(this, table);
 
-    if (!this.#sizingOnlyUpdate || table.getIsSomeColumnsPinned()) {
+    if (!this.#sizingOnlyUpdate || hasPinnedColumns(table)) {
       this.#bodyVersion++;
     }
 
@@ -819,8 +862,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
             dense: this.dense,
             filterable: this.filterable,
             hover: this.hover,
-            'has-pinned-columns': table.getIsSomeColumnsPinned(),
-            resizable: this.resizable,
+            'has-pinned-columns': hasPinnedColumns(table),
+            resizable: this.#resizingEnabled,
             'row-selection': this.rowSelection !== 'off',
             'sticky-footer': this.stickyFooter,
             'sticky-header': this.stickyHeader,
@@ -833,8 +876,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
           aria-rowcount=${ifDefined(rowIndexing && getAriaRowCount(rowIndexing))}
           .ariaLabelledByElements=${this.#labelledByElements}
           .ariaDescribedByElements=${this.#describedByElements}
-          style=${styleMap(getColumnSizeStyles(table, this.resizable))}>
-          ${renderColumnGroup(table, this.resizable)}
+          style=${styleMap(getColumnSizeStyles(table))}>
+          ${renderColumnGroup(table)}
           <thead>
             ${renderTableHeader({
               host: this,
@@ -855,13 +898,13 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               cellRender: this.#cellRender,
               cellSlot: this.#cellSlot,
               rowClick: this.#rowClick,
-              columnLayouts: getColumnLayouts(table, this.resizable),
+              columnLayouts: getColumnLayouts(table),
               virtualization: this.#virtualization,
               pagination: this.#pagination,
               rowIndexing
             })
           )}
-          ${renderTableFooter(table, this.resizable, rowIndexing)}
+          ${renderTableFooter(table, rowIndexing)}
         </table>
       </div>
       ${renderPaginator(this, this.#pagination)}
@@ -907,6 +950,42 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#columnFilterFn.reset();
   }
 
+  #syncFeatures(changedProperties: PropertyValues<this>): void {
+    this.#resizingEnabled = isResizingEnabled(this.resizable, this.columns);
+    const required = getRequiredFeatures({
+      columns: this.columns,
+      sortable: this.sortable,
+      filterable: this.filterable,
+      resizable: this.resizable,
+      hideable: this.hideable,
+      pinnable: this.pinnable,
+      groupable: this.groupable,
+      reorderable: this.reorderable,
+      cellSelection: this.cellSelection,
+      paginate: this.paginate,
+      singleGroupColumn: this.singleGroupColumn,
+      alwaysShowExpanderColumn: this.alwaysShowExpanderColumn,
+      rowSelection: this.rowSelection,
+      grouping: this.grouping,
+      columnVisibility: this.columnVisibility,
+      columnOrder: this.columnOrder,
+      columnFilters: this._columnFilters,
+      hasGlobalFilter: this.#globalFiltering.active,
+      hasGlobalFilterFns: !!this.filter,
+      hasFacetSource: !!this.facetSource,
+      hasAggregates: !!this.aggregates,
+      hasExpandableRowCallbacks: !!(this.getSubRows || this.getRowHasDetail || this.getRowCanExpand),
+      hasSlottedRowContent: hasSlottedRowContent(this),
+      requested: getRequestedFeatures(this)
+    });
+    const next = changedProperties.has('columns') && this.hasUpdated ? required : mergeFeatureSets(this.#featureSet, required);
+    if (!isSameFeatureSet(next, this.#featureSet)) {
+      this.#featureSet = next;
+      this.#features = createDataTableFeatures(next);
+      this.#featuresChanged = true;
+    }
+  }
+
   #checkRecreateTableController(changedProperties: PropertyValues<this>): boolean {
     const needsRecreation =
       changedProperties.has('columns') ||
@@ -923,9 +1002,11 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       changedProperties.has('enableCellSelection') ||
       changedProperties.has('singleGroupColumn') ||
       changedProperties.has('paginate') ||
+      this.#featuresChanged ||
       this.#globalFiltering.activeFilter !== this.#appliedGlobalFilter;
 
     if (needsRecreation) {
+      this.#featuresChanged = false;
       this.#appliedGlobalFilter = this.#globalFiltering.activeFilter;
       this.removeController(this.#tableController);
       this.#tableController = new TableController<DataTableFeatures, TData>(this);
@@ -1262,7 +1343,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     if (this.hasUpdated && this.isUpdatePending) {
       void this.performUpdate();
     }
-    return this.#table?.getSelectedCellRangesData() ?? [];
+    return this.#featureSet.has('cellSelection') ? (this.#table?.getSelectedCellRangesData() ?? []) : [];
   }
 
   /**
@@ -1300,10 +1381,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * its unique values (what its `getUniqueValues` returns) with their counts. They are TanStack's faceted row model and unique values, or what
    * `facetSource` supplies. Works for any column, whether or not it has a `facet` (which only shows them in the filter menu).
    *
-   * Returns `undefined` before the first render or for a column that does not exist.
+   * Returns `undefined` before the first render, for a column that does not exist, and while the table has nothing that filters (it is not `filterable`, has no `filter`, `facetSource`
+   * or global filter text, and no column sets `filter`, `facet` or `getUniqueValues`), because the table then has no faceting.
    * @param {string} columnId - The id of the column.
    */
   public getColumnFacets(columnId: string): ColumnFacets<TData> | undefined {
+    if (!this.#featureSet.has('filtering')) {
+      return undefined;
+    }
     const column = this.#table?.getColumn(columnId);
     return column && getColumnFacets(column);
   }
@@ -1311,10 +1396,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * The facets across every column that takes part in global filtering, with the column filters applied and the global filter left out.
    *
-   * Returns `undefined` before the first render.
+   * Returns `undefined` before the first render and while the table has nothing that filters (see `getColumnFacets()`).
    */
   public getGlobalFacets(): ColumnFacets<TData> | undefined {
-    return this.#table ? getGlobalFacets(this.#table) : undefined;
+    return this.#table && this.#featureSet.has('filtering') ? getGlobalFacets(this.#table) : undefined;
   }
 
   /**

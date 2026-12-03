@@ -6,6 +6,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { svg } from 'lit/static-html.js';
 import type { ColumnMenuElement } from '../../column-menu/column-menu.js';
 import { COLUMN_MENU_TAG_NAME } from '../../column-menu/constants.js';
+import { getColumnMenuItems } from '../../column-menu/items.js';
 import { canColumnBeReordered, getGroupStartColumnIds } from '../columns/column-utils.js';
 import { EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { ColumnReorderController } from '../controllers/column-reorder-controller.js';
@@ -13,6 +14,9 @@ import type { DataTableElement } from '../data-table.js';
 import type { ColumnRenameController } from '../features/column-rename.js';
 import type { ColumnFilterFnController } from '../features/filter-fn.js';
 import { getPinnedColumnClasses, getPinnedColumnStyle } from '../features/column-pinning.js';
+import { isColumnResizable } from '../features/column-opt-in.js';
+import { getColumnSortDirection } from '../features/capabilities.js';
+
 import { getColumnWidthStyle } from '../features/column-sizing.js';
 import { getHeaderRowIndex, type RowIndexing } from '../features/row-indexing.js';
 import { getColumnHeaderId, getColumnHeaderTextId } from '../features/row-meta.js';
@@ -75,7 +79,7 @@ function renderHeaderCell<TData extends Row>(
             }
           }
         : null;
-  const sortDirection = column.getIsSorted();
+  const sortDirection = getColumnSortDirection(column);
   const isSortable = host.sortable && !header.isPlaceholder && !isRenaming && column.getCanSort();
   const toggleSorting = isSortable ? column.getToggleSortingHandler() : undefined;
   const onSortKeydown = (evt: KeyboardEvent): void => {
@@ -85,7 +89,7 @@ function renderHeaderCell<TData extends Row>(
     evt.preventDefault();
     toggleSorting?.(evt);
   };
-  const hasColumnMenu = !isLeadingColumn && !header.isPlaceholder && !isParent;
+  const hasColumnMenu = !isLeadingColumn && !header.isPlaceholder && !isParent && getColumnMenuItems(column, { reorderable: host.reorderable }).length > 0;
   const onHeaderContextMenu = (evt: MouseEvent): void => {
     const menu = (evt.currentTarget as HTMLElement).querySelector<ColumnMenuElement<TData>>(COLUMN_MENU_TAG_NAME);
     if (!menu) {
@@ -101,11 +105,11 @@ function renderHeaderCell<TData extends Row>(
       part="head-cell cell"
       colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}
       aria-sort=${ifDefined(host.sortable && sortDirection ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined)}
-      style=${styleMap({ width: getColumnWidthStyle(column, host.resizable), ...getPinnedColumnStyle(column) })}
+      style=${styleMap({ width: getColumnWidthStyle(column), ...getPinnedColumnStyle(column) })}
       class=${classMap({
         ...getPinnedColumnClasses(column),
-        'sort-asc': column.getIsSorted() === 'asc',
-        'sort-desc': column.getIsSorted() === 'desc',
+        'sort-asc': sortDirection === 'asc',
+        'sort-desc': sortDirection === 'desc',
         'select-column': host.rowSelection && column.columnDef.id === SELECT_COLUMN_ID,
         'expander-column': column.columnDef.id === EXPANDER_COLUMN_ID,
         'group-header': isGroupHeader,
@@ -162,7 +166,7 @@ function renderSortIndicator<TData extends Row>({ host, sorting }: HeaderContext
 }
 
 function renderResizer<TData extends Row>({ host, table }: HeaderContext<TData>, header: TableHeader<TData>): TemplateResult | typeof nothing {
-  if (!host.resizable || !header.column.getCanResize() || header.isPlaceholder) {
+  if (!isColumnResizable(header.column) || header.isPlaceholder) {
     return nothing;
   }
 

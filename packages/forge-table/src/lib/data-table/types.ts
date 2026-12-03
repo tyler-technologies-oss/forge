@@ -70,6 +70,22 @@ export interface ColumnDefMeta {
    */
   renamable?: boolean;
   /**
+   * Whether the column menu offers to hide the column, as set on the column. `undefined` follows the table.
+   */
+  hideable?: boolean;
+  /**
+   * Whether the column menu offers to pin the column, as set on the column. `undefined` follows the table.
+   */
+  pinnable?: boolean;
+  /**
+   * Whether the column can be resized, as set on the column. `undefined` follows the table.
+   */
+  resizable?: boolean;
+  /**
+   * Whether the column menu offers to group by the column, as set on the column. `undefined` follows the table.
+   */
+  groupable?: boolean;
+  /**
    * Whether the column's body cells render as row headers (`<th scope="row">`).
    */
   headerColumn?: boolean;
@@ -304,7 +320,8 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   aggregate?: ColumnAggregation<TData>;
   /**
-   * Whether the column can be grouped by from its menu. Set it to `true` to add a "Group" action to the column menu. Defaults to `false`.
+   * Whether the column can be grouped by from its menu. It takes the table's `groupable` when not set. `true` adds a "Group" action to this column's menu even when
+   * the table does not, and `false` leaves it out. Setting `grouping` groups the rows either way.
    */
   groupable?: boolean;
   /**
@@ -321,11 +338,18 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   hidden?: boolean;
   /**
-   * Whether the user can hide the column. Set it to `false` to keep the column always visible.
+   * Whether the column menu offers to hide the column. It takes the table's `hideable` when not set. `true` offers it for this column even when the table does not,
+   * and `false` keeps the column always visible, which also leaves it out of the toolbar's columns menu and the tool panel's column list.
    */
   hideable?: boolean;
   /**
-   * Whether the user can resize the column.
+   * Whether the column menu offers to pin the column. It takes the table's `pinnable` when not set. `true` offers it for this column even when the table does not,
+   * and `false` leaves it out. A column that sets `pin` is pinned either way.
+   */
+  pinnable?: boolean;
+  /**
+   * Whether the user can resize the column. It takes the table's `resizable` when not set. `true` makes this column resizable even when the table is not,
+   * and `false` keeps its width fixed.
    */
   resizable?: boolean;
   /**
@@ -333,7 +357,8 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   reorderable?: boolean;
   /**
-   * Whether the user can rename the column's header (it needs a string `header`).
+   * Whether the user can rename the column's header (it needs a string `header`). It takes the table's `renamable` when not set. `true` makes this column
+   * renamable even when the table is not, and `false` keeps its header fixed.
    */
   renamable?: boolean;
   /**
@@ -496,6 +521,22 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether columns can be resized.
    */
   resizable?: boolean;
+  /**
+   * Whether the column menu offers to hide a column. A column's own `hideable` takes precedence, and `hideable: false` on a column keeps it always visible.
+   */
+  hideable?: boolean;
+  /**
+   * Whether the column menu offers to pin a column. A column's own `pinnable` takes precedence. A column that sets `pin` is pinned either way.
+   */
+  pinnable?: boolean;
+  /**
+   * Whether the column menu offers to group by a column. A column's own `groupable` takes precedence.
+   */
+  groupable?: boolean;
+  /**
+   * Whether the header of a column can be renamed (it needs a string `header`). A column's own `renamable` takes precedence.
+   */
+  renamable?: boolean;
   /**
    * Whether columns can be sorted.
    */

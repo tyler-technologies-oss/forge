@@ -8,6 +8,7 @@ import type { DataTableFeatures } from '../table-features.js';
 import { renderExpandToggle } from '../templates/expand-toggle.js';
 import type { Row } from '../types.js';
 import { formatAggregationValue } from './aggregation.js';
+import { getVisibleCells, isGroupRow } from './capabilities.js';
 import { getCellLabelledBy } from './row-meta.js';
 
 import '@tylertech/forge/checkbox';
@@ -105,7 +106,7 @@ export function getGroupRowName<TData extends Row>(table: Table<DataTableFeature
  * Without grouping these are the same rows as `table.getRowModel().rows`.
  */
 export function getDataRows<TData extends Row>(table: Table<DataTableFeatures, TData>): GroupingRow<TData>[] {
-  const collect = (rows: GroupingRow<TData>[]): GroupingRow<TData>[] => rows.flatMap(row => (row.getIsGrouped() ? collect(row.subRows) : [row]));
+  const collect = (rows: GroupingRow<TData>[]): GroupingRow<TData>[] => rows.flatMap(row => (isGroupRow(row) ? collect(row.subRows) : [row]));
   return collect(table.getSortedRowModel().rows);
 }
 
@@ -142,7 +143,7 @@ export function getGroupedColumnOrder(
  * When that column is hidden, the first visible cell after the row selection column shows it instead, so a group is never unlabeled.
  */
 export function getGroupLabelCell<TData extends Row>(row: GroupingRow<TData>): Cell<DataTableFeatures, TData> | undefined {
-  const cells = row.getVisibleCells();
+  const cells = getVisibleCells(row);
   return cells.find(cell => cell.getIsGrouped()) ?? cells.find(cell => cell.column.id !== SELECT_COLUMN_ID && cell.column.id !== EXPANDER_COLUMN_ID);
 }
 

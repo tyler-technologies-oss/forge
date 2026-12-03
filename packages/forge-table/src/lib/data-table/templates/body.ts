@@ -5,6 +5,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
+import { getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowSelected } from '../features/capabilities.js';
 import { CLICKABLE_CLASS, hasRowClickAction, type RowClickController } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
 import { getBodyRowIndex, type RowIndexing } from '../features/row-indexing.js';
@@ -32,14 +33,14 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
   const { host, table, filtered } = context;
   context.rowClick.resetRows();
   if (host.busy) {
-    return html`${renderSkeletonBody(table, host.resizable, BUSY_SKELETON_ROW_COUNT)}${renderPageFiller(
-      Math.max(table.getVisibleLeafColumns().length, 1),
+    return html`${renderSkeletonBody(table, BUSY_SKELETON_ROW_COUNT)}${renderPageFiller(
+      Math.max(getVisibleLeafColumns(table).length, 1),
       context.pagination.getPaddingHeight(BUSY_SKELETON_ROW_COUNT)
     )}`;
   }
   if (!table.getRowModel().rows.length) {
     return renderEmptyState({
-      colSpan: Math.max(table.getVisibleLeafColumns().length, 1),
+      colSpan: Math.max(getVisibleLeafColumns(table).length, 1),
       filtered,
       onClearFilters: () => {
         table.setColumnFilters([]);
@@ -52,14 +53,14 @@ export function renderBody<TData extends Row>(context: BodyContext<TData>): Temp
     return renderVirtualizedTableBody(context, virtualizer);
   }
   return html`${renderTableBody(context)}${renderPageFiller(
-    Math.max(table.getVisibleLeafColumns().length, 1),
+    Math.max(getVisibleLeafColumns(table).length, 1),
     context.pagination.getPaddingHeight(table.getRowModel().rows.length)
   )}`;
 }
 
 function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: TanstackRow<DataTableFeatures, TData>): RowMeta {
   const { host, table, rowClick } = context;
-  const meta = setRowName(row, row.getIsGrouped() ? getGroupRowName(table, row) : host.getRowName(row.original, row.index));
+  const meta = setRowName(row, isGroupRow(row) ? getGroupRowName(table, row) : host.getRowName(row.original, row.index));
   rowClick.registerRow(meta.nameId, row);
   return meta;
 }
@@ -79,12 +80,12 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
             aria-label=${name}
             aria-rowindex=${ifDefined(getBodyRowIndex(context.rowIndexing, position))}
             class=${classMap({
-              selected: row.getIsSelected(),
-              'group-row': row.getIsGrouped(),
+              selected: isRowSelected(row),
+              'group-row': isGroupRow(row),
               [CLICKABLE_CLASS]: host.allowRowClick && hasRowClickAction(row)
             })}
-            part=${row.getIsGrouped() ? 'body-tr tr group-tr' : 'body-tr tr'}>
-            ${row.getVisibleCells().map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds))}
+            part=${isGroupRow(row) ? 'body-tr tr group-tr' : 'body-tr tr'}>
+            ${getVisibleCells(row).map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds))}
           </tr>
           ${renderRowDetail(host, row)}
         `;
@@ -125,12 +126,12 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
             aria-rowindex=${ifDefined(getBodyRowIndex(context.rowIndexing, item.index))}
             data-index="${item.index}"
             class=${classMap({
-              selected: row.getIsSelected(),
-              'group-row': row.getIsGrouped(),
+              selected: isRowSelected(row),
+              'group-row': isGroupRow(row),
               [CLICKABLE_CLASS]: host.allowRowClick && hasRowClickAction(row),
               'virtualized-tr': true
             })}
-            part=${row.getIsGrouped() ? 'body-tr tr group-tr' : 'body-tr tr'}
+            part=${isGroupRow(row) ? 'body-tr tr group-tr' : 'body-tr tr'}
             style=${styleMap({
               position: 'absolute',
               transform: `translateY(${item.start}px)`,
@@ -138,7 +139,7 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
               height: `${item.size}px`
             })}>
             ${repeat(
-              row.getVisibleCells(),
+              getVisibleCells(row),
               cell => cell.id,
               cell => renderBodyCell(context, cell, row.id, groupStartColumnIds)
             )}

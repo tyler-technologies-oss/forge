@@ -336,6 +336,10 @@ async function createFixture(
       .data=${data}
       .columns=${columns}
       .resizable=${props.resizable ?? false}
+      .hideable=${props.hideable ?? false}
+      .pinnable=${props.pinnable ?? false}
+      .groupable=${props.groupable ?? false}
+      .renamable=${props.renamable ?? false}
       .sortable=${props.sortable ?? false}
       .multiSort=${props.multiSort ?? true}
       .maxMultiSortColCount=${props.maxMultiSortColCount}
@@ -924,7 +928,7 @@ describe('DataTable', () => {
         },
         { id: 'id', header: 'ID', property: 'id' }
       ];
-      const harness = await createFixture({ columns });
+      const harness = await createFixture({ hideable: true, columns });
 
       expect(harness.getHeaderCellById('group')?.querySelector('forge-data-table-column-menu')).toBeNull();
       expect(harness.getHeaderCellById('child1')?.querySelector('forge-data-table-column-menu')).not.toBeNull();
@@ -1484,6 +1488,143 @@ describe('DataTable', () => {
     });
   });
 
+  describe('Column menu opt-in', () => {
+    const getMenu = (harness: DataTableHarness, columnId: string): Element | null | undefined =>
+      harness.getHeaderCellById(columnId)?.querySelector('forge-data-table-column-menu');
+    const getMenuLabels = (harness: DataTableHarness, columnId: string): Array<string | undefined> =>
+      [...(getMenu(harness, columnId)?.shadowRoot?.querySelectorAll(`forge-dropdown-menu > ${MENU_ITEM_SELECTOR}`) ?? [])].map(item =>
+        item.querySelector(':scope > span')?.textContent?.trim()
+      );
+
+    it('should not render a column menu when nothing is offered for the columns', async () => {
+      const harness = await createFixture();
+
+      expect(harness.shadowRoot.querySelectorAll('thead forge-data-table-column-menu')).toHaveLength(0);
+    });
+
+    it('should offer hide in the menu of every column when the table is hideable', async () => {
+      const harness = await createFixture({ hideable: true });
+
+      expect(harness.shadowRoot.querySelectorAll('thead forge-data-table-column-menu')).toHaveLength(TEST_COLUMNS.length);
+      expect(getMenuLabels(harness, 'name')).toEqual(['Hide']);
+    });
+
+    it('should offer hide only for the column that is hideable when the table is not', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, hideable: column.id === 'name' ? true : undefined }));
+      const harness = await createFixture({ columns });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Hide']);
+      expect(getMenu(harness, 'id')).toBeNull();
+    });
+
+    it('should not offer hide for a column that is not hideable when the table is', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, hideable: column.id === 'name' ? false : undefined }));
+      const harness = await createFixture({ columns, hideable: true });
+
+      expect(getMenu(harness, 'name')).toBeNull();
+      expect(getMenuLabels(harness, 'id')).toEqual(['Hide']);
+    });
+
+    it('should offer pin only when the table or the column is pinnable', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, pinnable: column.id === 'name' ? true : undefined }));
+      const harness = await createFixture({ columns });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Pin']);
+      expect(getMenu(harness, 'id')).toBeNull();
+    });
+
+    it('should offer fit content for a column that is resizable in a table that is not', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, resizable: column.id === 'name' ? true : undefined }));
+      const harness = await createFixture({ columns });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Fit content']);
+      expect(getMenu(harness, 'id')).toBeNull();
+      expect(harness.getHeaderCellById('name')?.querySelector('.resizer')).not.toBeNull();
+      expect(harness.getHeaderCellById('id')?.querySelector('.resizer')).toBeNull();
+    });
+
+    it('should offer group in the menu of every column when the table is groupable', async () => {
+      const harness = await createFixture({ groupable: true });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Group']);
+    });
+
+    it('should offer group only for the column that is groupable when the table is not', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, groupable: column.id === 'name' ? true : undefined }));
+      const harness = await createFixture({ columns });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Group']);
+      expect(getMenu(harness, 'id')).toBeNull();
+    });
+
+    it('should not offer group for a column that is not groupable when the table is', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, groupable: column.id === 'name' ? false : undefined }));
+      const harness = await createFixture({ columns, groupable: true });
+
+      expect(getMenu(harness, 'name')).toBeNull();
+      expect(getMenuLabels(harness, 'id')).toEqual(['Group']);
+    });
+
+    it('should offer rename in the menu of every column with a string header when the table is renamable', async () => {
+      const harness = await createFixture({ renamable: true });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Rename']);
+      expect(getMenuLabels(harness, 'id')).toEqual(['Rename']);
+    });
+
+    it('should not offer rename for a column that is not renamable when the table is', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, renamable: column.id === 'name' ? false : undefined }));
+      const harness = await createFixture({ columns, renamable: true });
+
+      expect(getMenu(harness, 'name')).toBeNull();
+      expect(getMenuLabels(harness, 'id')).toEqual(['Rename']);
+    });
+
+    it('should rename a header by double clicking it when the table is renamable', async () => {
+      const harness = await createFixture({ renamable: true });
+
+      harness
+        .getHeaderCellById('name')
+        ?.querySelector('.cell-content')
+        ?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, composed: true }));
+      await harness.element.updateComplete;
+
+      expect(harness.getHeaderCellById('name')?.querySelector('.rename-input')).not.toBeNull();
+    });
+
+    it('should not make the columns the table adds renamable when the table is', async () => {
+      const harness = await createFixture({ renamable: true, rowSelection: 'multiple', grouping: ['name'], singleGroupColumn: true });
+
+      expect(harness.shadowRoot.querySelectorAll('thead th.select-column forge-data-table-column-menu')).toHaveLength(0);
+      expect(harness.shadowRoot.querySelector('thead th[data-column-id="GROUPS_COLUMN_ID"] forge-data-table-column-menu')).toBeNull();
+    });
+
+    it('should render the menu only for the columns that have items', async () => {
+      const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, renamable: column.id === 'name' }));
+      const harness = await createFixture({ columns });
+
+      expect(getMenuLabels(harness, 'name')).toEqual(['Rename']);
+      expect(harness.shadowRoot.querySelectorAll('thead forge-data-table-column-menu')).toHaveLength(1);
+    });
+
+    it('should render the menus when the table becomes hideable after the first render', async () => {
+      const harness = await createFixture();
+
+      harness.element.hideable = true;
+      await harness.element.updateComplete;
+
+      expect(harness.shadowRoot.querySelectorAll('thead forge-data-table-column-menu')).toHaveLength(TEST_COLUMNS.length);
+    });
+
+    it('should hide a column from its menu once the table is hideable', async () => {
+      const harness = await createFixture({ hideable: true });
+
+      await chooseMenuAction(harness, 'name', 'Hide');
+
+      expect(harness.getHeaderCellById('name')).toBeNull();
+    });
+  });
+
   describe('Column Visibility', () => {
     it('should hide column by default when hidden is true', async () => {
       const columns: ColumnDef<TestData>[] = [
@@ -1574,7 +1715,7 @@ describe('DataTable', () => {
     });
 
     it('should open the column menu when a header cell is right-clicked', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
 
       await harness.contextMenuHeaderCell(1);
 
@@ -1582,7 +1723,7 @@ describe('DataTable', () => {
     });
 
     it('should position the column menu at the cursor when a header cell is right-clicked', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       const clientX = 240;
       const clientY = 180;
 
@@ -1602,7 +1743,7 @@ describe('DataTable', () => {
     });
 
     it('should anchor the column menu to its button when opened after a context menu', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       const header = harness.getHeaderCellById('name') as HTMLElement;
       const columnMenu = header.querySelector('forge-data-table-column-menu') as HTMLElement;
       const button = columnMenu.shadowRoot?.querySelector('forge-icon-button') as HTMLElement;
@@ -1627,7 +1768,7 @@ describe('DataTable', () => {
     });
 
     it('should close the column menu when a context menu event fires outside of it', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       await harness.contextMenuHeaderCell(1);
       const dropdown = await vi.waitFor(() => {
         const match = harness.getColumnMenuDropdown('name');
@@ -1641,7 +1782,7 @@ describe('DataTable', () => {
     });
 
     it('should close the open column menu and open the one for the header that was right-clicked', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       await harness.contextMenuHeaderCell(1);
       await vi.waitFor(() => expect(harness.getColumnMenuDropdown('name')?.open).toBe(true));
 
@@ -1654,7 +1795,7 @@ describe('DataTable', () => {
     });
 
     it('should keep the column menu open when a context menu event fires inside of it', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       await harness.contextMenuHeaderCell(1);
       const dropdown = await vi.waitFor(() => {
         const match = harness.getColumnMenuDropdown('name');
@@ -1669,7 +1810,7 @@ describe('DataTable', () => {
     });
 
     it('should prevent the browser context menu when a header cell is right-clicked', async () => {
-      const harness = await createFixture();
+      const harness = await createFixture({ hideable: true });
       const event = new MouseEvent('contextmenu', { bubbles: true, composed: true, cancelable: true });
 
       harness.getHeaderCellByIndex(1)?.dispatchEvent(event);
@@ -2183,7 +2324,7 @@ describe('DataTable', () => {
     });
 
     it('should pin and unpin a column from its column menu', async () => {
-      const harness = await createFixture({ columns: TEST_COLUMNS });
+      const harness = await createFixture({ pinnable: true, columns: TEST_COLUMNS });
 
       await chooseMenuAction(harness, 'email', 'Start', 'Pin');
       expect(getHeaderIds(harness)).toEqual(['email', 'id', 'name', 'age']);
@@ -2193,7 +2334,7 @@ describe('DataTable', () => {
     });
 
     it('should keep the row selection column first when a column is pinned from the menu', async () => {
-      const harness = await createFixture({ columns: TEST_COLUMNS, rowSelection: 'multiple' });
+      const harness = await createFixture({ pinnable: true, columns: TEST_COLUMNS, rowSelection: 'multiple' });
 
       await chooseMenuAction(harness, 'email', 'Start', 'Pin');
 
@@ -2249,7 +2390,7 @@ describe('DataTable', () => {
 
     it('should only offer a rename action for renamable columns', async () => {
       const columns: ColumnDef<TestData>[] = TEST_COLUMNS.map(column => ({ ...column, renamable: column.id === 'name' }));
-      const harness = await createFixture({ columns });
+      const harness = await createFixture({ hideable: true, columns });
       const getMenuLabels = async (columnId: string): Promise<Array<string | undefined>> => {
         const menu = harness.getHeaderCellById(columnId)?.querySelector('forge-data-table-column-menu') as HTMLElement;
         const getItems = (): Element[] => [...(menu.shadowRoot?.querySelectorAll('forge-dropdown-menu-item') ?? [])];
@@ -6303,7 +6444,7 @@ describe('DataTable', () => {
       });
 
       it('should not offer the group action when the column is not groupable', async () => {
-        const harness = await createGroupedFixture({ grouping: [], columns: GROUP_COLUMNS.map(column => ({ ...column, groupable: false })) });
+        const harness = await createGroupedFixture({ hideable: true, grouping: [], columns: GROUP_COLUMNS.map(column => ({ ...column, groupable: false })) });
         const menu = harness.getHeaderCellById('email')?.querySelector('forge-data-table-column-menu');
         (menu?.shadowRoot?.querySelector('forge-icon-button') as HTMLElement).click();
         const getItems = (): Element[] => [...(menu?.shadowRoot?.querySelectorAll(`forge-dropdown-menu > ${MENU_ITEM_SELECTOR}`) ?? [])];

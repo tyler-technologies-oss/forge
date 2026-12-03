@@ -24,9 +24,11 @@ import { live } from 'lit/directives/live.js';
 import type { DropdownMenuComponent } from '@tylertech/forge/dropdown-menu';
 import { canColumnBeReordered } from '../data-table/columns/column-utils.js';
 import { EXPANDER_COLUMN_ID, SELECT_COLUMN_ID } from '../data-table/constants.js';
+import { getVisibleLeafColumns } from '../data-table/features/capabilities.js';
 import type { DataTableFeatures } from '../data-table/table-features.js';
 import type { Row } from '../data-table/types.js';
 import { COLUMN_MENU_ACTION_EVENT, COLUMN_MENU_TAG_NAME } from './constants.js';
+import { getColumnMenuItems } from './items.js';
 import type { ColumnMenuAction, ColumnMenuActionEventDetail } from './types.js';
 
 import '@tylertech/forge/dropdown-menu';
@@ -100,12 +102,17 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
   public buttonLabel = 'Column options';
 
   public render(): TemplateResult {
+    const items = this.column ? getColumnMenuItems(this.column, { reorderable: this.reorderable }) : [];
+    if (!items.length) {
+      return html``;
+    }
+
     return html`
       <forge-icon-button class="button" id="button" aria-label=${this.buttonLabel} dense shape="squared">
         <forge-icon name="more_vert"></forge-icon>
       </forge-icon-button>
       <forge-dropdown-menu class="menu" trigger="button" dense @beforetoggle="${this.#onBeforeToggle}">
-        ${this.column?.getCanSort()
+        ${this.column && items.includes('sort')
           ? html`
               <forge-dropdown-menu-item-radio .checked="${live(this.column.getIsSorted() === 'asc')}" @click="${() => this.column?.toggleSorting(false)}">
                 <forge-icon slot="start" name="arrow_upward"></forge-icon>
@@ -122,7 +129,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               <forge-divider></forge-divider>
             `
           : nothing}
-        ${this.reorderable
+        ${items.includes('move')
           ? html`
               <forge-dropdown-menu-item .disabled="${!this.#getMoveTarget(-1)}" @click="${() => this.#move(-1)}">
                 <forge-icon slot="start" name="arrow_back"></forge-icon>
@@ -135,7 +142,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               <forge-divider></forge-divider>
             `
           : nothing}
-        ${this.column?.getCanPin()
+        ${this.column && items.includes('pin')
           ? html`
               <forge-dropdown-menu-item>
                 <forge-icon slot="start" name="pin"></forge-icon>
@@ -158,7 +165,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               </forge-dropdown-menu-item>
             `
           : nothing}
-        ${this.column?.getCanGroup()
+        ${this.column && items.includes('group')
           ? html`
               <forge-dropdown-menu-item-checkbox .checked="${live(this.column.getIsGrouped())}" @click="${() => this.column?.toggleGrouping()}">
                 <forge-icon slot="start" name="table_rows"></forge-icon>
@@ -166,7 +173,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               </forge-dropdown-menu-item-checkbox>
             `
           : nothing}
-        ${this.column?.getCanHide()
+        ${this.column && items.includes('hide')
           ? html`
               <forge-dropdown-menu-item @click="${() => this.column?.toggleVisibility(false)}">
                 <forge-icon slot="start" name="visibility_off"></forge-icon>
@@ -174,7 +181,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               </forge-dropdown-menu-item>
             `
           : nothing}
-        ${this.column?.getCanResize()
+        ${items.includes('fit-content')
           ? html`
               <forge-dropdown-menu-item @click="${() => this.#announce('fit-content')}">
                 <forge-icon slot="start" name="arrow_expand_horizontal"></forge-icon>
@@ -182,7 +189,7 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
               </forge-dropdown-menu-item>
             `
           : nothing}
-        ${this.column?.columnDef.meta?.renamable && typeof this.column?.columnDef.header === 'string'
+        ${items.includes('rename')
           ? html`
               <forge-dropdown-menu-item @click="${() => this.#announce('rename')}">
                 <forge-icon slot="start" name="edit"></forge-icon>
@@ -200,9 +207,9 @@ export class ColumnMenuElement<TData extends Row = Row> extends LitElement {
       return undefined;
     }
 
-    const siblings = table
-      .getVisibleLeafColumns()
-      .filter(sibling => sibling.id !== SELECT_COLUMN_ID && sibling.id !== EXPANDER_COLUMN_ID && sibling.parent?.id === column.parent?.id);
+    const siblings = getVisibleLeafColumns(table).filter(
+      sibling => sibling.id !== SELECT_COLUMN_ID && sibling.id !== EXPANDER_COLUMN_ID && sibling.parent?.id === column.parent?.id
+    );
     const target = siblings[siblings.findIndex(sibling => sibling.id === column.id) + direction];
     return target && canColumnBeReordered(target) ? target : undefined;
   }

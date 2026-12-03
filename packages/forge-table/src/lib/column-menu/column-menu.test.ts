@@ -27,7 +27,14 @@ const DATA: TestData[] = [
 ];
 
 function createTestTable(
-  options: { enableSorting?: boolean; enableColumnResizing?: boolean; enableGrouping?: boolean; columns?: ColumnDef<DataTableFeatures, TestData>[] } = {}
+  options: {
+    enableSorting?: boolean;
+    enableColumnResizing?: boolean;
+    enableGrouping?: boolean;
+    hideable?: boolean;
+    pinnable?: boolean;
+    columns?: ColumnDef<DataTableFeatures, TestData>[];
+  } = {}
 ): Table<DataTableFeatures, TestData> {
   const host: ReactiveControllerHost = {
     addController: () => {},
@@ -41,7 +48,13 @@ function createTestTable(
     columns: options.columns ?? COLUMNS,
     enableSorting: options.enableSorting ?? true,
     enableColumnResizing: options.enableColumnResizing ?? true,
-    enableGrouping: options.enableGrouping ?? false
+    enableGrouping: options.enableGrouping ?? false,
+    meta: {
+      hideable: options.hideable ?? true,
+      pinnable: options.pinnable ?? true,
+      resizable: options.enableColumnResizing ?? true,
+      groupable: options.enableGrouping ?? false
+    }
   });
 }
 

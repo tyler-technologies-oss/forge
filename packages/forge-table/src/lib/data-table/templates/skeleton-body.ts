@@ -4,6 +4,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { EXPANDER_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import { getPinnedColumnClasses, getPinnedColumnStyle } from '../features/column-pinning.js';
+import { getVisibleLeafColumns } from '../features/capabilities.js';
 import { getColumnWidthStyle } from '../features/column-sizing.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
@@ -15,8 +16,8 @@ const SKELETON_EXCLUDED_COLUMN_IDS: ReadonlySet<string> = new Set([SELECT_COLUMN
 /**
  * Renders placeholder rows with a skeleton in each visible column, in place of the body rows while the table is busy.
  */
-export function renderSkeletonBody<TData extends Row>(table: Table<DataTableFeatures, TData>, resizable: boolean, rowCount: number): TemplateResult {
-  const columns = table.getVisibleLeafColumns();
+export function renderSkeletonBody<TData extends Row>(table: Table<DataTableFeatures, TData>, rowCount: number): TemplateResult {
+  const columns = getVisibleLeafColumns(table);
   return html`<tbody class="skeleton-tbody" part="skeleton" aria-hidden="true">
     ${Array.from(
       { length: rowCount },
@@ -26,7 +27,7 @@ export function renderSkeletonBody<TData extends Row>(table: Table<DataTableFeat
             column => html`
               <td
                 part="body-cell cell skeleton-cell"
-                style=${styleMap({ width: getColumnWidthStyle(column, resizable), ...getPinnedColumnStyle(column) })}
+                style=${styleMap({ width: getColumnWidthStyle(column), ...getPinnedColumnStyle(column) })}
                 class=${classMap({
                   ...getPinnedColumnClasses(column),
                   'select-column': column.id === SELECT_COLUMN_ID,

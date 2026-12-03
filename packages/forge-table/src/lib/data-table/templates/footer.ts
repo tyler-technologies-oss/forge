@@ -10,11 +10,7 @@ import { getFooterRowIndex, hasTableFooter, type RowIndexing } from '../features
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
 
-export function renderTableFooter<TData extends Row>(
-  table: Table<DataTableFeatures, TData>,
-  resizable: boolean,
-  rowIndexing?: RowIndexing
-): TemplateResult | typeof nothing {
+export function renderTableFooter<TData extends Row>(table: Table<DataTableFeatures, TData>, rowIndexing?: RowIndexing): TemplateResult | typeof nothing {
   if (!hasTableFooter(table)) {
     return nothing;
   }
@@ -29,7 +25,7 @@ export function renderTableFooter<TData extends Row>(
                 part="tfoot-cell cell"
                 data-column-key=${header.column.id}
                 colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}
-                style=${styleMap({ width: getColumnWidthStyle(header.column, resizable), ...getPinnedColumnStyle(header.column) })}
+                style=${styleMap({ width: getColumnWidthStyle(header.column), ...getPinnedColumnStyle(header.column) })}
                 class=${classMap({ ...getPinnedColumnClasses(header.column), 'empty-footer': header.column.columnDef.footer === undefined })}
                 data-align=${ifDefined(header.column.columnDef.meta?.aggregated ? header.column.columnDef.meta.align : undefined)}
                 ${formatAttribute(header.column.columnDef.meta?.aggregated ? header.column.columnDef.meta.formatAttribute : undefined)}>

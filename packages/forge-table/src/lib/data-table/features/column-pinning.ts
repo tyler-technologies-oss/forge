@@ -1,5 +1,6 @@
 import type { Column, ColumnPinningState } from '@tanstack/lit-table';
 import { hasChildColumns, resolveColumnId } from '../columns/column-utils.js';
+import { getColumnPin, getPinnedLeafColumns, isColumnVisible } from './capabilities.js';
 import { EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { ColumnDef, ColumnPin, Row } from '../types.js';
@@ -62,13 +63,13 @@ function collectPinnedColumns<TData extends Row>(
   });
 }
 
-function getVisibleLeafColumns<TData extends Row>(column: Column<DataTableFeatures, TData>): Column<DataTableFeatures, TData>[] {
-  return column.getLeafColumns().filter(leaf => leaf.getIsVisible());
+function getVisibleColumnLeaves<TData extends Row>(column: Column<DataTableFeatures, TData>): Column<DataTableFeatures, TData>[] {
+  return column.getLeafColumns().filter(leaf => isColumnVisible(leaf));
 }
 
 function isPinnedEdge<TData extends Row>(column: Column<DataTableFeatures, TData>, position: ColumnPin): boolean {
-  const leaves = getVisibleLeafColumns(column);
-  const pinnedLeaves = position === 'start' ? column.table.getStartVisibleLeafColumns() : column.table.getEndVisibleLeafColumns();
+  const leaves = getVisibleColumnLeaves(column);
+  const pinnedLeaves = getPinnedLeafColumns(column.table, position);
   const leaf = position === 'start' ? leaves.at(-1) : leaves.at(0);
   const edge = position === 'start' ? pinnedLeaves.at(-1) : pinnedLeaves.at(0);
   return !!leaf && leaf.id === edge?.id;
@@ -80,7 +81,7 @@ function isPinnedEdge<TData extends Row>(column: Column<DataTableFeatures, TData
  * `pinned-edge` marks the cell that borders the scrollable region so it can draw a separator.
  */
 export function getPinnedColumnClasses<TData extends Row>(column: Column<DataTableFeatures, TData>): Record<string, boolean> {
-  const position = column.getIsPinned();
+  const position = getColumnPin(column);
   return {
     pinned: !!position,
     'pinned-start': position === 'start',
@@ -95,12 +96,12 @@ export function getPinnedColumnClasses<TData extends Row>(column: Column<DataTab
  * A column group is offset by its first (start) or last (end) visible leaf column.
  */
 export function getPinnedColumnStyle<TData extends Row>(column: Column<DataTableFeatures, TData>): Record<string, string> {
-  const position = column.getIsPinned();
+  const position = getColumnPin(column);
   if (!position) {
     return {};
   }
 
-  const leaves = getVisibleLeafColumns(column);
+  const leaves = getVisibleColumnLeaves(column);
   if (position === 'start') {
     const first = leaves.at(0);
     return first ? { insetInlineStart: `${first.getStart('start')}px` } : {};

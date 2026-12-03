@@ -7,6 +7,7 @@ import type { DataTableFeatures } from '../table-features.js';
 import { renderRenameInput } from '../templates/rename-input.js';
 import type { Row } from '../types.js';
 import { getColumnHeaderId } from './row-meta.js';
+import { isColumnRenamable } from './column-opt-in.js';
 
 export interface ColumnRenameControllerOptions<TData extends Row> {
   getTable: () => Table<DataTableFeatures, TData> | null;
@@ -63,7 +64,7 @@ export class ColumnRenameController<TData extends Row> implements ReactiveContro
   }
 
   public canRename(column: Column<DataTableFeatures, TData>): boolean {
-    return !!column.columnDef.meta?.renamable && typeof column.columnDef.header === 'string';
+    return isColumnRenamable(column);
   }
 
   public reset(): void {

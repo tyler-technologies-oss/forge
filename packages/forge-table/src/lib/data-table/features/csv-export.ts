@@ -1,6 +1,7 @@
 import type { Column, Table } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { getDisplayedLeafColumns, isColumnVisible } from './capabilities.js';
 import { getDataRows } from './row-grouping.js';
 
 const CSV_DELIMITER = ',';
@@ -17,8 +18,7 @@ export const DEFAULT_CSV_FILENAME = 'data-table.csv';
  * Display columns without an accessor (row selection, expander, action buttons) hold no data, so they are left out.
  */
 export function getCsvColumns<TData extends Row>(table: Table<DataTableFeatures, TData>): Column<DataTableFeatures, TData>[] {
-  const displayed = [...table.getStartVisibleLeafColumns(), ...table.getCenterVisibleLeafColumns(), ...table.getEndVisibleLeafColumns()];
-  return [...getRemovedGroupedColumns(table), ...displayed].filter(column => !!column.accessorFn);
+  return [...getRemovedGroupedColumns(table), ...getDisplayedLeafColumns(table)].filter(column => !!column.accessorFn);
 }
 
 /**
@@ -30,7 +30,7 @@ function getRemovedGroupedColumns<TData extends Row>(table: Table<DataTableFeatu
   }
 
   const columns = (table.options.state?.grouping ?? []).map(id => table.getColumn(id));
-  return columns.filter((column): column is Column<DataTableFeatures, TData> => !!column?.getIsVisible());
+  return columns.filter((column): column is Column<DataTableFeatures, TData> => !!column && isColumnVisible(column));
 }
 
 /**

@@ -1,5 +1,7 @@
 import type { Column, columnResizingState, Table } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
+import { hasPinnedColumns } from './capabilities.js';
+import { isColumnResizable } from './column-opt-in.js';
 import type { Row } from '../types.js';
 
 export const createColumnResizingState = (): columnResizingState => ({
@@ -17,14 +19,10 @@ export function getColumnSizeVarName(columnId: string): string {
   return `--forge-data-table-column-${hasValidChar ? sanitizedId : 'column'}-size`;
 }
 
-export function getColumnSizeStyles<TData extends Row>(table: Table<DataTableFeatures, TData>, resizable: boolean): Record<string, string> {
-  if (!resizable) {
-    return {};
-  }
-
+export function getColumnSizeStyles<TData extends Row>(table: Table<DataTableFeatures, TData>): Record<string, string> {
   const colStyles: Record<string, string> = {};
   table.getFlatHeaders().forEach(header => {
-    if (!header.column.getCanResize()) {
+    if (!isColumnResizable(header.column)) {
       return;
     }
     colStyles[getColumnSizeVarName(header.column.id)] = `${header.getSize()}px`;
@@ -33,12 +31,12 @@ export function getColumnSizeStyles<TData extends Row>(table: Table<DataTableFea
   return colStyles;
 }
 
-export function getColumnWidthStyle<TData extends Row>(column: Column<DataTableFeatures, TData>, resizable: boolean): string | null {
-  if (resizable && column.getCanResize()) {
+export function getColumnWidthStyle<TData extends Row>(column: Column<DataTableFeatures, TData>): string | null {
+  if (isColumnResizable(column)) {
     return `var(${getColumnSizeVarName(column.id)})`;
   }
 
-  return column.table.getIsSomeColumnsPinned() ? `${column.getSize()}px` : null;
+  return hasPinnedColumns(column.table) ? `${column.getSize()}px` : null;
 }
 
 const MEASURED_CELL_SELECTOR = 'thead th[data-column-id], [data-column-key]';
@@ -94,7 +92,7 @@ export function fitColumnToContent<TData extends Row>(
   table: Table<DataTableFeatures, TData>,
   column: Column<DataTableFeatures, TData>
 ): void {
-  if (!column.getCanResize()) {
+  if (!isColumnResizable(column)) {
     return;
   }
 

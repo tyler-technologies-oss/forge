@@ -4,6 +4,7 @@ import { html, LitElement, nothing, type PropertyValues, type TemplateResult, un
 import { customElement, property, query } from 'lit/decorators.js';
 import { GLOBAL_FILTER_EVENT, GLOBAL_FILTER_FN_CHANGE_EVENT } from '../data-table/constants.js';
 import type { DataTableElement } from '../data-table/data-table.js';
+import { releaseTableFeatures, requestTableFeatures } from '../data-table/features/feature-requests.js';
 import { getFilterLabel, resolveColumnFilters } from '../data-table/features/filter-fn.js';
 import type { ResolvedColumnFilter } from '../data-table/types.js';
 import { SEARCH_TAG_NAME } from './constants.js';
@@ -133,11 +134,17 @@ export class SearchElement extends LitElement {
   }
 
   #observe(table: DataTableElement<any> | null): void {
+    if (this.#observedTable) {
+      releaseTableFeatures(this.#observedTable, this);
+    }
     this.#observedTable?.removeEventListener(GLOBAL_FILTER_EVENT, this.#onTableGlobalFilter);
     this.#observedTable?.removeEventListener(GLOBAL_FILTER_FN_CHANGE_EVENT, this.#onTableFilterFnChange);
     this.#observedTable = table ?? undefined;
     table?.addEventListener(GLOBAL_FILTER_EVENT, this.#onTableGlobalFilter);
     table?.addEventListener(GLOBAL_FILTER_FN_CHANGE_EVENT, this.#onTableFilterFnChange);
+    if (table) {
+      requestTableFeatures(table, this, ['filtering']);
+    }
   }
 
   #onTableFilterFnChange = (): void => this.requestUpdate();

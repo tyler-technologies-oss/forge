@@ -3,6 +3,7 @@ import type { ReactiveController } from 'lit';
 import type { DataTableElement } from '../data-table.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { canExpandRowModel, canSelectRow, isGroupRow } from './capabilities.js';
 import { toggleRowOnDoubleClick } from './expander.js';
 import { isFromInteractiveContent } from './interactive-content.js';
 
@@ -39,7 +40,7 @@ export function findDefaultAction(rowElement: Element): HTMLElement | undefined 
  * Returns whether clicking the row can select or expand it. Group rows toggle through their own controls, so they never can.
  */
 export function hasRowClickAction<TData extends Row>(row: DataRow<TData>): boolean {
-  return !row.getIsGrouped() && (row.getCanSelect() || row.getCanExpand());
+  return !isGroupRow(row) && (canSelectRow(row) || canExpandRowModel(row));
 }
 
 /**
@@ -61,7 +62,7 @@ function handleRowClick<TData extends Row>(host: DataTableElement<TData>, evt: M
 
   if (defaultAction) {
     defaultAction.click();
-  } else if (row.getCanSelect()) {
+  } else if (canSelectRow(row)) {
     row.toggleSelected();
   } else {
     row.toggleExpanded();
@@ -116,14 +117,14 @@ export class RowClickController<TData extends Row> implements ReactiveController
       return;
     }
     const found = this.#findRow(evt);
-    if (found && !found.row.getIsGrouped()) {
+    if (found && !isGroupRow(found.row)) {
       handleRowClick(this.#host, evt, found.row, found.element);
     }
   };
 
   public readonly onDoubleClick = (evt: MouseEvent): void => {
     const found = this.#findRow(evt);
-    if (found) {
+    if (found && canExpandRowModel(found.row)) {
       toggleRowOnDoubleClick(evt, found.row, found.element);
     }
   };
