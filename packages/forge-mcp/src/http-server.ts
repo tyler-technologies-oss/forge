@@ -3,6 +3,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { createForgeServer } from './server.js';
 import { isOriginAllowed } from './http-origin.js';
+import { getClientAddress, RateLimiter } from './http-rate-limit.js';
 
 const MCP_PATH = '/mcp';
 const MAX_BODY_BYTES = 4 * 1024 * 1024; // 4mb, matches SDK's own request size limit
@@ -10,17 +11,21 @@ const MAX_BODY_BYTES = 4 * 1024 * 1024; // 4mb, matches SDK's own request size l
 const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Last-Event-ID',
-  'Access-Control-Expose-Headers': 'Mcp-Session-Id',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id, Retry-After',
   Vary: 'Origin'
 };
 
 export interface HttpServerOptions {
   /** Browser origins allowed besides loopback ones, as parsed from `FORGE_MCP_ALLOWED_ORIGINS`. */
   allowedOrigins?: readonly string[];
+  /** MCP requests allowed per client per minute; 0 or unset turns rate limiting off. */
+  rateLimitPerMinute?: number;
+  /** Read the client address from `X-Forwarded-For`, as set by a proxy such as the Heroku router. */
+  trustProxy?: boolean;
 }
 
-function sendJsonRpcError(res: ServerResponse, status: number, message: string): void {
-  res.writeHead(status, { 'Content-Type': 'application/json' }).end(
+function sendJsonRpcError(res: ServerResponse, status: number, message: string, headers: Record<string, string> = {}): void {
+  res.writeHead(status, { 'Content-Type': 'application/json', ...headers }).end(
     JSON.stringify({
       jsonrpc: '2.0',
       error: { code: -32000, message },
@@ -96,8 +101,11 @@ async function handleMcpRequest(req: IncomingMessage, res: ServerResponse): Prom
 /**
  * The Streamable HTTP server for Forge MCP, not yet listening. `/healthz` answers any caller; every
  * other request from a browser `Origin` that isn't loopback or in `allowedOrigins` gets a 403.
+ * MCP requests past `rateLimitPerMinute` from one client get a 429 with `Retry-After`.
  */
-export function createHttpServer({ allowedOrigins = [] }: HttpServerOptions = {}): HttpServer {
+export function createHttpServer({ allowedOrigins = [], rateLimitPerMinute = 0, trustProxy = false }: HttpServerOptions = {}): HttpServer {
+  const rateLimiter = rateLimitPerMinute > 0 ? new RateLimiter(rateLimitPerMinute) : null;
+
   return createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
 
@@ -130,6 +138,12 @@ export function createHttpServer({ allowedOrigins = [] }: HttpServerOptions = {}
     }
 
     if (req.method === 'POST') {
+      const decision = rateLimiter?.check(getClientAddress(req, trustProxy));
+      if (decision && !decision.allowed) {
+        const { retryAfterSeconds } = decision;
+        sendJsonRpcError(res, 429, `Too many requests. Retry in ${retryAfterSeconds}s.`, { 'Retry-After': String(retryAfterSeconds) });
+        return;
+      }
       handleMcpRequest(req, res).catch(() => {
         if (!res.headersSent) {
           sendJsonRpcError(res, 500, 'Internal server error');

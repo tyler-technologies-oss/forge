@@ -64,7 +64,7 @@ When suggesting code changes or additions, please adhere to the following guidel
 
 ## Hosted deployment
 
-- The hosted HTTP server (`dist/http.js`) runs on Heroku and is deployed manually with `node scripts/deploy-heroku.js --push --app <app>`. It builds the package and force-pushes a minimal artifact, not the monorepo. `src/http.ts` only primes caches and listens; request handling (Origin check, CORS, routing) is `createHttpServer()` in `src/http-server.ts`, tested over a real socket in `http-server.test.ts`.
+- The hosted HTTP server (`dist/http.js`) runs on Heroku and is deployed manually with `node scripts/deploy-heroku.js --push --app <app>`. It builds the package and force-pushes a minimal artifact, not the monorepo. `src/http.ts` only primes caches and listens; request handling (Origin check, CORS, rate limiting, routing) is `createHttpServer()` in `src/http-server.ts`, tested over a real socket in `http-server.test.ts`.
 - Heroku pipeline `forge-mcp` (team `tyler-forge-prototyping`): `forge-mcp-next` is staging, `forge-mcp` is production. Deploy branches to staging only; production gets what's on `main`.
 
 ## Tools and rules
