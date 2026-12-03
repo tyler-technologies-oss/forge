@@ -117,6 +117,8 @@ pnpm run start:http   # listens on PORT (default 3000), serving POST /mcp
 
 Requests from a browser must come from an allowed `Origin`, to guard against DNS rebinding. Requests with no `Origin` (non-browser clients) and loopback origins such as the MCP Inspector are always allowed. Set `FORGE_MCP_ALLOWED_ORIGINS` to a comma-separated list to allow more, or `*` to allow any.
 
+Each client may send 600 MCP requests a minute; past that it gets a `429` with `Retry-After`. Set `FORGE_MCP_RATE_LIMIT` to another number of requests per minute, or `0` to turn the limit off. The limit is held in memory per process, so each Heroku dyno counts separately. On Heroku (where `DYNO` is set) or with `FORGE_MCP_TRUST_PROXY=true`, the client is the last `X-Forwarded-For` address; otherwise it's the socket address.
+
 To deploy to Heroku, build and push a small deploy artifact (`dist/`, `templates/`, runtime dependencies, and a `Procfile`) instead of the whole monorepo:
 
 ```bash
