@@ -21,6 +21,6 @@ const { label, value = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/
   data-tab-label={label}
   data-tab-value={value}
   focus-on-open="off"
-  class="pt-medium [&:not(:defined):not([open])]:hidden">
+  class="[&:not(:defined):not([open])]:hidden [&>:last-child]:mb-0">
   <slot />
 </forge-tab-panel>

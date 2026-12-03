@@ -44,7 +44,7 @@ const html = (await Astro.slots.render("default")).replace(PANEL_PATTERN, (tag) 
 });
 ---
 
-<forge-card class="no-padding">
+<forge-card class="mb-large">
   <div data-tabs data-sync-key={syncKey}>
     <forge-tab-bar clustered scroll-buttons active-tab-name={items[0]?.value} data-aria-label={label}>
       {items.map((item) => <forge-tab id={item.id} name={item.value}>{item.label}</forge-tab>)}
@@ -56,9 +56,12 @@ const html = (await Astro.slots.render("default")).replace(PANEL_PATTERN, (tag) 
 </forge-card>
 
 <style>
+  /* `no-padding` only falls back to 0 when --forge-card-padding is unset, and the page's
+     .body-card sets it, so every card in the content inherits that padding. */
   forge-card {
     --forge-card-shape: 12px;
     --forge-card-padding: 0;
+    --forge-card-overflow: hidden;
   }
 </style>
 
