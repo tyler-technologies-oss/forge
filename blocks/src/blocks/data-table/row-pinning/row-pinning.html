@@ -1,0 +1,16 @@
+<!--
+  @block Data Table — Row Pinning
+  @type component
+  @description Virtualized data table with per-row action buttons that pin a row to the top or bottom of the table so it stays in view while the other rows scroll
+  @tags data-table, row-pinning, pinning, sticky, virtualized, action-cell, component-example
+-->
+
+<div class="flex flex-col gap-small p-medium">
+  <div class="flex items-center justify-between gap-medium">
+    <span id="pinning-summary" aria-live="polite">No rows pinned</span>
+    <forge-button id="unpin-all" variant="outlined" disabled>Unpin all</forge-button>
+  </div>
+  <div class="h-[360px]">
+    <forge-data-table id="pinning-table" virtualized dense sticky-header></forge-data-table>
+  </div>
+</div>

@@ -1,0 +1,117 @@
+---
+title: Aggregation
+description: Show totals, averages, counts and other summaries of a column in the table footer and in group rows.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `aggregate` on a column to summarize its values. The result is the column's footer cell, and in a grouped table it's also what each group row shows for that column. Footer cells appear only when at least one column has a `footer` or an `aggregate`.
+
+Aggregation needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/aggregation';
+```
+
+## Basic usage
+
+The Quantity column sums its values. Category counts its distinct values, and the money columns compute an average and a total and format them with a footer function.
+
+<Example
+  title="Footer aggregates"
+  description="A footer with a text label, a sum, a distinct count, an average and a formatted total."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/aggregation/aggregation.html"
+/>
+
+```ts
+table.columns = [
+  { header: 'Description', property: 'description', footer: 'Totals' },
+  { header: 'Quantity', property: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
+  { header: 'Unit price', property: 'unitPrice', dataType: 'number', align: 'end', aggregate: 'mean' }
+];
+```
+
+## Built-in aggregations
+
+`aggregate` takes one of these names, or a TanStack aggregation function definition.
+
+| Name            | Result                                            |
+| --------------- | ------------------------------------------------- |
+| `count`         | Number of rows.                                   |
+| `uniqueCount`   | Number of distinct values.                        |
+| `unique`        | The distinct values, joined with commas.          |
+| `sum`           | Total of the values.                              |
+| `mean`          | Average of the values.                            |
+| `median`        | Middle value.                                     |
+| `min`, `max`    | Smallest and largest value.                       |
+| `extent`        | `[min, max]` range, shown joined with an en dash. |
+| `first`, `last` | First and last value.                             |
+
+The aggregate is computed over the filtered rows and ignores pagination, so the footer always summarizes everything that matches the current filters. Columns that aggregate right-align their footer and use the column's format attribute so they style like the body cells.
+
+## Footer content
+
+`footer` can be a string or a function:
+
+- A string is shown as is, and it replaces the aggregate.
+- A function receives `{ property, data, aggregate }` and returns the text. `data` is the filtered rows, and `aggregate` is the column's aggregate when `aggregate` is set.
+- Without `footer`, a column with `aggregate` shows its aggregate.
+
+```ts
+{
+  header: 'Line total',
+  property: 'total',
+  dataType: 'number',
+  align: 'end',
+  aggregate: 'sum',
+  footer: ({ aggregate }) => `$${Number(aggregate).toFixed(2)}`
+}
+```
+
+Set `sticky-footer` to keep the footer in view while the body scrolls.
+
+## Formatting aggregates
+
+How a column's value is formatted decides how its aggregate is read and shown:
+
+- With a Forge `Formatter` (for example a currency or number formatter from `@tylertech/forge-core`), the column aggregates the raw property and then formats the result. For `extent`, each end of the range is formatted. `count`, `uniqueCount` and custom aggregation functions aren't formatted.
+- With a function `format`, the column's value is whatever the function returns, so an aggregate reads that text and can't add it up. Keep the property raw and use `template` to control what the body cell shows, as the example above does. Format the footer with a `footer` function.
+
+```ts
+{
+  header: 'Unit price',
+  property: 'unitPrice',
+  dataType: 'number',
+  aggregate: 'mean',
+  template: ({ row }) => `$${row.original.unitPrice.toFixed(2)}`,
+  footer: ({ aggregate }) => `$${Number(aggregate).toFixed(2)} avg`
+}
+```
+
+## Aggregates in group rows
+
+When rows are grouped, each group row shows the group's aggregate in every column that sets `aggregate`, computed over the rows of that group and formatted like the footer. The footer still shows the aggregate of all filtered rows. See <a href={`${import.meta.env.BASE_URL}data-table/grouping/`}>Grouping</a>.
+
+## Server-side aggregates
+
+A table with `manual` only has one page of rows, so it can't compute a total for the whole data set. Use `aggregates` to supply raw values by column id. They go through the same formatting as computed ones.
+
+```ts
+table.manual = true;
+table.aggregates = { total: 2381.54, quantity: 128 };
+```
+
+With `manual` set, a column with no supplied value has an empty footer instead of a total of the loaded rows. Group row aggregates always cover the loaded rows. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Properties
+
+| Property / option     | Attribute       | Type                                                   | Description                                                |
+| --------------------- | --------------- | ------------------------------------------------------ | ---------------------------------------------------------- |
+| `ColumnDef.aggregate` |                 | built-in name or TanStack aggregation function         | How the column's values are summarized.                    |
+| `ColumnDef.footer`    |                 | `string \| ({ property, data, aggregate? }) => string` | Footer content. A string replaces the aggregate.           |
+| `aggregates`          | no attribute    | `Record<string, unknown>`                              | Raw aggregate values by column id, for server-side totals. |
+| `stickyFooter`        | `sticky-footer` | `boolean`                                              | Keeps the footer in view.                                  |
+
+## Accessibility
+
+The footer is a native `tfoot` inside the table, so assistive technology reads its cells as part of the table. Give the first footer cell a string such as "Totals", as the example does, so it's clear what the row of summaries means.

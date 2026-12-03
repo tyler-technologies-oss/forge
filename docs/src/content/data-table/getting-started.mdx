@@ -1,0 +1,138 @@
+---
+title: Getting Started
+description: Install the data table, register the features you use and render your first table.
+---
+
+import Example from '../../components/Example.astro';
+import InlineMessage from '../../components/docs/InlineMessage.astro';
+
+<InlineMessage theme="warning" title="Not published yet">
+  `@tylertech/forge-table` is a private package in the Forge repository and isn't on npm yet. Until it's published, use it from a workspace in the Forge
+  monorepo.
+</InlineMessage>
+
+## Installation
+
+The data table is its own package so that apps that don't use it don't pay for TanStack. Install it next to `@tylertech/forge`, which is a peer dependency:
+
+```bash
+npm install @tylertech/forge @tylertech/forge-table
+```
+
+The package depends on TanStack Table, TanStack Virtual and Lit, and installs them for you. The optional fuzzy filter also needs `@tanstack/match-sorter-utils`, which is an optional peer dependency (see <a href={`${import.meta.env.BASE_URL}data-table/filtering/`}>Filtering</a>).
+
+## Register the element
+
+Importing the package registers `forge-data-table` and its companion elements:
+
+```ts
+import '@tylertech/forge-table';
+```
+
+The table renders Forge components such as `forge-checkbox`, `forge-popover` and `forge-dropdown-menu`. Make sure Forge's components are registered, either with `defineComponents()` from `@tylertech/forge` or by importing the ones you use. If you use pagination, import `@tylertech/forge/paginator` yourself, because the table doesn't import it.
+
+## Register the features you use
+
+The main entry registers no features. A table with nothing configured is the TanStack core only. Each feature lives in its own entry point, and the table only includes the code for features you import:
+
+```ts
+import '@tylertech/forge-table/features/sorting';
+import '@tylertech/forge-table/features/pagination';
+```
+
+If a table needs a feature nobody registered, it logs one `console.error` per feature that names the import to add, and renders without it.
+
+| Entry point                                      | Turns on                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `@tylertech/forge-table/features/sorting`        | `sortable`, per-column sort options                                                        |
+| `@tylertech/forge-table/features/filtering`      | `filterable`, column `filter`, `facet`, global filter                                      |
+| `@tylertech/forge-table/features/visibility`     | `hideable`, `columnVisibility`                                                             |
+| `@tylertech/forge-table/features/ordering`       | `reorderable`, `columnOrder`                                                               |
+| `@tylertech/forge-table/features/resizing`       | `resizable`                                                                                |
+| `@tylertech/forge-table/features/sizing`         | Fixed column widths, which resizing, pinning and virtualization use                        |
+| `@tylertech/forge-table/features/pinning`        | Column `pin`                                                                               |
+| `@tylertech/forge-table/features/row-selection`  | `rowSelection`                                                                             |
+| `@tylertech/forge-table/features/row-pinning`    | `pinRow()`, `getRowCanPin`                                                                 |
+| `@tylertech/forge-table/features/cell-selection` | `cellSelection`                                                                            |
+| `@tylertech/forge-table/features/cell-spanning`  | Column `spanRows` and `spanColumns`                                                        |
+| `@tylertech/forge-table/features/expanding`      | `getSubRows`, row details                                                                  |
+| `@tylertech/forge-table/features/grouping`       | `grouping`, `groupable`. Also import `ordering`, and `visibility` with `singleGroupColumn` |
+| `@tylertech/forge-table/features/aggregation`    | Column `aggregate`                                                                         |
+| `@tylertech/forge-table/features/pagination`     | `paginate`                                                                                 |
+
+To register every feature at once, import `@tylertech/forge-table/features`. That's convenient while prototyping, but it includes the code for features you may not use.
+
+## Render a table
+
+Add the element to the page. Columns and rows are assigned through properties.
+
+```html
+<forge-data-table id="projects" sortable></forge-data-table>
+```
+
+```ts
+import '@tylertech/forge-table';
+import '@tylertech/forge-table/features/sorting';
+import type { ColumnDef, DataTableElement } from '@tylertech/forge-table';
+
+interface Project {
+  name: string;
+  owner: string;
+  budget: number;
+}
+
+const columns: ColumnDef<Project>[] = [
+  { header: 'Project', property: 'name' },
+  { header: 'Owner', property: 'owner' },
+  { header: 'Budget', property: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
+];
+
+const table = document.querySelector<DataTableElement<Project>>('#projects')!;
+table.columns = columns;
+table.data = [
+  { name: 'Water main replacement', owner: 'Public Works', budget: 1250000 },
+  { name: 'Library renovation', owner: 'Facilities', budget: 480000 }
+];
+```
+
+<Example
+  title="Your first table"
+  description="Column definitions and rows assigned to a data table."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/basic/basic.html"
+/>
+
+## Data
+
+`data` is the only way to give the table rows, and the table never fetches. Assign a new array whenever the rows change, because changing the array in place isn't detected. After assigning, `await table.updateComplete` is enough to see the new rows.
+
+```ts
+table.data = [...table.data, newRow];
+await table.updateComplete;
+```
+
+Use `getRowId` to give each row a stable id. Row selection, expansion and pinned rows are kept by id, so without `getRowId` they follow a row's position instead.
+
+```ts
+table.getRowId = row => row.id;
+```
+
+## Columns
+
+Each `ColumnDef` needs a `header` and a `property` (the key of the row that holds the value). Columns can also be nested to build header groups. See <a href={`${import.meta.env.BASE_URL}data-table/columns/`}>Columns</a> for visibility, order, resizing and pinning, and <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> to control what a cell shows.
+
+## Configure everything as one object
+
+The `config` property reads or sets every configuration property at once. Setting it merges only the fields you pass, so it composes with individual properties and attributes:
+
+```ts
+table.config = { sortable: true, resizable: true, columns, data };
+```
+
+## Client and server data
+
+By default the table works on every row you give it: it sorts, filters, groups and paginates them itself. For a large data set, let a server do that work and give the table only the page to show. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Next steps
+
+- Browse the feature pages from the Data Table menu, starting with <a href={`${import.meta.env.BASE_URL}data-table/sorting/`}>Sorting</a>.
+- See the <a href={`${import.meta.env.BASE_URL}data-table/api/`}>API</a> for every property, method and event.

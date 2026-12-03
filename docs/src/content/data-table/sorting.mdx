@@ -1,0 +1,90 @@
+---
+title: Sorting
+description: Let users order rows by one or more columns, from the header, the column menu or the tool panel.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `sortable` to let users click a column header to cycle that column through ascending, descending and unsorted. Holding the multi sort key (Shift by default) while clicking adds a column to the sort, and a sort index appears in the header of each sorted column.
+
+Sorting needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/sorting';
+```
+
+## Basic usage
+
+Click a header to sort by it, then Shift+click another header to sort by both.
+
+<Example
+  title="Sortable columns"
+  description="A table with sortable headers and multi-column sorting."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/sorting/sorting.html"
+/>
+
+```html
+<forge-data-table sortable></forge-data-table>
+```
+
+## Configuring sorting
+
+| Property               | Attribute                  | Type                                   | Default   | Description                                                                                                                     |
+| ---------------------- | -------------------------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `sortable`             | `sortable`                 | `boolean`                              | `false`   | Enables sorting by clicking headers.                                                                                            |
+| `multiSort`            | `multi-sort`               | `boolean`                              | `true`    | Allows sorting by several columns.                                                                                              |
+| `maxMultiSortColCount` | `max-multi-sort-col-count` | `number`                               | unlimited | Maximum columns sorted at once.                                                                                                 |
+| `multiSortRemove`      | `multi-sort-remove`        | `boolean`                              | `true`    | Whether cycling a header can remove it from the sort.                                                                           |
+| `multiSortKey`         | `multi-sort-key`           | `'shift' \| 'ctrl' \| 'meta' \| 'alt'` | `'shift'` | Modifier that adds a column to the sort.                                                                                        |
+| `sortDescFirst`        | `sort-desc-first`          | `boolean`                              | unset     | `true`: columns sort descending first; `false`: ascending first. Unset: numbers and dates descending first, the rest ascending. |
+| `sorting`              | getter                     | `SortingState`                         |           | Current sort, in priority order.                                                                                                |
+
+## Per-column options
+
+Each column can override how it sorts:
+
+| Field           | Description                                                                 |
+| --------------- | --------------------------------------------------------------------------- |
+| `sortFn`        | A custom TanStack sort function. It doesn't need to be registered.          |
+| `invertSorting` | Ascending shows the highest values first.                                   |
+| `sortUndefined` | Where empty values go: `1` (default), `-1`, `'first'`, `'last'` or `false`. |
+| `sortDescFirst` | Overrides the table's `sortDescFirst` for this column.                      |
+
+```ts
+const columns: ColumnDef<Employee>[] = [
+  { header: 'Name', property: 'name' },
+  { header: 'Rank', property: 'rank', sortFn: (a, b) => RANKS.indexOf(a.original.rank) - RANKS.indexOf(b.original.rank) },
+  { header: 'Score', property: 'score', dataType: 'number', sortDescFirst: true, sortUndefined: 'last' }
+];
+```
+
+## Reading and setting the sort
+
+Use `setSorting()` to sort programmatically and the `forge-data-table-sort` event to react to changes. The event fires on every change, whether the sort came from a header, the column menu, the tool panel or `setSorting()`.
+
+```ts
+table.setSorting([
+  { id: 'department', desc: false },
+  { id: 'salary', desc: true }
+]);
+
+table.addEventListener('forge-data-table-sort', ({ detail }) => {
+  console.log(detail);
+});
+```
+
+`setSorting()` doesn't validate against `maxMultiSortColCount` or whether a column is sortable.
+
+## Where users can sort
+
+- **Headers**: click, or press Enter or Space on a focused header. The multi sort key modifies the action the same way for clicks and key presses.
+- **Column menu**: ascending, descending and unsort items. See <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a>.
+- **Tool panel**: a sorting list shows sorted columns in priority order with direction toggles and an "Add column" menu.
+
+## Server-side sorting
+
+With `manual` or `loadData`, the table doesn't sort the rows itself. It still tracks the sort and dispatches `forge-data-table-sort`, so your app can fetch the sorted page. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Accessibility
+
+Sortable headers get `role="button"`, `tabindex="0"` and `aria-sort`. Enter or Space toggles the sort.

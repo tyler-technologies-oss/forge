@@ -1,0 +1,97 @@
+---
+title: Data Table
+description: A feature-rich table for sorting, filtering, grouping, selecting and paging through large sets of tabular data.
+---
+
+import Example from '../../components/Example.astro';
+import InlineMessage from '../../components/docs/InlineMessage.astro';
+
+<InlineMessage theme="warning" title="Not published yet">
+  The data table lives in `@tylertech/forge-table`, a private package that isn't on npm yet. The API on these pages describes what's in the repository today and
+  may change before release.
+</InlineMessage>
+
+## Overview
+
+`forge-data-table` shows rows of data in a table that users can sort, filter, group, select, expand, pin, resize and page through. It is built on [TanStack Table](https://tanstack.com/table) and renders Forge components for its checkboxes, menus, filter fields and busy state, so it looks and behaves like the rest of Forge.
+
+The table is a separate package so apps that don't need it don't pay for TanStack. Each feature is also opt-in: you import only the features you use, and the table only includes the code for them.
+
+<Example
+  title="A basic data table"
+  description="Columns and rows assigned through properties, with no optional features."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/basic/basic.html"
+/>
+
+## Usage
+
+Use `forge-data-table` when users need to work with the data: compare, reorder, search or act on many rows at once. For a short, read-only list of rows, the <a href={`${import.meta.env.BASE_URL}components/table/usage/`}>table</a> component is simpler.
+
+The element is `forge-data-table`, not `forge-table`. `forge-table` is the existing table component in `@tylertech/forge`, and the two are unrelated.
+
+## What's included
+
+| Element                        | Purpose                                                                    |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| `forge-data-table`             | The table.                                                                 |
+| `forge-data-table-toolbar`     | Icon buttons for export, print, reload, select, filter, columns and tools. |
+| `forge-data-table-search`      | Text field that drives the table's global filter.                          |
+| `forge-data-table-caption`     | Caption or note that becomes the table's accessible description.           |
+| `forge-data-table-tool-panel`  | Side panel with a column tree and a sorting list.                          |
+| `forge-data-table-column-menu` | Per-column action menu, also the header context menu.                      |
+
+## Where to start
+
+- <a href={`${import.meta.env.BASE_URL}data-table/getting-started/`}>Getting started</a> covers installation, registering features and rendering your first
+  table.
+- <a href={`${import.meta.env.BASE_URL}data-table/api/`}>API</a> lists the properties, methods, events, slots and parts.
+
+## Features
+
+Each feature has its own page with a live block and code examples.
+
+### Columns and cells
+
+- <a href={`${import.meta.env.BASE_URL}data-table/columns/`}>Columns</a>: show and hide, reorder, resize, rename, pin and group columns.
+- <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>: formatters, templates, slotted content, editable cells and the built-in
+  cell helpers.
+- <a href={`${import.meta.env.BASE_URL}data-table/cell-spanning/`}>Cell spanning</a>: merge cells across rows and columns.
+
+### Finding data
+
+- <a href={`${import.meta.env.BASE_URL}data-table/sorting/`}>Sorting</a>: order rows by one or more columns.
+- <a href={`${import.meta.env.BASE_URL}data-table/filtering/`}>Filtering</a>: column filters, filter functions and facets.
+- <a href={`${import.meta.env.BASE_URL}data-table/search/`}>Search</a>: filter rows by text across columns.
+- <a href={`${import.meta.env.BASE_URL}data-table/grouping/`}>Grouping</a>: group rows by one or more columns.
+- <a href={`${import.meta.env.BASE_URL}data-table/aggregation/`}>Aggregation</a>: totals and other summaries in the footer and group rows.
+
+### Working with rows
+
+- <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>Row selection</a>: select one or many rows.
+- <a href={`${import.meta.env.BASE_URL}data-table/row-pinning/`}>Row pinning</a>: keep rows at the top or bottom while the rest scroll.
+- <a href={`${import.meta.env.BASE_URL}data-table/row-expansion/`}>Row expansion</a>: sub rows and detail rows.
+- <a href={`${import.meta.env.BASE_URL}data-table/cell-selection/`}>Cell selection</a>: select ranges of cells and copy them.
+
+### Large data
+
+- <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>: show rows one page at a time.
+- <a href={`${import.meta.env.BASE_URL}data-table/virtualization/`}>Virtualization</a>: render only the rows and columns in view.
+- <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>: let a server sort, filter and page the rows.
+
+### Tools and appearance
+
+- <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a>: the toolbar, tool panel, column menu and caption.
+- <a href={`${import.meta.env.BASE_URL}data-table/appearance/`}>Appearance</a>: density, striping, borders, sticky regions, and the busy and empty states.
+- <a href={`${import.meta.env.BASE_URL}data-table/export-and-print/`}>Export and print</a>: download CSV and print the table.
+
+## Accessibility
+
+The table renders a native `<table>` with `scope` on its header cells, and every row has an accessible name from `getRowName`. Sorting is keyboard accessible, `aria-busy` and a live announcement report loading, and `aria-rowcount` and `aria-rowindex` are set when only some rows are in the DOM. Turning on `cellSelection` switches the table to `role="grid"` with arrow key navigation. Each feature page notes what it adds.
+
+## Known limitations
+
+- Roving keyboard navigation of the header cells in grid mode (`cellSelection`) isn't built yet.
+- Sub rows aren't indented.
+- Server-side grouping isn't supported. Grouping covers the loaded rows.
+- The tool panel's filters tab has no panel yet.
+- React and Angular adapters don't exist yet. Use the element directly.

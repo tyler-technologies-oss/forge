@@ -1,0 +1,193 @@
+---
+title: Filtering
+description: Narrow rows with filter fields in the column headers, a menu of filter functions, and facets that list a column's values with counts.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `filterable` to show a filter field in the header of each column. The kind of field follows the column's `dataType`: a text input for strings, a number-masked input for numbers, a date picker for dates and a time input for times. A row stays only when it passes the filter of every column, and a filter that matches nothing shows the empty state with a **Clear filters** button.
+
+Filtering needs its feature entry point, and the filter fields need the `forge-select` and `forge-text-field` elements, which a side-effect entry registers. Import both once in your app:
+
+```ts
+import '@tylertech/forge-table/features/filtering';
+import '@tylertech/forge-table/data-table/features/filter';
+```
+
+## Basic usage
+
+Type in a field to filter a column. The **Name** column offers several filter functions through the menu beside its field, **Department** is a select, **Salary** is a number range and **Start date** is a date range.
+
+<Example
+  title="Column filters"
+  description="Text, select, number range and date range filter fields."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/filtering/filtering.html"
+/>
+
+```html
+<forge-data-table filterable></forge-data-table>
+```
+
+## Configuring filtering
+
+| Property                | Attribute                   | Type                 | Default     | Description                                                                                        |
+| ----------------------- | --------------------------- | -------------------- | ----------- | -------------------------------------------------------------------------------------------------- |
+| `filterable`            | `filterable`                | `boolean`            | `false`     | Shows filter fields in the column headers.                                                         |
+| `filterFromLeafRows`    | `filter-from-leaf-rows`     | `boolean`            | `false`     | Filters hierarchical rows (`getSubRows`) by their leaf rows: a parent stays when a sub row passes. |
+| `maxLeafRowFilterDepth` | `max-leaf-row-filter-depth` | `number`             | every level | How many levels of sub rows `filterFromLeafRows` looks at.                                         |
+| `columnFilters`         | getter                      | `ColumnFiltersState` |             | Current column filters, including facet selections.                                                |
+
+## Column filter functions
+
+`ColumnDef.filter` accepts a filter function, the name of a registered function, a `ColumnFilter` object (`{ filterFn, label?, field? }`) or an array of these. The first entry is the default. With more than one, a filter function menu appears beside the field so users can choose how the value is matched.
+
+```ts
+import { filterFn_equals, filterFn_includesString, filterFn_startsWith, filterFn_inNumberRange } from '@tylertech/forge-table';
+
+const columns: ColumnDef<Employee>[] = [
+  {
+    header: 'Name',
+    property: 'name',
+    filter: [filterFn_includesString, { filterFn: filterFn_startsWith, label: 'Starts with' }, { filterFn: filterFn_equals, label: 'Equals' }]
+  },
+  { header: 'Salary', property: 'salary', dataType: 'number', filter: filterFn_inNumberRange }
+];
+```
+
+Only `includesString` is registered by default. A column without `filter` filters only if the function the table picks for its values is registered, so give number, date and boolean columns an explicit function.
+
+The filter function menu keeps the filter value when the new function's field produces the same kind of value, and ends with a **Clear** item that removes the filter value and any facet selections. Choosing a function dispatches `forge-data-table-filter-fn-change` before the filter event.
+
+### Built-in filter functions
+
+Import only the ones you use. Unused functions are tree-shaken out of your bundle.
+
+| Group      | Functions                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text       | `filterFn_includesString`, `filterFn_includesStringSensitive`, `filterFn_equalsString`, `filterFn_equalsStringSensitive`, `filterFn_startsWith`, `filterFn_endsWith` |
+| Comparison | `filterFn_equals`, `filterFn_weakEquals`, `filterFn_greaterThan`, `filterFn_greaterThanOrEqualTo`, `filterFn_lessThan`, `filterFn_lessThanOrEqualTo`                 |
+| Range      | `filterFn_between`, `filterFn_betweenInclusive`, `filterFn_inNumberRange`, `filterFn_inDateRange` (these default to a range field)                                   |
+| Array      | `filterFn_arrHas`, `filterFn_arrIncludes`, `filterFn_arrIncludesAll`, `filterFn_arrIncludesSome` (these default to a multiple select field)                          |
+| Emptiness  | `filterFn_empty`, `filterFn_notEmpty`                                                                                                                                |
+
+Build your own with `constructFilterFn`, or pass any TanStack filter function. A function passed in `filter` doesn't need to be registered.
+
+### Registering filter functions by name
+
+`registerFilterFns` adds named functions, which you can then use as strings in `filter`. The name labels the function in the menu unless the `ColumnFilter` has a `label`. Register before you set `columns`.
+
+```ts
+import { registerFilterFns, filterFn_startsWith } from '@tylertech/forge-table';
+
+registerFilterFns({ startsWith: filterFn_startsWith });
+
+const columns: ColumnDef<Employee>[] = [{ header: 'Name', property: 'name', filter: ['includesString', 'startsWith'] }];
+```
+
+## Filter fields
+
+A `ColumnFilter`'s `field` (`FilterFieldConfig`) configures the field that filters with that function.
+
+| Field      | Type                            | Description                                                                       |
+| ---------- | ------------------------------- | --------------------------------------------------------------------------------- |
+| `type`     | `'text' \| 'select' \| 'range'` | The kind of field. Defaults to the filter function's own default, else `text`.    |
+| `options`  | `{ value, label }[]`            | Options of a `select`. Without any, the field lists the column's distinct values. |
+| `multiple` | `boolean`                       | Lets a `select` choose more than one option, producing an array.                  |
+| `size`     | `string`                        | Inline size of the field as any CSS size, such as `120px`.                        |
+
+```ts
+{
+  header: 'Status',
+  property: 'status',
+  filter: { filterFn: filterFn_equals, field: { type: 'select', options: [{ value: 'active', label: 'Active' }, { value: 'closed', label: 'Closed' }] } }
+}
+```
+
+A `range` field renders two inputs and produces `[min, max]`. Inputs follow `dataType`, which the table infers from the first non-empty value of the column when you omit it, and remembers once known so the field doesn't change type when a filter hides every row.
+
+## Facets
+
+Facets list a column's unique values with row counts in the filter menu, below the filter functions. Choosing values keeps the rows that have any of them. Facets are opt-in per column and need `filterable`.
+
+<Example
+  title="Facets"
+  description="Open a column's filter menu to choose from its values. Salary is bucketed into ranges."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/filtering-facets/filtering-facets.html"
+  height="320px"
+/>
+
+```ts
+const columns: ColumnDef<Employee>[] = [
+  { header: 'Department', property: 'department', facet: true },
+  { header: 'Location', property: 'location', facet: { limit: 3 } },
+  {
+    header: 'Salary',
+    property: 'salary',
+    dataType: 'number',
+    getUniqueValues: ({ salary }) => [salary < 100000 ? 'Under $100,000' : '$100,000 and over'],
+    facet: true,
+    facetSort: 'name'
+  }
+];
+```
+
+| Field                                   | Description                                                                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ColumnDef.facet`                       | `true` or `{ label, limit }`. Shows the facet values as checkboxes with counts in badges and "N more". Empty values are excluded.                                          |
+| `ColumnDef.facetSort`                   | `'count'` (default), `'name'` or a comparator over `{ value, label, count }`. The sort is stable.                                                                          |
+| `ColumnDef.getUniqueValues(row, index)` | Values a row counts for, compared with `===`. This is how you bucket values, and it is also the value rows group by. The default reads each array item and `Date` by time. |
+
+Behavior:
+
+- Facet selections combine with the filter function and other columns' facets: OR within a column, AND across columns.
+- A column's facet counts are narrowed by its own filter function and by other columns' selections, but not by its own facet selections, so users can keep adding values.
+- Selections that no longer match any row stay listed with a count of 0 so they can be unchosen.
+- Chosen values live in `columnFilters` as an entry with the id `__facet__:<columnId>`.
+
+Read facets from code with `getColumnFacets(columnId)` and `getGlobalFacets()`. Both return `{ rows, values: { value, label, count }[], minMax? }`, where `minMax` is `[min, max]` of the column's numeric values (dates as times), or `undefined` when there are none.
+
+```ts
+const facets = table.getColumnFacets('department');
+facets?.values.forEach(({ label, count }) => console.log(label, count));
+```
+
+## Fuzzy filtering
+
+Fuzzy filtering is opt-in and tree-shakable. It ranks the cell value against the filter text with `@tanstack/match-sorter-utils`, which is an optional peer dependency you install yourself.
+
+```ts
+import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
+
+const columns: ColumnDef<Employee>[] = [{ header: 'Name', property: 'name', filter: fuzzyFilter, sortFn: fuzzySort }];
+```
+
+`fuzzyFilter` works as a column filter or a global filter function. `fuzzySort` is a `sortFn` that orders by rank, best match first, and falls back to alphanumeric order. Nothing sorts by rank unless the column sets `sortFn: fuzzySort`. Fuzzy filtering and sorting only work in client mode.
+
+## Events
+
+| Event                               | Detail                          | Fires when                                                           |
+| ----------------------------------- | ------------------------------- | -------------------------------------------------------------------- |
+| `forge-data-table-filter`           | `ColumnFiltersState`            | Column filters or facets change. With `manual` it only reports.      |
+| `forge-data-table-filter-fn-change` | `{ columnId, filterFn, index }` | A column's filter function is chosen. Fires before the filter event. |
+
+```ts
+table.addEventListener('forge-data-table-filter', ({ detail }) => {
+  console.log(detail);
+});
+```
+
+## Server-side filtering
+
+With `manual` or `loadData`, the table doesn't filter the rows itself. Filter fields still work and report the filters through `forge-data-table-filter`, so your app can fetch the filtered page. Facets and the options of a `select` field with no `options` come from `facetSource` instead of the loaded rows, and the table logs a warning when a faceted column has no values from it. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+To filter every column at once from a single field, see <a href={`${import.meta.env.BASE_URL}data-table/search/`}>Search</a>.
+
+## Accessibility
+
+Filter fields are native Forge form fields in the header, so they are reachable with the keyboard and labelled with their column. The filter function menu and the facet checkboxes are Forge dropdown menu items.
+
+## Limitations
+
+- There is no range (min/max) faceting.
+- `fuzzyFilter` and `fuzzySort` work only in client mode.
+- The tool panel's `filters` tab exists but has no panel yet.

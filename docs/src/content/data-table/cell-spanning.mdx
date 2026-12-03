@@ -1,0 +1,105 @@
+---
+title: Cell Spanning
+description: Merge adjacent cells that share a value, and stretch a cell across several columns of its row.
+---
+
+import Example from '../../components/Example.astro';
+
+Cell spanning merges cells. Adjacent rows of a column with the same value become one cell (`spanRows`), and a cell can take the place of the cells after it in its row (`spanColumns`). The merged cell carries `rowspan` and `colspan`.
+
+Cell spanning needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/cell-spanning';
+```
+
+## Basic usage
+
+The Office and Team columns merge adjacent rows with the same value, and the last row stretches its label across three columns.
+
+<Example
+  title="Cell spanning"
+  description="Merged cells down two columns, and a total row whose label spans three columns."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/cell-spanning/cell-spanning.html"
+  height="420px"
+/>
+
+```ts
+const columns: ColumnDef<Assignment>[] = [
+  { id: 'office', header: 'Office', property: 'office', spanRows: true, spanColumns: ({ row }) => (row.original.isTotal ? 3 : 1) },
+  { id: 'team', header: 'Team', property: 'team', spanRows: true },
+  { id: 'member', header: 'Member', property: 'member' },
+  { id: 'hours', header: 'Hours', property: 'hours', align: 'end' }
+];
+```
+
+## Options
+
+| Option               | On                             | Type                              | Description                                                                                                                                                                                     |
+| -------------------- | ------------------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spanRows`           | `ColumnDef`                    | `boolean \| (context) => boolean` | `true` merges adjacent rows with the same value (`Object.is`, empty values never merge). A function decides whether `row` joins the run that starts at `anchorRow` (it may merge empty values). |
+| `spanColumns`        | `ColumnDef`                    | `number \| (context) => number`   | How many columns the cell spans in a row, in display order. `Infinity` is the rest of the columns before the next pinned region.                                                                |
+| `enableCellSpanning` | `ColumnDef`                    | `boolean`                         | `false` keeps the column out of spanning, whatever its options and the other columns say.                                                                                                       |
+| `enableCellSpanning` | table (`enable-cell-spanning`) | `boolean` (default `true`)        | `false` shows every cell on its own. Set it through the property.                                                                                                                               |
+
+## Merging rows
+
+Rows merge only when they are next to each other and have the same value, so sort the data (or sort by the column) to put equal values together. In the example the data is already ordered by office and then by team.
+
+A `spanRows` function is called for each row that could join a run. Its context has `row`, `value`, `anchorRow`, `anchorValue`, `previousRow`, `column` and `table`.
+
+```ts
+{
+  id: 'region',
+  header: 'Region',
+  property: 'region',
+  spanRows: ({ value, anchorValue }) => value === anchorValue
+}
+```
+
+Spans follow the rows that are displayed, so sorting, filtering and paging only change which rows are next to each other. A run never crosses:
+
+- a page boundary,
+- the boundary of pinned rows,
+- a group row, or a change of depth in sub rows.
+
+A column that is grouped doesn't merge. A run with an open detail row inside it (not after its last row) isn't merged until the row is collapsed.
+
+## Spanning columns
+
+`spanColumns` takes a number, or a function of `{ row, column, table }` that returns the number of columns the cell covers, counting from itself in the order the columns render and skipping hidden columns. Use `Infinity` for the rest of the region.
+
+```ts
+{
+  id: 'name',
+  header: 'Name',
+  property: 'name',
+  spanColumns: ({ row }) => (row.original.isSummary ? Infinity : 1)
+}
+```
+
+A span never crosses the boundary of the pinned columns. The cells it covers aren't rendered.
+
+## Turning spanning off
+
+`enableCellSpanning` defaults to `true`, so set it to `false` through the property. The attribute can only turn it on.
+
+```ts
+table.enableCellSpanning = false;
+
+const columns: ColumnDef<Row>[] = [{ header: 'Notes', property: 'notes', spanRows: true, enableCellSpanning: false }];
+```
+
+## Cell selection, export and print
+
+With <a href={`${import.meta.env.BASE_URL}data-table/cell-selection/`}>cell selection</a>, ranges grow to include whole merged cells, arrow keys move across a merged cell in one step, and a merged cell is selected as one cell. The clipboard text and CSV export keep the real value of every cell, merged or not, so nothing is blank.
+
+## Accessibility
+
+Merged cells use the native `rowspan` and `colspan` attributes, so assistive technology reads them as spanning cells. In a virtualized table, where rows are flex rows, a cell that spans columns has `aria-colspan`.
+
+## Known limitations
+
+- `spanRows` is ignored while `virtualized` is on, and the table logs one error naming each column. `spanColumns` works.
+- With `virtualizedColumns`, a spanning cell is rendered when any column it covers is in view, even if its own column isn't.
+- A run of merged rows isn't merged while a detail row is open inside it.

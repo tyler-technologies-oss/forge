@@ -1,0 +1,195 @@
+---
+title: Cell Rendering
+description: Control what each body cell shows with formatters, templates, built-in cell helpers, slotted content and editable inputs.
+---
+
+import Example from '../../components/Example.astro';
+
+By default a body cell shows the value of its column's `property`. Several column options change that. When more than one is set, the first match in this order wins:
+
+1. Content slotted into the cell by the app
+2. `useTemplateSlot`
+3. `template`
+4. `format`
+5. The raw value
+
+## Basic usage
+
+This table uses the built-in cell helpers for a link, a badge, a rating, a meter and row actions, formats the hourly rate with `format`, and makes the Notes column editable. The Delete action removes the row, and the menu in the Actions column changes the member's status.
+
+<Example
+  title="Cell helpers"
+  description="Link, badge, rating, meter and action cells, a formatted column and an editable column."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/cell-rendering/cell-rendering.html"
+/>
+
+## Formatting values
+
+`format` turns a value into the text a cell shows. It takes a Forge `Formatter`, or a function of the whole row.
+
+```ts
+import { CurrencyFormatter, DateFormatter } from '@tylertech/forge-core';
+
+const columns: ColumnDef<Invoice>[] = [
+  { header: 'Amount', property: 'amount', dataType: 'number', format: new CurrencyFormatter() },
+  { header: 'Due', property: 'due', dataType: 'date', format: new DateFormatter() },
+  { header: 'Customer', property: 'customer', format: (row, index) => `${index + 1}. ${row.customer}` }
+];
+```
+
+- A function receives `(row, index)` and returns the value to show.
+- A column formatted with a `NumberFormatter`, `CurrencyFormatter` or `DateFormatter` gets a `data-number-format`, `data-currency-format` or `data-date-format` attribute on its cells so it can be styled, and number and currency cells are right aligned.
+- With a `Formatter`, aggregation works on the raw value and then formats the result. See <a href={`${import.meta.env.BASE_URL}data-table/aggregation/`}>Aggregation</a>.
+
+## Templates
+
+`template` sets custom cell content. It takes a string of markup or a function that returns a string or an element. The function receives the TanStack cell context, so `cell.getValue()` is the column's value and `cell.row.original` is the row's data.
+
+```ts
+const columns: ColumnDef<Ticket>[] = [
+  {
+    header: 'Priority',
+    property: 'priority',
+    template: ({ cell }) => {
+      const element = document.createElement('strong');
+      element.textContent = String(cell.getValue()).toUpperCase();
+      return element;
+    }
+  }
+];
+```
+
+The table renders the returned element inside the cell's shadow DOM. Use `useTemplateSlot` when the content needs to be styled or queried from outside it.
+
+### Built-in cell helpers
+
+The package exports helpers that build common templates. Pass the result as `template`.
+
+| Helper                 | Renders                                                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `actionCell(config[])` | Buttons or icon buttons with tooltips. Each item has `text` (string or function of the row), `icon`, `type` (`'button'` or `'icon'`), `defaultAction`, and `onClick(row)`. The first `defaultAction` gets `forge-default-action`. |
+| `ratingCell(options?)` | A rating with `min`, `max` and `steps`.                                                                                                                                                                                           |
+| `linkCell(options?)`   | A link. `type` is `url`, `email`, `phone`, `data` or `blob`; also `text` (string or function), `target`, `rel`, `referrerPolicy` and `download`.                                                                                  |
+| `badgeCell(options?)`  | One or more badges from `badges(props)` returning `{ text, icon?, theme?, strong? }` entries.                                                                                                                                     |
+| `meterCell(options?)`  | A `forge-meter` with a tooltip. Options: `min`, `max`, `low`, `high`, `optimum`, `tickmarks`, `valueMode`, `direction`, `shape`, `innerShape`, `theme`, `muted`.                                                                  |
+
+```ts
+import { actionCell, badgeCell, linkCell, meterCell, ratingCell } from '@tylertech/forge-table';
+
+const columns: ColumnDef<Member>[] = [
+  { header: 'Email', property: 'email', template: linkCell({ type: 'email' }) },
+  { header: 'Rating', property: 'rating', template: ratingCell({ min: 0, max: 5 }) },
+  { header: 'Usage', property: 'usage', template: meterCell({ min: 0, max: 100, valueMode: 'percentage' }) },
+  {
+    header: 'Status',
+    property: 'status',
+    template: badgeCell({
+      badges: ({ cell }) => ({ text: String(cell.getValue()), theme: cell.getValue() === 'Active' ? 'success' : 'warning' })
+    })
+  }
+];
+```
+
+### Row actions
+
+`actionCell` takes a list of items. An item with `items` opens a menu instead of calling `onClick`, and menu entries can be buttons, checkboxes, radios, groups with a `label`, or the string `'divider'`. `onClick` receives `{ row, element, event }`, where `row.original` is the row's data. Icon names must be registered with `IconRegistry`.
+
+```ts
+import { IconRegistry } from '@tylertech/forge/icon';
+import { tylIconDelete, tylIconEdit, tylIconMoreVert } from '@tylertech/tyler-icons';
+
+IconRegistry.define([tylIconDelete, tylIconEdit, tylIconMoreVert]);
+
+const actions: ColumnDef<Member> = {
+  id: 'actions',
+  header: 'Actions',
+  align: 'end',
+  stopRowClickPropagation: true,
+  template: actionCell([
+    { text: 'Edit', icon: 'edit', defaultAction: true, onClick: ({ row }) => edit(row.original) },
+    { text: 'Delete', icon: 'delete', onClick: ({ row }) => remove(row.original) },
+    { text: 'More', icon: 'more_vert', items: [{ text: 'Duplicate', onClick: ({ row }) => duplicate(row.original) }, 'divider'] }
+  ])
+};
+```
+
+The element marked `defaultAction` is the one a row click triggers when `allowRowClick` is on. See <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>Row selection</a>.
+
+## Slotted cell content
+
+To render your own elements in a cell, slot them into the table with a name of `col-<columnId>:row-<rowId>`. The row id comes from `getRowId`, or is the row's index when `getRowId` isn't set. Slotted content wins over `useTemplateSlot`, `template` and the value. Group rows ignore it.
+
+```html
+<forge-data-table id="tickets-table">
+  <forge-button slot="col-assignee:row-1042" variant="outlined">Assign</forge-button>
+</forge-data-table>
+```
+
+## Templates in the light DOM
+
+Set `useTemplateSlot` to render a column's `template` in the light DOM and project it through a named slot. The generated elements have `data-custom-cell`, and the slot names follow the same `col-<columnId>:row-<rowId>` pattern, so the content can be styled and queried from outside the table's shadow root.
+
+```ts
+const columns: ColumnDef<Ticket>[] = [
+  {
+    header: 'Owner',
+    property: 'owner',
+    useTemplateSlot: true,
+    template: ({ cell }) => {
+      const link = document.createElement('a');
+      link.href = `/people/${cell.getValue()}`;
+      link.textContent = String(cell.getValue());
+      return link;
+    }
+  }
+];
+```
+
+Cells of a `useTemplateSlot` column are not labelled through `aria-labelledby`, because that attribute can't cross shadow roots.
+
+## Adjusting cells after they render
+
+`onCellRender` is called after each body cell renders, with the template props plus the cell's `<td>` as `element`, so it can change the DOM in place. Set it on the table for every column, or on a column, where it takes precedence.
+
+```ts
+table.onCellRender = ({ cell, element }) => {
+  element.toggleAttribute('data-negative', Number(cell.getValue()) < 0);
+};
+```
+
+The callback runs after every render of the table, so it must be idempotent. It is skipped for group rows and for the selection, expander and groups columns. An error in a callback is reported without stopping the other callbacks.
+
+## Editable cells
+
+`editable: true` renders a text input in the column's cells. A function decides per row from the row's data.
+
+```ts
+const columns: ColumnDef<Member>[] = [
+  { header: 'Notes', property: 'notes', editable: true },
+  { header: 'Rate', property: 'rate', editable: row => row.status !== 'Contractor' }
+];
+```
+
+Rows where the function returns `false` show their plain value, or the column's `template` when it has one. The input is labelled with the column header and the row's name. Editable cells aren't selectable for cell selection unless the column sets `enableCellSelection`, and the table doesn't write what a user types back into `data`.
+
+## Aligning content
+
+`align` aligns the content of a column's body cells to the `start`, `center` or `end`. Footer cells that show an aggregate follow it too, and other footer cells are never aligned. Columns formatted with a `NumberFormatter` or `CurrencyFormatter` are already aligned to the end.
+
+## Properties
+
+| Property / field          | Where       | Type                           | Description                                                          |
+| ------------------------- | ----------- | ------------------------------ | -------------------------------------------------------------------- |
+| `format`                  | `ColumnDef` | `Formatter \| CustomFormatter` | Turns the value into what the cell shows.                            |
+| `template`                | `ColumnDef` | `string \| TemplateFn`         | Custom cell content.                                                 |
+| `useTemplateSlot`         | `ColumnDef` | `boolean`                      | Renders `template` in the light DOM, projected through a named slot. |
+| `editable`                | `ColumnDef` | `boolean \| (row) => boolean`  | Renders an input in the cells, optionally per row.                   |
+| `stopRowClickPropagation` | `ColumnDef` | `boolean`                      | Keeps clicks on the cells from triggering row click.                 |
+| `onCellRender`            | both        | `CellRenderFn`                 | Post-render hook for body cells. The column's wins over the table's. |
+| `getRowName`              | table       | `(row, index) => string`       | Accessible name of a row. Defaults to `Row N`.                       |
+
+## Accessibility
+
+- Each row has an `aria-label` from `getRowName` and an id, so the controls in a cell (rating, meter, inputs, the select checkbox, the expander and action buttons) are labelled with the row name and column header. Set `getRowName` to something meaningful, such as the row's title, so these labels make sense when read out of context.
+- Icon buttons in `actionCell` get an `aria-label` and a tooltip from `text`.
+- Templates that return interactive content should set `stopRowClickPropagation` on the column so clicks don't also trigger `allowRowClick`.

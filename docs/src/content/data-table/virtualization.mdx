@@ -1,0 +1,138 @@
+---
+title: Virtualization
+description: Render only the rows and columns in view so tables with thousands of rows or dozens of columns stay fast.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `virtualized` to render only the rows that are in view, plus a small overscan, instead of every row. Use it for tables with thousands of rows. The row count follows the row model, so sorting, grouping and expansion keep working.
+
+Virtualization asks the table for the `sizing` feature, because a virtualized table gives every column a fixed width. Import it once in your app, along with any other feature the table uses:
+
+```ts
+import '@tylertech/forge-table/features/sizing';
+```
+
+## Basic usage
+
+This table has 10,000 rows, but the browser only renders the ones in view. Scroll the table, or sort a column, and the header and rows stay aligned.
+
+<Example
+  title="Virtualized rows"
+  description="A table with 10,000 rows in a fixed height container."
+  height="480px"
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/virtualization/virtualization.html"
+/>
+
+```html
+<div class="h-[420px]">
+  <forge-data-table virtualized sortable dense></forge-data-table>
+</div>
+```
+
+```ts
+const table = document.querySelector<DataTableElement<Order>>('forge-data-table')!;
+
+table.getRowId = row => String(row.id);
+table.columns = [
+  { header: 'Order', property: 'id', dataType: 'number', width: 100 },
+  { header: 'Customer', property: 'customer', width: 220 },
+  { header: 'Total', property: 'total', dataType: 'number', align: 'end', width: 160 }
+];
+table.data = orders;
+```
+
+## Sizing the table
+
+A virtualized table fills the height of its parent, and its table container scrolls inside it. The table is only virtualized when its parent has a height, or when your app gives `forge-data-table` one. A table whose height is `auto` renders every row.
+
+```html
+<div class="h-[420px]">
+  <forge-data-table virtualized></forge-data-table>
+</div>
+```
+
+```css
+forge-data-table {
+  height: 420px;
+}
+```
+
+A virtualized table is as wide as its columns, not its container. Every column has a fixed width: its `width`, or its resized size. Give each column a `width` so the table lays out the way you intend.
+
+## Configuring virtualization
+
+| Property             | Attribute             | Type      | Default | Description                                                                     |
+| -------------------- | --------------------- | --------- | ------- | ------------------------------------------------------------------------------- |
+| `virtualized`        | `virtualized`         | `boolean` | `false` | Renders only the rows in view.                                                  |
+| `variableRowHeight`  | `variable-row-height` | `boolean` | `false` | Measures rendered rows so they can have different heights and show detail rows. |
+| `virtualizedColumns` | `virtualized-columns` | `boolean` | `false` | Renders only the columns in view, with or without virtualized rows.             |
+
+Rows are rendered with an overscan of 5. A focused row stays rendered when it is scrolled out of view, so keyboard focus isn't lost.
+
+## Variable row height
+
+By default, virtualized rows have the fixed height of a normal or dense row, so detail rows aren't rendered. Set `variableRowHeight` to measure the rendered rows instead. A row is then as tall as its content, with a normal or dense row as the minimum, and the table also renders the detail rows of expanded rows.
+
+```html
+<div class="h-[420px]">
+  <forge-data-table virtualized variable-row-height></forge-data-table>
+</div>
+```
+
+- A row that grows or shrinks later, such as when content loads or a column is resized, moves the rows below it. The size measured for a row stays with it through sorting, filtering and expanding.
+- Sub rows and group rows of expanded rows are measured like any other row, and each detail row is measured apart from its row.
+- The height of the body is an estimate, using the height of a normal or dense row, for rows that haven't been rendered yet.
+- Cells of a virtualized row size to their content, so content only wraps in a column that has a width. A `resizable` or pinned column has one.
+
+See <a href={`${import.meta.env.BASE_URL}data-table/row-expansion/`}>Row expansion</a> for detail rows.
+
+## Virtualized columns
+
+Set `virtualizedColumns` for tables with many columns. The table renders only the columns in view, plus two on either side, and a spacer cell of their combined width stands in for each run of columns it skips. It works with or without `virtualized` rows.
+
+<Example
+  title="Virtualized rows and columns"
+  description="A table with 2,000 rows and 60 sensor columns, with the first column pinned."
+  height="480px"
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/virtualization-columns/virtualization-columns.html"
+/>
+
+```ts
+import '@tylertech/forge-table/features/pinning';
+import '@tylertech/forge-table/features/sizing';
+
+table.virtualized = true;
+table.virtualizedColumns = true;
+table.columns = [
+  { id: 'id', header: 'Reading', property: 'id', dataType: 'number', width: 100, pin: 'start' },
+  ...sensorKeys.map(key => ({ id: key, header: key, property: key, dataType: 'number', width: 120 }))
+];
+```
+
+- Every column has a fixed width: its `width` (172px by default) or its resized size, because the table has to know where the columns it doesn't render are. Columns can't size to their content.
+- Always rendered: pinned columns, the row selection, expander and groups columns, the column that has focus, and the column of the cell selection's tab stop.
+- `aria-colcount` and `aria-colindex` are set, so assistive technology reports each column's position among all of them.
+- Column group headers are clipped to the columns in view.
+- The table container needs a constrained width to scroll.
+
+## Working with virtualized tables
+
+- **Cell selection** scrolls the target row into view, and keyboard navigation scrolls to a column that isn't rendered. A selected range can cover columns that aren't rendered. See <a href={`${import.meta.env.BASE_URL}data-table/cell-selection/`}>Cell selection</a>.
+- **Export and print** use every row and column, so a virtualized table prints in full. `exportToCsv()`, `print()`, `getVisibleLeafColumns()` and the column tool panel also use every column.
+- **Fit content** measures only the cells that are rendered.
+- **Slotted and templated cells**: cells of a `useTemplateSlot` column that scroll out of view remove their light DOM content, and it is created again when they come back.
+- **Cell spanning**: `spanRows` is ignored while `virtualized` is on, and the table logs one error naming each column. `spanColumns` works, with `aria-colspan`. See <a href={`${import.meta.env.BASE_URL}data-table/cell-spanning/`}>Cell spanning</a>.
+- **Server data**: a virtualized table only covers the rows that are loaded. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Accessibility
+
+Because some rows aren't in the DOM, a virtualized table sets `aria-rowcount` on its table and `aria-rowindex` on each row, so assistive technology reports each row's position in the whole table. Header rows are numbered first, then body rows, then footer rows.
+
+## Known limitations
+
+- The table container needs a constrained height to scroll, and a constrained width with `virtualizedColumns`.
+- Detail rows aren't rendered unless `variableRowHeight` is on, and they aren't counted by `aria-rowcount`.
+- Pinned rows are positioned at the constant row height when `virtualized`.
+- `spanRows` is ignored while `virtualized`.
+- `virtualizedColumns` needs a fixed width for every column. Its skeleton body, detail rows and empty state aren't windowed.

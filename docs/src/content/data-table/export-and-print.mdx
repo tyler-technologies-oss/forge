@@ -1,0 +1,64 @@
+---
+title: Export and Print
+description: Download the rows as a CSV file or print them as a static table, following the current sort, filters and column layout.
+---
+
+import Example from '../../components/Example.astro';
+
+`exportToCsv()` downloads the table's data as a CSV file, and `print()` opens the browser's print dialog for the same columns and rows. Neither needs a feature entry point of its own, and both do nothing before the table's first render.
+
+## Basic usage
+
+Search and sort the table, then choose **Export CSV** or **Print**. The file and the printout follow what the table currently shows.
+
+<Example
+  title="Export and print buttons"
+  description="Buttons that call exportToCsv() and print() on a sorted, searchable table."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/export-and-print/export-and-print.html"
+  height="360px"
+/>
+
+```ts
+const table = document.querySelector<DataTableElement<Employee>>('#employees')!;
+
+document.querySelector('#export-button')?.addEventListener('click', () => table.exportToCsv('employees.csv'));
+document.querySelector('#print-button')?.addEventListener('click', () => table.print('Employees'));
+```
+
+## Methods
+
+| Method                   | Description                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `exportToCsv(filename?)` | Downloads a UTF-8 CSV with a byte order mark. The filename defaults to `data-table.csv`.                           |
+| `print(title?)`          | Opens the print dialog. The optional title is printed as a heading above the table and used as the document title. |
+
+## What is included
+
+Both methods use the same columns and rows:
+
+- **Columns**: the visible data columns in display order, so the output follows column order, visibility, renames and pinning. Columns without a value to read, such as the selection, expander and action columns, are skipped.
+- **Rows**: the sorted and filtered data rows, without group rows. A grouped table exports and prints every row of every group, including collapsed ones, and the grouped column comes first.
+- **Values**: columns with a `format` export formatted text. Cell templates are ignored.
+- **Pinned rows**: rows pinned to the top are listed first and rows pinned to the bottom last.
+- **Pagination and virtualization**: both ignore the page, and a virtualized table prints in full because the printout is a static table of every row rather than a copy of the rendered rows. Cells are aligned by `ColumnDef.align`.
+
+## Server-side tables
+
+With `manual` or `loadData`, both methods only cover the rows that are loaded, such as the current page. To export everything, have your app request the full result from the server and build the file itself.
+
+## Toolbar buttons
+
+The toolbar's `export` and `print` features call these methods for you. See <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a>.
+
+```html
+<forge-data-table-toolbar table="employees" features="export,print"></forge-data-table-toolbar>
+```
+
+## Accessibility
+
+Print renders a standard HTML table in a hidden frame, so it keeps the table's header and row structure. The buttons that start an export or print, whether yours or the toolbar's, need accessible names like any other button.
+
+## Limitations
+
+- Export and print only cover loaded rows.
+- Cell templates are not exported or printed. Use `format` to control the text of a value.

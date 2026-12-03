@@ -1,0 +1,110 @@
+---
+title: Row Pinning
+description: Pin rows to the top or bottom of the table so they stay in view while the other rows scroll.
+---
+
+import Example from '../../components/Example.astro';
+
+Row pinning keeps chosen rows at the top or bottom edge of the table. The table has no pin control of its own, so you decide how users pin: an action button in a column, a menu, or code.
+
+Row pinning needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/row-pinning';
+```
+
+## Basic usage
+
+Use the buttons in the last column to pin a row to the top or bottom, then scroll the table. Pinned rows stay at the edge.
+
+<Example
+  title="Row pinning"
+  description="A scrolling table with action buttons that pin rows to the top or bottom."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/row-pinning/row-pinning.html"
+  height="520px"
+/>
+
+The block sets `virtualized` on a table inside a container with a fixed height, so the table body scrolls and pinned rows have an edge to stick to. See <a href={`${import.meta.env.BASE_URL}data-table/virtualization/`}>Virtualization</a>.
+
+```html
+<div class="h-[360px]">
+  <forge-data-table virtualized sticky-header></forge-data-table>
+</div>
+```
+
+```ts
+table.getRowId = order => order.id;
+
+table.pinRow('ORD-1003', 'top');
+table.pinRow('ORD-1010', 'bottom');
+table.unpinRow('ORD-1003');
+```
+
+## Pinning from an action cell
+
+Use `actionCell` to put pin buttons in each row. The `row` in the callbacks is the TanStack row, so `row.id` is the id from `getRowId`.
+
+```ts
+import { actionCell } from '@tylertech/forge-table';
+
+const columns: ColumnDef<Order>[] = [
+  { header: 'Order', property: 'id' },
+  {
+    id: 'pin',
+    header: 'Pin',
+    template: actionCell([
+      { text: 'Pin to top', icon: 'vertical_align_top', onClick: ({ row }) => table.pinRow(row.id, 'top') },
+      { text: 'Pin to bottom', icon: 'vertical_align_bottom', onClick: ({ row }) => table.pinRow(row.id, 'bottom') }
+    ])
+  }
+];
+```
+
+Register the icons you use with `IconRegistry.define()`.
+
+## API
+
+| Property / method               | Attribute          | Type                                  | Default | Description                                                                                                    |
+| ------------------------------- | ------------------ | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| `rowPinning`                    | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows, in the order they were pinned.                                                     |
+| `pinRow(id, 'top' \| 'bottom')` |                    |                                       |         | Pins a row, or moves it between regions. Ignored for unknown rows, group rows and rows `getRowCanPin` rejects. |
+| `unpinRow(id)`                  |                    |                                       |         | Unpins a row.                                                                                                  |
+| `setRowPinning(state)`          |                    |                                       |         | Sets both lists. Ids are not validated; an id in both lists is pinned to the top.                              |
+| `getRowCanPin`                  | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts. Group rows can never be pinned.                                                 |
+| `keepPinnedRows`                | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. Set `false` through the property.                |
+
+```ts
+table.getRowCanPin = order => order.status !== 'cancelled';
+table.setRowPinning({ top: ['ORD-1001'], bottom: [] });
+```
+
+## Behavior
+
+- Pinned rows are outside sorting, grouping and the page. Sorting leaves them in the order they were pinned.
+- With `sticky-header` or `sticky-footer`, pinned rows stick below the header and above the footer.
+- With `keepPinnedRows`, a row that is filtered out or on another page stays pinned. Without it, a pinned row shows only while it is in the current page.
+- Pinned ids are kept when you assign new `data`, like row selection. With `manual`, a pinned row shows only while it is in the loaded `data`.
+- Pinned rows select, click and expand like other rows, but they have no detail row and their cells can't be part of a cell selection. Their sub rows stay among the other rows.
+- CSV export and print list the rows pinned to the top first and the rows pinned to the bottom last.
+
+## Styling
+
+Pinned rows render in their own `tbody` elements (`tbody.pinned-top-tbody` and `tbody.pinned-bottom-tbody`, part `pinned-tbody`). Each row has the `pinned-tr` part and a `data-pinned` attribute. Set the background with the `--forge-data-table-pinned-row-background` token.
+
+## Events
+
+| Event                          | Detail            | Fires when              |
+| ------------------------------ | ----------------- | ----------------------- |
+| `forge-data-table-row-pinning` | `{ top, bottom }` | The pinned rows change. |
+
+```ts
+table.addEventListener('forge-data-table-row-pinning', ({ detail }) => {
+  console.log(detail.top, detail.bottom);
+});
+```
+
+## Accessibility
+
+`aria-rowindex` numbers the rows pinned to the top first, then the rows of the table, then the rows pinned to the bottom, and `aria-rowcount` counts them. In a paginated table, a pinned row that also passes the filters is counted twice, so the count can be higher than the number of rows.
+
+Give each pin button a label that says what it does and for which row. `actionCell` names its buttons from the row name, so set `getRowName` to something meaningful.

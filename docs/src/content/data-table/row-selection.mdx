@@ -1,0 +1,102 @@
+---
+title: Row Selection
+description: Let users select one or many rows with a checkbox column, by clicking a row, or from code.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `row-selection` to `multiple` or `single` to add a selection column with a checkbox in each row. In `multiple` mode the header checkbox selects every row that passes the current filters, not only the rows on the current page.
+
+Row selection needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/row-selection';
+```
+
+## Basic usage
+
+Click a checkbox, or click anywhere in a row, to select it. Use the select to switch between multiple and single selection.
+
+<Example
+  title="Row selection"
+  description="A table with a selection column, row click selection and a live summary of the selection."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/row-selection/row-selection.html"
+  height="420px"
+/>
+
+```html
+<forge-data-table row-selection="multiple" allow-row-click></forge-data-table>
+```
+
+## Configuring selection
+
+| Property          | Attribute           | Type                              | Default   | Description                                                                                         |
+| ----------------- | ------------------- | --------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
+| `rowSelection`    | `row-selection`     | `'off' \| 'single' \| 'multiple'` | `'off'`   | Selection mode.                                                                                     |
+| `subRowSelection` | `sub-row-selection` | `boolean`                         | `true`    | Whether selecting a row also selects its sub rows (`getSubRows`). Set `false` through the property. |
+| `allowRowClick`   | `allow-row-click`   | `boolean`                         | `false`   | Lets a click on a row select it, and enables the other row click behavior below.                    |
+| `getRowId`        | no attribute        | `(row, index, parent?) => string` | row index | Id of a row. Selection is keyed by it.                                                              |
+
+Switching from `multiple` to `single` keeps only the first selected row.
+
+## Reading the selection
+
+Selection is keyed by row id and reported through `forge-data-table-row-select`. Its detail is a `RowSelectionState`: an object that maps each selected row id to `true`.
+
+```ts
+table.getRowId = ticket => ticket.id;
+
+table.addEventListener('forge-data-table-row-select', ({ detail }) => {
+  const selectedIds = Object.keys(detail).filter(id => detail[id]);
+  console.log(selectedIds);
+});
+```
+
+Set `getRowId` to a stable id from your data. Without it the id is the row's index in `data`, so the selection follows the position rather than the record when the rows change.
+
+## Changing the selection from code
+
+`getRow(id)` returns the TanStack row for a row id, which you can use to select or deselect it.
+
+```ts
+table.getRow('SUP-102')?.toggleSelected(true);
+
+selectedIds.forEach(id => table.getRow(id)?.toggleSelected(false));
+```
+
+## Selecting by clicking a row
+
+With `allow-row-click`, clicking a row dispatches `forge-data-table-row-click` and then, in order, clicks the row's element marked `forge-default-action`, or toggles its selection, or toggles its expansion. A click on a button, checkbox or other interactive content is ignored, and so is a click in a column with `stopRowClickPropagation`.
+
+```ts
+table.addEventListener('forge-data-table-row-click', ({ detail }) => {
+  console.log(detail.data, detail.index);
+});
+```
+
+Clickable rows get a pointer cursor and a Forge state layer.
+
+## Sub rows and groups
+
+- With `subRowSelection`, selecting a row that has sub rows (`getSubRows`) selects them too.
+- In `multiple` mode, a group row gets a checkbox with three states over its data rows, including those in nested groups. See <a href={`${import.meta.env.BASE_URL}data-table/grouping/`}>Grouping</a>.
+
+## Server-side data
+
+Selection is by row id, so ids of rows on other pages stay selected when `manual` or `loadData` is on, as long as `getRowId` is set. The header checkbox then selects only the loaded rows. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Events
+
+| Event                         | Detail              | Fires when                                    |
+| ----------------------------- | ------------------- | --------------------------------------------- |
+| `forge-data-table-row-select` | `RowSelectionState` | The row selection changes.                    |
+| `forge-data-table-row-click`  | `{ data, index }`   | A clickable row is clicked (`allowRowClick`). |
+
+## Accessibility
+
+- Each row checkbox is labeled with the row name from `getRowName` and the column header. The default row name is `Row N`, so provide a more meaningful name such as the record's title.
+- Rows have no role and are not focusable. Keyboard and screen reader users select rows with the checkboxes, so `allow-row-click` is a convenience for pointer users, not the only way to select.
+
+```ts
+table.getRowName = ticket => ticket.title;
+```

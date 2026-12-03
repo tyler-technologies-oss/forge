@@ -1,0 +1,120 @@
+---
+title: Cell Selection
+description: Select cells and ranges of cells with the mouse or keyboard, and copy them to the clipboard.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `cell-selection` to turn the table into a grid where users select cells like in a spreadsheet. It works on its own and is independent of <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>row selection</a>.
+
+Cell selection needs its feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/cell-selection';
+```
+
+## Basic usage
+
+Click a cell, drag across several cells, or focus a cell and use the arrow keys. Press Ctrl/Cmd+C to copy the selected cells as CSV.
+
+<Example
+  title="Cell selection"
+  description="A table with cell selection and a button that selects a range from code."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/cell-selection/cell-selection.html"
+  height="420px"
+/>
+
+```html
+<forge-data-table cell-selection></forge-data-table>
+```
+
+## Selecting cells
+
+| Input                | Action                                |
+| -------------------- | ------------------------------------- |
+| Click                | Selects a cell.                       |
+| Shift+click, or drag | Selects a range from the anchor cell. |
+| Ctrl/Cmd+click       | Adds or removes a range.              |
+| Arrow keys           | Moves the selection.                  |
+| Shift+arrow keys     | Extends the selection.                |
+| Ctrl/Cmd+A           | Selects all cells.                    |
+| Escape               | Clears the selection.                 |
+| Ctrl/Cmd+C           | Copies the selected cells.            |
+
+Dragging past an edge of the table scrolls it automatically.
+
+## Configuring cell selection
+
+| Property                     | Attribute        | Type                              | Default | Description                                                         |
+| ---------------------------- | ---------------- | --------------------------------- | ------- | ------------------------------------------------------------------- |
+| `cellSelection`              | `cell-selection` | `boolean`                         | `false` | Enables cell selection, independent of row selection.               |
+| `enableCellSelection`        | no attribute     | `boolean \| (cell) => boolean`    | `true`  | Which cells can be selected. A column's `enableCellSelection` wins. |
+| `getSelectionClipboardValue` | no attribute     | `(data: unknown[][][]) => string` | CSV     | Converts selected cells to clipboard text.                          |
+
+Editable columns, columns with `stopRowClickPropagation`, the row selection column and the expander column can't be selected, unless the column sets its own `enableCellSelection`.
+
+```ts
+const columns: ColumnDef<Order>[] = [
+  { header: 'Order', property: 'id', enableCellSelection: false },
+  { header: 'Total', property: 'total' }
+];
+
+table.enableCellSelection = cell => cell.row.original.status !== 'cancelled';
+```
+
+## Selecting from code
+
+`selectCellRange()` selects a range defined by its anchor and focus cells, given as row and column ids. Without `getRowId`, row ids are the row's index in `data`. Column ids come from `ColumnDef.id`, or from `property` when there is no `id`.
+
+```ts
+table.getRowId = row => row.region;
+
+table.selectCellRange({ anchorRowId: 'North', anchorColumnId: 'q2', focusRowId: 'West', focusColumnId: 'q3' });
+
+table.selectCellRange({ anchorRowId: 'South', anchorColumnId: 'q1', focusRowId: 'South', focusColumnId: 'q1' }, { mode: 'include' });
+```
+
+`mode` is `'replace'` (default), `'include'` or `'exclude'`. Ids aren't validated, and the selection clears when the rows change.
+
+## Reading the selection
+
+`getSelectedCellRangesData()` returns the accessor values of the selected cells as a `[region][row][column]` grid, in display order. For a column with a `format`, the value is the formatted text.
+
+```ts
+table.addEventListener('forge-data-table-cell-select', () => {
+  const values = table.getSelectedCellRangesData().flat(2);
+  console.log(`${values.length} cells selected`);
+});
+```
+
+The event's detail is the list of selected ranges. It isn't dispatched while the selection stays empty.
+
+## Copying to the clipboard
+
+Ctrl/Cmd+C writes the selected cells to the clipboard as CSV, one region after another. Replace `getSelectionClipboardValue` to use another format, such as tab separated text for pasting into a spreadsheet.
+
+```ts
+table.getSelectionClipboardValue = regions => regions.flatMap(rows => rows.map(cells => cells.join('\t'))).join('\n');
+```
+
+Nothing happens, and the key isn't prevented, when no cells are selected. Cells don't allow native text selection, so this is the way to copy their content.
+
+## Events and methods
+
+| Name                               | Type   | Description                                           |
+| ---------------------------------- | ------ | ----------------------------------------------------- |
+| `forge-data-table-cell-select`     | event  | The selection changes (detail: `CellSelectionState`). |
+| `selectCellRange(range, options?)` | method | Selects a range of cells.                             |
+| `getSelectedCellRangesData()`      | method | Values of the selected cells.                         |
+
+## Accessibility
+
+- With `cell-selection` on, the inner `<table>` has `role="grid"` and `aria-multiselectable`, and cells have `aria-selected`.
+- Cells use a roving `tabindex`: one cell is a tab stop, and the arrow keys move focus within the grid. A focused cell with no selection selects itself.
+- Roving keyboard navigation of the header cells isn't built yet. Header controls such as sorting are reachable with Tab.
+
+## Known limitations
+
+- The selection clears when the rows change, including when you assign new `data`.
+- Cells in <a href={`${import.meta.env.BASE_URL}data-table/row-pinning/`}>pinned rows</a> can't be selected.
+- Merged cells select as one cell. See <a href={`${import.meta.env.BASE_URL}data-table/cell-spanning/`}>Cell spanning</a>.

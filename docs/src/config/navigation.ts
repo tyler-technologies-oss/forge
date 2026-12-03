@@ -11,6 +11,27 @@ export interface NavSection {
   items: NavItem[];
 }
 
+const DATA_TABLE_FEATURE_PAGES = [
+  { slug: "columns", label: "Columns" },
+  { slug: "cell-rendering", label: "Cell Rendering" },
+  { slug: "sorting", label: "Sorting" },
+  { slug: "filtering", label: "Filtering" },
+  { slug: "search", label: "Search" },
+  { slug: "row-selection", label: "Row Selection" },
+  { slug: "row-pinning", label: "Row Pinning" },
+  { slug: "cell-selection", label: "Cell Selection" },
+  { slug: "cell-spanning", label: "Cell Spanning" },
+  { slug: "row-expansion", label: "Row Expansion" },
+  { slug: "grouping", label: "Grouping" },
+  { slug: "aggregation", label: "Aggregation" },
+  { slug: "pagination", label: "Pagination" },
+  { slug: "virtualization", label: "Virtualization" },
+  { slug: "server-side-data", label: "Server-Side Data" },
+  { slug: "toolbar-and-tools", label: "Toolbar and Tools" },
+  { slug: "appearance", label: "Appearance" },
+  { slug: "export-and-print", label: "Export and Print" },
+];
+
 export function buildNavigation(): NavSection[] {
   return [
     // Section 1: Home
@@ -243,6 +264,33 @@ export function buildNavigation(): NavSection[] {
           label: "Blocks",
           icon: "view_quilt",
           href: "/blocks/",
+        },
+        {
+          id: "data-table",
+          label: "Data Table",
+          icon: "table_large",
+          children: [
+            {
+              id: "data-table-overview",
+              label: "Overview",
+              href: "/data-table/",
+            },
+            {
+              id: "data-table-getting-started",
+              label: "Getting Started",
+              href: "/data-table/getting-started/",
+            },
+            {
+              id: "data-table-api",
+              label: "API",
+              href: "/data-table/api/",
+            },
+            ...DATA_TABLE_FEATURE_PAGES.map(({ slug, label }) => ({
+              id: `data-table-${slug}`,
+              label,
+              href: `/data-table/${slug}/`,
+            })),
+          ],
         },
       ],
     },
