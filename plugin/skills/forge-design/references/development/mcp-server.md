@@ -9,31 +9,13 @@ Always validate AI-generated code and information for accuracy. LLMs can make as
 The Tyler Forge™ MCP Server provides AI clients with direct access to Forge component documentation, design tokens, and code generation capabilities.
 It helps developers discover components, generate framework-specific examples, and follow best practices while building with Forge.
 
-**Key Principle**: While the MCP server significantly enhances AI assistance, always verify generated code, validate component usage, and test implementations
-thoroughly.
-
 ## Quick Setup
 
-The recommended way to use Forge MCP is the **hosted remote server**. Add this URL to your AI client and you're done:
+The recommended way to use Forge MCP is the **hosted remote server**. Add this URL to your AI client and you're done. No sign-in is required.
 
 ```
 https://forge-mcp-6ea25f585a82.herokuapp.com/mcp
 ```
-
-No sign-in is required. Setup steps for each client are [below](#claude-code).
-
-### Why the remote server
-
-- **Nothing to install.** You don't need Node.js, npm or `npx`, and no local process has to start. It works on any machine, including ones where you can't install Node.js.
-- **Always up to date.** The Forge team deploys updates to the server, so new tools, blocks, rules and fixes reach every client right away, with no package to download or upgrade.
-- **Faster to start.** A session connects to a server that's already running, with component data and guidance already loaded, instead of waiting for `npx` to download and start a local server.
-- **Works in every client.** That includes Claude.ai, which can only connect to MCP servers by URL.
-- **One setup for the whole team.** Everyone shares the same URL, with nothing to keep in sync from machine to machine.
-
-The remote server sends Forge's rules and build workflow to your AI client when it connects, so the AI knows to plan from blocks and validate its markup without any extra setup.
-
-The remote server can't read your project's `node_modules`, so it answers from the latest published version of `@tylertech/forge`. If your project is on an
-older version, use the [local server](#local-server) so component APIs match what you have installed.
 
 ### Claude Code
 
@@ -43,9 +25,10 @@ claude mcp add --transport http -s [scope] forge https://forge-mcp-6ea25f585a82.
 
 The `[scope]` must be `user`, `project` or `local`. Use `user` to make Forge available in every project.
 
-If you also want Claude Code to enforce the Forge workflow with a skill and hooks, see the [Claude Code plugin](#claude-code-plugin) instead.
+If you also want Claude Code to enforce the Forge workflow with a skill and hooks, install the [Claude Code plugin](./claude-code-plugin.md) instead.
+The plugin runs its own copy of the server, so don't add both.
 
-### Claude.ai and Claude Desktop
+### Claude.ai & Desktop
 
 1. Go to **Customize > Connectors**.
 2. Click **Add**, then **Add custom connector**.
@@ -97,7 +80,7 @@ gemini mcp add --transport http -s [scope] forge https://forge-mcp-6ea25f585a82.
 
 The `[scope]` must be `user` or `project`.
 
-### Other clients
+### Other
 
 Any client that supports Streamable HTTP can use the same URL. Most accept a configuration like this:
 
@@ -112,87 +95,18 @@ Any client that supports Streamable HTTP can use the same URL. Most accept a con
 }
 ```
 
-## Claude Code Plugin
+### Why the remote server
 
-The **Forge plugin** for Claude Code adds a `/forge-design` skill and enforcement hooks on top of the MCP server. Most people don't need it, because the server
-already gives the AI Forge's rules and workflow. Install the plugin if you want Claude Code to **enforce** that workflow, so it can't write Forge markup before
-planning from blocks, or finish before validating it.
+- **Nothing to install.** You don't need Node.js, npm or `npx`, and no local process has to start. It works on any machine, including ones where you can't install Node.js.
+- **Always up to date.** The Forge team deploys updates to the server, so new tools, blocks, rules and fixes reach every client right away, with no package to download or upgrade.
+- **Faster to start.** A session connects to a server that's already running, with component data and guidance already loaded, instead of waiting for `npx` to download and start a local server.
+- **Works in every client.** That includes Claude.ai, which can only connect to MCP servers by URL.
+- **One setup for the whole team.** Everyone shares the same URL, with nothing to keep in sync from machine to machine.
 
-The plugin runs its own copy of the MCP server locally with `npx`, so it needs Node.js >=20.10. Don't add the remote server as well, or Claude Code will have
-two `forge` servers with the same tools.
+The remote server sends Forge's rules and build workflow to your AI client when it connects, so the AI knows to plan from blocks and validate its markup without any extra setup.
 
-```bash
-/plugin marketplace add tyler-technologies-oss/forge
-/plugin install forge@tyler-forge
-```
-
-Verify it installed correctly:
-
-```bash
-/skills
-```
-
-You may need to restart Claude Code or run `/reload-skills` if the skill doesn't appear.
-
-### What the plugin adds
-
-- **The `forge-design` skill**: a workflow and ruleset (not a standalone knowledge base) that tells the agent when to call `plan_forge_ui`, `get_forge_blocks` and `validate_markup`, and enforces rules like "start from a block" and "never write Forge markup from memory."
-- **Enforcement hooks**: a `PreToolUse` hook blocks any `Edit`/`Write` containing `<forge-*>` markup unless a `plan_forge_ui` call (or, for a single component, a `get_forge_blocks` call) already happened earlier in the same turn. A `Stop` hook blocks the turn from ending if any Forge tag was written but never checked with `validate_markup`, which also enforces the Forge design rules.
-
-The hooks look for the plugin's own MCP tool calls in the transcript, so they only work with the server the plugin installs. That's why the plugin ships the
-skill, the hooks and the server together.
-
-### Keep the plugin up to date
-
-The plugin always runs the latest published MCP server, but the `forge-design` skill and hooks only update when a new plugin version is released. Claude Code doesn't auto-update third-party marketplaces by default, so turn it on once:
-
-1. Run `/plugin`.
-2. Open the **Marketplaces** tab and select `tyler-forge`.
-3. Choose **Enable auto-update**.
-
-With auto-update on, Claude Code checks for a new plugin version shortly after each session starts. When one is installed, run `/reload-plugins` to use it right away, or it loads the next time you start Claude Code.
-
-To update manually instead:
-
-```bash
-claude plugin marketplace update tyler-forge
-claude plugin update forge@tyler-forge
-```
-
-#### If Enable auto-update is missing
-
-If the `tyler-forge` marketplace shows **Update marketplace** and **Remove marketplace** but no **Enable auto-update**, one of these is usually the cause:
-
-- **Updates are turned off in your environment.** When `DISABLE_AUTOUPDATER`, `DISABLE_UPDATES`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set, Claude Code
-  turns off plugin auto-update and hides the option. To turn it back on, set `FORCE_AUTOUPDATE_PLUGINS=1`, for example in the `env` block of
-  `~/.claude/settings.json`:
-
-  ```json
-  {
-    "env": {
-      "FORCE_AUTOUPDATE_PLUGINS": "1"
-    }
-  }
-  ```
-
-- **Your organization manages Claude Code.** Run `/status`. If `Enterprise managed settings` is listed under setting sources, your administrator may have turned
-  updates off, and their settings take precedence.
-
-- **Your Claude Code is out of date.** Run `claude update`, then check again.
-
-Until auto-update is available, choose **Update marketplace** in the same menu, or run the manual update commands above, to get the latest version.
-
-### Moving from the `forge-mcp` marketplace
-
-The plugin used to be installed from the `tyler-technologies-oss/forge-mcp` repository, which is now archived. Run `claude plugin marketplace list`. If `tyler-forge` shows `tyler-technologies-oss/forge-mcp` as its source, switch to the current marketplace:
-
-```bash
-/plugin marketplace remove tyler-forge
-/plugin marketplace add tyler-technologies-oss/forge
-/plugin install forge@tyler-forge
-```
-
-Removing the marketplace also uninstalls the plugin, so the last command reinstalls it.
+The remote server can't read your project's `node_modules`, so it answers from the latest published version of `@tylertech/forge`. If your project is on an
+older version, use the [local server](#local-server) so component APIs match what you have installed.
 
 ## Local Server
 
@@ -210,23 +124,24 @@ claude mcp add -t stdio -s [scope] forge -- npx -y @tylertech/forge-mcp@latest
 
 The `[scope]` must be `user`, `project` or `local`.
 
-### Codex CLI
+### Claude Desktop
 
-Add the following to your `config.toml` (which defaults to `~/.codex/config.toml`, but refer to the configuration documentation for more advanced setups):
+- Open `Settings`
+- Choose `Developer`
+- Click on `Edit Config`
 
-```toml
-[mcp_servers.forge]
-command = "npx"
-args = ["-y", "@tylertech/forge-mcp@latest"]
+This will open your file explorer to the directory where the `claude_desktop_config.json` file lives. Edit the file to include the following configuration:
+
+```json
+{
+  "mcpServers": {
+    "forge": {
+      "command": "npx",
+      "args": ["-y", "@tylertech/forge-mcp@latest"]
+    }
+  }
+}
 ```
-
-### Gemini CLI
-
-```bash
-gemini mcp add -t stdio -s [scope] forge npx -y @tylertech/forge-mcp@latest
-```
-
-The `[scope]` must be `user` or `project`.
 
 ### VS Code
 
@@ -253,31 +168,31 @@ Or create `.vscode/mcp.json`:
 
 **Note**: You may need to manually start the MCP server after updating your configuration.
 
-### Claude Desktop
+### Codex CLI
 
-- Open `Settings`
-- Choose `Developer`
-- Click on `Edit Config`
+Add the following to your `config.toml` (which defaults to `~/.codex/config.toml`, but refer to the configuration documentation for more advanced setups):
 
-This will open your file explorer to the directory where the `claude_desktop_config.json` file lives. Edit the file to include the following configuration:
-
-```json
-{
-  "mcpServers": {
-    "forge": {
-      "command": "npx",
-      "args": ["-y", "@tylertech/forge-mcp@latest"]
-    }
-  }
-}
+```toml
+[mcp_servers.forge]
+command = "npx"
+args = ["-y", "@tylertech/forge-mcp@latest"]
 ```
+
+### Gemini CLI
+
+```bash
+gemini mcp add -t stdio -s [scope] forge npx -y @tylertech/forge-mcp@latest
+```
+
+The `[scope]` must be `user` or `project`.
 
 ## Using the Forge MCP Server
 
 Once the Forge MCP server is set up in your AI client, you can start interacting with it using natural language prompts.
 
 The server sends Forge's rules and workflow to your client when it connects, so you don't need to select the `forge_mode` prompt below for most tasks. If you
-installed the Claude Code plugin, the `forge-design` skill also activates whenever you mention Forge components or ask to build UI with them.
+installed the [Claude Code plugin](./claude-code-plugin.md), the `forge-design` skill also activates whenever you mention Forge components or ask to
+build UI with them.
 
 ### Prompts
 
@@ -304,20 +219,14 @@ The MCP server provides these key capabilities:
 - **Design System Access**: `get_design_tokens`
 - **Migration Guidance**: `get_version_migration_guide`
 
-Older plugins also use `generate_ui_plan`, `validate_ui_plan`, `list_components`, `validate_component_api`, `get_usage_guide` and the `setup_*` tools. The server still provides them, but the current plugin hides them with `FORGE_MCP_LEGACY_TOOLS=false`.
+### Tips
 
-## Best Practices
+- **Be specific.** Name the components, framework, version constraints and requirements you have in mind, rather than asking general questions.
+- **Break big requests down.** Split a large request into smaller, focused ones.
+- **Review the output.** Always review and test AI-generated code before you use it, and cross-check it against the Forge docs.
+- **Manage context.** In long conversations, compact or clear the context now and then so it stays relevant.
 
-1. **Be Specific**: Ask for specific components or use cases rather than general questions
-2. **Validate Output**: Always review and test AI-generated code before implementation
-3. **Provide Context**: Include your framework, version constraints, and specific requirements
-4. **Break Down Complex Queries**: Split large requests into smaller, focused questions
-5. **Cross-Reference Documentation**: Use the MCP server alongside official Forge documentation
-6. **Manage Context**: For lengthy conversations, periodically compact or clear context to maintain relevance.
-
-## Example Usage
-
-To get started with the Forge MCP server, try these example prompts to explore its capabilities:
+Some prompts to start with:
 
 ```
 "What forge components should I use to create a navigation sidebar?"
@@ -329,23 +238,13 @@ To get started with the Forge MCP server, try these example prompts to explore i
 "Help me upgrade this page from Forge v2 to v3."
 ```
 
-**Important**: The above prompts are just basic examples to get started. Tailor your queries to your needs and context, and **be specific**. If you
-know what you need and can provide details to guide the LLM, do so. The more information you provide, the better the results.
-
 ## Contributing
 
-Found issues or have suggestions? The Tyler Forge™ MCP Server is open source and welcomes contributions:
+The Tyler Forge™ MCP Server is open source, in the [tyler-technologies-oss/forge](https://github.com/tyler-technologies-oss/forge) repository under
+`packages/forge-mcp`. Report bugs, request features, open pull requests, and share usage patterns there.
 
-- **Repository**: [tyler-technologies-oss/forge](https://github.com/tyler-technologies-oss/forge) (`packages/forge-mcp`)
-- **Issues**: Report bugs and request features
-- **Pull Requests**: Submit code changes and enhancements
-- **Discussions**: Share best practices, usage patterns, and improvements
-
-### Documentation
-
-The MCP server will only be as good as its documentation. If you find gaps or areas for improvement, please contribute to the docs via the MCP
-[markdown templates](https://github.com/tyler-technologies-oss/forge/tree/main/packages/forge-mcp/templates), or directly in the [Forge repository](https://github.com/tyler-technologies-oss/forge)
-where the API docs are generated from.
+The server is only as good as its documentation. Its guidance comes from this docs site and the component API docs in the Forge repository, so if you find a
+gap, improve the page it comes from, or the MCP [markdown templates](https://github.com/tyler-technologies-oss/forge/tree/main/packages/forge-mcp/templates).
 
 ## Resources
 
@@ -353,4 +252,3 @@ where the API docs are generated from.
 - [VS Code MCP documentation](https://code.visualstudio.com/docs/copilot/customization/mcp-servers)
 - [Claude Code MCP documentation](https://docs.claude.com/en/docs/claude-code/mcp)
 - [Claude Desktop MCP documentation](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
-- [Claude Code plugins documentation](https://docs.claude.com/en/docs/claude-code/plugins)

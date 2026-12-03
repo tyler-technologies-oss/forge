@@ -67,7 +67,7 @@ Any other client that supports Streamable HTTP can use the same URL.
 
 ### Claude Code Plugin
 
-The plugin adds a `/forge-design` skill and enforcement hooks on top of the MCP server, so Claude Code can't write Forge markup before planning from blocks, or finish before validating it. Most people don't need it, because the server already sends Forge's rules and workflow to the client. The plugin runs its own local copy of the server with `npx`, so don't add the hosted server as well.
+The plugin adds a `/forge-design` skill and enforcement hooks on top of the MCP server, so Claude Code can't write Forge markup before planning from blocks, or finish before validating it. Most people don't need it, because the server already sends Forge's rules and workflow to the client. The plugin runs its own local copy of the server with `npx`, so don't add the hosted server as well. See the [plugin docs](https://tylerforge.design/developing/claude-code-plugin/) for auto-update and troubleshooting.
 
 **Install:**
 ```bash

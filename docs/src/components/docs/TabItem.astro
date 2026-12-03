@@ -1,0 +1,26 @@
+---
+/**
+ * TabItem — one panel of a <Tabs> group. `label` is the tab's text; `value`
+ * is the stable name that a `syncKey` matches across groups, so two groups
+ * can sync tabs whose labels differ ("Claude.ai & Desktop" and "Claude
+ * Desktop"). It defaults to the label, kebab-cased.
+ *
+ * <Tabs> reads the `data-tab-*` attributes from the rendered markup to build
+ * its tab bar, so keep them on the `forge-tab-panel`.
+ */
+interface Props {
+  label: string;
+  value?: string;
+}
+
+const { label, value = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") } = Astro.props;
+---
+
+<forge-tab-panel
+  data-tab-item
+  data-tab-label={label}
+  data-tab-value={value}
+  focus-on-open="off"
+  class="pt-medium [&:not(:defined):not([open])]:hidden">
+  <slot />
+</forge-tab-panel>

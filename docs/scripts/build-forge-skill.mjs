@@ -5,6 +5,7 @@
  *
  * - Live previews (<StorybookEmbed>, <ComponentHeader>, <Header>, <AnatomyDemo>) are dropped.
  * - Callouts (<InlineMessage>, <Blockquote>) are unwrapped; <table> becomes markdown.
+ * - <Tabs> become one heading per <TabItem>, so every tab's content is kept.
  * - Each <Example> becomes a `get_forge_blocks(blockId: "...")` pointer, and
  *   every block id is checked against the live block manifest. Ids derived
  *   for unpublished blocks only fail the build with --strict.
@@ -418,6 +419,22 @@ export function rewriteSiteLink(url, ctx) {
   return `${relativeReference(ctx, `${referenceDir}/${slug}.md`)}${hash}`;
 }
 
+/**
+ * A `<Tabs>` group shows one `<TabItem>` at a time on the site. A text reader needs all of
+ * them, so each becomes a heading one level below the section it sits in, followed by its content.
+ */
+function unwrapTabs(node, ctx) {
+  const depth = Math.min((ctx.headingDepth ?? 1) + 1, 6);
+  return findChildElements(node, "TabItem").flatMap((item) => {
+    const labelAttr = getAttr(item, "label");
+    if (typeof labelAttr?.value !== "string" || !labelAttr.value.trim()) {
+      const where = `${ctx.file}:${(item.position?.start.line ?? 0) + ctx.lineOffset}`;
+      throw new BuildError(`${where}: <TabItem> needs a string label`);
+    }
+    return [{ type: "heading", depth, children: [{ type: "text", value: labelAttr.value }] }, ...item.children];
+  });
+}
+
 const LIVE_PREVIEW_ELEMENTS = new Set(["StorybookEmbed", "ComponentHeader", "Header", "AnatomyDemo"]);
 
 /** Post-order dispatcher: recurses into each node's children first, then rewrites or drops
@@ -427,11 +444,18 @@ function transformChildren(children, ctx) {
   const out = [];
   for (const child of children) {
     if (child.children) child.children = transformChildren(child.children, ctx);
-    if (child.type === "heading") ctx.heading = nodeToPlainText(child.children);
+    if (child.type === "heading") {
+      ctx.heading = nodeToPlainText(child.children);
+      ctx.headingDepth = child.depth;
+    }
     if (child.type === "link") child.url = rewriteSiteLink(child.url, ctx);
 
     if (isJsxElement(child)) {
       if (LIVE_PREVIEW_ELEMENTS.has(child.name)) continue;
+      if (child.name === "Tabs") {
+        out.push(...unwrapTabs(child, ctx));
+        continue;
+      }
       if (child.name === "Example") {
         out.push(exampleToPointer(child, ctx));
         continue;
@@ -483,6 +507,7 @@ function dropEmptySections(nodes) {
 function buildCleanTree(body, ctx) {
   const tree = mdxParser.parse(body);
   ctx.heading = null;
+  ctx.headingDepth = null;
   tree.children = dropEmptySections(transformChildren(tree.children.filter((node) => node.type !== "mdxjsEsm"), ctx));
   return tree;
 }

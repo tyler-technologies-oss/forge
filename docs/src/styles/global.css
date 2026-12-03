@@ -237,3 +237,7 @@
     @apply mt-0 mb-large p-medium rounded-lg text-label2;
   }
 }
+
+forge-card.no-padding {
+  --forge-card-padding: 0;
+}
