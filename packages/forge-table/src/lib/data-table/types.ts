@@ -698,6 +698,10 @@ export interface DataTableDef<TData extends Row = Row> {
    */
   variableRowHeight?: boolean;
   /**
+   * Whether only the columns in view are rendered, to keep tables with many columns fast.
+   */
+  virtualizedColumns?: boolean;
+  /**
    * Whether rows are split into pages, which a `forge-paginator` in the `paginator` slot controls.
    */
   paginate?: boolean;

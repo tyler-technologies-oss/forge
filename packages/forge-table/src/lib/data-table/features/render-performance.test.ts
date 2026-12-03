@@ -211,4 +211,44 @@ describe('Render performance', () => {
       expect(element.shadowRoot?.querySelectorAll('tbody tr')).toHaveLength(100);
     });
   });
+  describe('column virtualization', () => {
+    const COLUMN_COUNT = 400;
+    const ROW_COUNT = 100;
+    const createWideColumns = (): ColumnDef<Record<string, unknown>>[] =>
+      Array.from({ length: COLUMN_COUNT }, (_, index) => ({ id: `c${index}`, header: `Column ${index}`, property: `c${index}`, width: 150 }));
+    const createWideRows = (): Record<string, unknown>[] =>
+      Array.from({ length: ROW_COUNT }, (_, id) => ({
+        id,
+        ...Object.fromEntries(Array.from({ length: COLUMN_COUNT }, (__, index) => [`c${index}`, `${id}:${index}`]))
+      }));
+
+    const createWideTable = async (virtualizedColumns: boolean): Promise<{ element: DataTableElement<Record<string, unknown>>; milliseconds: number }> => {
+      const screen = render(
+        html`<div style="width: 800px; height: 400px"><forge-data-table .virtualizedColumns=${virtualizedColumns}></forge-data-table></div>`
+      );
+      const element = screen.container.querySelector('forge-data-table') as unknown as DataTableElement<Record<string, unknown>>;
+      element.columns = createWideColumns();
+      const start = performance.now();
+      element.data = createWideRows();
+      await element.updateComplete;
+      await nextFrame();
+      await nextFrame();
+      await element.updateComplete;
+      return { element, milliseconds: performance.now() - start };
+    };
+
+    it('should render a small fraction of the cells of a wide table', async () => {
+      const { element } = await createWideTable(true);
+
+      const cells = element.shadowRoot?.querySelectorAll('tbody td[data-column-key]').length ?? 0;
+      expect(cells).toBeGreaterThan(0);
+      expect(cells).toBeLessThan(ROW_COUNT * 20);
+    });
+
+    it('should render a wide table faster than one that renders every column', async () => {
+      const full = await createWideTable(false);
+      const windowed = await createWideTable(true);
+      expect(windowed.milliseconds).toBeLessThan(full.milliseconds);
+    });
+  });
 });

@@ -11,6 +11,7 @@ export interface CellSelectionControllerOptions<TData extends Row> {
   getTable: () => LitTable<DataTableFeatures, TData> | null;
   getScrollElement: () => HTMLElement | undefined;
   scrollToRow: (rowIndex: number) => void;
+  scrollToColumn: (columnId: string) => void;
 }
 
 /**
@@ -22,6 +23,7 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
   readonly #autoScroller: CellSelectionAutoScroller;
   #state: CellSelectionState = [];
   #tabStopId: string | undefined;
+  #tabStopColumnId: string | undefined;
   #pendingFocus = false;
 
   constructor(host: DataTableElement<TData>, options: CellSelectionControllerOptions<TData>) {
@@ -41,6 +43,10 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
 
   public get tabStopId(): string | undefined {
     return this.#tabStopId;
+  }
+
+  public get tabStopColumnId(): string | undefined {
+    return this.#tabStopColumnId;
   }
 
   public hostConnected(): void {}
@@ -66,7 +72,9 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
   }
 
   public updateTabStop(table: LitTable<DataTableFeatures, TData>): void {
-    this.#tabStopId = this.#host.cellSelection ? this.#getTabStopId(table) : undefined;
+    const cell = this.#host.cellSelection ? this.#getTabStopCell(table) : undefined;
+    this.#tabStopId = cell?.id;
+    this.#tabStopColumnId = cell?.column.id;
   }
 
   public canSelect(cell: Cell<DataTableFeatures, TData, any>): boolean {
@@ -137,13 +145,13 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
     }
   }
 
-  #getTabStopId(table: LitTable<DataTableFeatures, TData>): string | undefined {
+  #getTabStopCell(table: LitTable<DataTableFeatures, TData>): Cell<DataTableFeatures, TData> | undefined {
     const focusedCell = getFocusedCell(table);
     if (focusedCell && canSelectCell(focusedCell)) {
-      return focusedCell.id;
+      return focusedCell;
     }
     const firstRow = getCenterRows(table).find(row => !isGroupRow(row));
-    return firstRow && getVisibleCells(firstRow).find(cell => canSelectCell(cell))?.id;
+    return firstRow && getVisibleCells(firstRow).find(cell => canSelectCell(cell));
   }
 
   #getStickyInsets(): AutoScrollInsets {
@@ -193,12 +201,16 @@ export class CellSelectionController<TData extends Row> implements ReactiveContr
       return;
     }
 
-    // The cell is in a row the virtualizer has not rendered; scrolling to it triggers another update that retries the focus
+    // The cell is in a row or a column the virtualizers have not rendered; scrolling to it triggers another update that retries the focus
     const table = this.#options.getTable();
     const focusedCell = table && getFocusedCell(table);
-    const rowIndex = focusedCell ? (table ? getCenterRows(table).findIndex(row => row.id === focusedCell.row.id) : -1) : -1;
+    if (!table || !focusedCell) {
+      return;
+    }
+    const rowIndex = getCenterRows(table).findIndex(row => row.id === focusedCell.row.id);
     if (rowIndex >= 0) {
       this.#options.scrollToRow(rowIndex);
     }
+    this.#options.scrollToColumn(focusedCell.column.id);
   }
 }

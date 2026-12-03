@@ -70,6 +70,7 @@ export interface FeatureDemand {
   hasSlottedRowContent: boolean;
   rowPinning: Readonly<{ top: ReadonlyArray<string>; bottom: ReadonlyArray<string> }>;
   hasRowCanPin: boolean;
+  virtualizedColumns?: boolean;
   requested?: ReadonlySet<FeatureName>;
 }
 
@@ -90,7 +91,7 @@ export const isResizingEnabled = (resizable: boolean, columns: ReadonlyArray<Col
 /**
  * The features a table needs for the way it is configured, the baseline included.
  *
- * Prerequisites are added here, so the result can be handed to the registry as it is: resizing and pinning both need sizing, and grouped rows need expanding.
+ * Prerequisites are added here, so the result can be handed to the registry as it is: resizing, pinning and column virtualization all need sizing, and grouped rows need expanding.
  */
 export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
   const features = new Set<FeatureName>(BASELINE_FEATURES);
@@ -163,7 +164,7 @@ export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
     add('ordering');
   }
 
-  if (features.has('resizing') || features.has('pinning')) {
+  if (features.has('resizing') || features.has('pinning') || demand.virtualizedColumns) {
     add('sizing');
   }
 

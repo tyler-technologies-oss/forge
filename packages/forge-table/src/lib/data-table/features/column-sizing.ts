@@ -2,6 +2,7 @@ import type { Column, columnResizingState, Table } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
 import { hasPinnedColumns } from './capabilities.js';
 import { isColumnResizable } from './column-opt-in.js';
+import { getTableMeta } from './table-meta.js';
 import type { Row } from '../types.js';
 
 export const createColumnResizingState = (): columnResizingState => ({
@@ -36,7 +37,7 @@ export function getColumnWidthStyle<TData extends Row>(column: Column<DataTableF
     return `var(${getColumnSizeVarName(column.id)})`;
   }
 
-  return hasPinnedColumns(column.table) ? `${column.getSize()}px` : null;
+  return hasPinnedColumns(column.table) || getTableMeta(column.table)?.virtualizedColumns ? `${column.getSize()}px` : null;
 }
 
 const MEASURED_CELL_SELECTOR = 'thead th[data-column-id], [data-column-key]';

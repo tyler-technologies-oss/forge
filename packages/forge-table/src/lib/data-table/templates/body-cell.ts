@@ -1,4 +1,4 @@
-import { FlexRender, type Cell, type Table } from '@tanstack/lit-table';
+import { FlexRender, type Cell, type Row as TanstackRow, type Table } from '@tanstack/lit-table';
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { guard } from 'lit/directives/guard.js';
@@ -7,16 +7,19 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { EXPANDER_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import { queueCellRender } from '../directives/cell-render.js';
-import { canSelectCell, isGroupRow } from '../features/capabilities.js';
+import { canSelectCell, getVisibleCells, isGroupRow } from '../features/capabilities.js';
 import { formatAttribute } from '../directives/format-attribute.js';
 import { lightDomRender } from '../directives/light-dom-render.js';
 import type { CellRenderController } from '../features/cell-render.js';
 import { getCellSlotName, removeTemplateSlotElement, type CellSlotController } from '../features/cell-slot.js';
 import type { CellSelectionController } from '../features/cell-selection.js';
 import { getColumnLayout, type ColumnLayout } from '../features/column-layout.js';
+import { planRowCells, type ColumnWindow } from '../features/column-virtualization.js';
 import { getGroupLabelCell, renderGroupCheckbox, renderGroupRowCell } from '../features/row-grouping.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { repeat } from 'lit/directives/repeat.js';
+import { renderColumnSpacer } from './column-spacer.js';
 import { isCellEditable } from './input-cell.js';
 
 export interface BodyCellContext<TData extends Row> {
@@ -26,6 +29,35 @@ export interface BodyCellContext<TData extends Row> {
   cellRender: CellRenderController<TData>;
   cellSlot: CellSlotController;
   columnLayouts: ReadonlyMap<string, ColumnLayout>;
+  columnWindow?: ColumnWindow;
+}
+
+/**
+ * The cells of a row. A table that virtualizes its columns only renders the ones in its window, with spacers between them, and keys them so a cell
+ * keeps its element (and its focus and slotted content) while the window moves.
+ */
+export function renderRowCells<TData extends Row>(
+  context: BodyCellContext<TData>,
+  row: TanstackRow<DataTableFeatures, TData>,
+  groupStartColumnIds: ReadonlySet<string>,
+  keyed: boolean
+): unknown {
+  const cells = getVisibleCells(row);
+  const { columnWindow } = context;
+  if (columnWindow) {
+    return repeat(
+      planRowCells(columnWindow, cells),
+      slot => slot.key,
+      slot => (slot.kind === 'spacer' ? renderColumnSpacer(slot.span, slot.width) : renderBodyCell(context, slot.entry, row.id, groupStartColumnIds))
+    );
+  }
+  return keyed
+    ? repeat(
+        cells,
+        cell => cell.id,
+        cell => renderBodyCell(context, cell, row.id, groupStartColumnIds)
+      )
+    : cells.map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds));
 }
 
 export function renderBodyCell<TData extends Row>(
@@ -73,6 +105,8 @@ export function renderBodyCell<TData extends Row>(
   const dataRowId = ifDefined(selectable ? cell.row.id : undefined);
   const dataColumnId = ifDefined(selectable ? cell.column.id : undefined);
   const ariaSelected = ifDefined(selectable ? String(selected) : undefined);
+  const columnIndex = context.columnWindow?.indexes.get(cell.column.id);
+  const ariaColIndex = ifDefined(columnIndex === undefined ? undefined : columnIndex + 1);
 
   if (headerColumn) {
     return html`
@@ -87,6 +121,7 @@ export function renderBodyCell<TData extends Row>(
         data-column-id=${dataColumnId}
         tabindex=${tabindex}
         aria-selected=${ariaSelected}
+        aria-colindex=${ariaColIndex}
         @mousedown=${onMouseDown}
         @mouseenter=${onMouseEnter}
         @keydown=${onKeydown}
@@ -111,6 +146,7 @@ export function renderBodyCell<TData extends Row>(
       data-column-id=${dataColumnId}
       tabindex=${tabindex}
       aria-selected=${ariaSelected}
+      aria-colindex=${ariaColIndex}
       @mousedown=${onMouseDown}
       @mouseenter=${onMouseEnter}
       @keydown=${onKeydown}

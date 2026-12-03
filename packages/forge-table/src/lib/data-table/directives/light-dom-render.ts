@@ -1,14 +1,20 @@
 import type { Cell } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
 import { noChange } from 'lit';
-import { Directive, directive } from 'lit/directive.js';
+import { AsyncDirective } from 'lit/async-directive.js';
+import { directive } from 'lit/directive.js';
 import { getCellSlotName, getTemplateSlotElement } from '../features/cell-slot.js';
 
-class LightDomRenderDirective extends Directive {
+class LightDomRenderDirective extends AsyncDirective {
+  #host?: HTMLElement;
+  #container?: Element;
+
   public render(host: HTMLElement, cell: Cell<DataTableFeatures, any>): typeof noChange {
     const slotName = getCellSlotName(cell.row.id, cell.column.id);
 
     const container = getTemplateSlotElement(host, cell.row.id, cell.column.id) ?? document.createElement('div');
+    this.#host = host;
+    this.#container = container;
     container.slot = slotName;
     container.setAttribute('data-custom-cell', '');
 
@@ -43,6 +49,17 @@ class LightDomRenderDirective extends Directive {
     }
 
     return noChange;
+  }
+
+  /**
+   * The cell was removed from the table (its row or column is not rendered any more), so its light DOM content goes with it instead of piling up in the host. A
+   * host that is disconnected keeps its content, because its cells come back with it.
+   */
+  // eslint-disable-next-line @tylertech-eslint/require-private-modifier -- Lit calls this hook of AsyncDirective by name
+  protected override disconnected(): void {
+    if (this.#host?.isConnected) {
+      this.#container?.remove();
+    }
   }
 }
 

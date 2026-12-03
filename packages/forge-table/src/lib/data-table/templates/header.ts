@@ -2,6 +2,7 @@ import { FlexRender, type Header, type HeaderGroup, type SortingState, type Tabl
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { svg } from 'lit/static-html.js';
 import type { ColumnMenuElement } from '../../column-menu/column-menu.js';
@@ -22,6 +23,8 @@ import { getHeaderRowIndex, type RowIndexing } from '../features/row-indexing.js
 import { getColumnHeaderId, getColumnHeaderTextId } from '../features/row-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
+import { planHeaders, type ColumnPlacement, type ColumnWindow } from '../features/column-virtualization.js';
+import { renderColumnSpacer } from './column-spacer.js';
 import { renderFilterContainer } from './filter-fields.js';
 
 export interface HeaderContext<TData extends Row> {
@@ -32,6 +35,7 @@ export interface HeaderContext<TData extends Row> {
   filterFn: ColumnFilterFnController<TData>;
   reorder: ColumnReorderController<TData> | null;
   rowIndexing?: RowIndexing;
+  columnWindow?: ColumnWindow;
 }
 
 type TableHeader<TData extends Row> = Header<DataTableFeatures, TData, unknown>;
@@ -42,10 +46,20 @@ const SORT_ICON = svg`<svg class="sort-icon" xmlns="http://www.w3.org/2000/svg" 
 export function renderTableHeader<TData extends Row>(context: HeaderContext<TData>): TemplateResult {
   const headerGroups = context.table.getHeaderGroups();
   const groupStartColumnIds = getGroupStartColumnIds(context.table);
+  const { columnWindow } = context;
   return html`${headerGroups.map(
     (headerGroup, position) => html`
       <tr part="head-tr tr" aria-rowindex=${ifDefined(getHeaderRowIndex(context.rowIndexing, position))}>
-        ${headerGroup.headers.map(header => renderHeaderCell(context, header, headerGroup, headerGroups, groupStartColumnIds))}
+        ${columnWindow
+          ? repeat(
+              planHeaders(columnWindow, headerGroup.headers),
+              slot => slot.key,
+              slot =>
+                slot.kind === 'spacer'
+                  ? renderColumnSpacer(slot.span, slot.width)
+                  : renderHeaderCell(context, slot.entry, headerGroup, headerGroups, groupStartColumnIds, { index: slot.index, span: slot.span })
+            )
+          : headerGroup.headers.map(header => renderHeaderCell(context, header, headerGroup, headerGroups, groupStartColumnIds))}
       </tr>
     `
   )}`;
@@ -56,9 +70,11 @@ function renderHeaderCell<TData extends Row>(
   header: TableHeader<TData>,
   headerGroup: TableHeaderGroup<TData>,
   headerGroups: TableHeaderGroup<TData>[],
-  groupStartColumnIds: ReadonlySet<string>
+  groupStartColumnIds: ReadonlySet<string>,
+  placement?: ColumnPlacement
 ): TemplateResult {
   const { host, table, rename, filterFn, reorder } = context;
+  const colSpan = placement?.span ?? header.colSpan;
   const { column } = header;
   const isGroupHeader = headerGroup.depth < headerGroups.length - 1;
   const isGroupStart = groupStartColumnIds.has(header.getLeafHeaders()[0].column.id);
@@ -103,7 +119,8 @@ function renderHeaderCell<TData extends Row>(
       id=${getColumnHeaderId(column.id)}
       scope=${isGroupHeader ? 'colgroup' : 'col'}
       part="head-cell cell"
-      colspan=${ifDefined(header.colSpan > 1 ? header.colSpan : undefined)}
+      colspan=${ifDefined(colSpan > 1 ? colSpan : undefined)}
+      aria-colindex=${ifDefined(placement && placement.index + 1)}
       aria-sort=${ifDefined(host.sortable && sortDirection ? (sortDirection === 'asc' ? 'ascending' : 'descending') : undefined)}
       style=${styleMap({ width: getColumnWidthStyle(column), ...getPinnedColumnStyle(column) })}
       class=${classMap({

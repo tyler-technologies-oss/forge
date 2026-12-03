@@ -6,7 +6,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
-import { getCenterRows, getVisibleCells, getVisibleLeafColumns, isGroupRow, isRowExpanded, isRowSelected } from '../features/capabilities.js';
+import { getCenterRows, getVisibleLeafColumns, isGroupRow, isRowExpanded, isRowSelected } from '../features/capabilities.js';
 import { getColumnLayoutsKey } from '../features/column-layout.js';
 import { CLICKABLE_CLASS, hasRowClickAction, type RowClickController } from '../features/row-click.js';
 import { getGroupRowName } from '../features/row-grouping.js';
@@ -18,7 +18,7 @@ import type { RowVirtualization, RowVirtualizer } from '../features/virtualizati
 import type { DataTableFeatures } from '../table-features.js';
 import { BUSY_SKELETON_ROW_COUNT } from '../constants.js';
 import type { Row } from '../types.js';
-import { renderBodyCell, type BodyCellContext } from './body-cell.js';
+import { renderRowCells, type BodyCellContext } from './body-cell.js';
 import { renderEmptyState } from './empty-state.js';
 import { renderMeasuredTableBody } from './measured-body.js';
 import { renderPageFiller } from './page-filler.js';
@@ -89,7 +89,9 @@ export function getRowMeta<TData extends Row>(context: BodyContext<TData>, row: 
 function renderTableBody<TData extends Row>(context: BodyContext<TData>): TemplateResult {
   const { host, table, rowClick, rowMemo, cellSelection } = context;
   const groupStartColumnIds = getGroupStartColumnIds(table);
-  const layoutKey = rowMemo ? getColumnLayoutsKey(context.columnLayouts, groupStartColumnIds) : '';
+  const layoutKey = rowMemo
+    ? `${getColumnLayoutsKey(context.columnLayouts, groupStartColumnIds)}|${[...(context.columnWindow?.renderedIndexes ?? [])].join(',')}`
+    : '';
   return html`<tbody class="standard-tbody" @click=${rowClick.onClick} @dblclick=${rowClick.onDoubleClick}>
     ${repeat(
       getCenterRows(table),
@@ -108,7 +110,7 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
               [CLICKABLE_CLASS]: host.allowRowClick && hasRowClickAction(row)
             })}
             part=${isGroupRow(row) ? 'body-tr tr group-tr' : 'body-tr tr'}>
-            ${getVisibleCells(row).map(cell => renderBodyCell(context, cell, row.id, groupStartColumnIds))}
+            ${renderRowCells(context, row, groupStartColumnIds, false)}
           </tr>
         `;
         const rowTemplate =
@@ -180,11 +182,7 @@ function renderVirtualizedTableBody<TData extends Row>(context: BodyContext<TDat
               width: '100%',
               height: `${item.size}px`
             })}>
-            ${repeat(
-              getVisibleCells(row),
-              cell => cell.id,
-              cell => renderBodyCell(context, cell, row.id, groupStartColumnIds)
-            )}
+            ${renderRowCells(context, row, groupStartColumnIds, true)}
           </tr>
         `;
       }

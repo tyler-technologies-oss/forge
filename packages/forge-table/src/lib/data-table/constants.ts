@@ -16,6 +16,7 @@ export const GROUP_INDENT_WIDTH = 24;
 export const DENSE_ROW_HEIGHT = 32;
 export const DEFAULT_ROW_HEIGHT = 48;
 export const VIRTUALIZER_OVERSCAN = 5;
+export const COLUMN_VIRTUALIZER_OVERSCAN = 2;
 export const DEFAULT_PAGE_SIZE = 25;
 export const BUSY_SKELETON_ROW_COUNT = 10;
 export const BUSY_DONE_ANNOUNCEMENT = 'Table finished loading';
@@ -87,6 +88,7 @@ export const DATA_TABLE_DEF_KEYS = {
   virtualized: false,
   memoizeRows: false,
   variableRowHeight: false,
+  virtualizedColumns: false,
   paginate: false,
   paginateExpandedRows: false,
   keepPinnedRows: false,

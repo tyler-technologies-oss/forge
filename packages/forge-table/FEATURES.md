@@ -381,10 +381,11 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 
 ## Virtualization
 
-| Property            | Attribute             | Type      | Default |
-| ------------------- | --------------------- | --------- | ------- |
-| `virtualized`       | `virtualized`         | `boolean` | `false` |
-| `variableRowHeight` | `variable-row-height` | `boolean` | `false` |
+| Property             | Attribute             | Type      | Default |
+| -------------------- | --------------------- | --------- | ------- |
+| `virtualized`        | `virtualized`         | `boolean` | `false` |
+| `variableRowHeight`  | `variable-row-height` | `boolean` | `false` |
+| `virtualizedColumns` | `virtualized-columns` | `boolean` | `false` |
 
 - Only rows in view are rendered, using TanStack Virtual with an overscan of 5. The row count follows the row model, so grouping and expansion are supported.
 - A focused row stays rendered when scrolled out of view.
@@ -393,6 +394,8 @@ A row is expandable when it has sub rows, a detail, or slotted content. There is
 - Cell selection scrolls the target row into view.
 - `variableRowHeight` measures the rendered rows, so a row is as tall as its content (a normal or dense row is the least) and rows can have different heights. A row that grows or shrinks later (content loads, a column is resized) moves the rows below it, and the size measured for a row stays with it through sorting, filtering and expanding. It also renders the detail rows of expanded rows (`getRowDetail`, or `expanded:row-<id>` slot content), each measured apart from its row, and the sub rows and group rows of expanded rows are measured like any other row. The height of the body is an estimate (the height of a normal or dense row) for rows that have not been rendered yet.
 - Cells of a virtualized row size to their content, so content only wraps in a column that has a width: a `resizable` or pinned column.
+- `virtualizedColumns` renders only the columns in view (and two either side), for tables with many columns. It works with or without `virtualized` rows. Every column then has a fixed width (its `width`, 172px by default, or its resized size), because the table has to know where the columns it does not render are; a spacer cell of their combined width stands in for each run of them. Pinned columns, the row selection, expander and groups columns, the column with focus and the column of the cell selection's tab stop are always rendered. `aria-colcount` and `aria-colindex` are set. Column group headers are clipped to the columns in view. The table container needs a constrained width to scroll.
+- Cell selection keyboard navigation scrolls to a column that is not rendered, and a range can cover columns that are not rendered. `exportToCsv()`, `print()`, `getVisibleLeafColumns()` and the column tool panel use every column. Fit content measures only the cells that are rendered. Cells of a `useTemplateSlot` column that scroll out of view remove their light DOM content, which is created again when they come back.
 
 ---
 

@@ -888,6 +888,29 @@ table.virtualized {
 }
 
 //
+// Virtualized columns
+//
+
+// Every column has a fixed width, which the `<colgroup>` sets, so the spacers that stand in for the columns that are not rendered are the right width
+table.virtualized-columns {
+  table-layout: fixed;
+  width: fit-content;
+
+  td.column-spacer {
+    flex: none;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+}
+
+//
 // Link Cell
 //
 

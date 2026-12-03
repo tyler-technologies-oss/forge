@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning) and 3 (dynamic row measurement) are implemented. Stages 4 (column virtualization), 5 (cell spanning) and 6 (documentation and hardening) are not.
+In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning), 3 (dynamic row measurement) and 4 (column virtualization) are implemented. Stages 5 (cell spanning) and 6 (documentation and hardening) are not.
 
 ## Context
 
@@ -56,3 +56,15 @@ Stage 3, dynamic row measurement (2026-12-03):
 - Cells of a virtualized row size to their content, so content only wraps in a column that has a width (`resizable` or pinned). That is a limit of the existing virtualized layout and was not changed.
 - Detail rows are still not rendered in a virtualized table with fixed row heights.
 - Pinned rows (Stage 2) render outside the measured items, so they stay at a constant height. The two stages were merged together, and `measured-body.ts` builds its items from the rows that are not pinned.
+
+Stage 4, column virtualization (2026-12-03):
+
+- `virtualizedColumns` (attribute `virtualized-columns`, `DataTableDef.virtualizedColumns`) is opt-in and independent of `virtualized`: rows can be virtualized, columns can be, or both. It adds `sizing` to the registered features (prerequisite of `getSize()`).
+- **Spacers carry `colspan` and a width, not just `colspan`** (a difference from the plan). Rows of a `virtualized` table are `display: flex`, which ignores `colspan`, so a run of skipped columns is one `td.column-spacer` with both. In a fixed layout table (rows not virtualized) the `<colgroup>`, which is always rendered while the option is on, decides the width and the `colspan` keeps the grid aligned.
+- **Every column has a fixed width while it is on** (its `width`, or 172px, or its resized size), because the spacer widths and the scroll offsets are sums of model sizes. Content-sized columns are not possible with it.
+- Always rendered, as decided in decision 3, plus the groups column, the column that has focus and the column of the cell selection tab stop. The last one is an addition: without it the grid has no `tabindex="0"` cell when the tab stop's column is scrolled away, and Tab cannot enter it.
+- The virtualizer counts only the windowable columns, with `scrollMargin` (always rendered columns before them) and `scrollPaddingStart`/`End` (sticky pinned widths).
+- Column group and footer headers are clipped to the rendered leaves. `aria-colindex` is set on every rendered cell and header (the first rendered leaf for a clipped group) and `aria-colcount` on the table.
+- **`lightDomRender` removes its light DOM element when its cell goes away** (it became an `AsyncDirective`). Before, the host kept one element per cell that had ever rendered, which also affected `virtualized` rows. A disconnected host keeps its elements.
+- Not windowed: the skeleton body, detail rows (they span every column) and the empty state. Resizing "Fit content" measures only the rendered cells, like it already does for rows.
+- Open for Stage 5: spans must be computed over the rendered window (a span cell renders when any column it covers is rendered), which the plan helpers `planRowCells` and `planColumns` are the place for.

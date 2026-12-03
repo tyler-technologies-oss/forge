@@ -5,6 +5,7 @@ import { DENSE_ROW_HEIGHT, DEFAULT_ROW_HEIGHT } from '../constants.js';
 import type { DataTableFeatures } from '../table-features.js';
 import type { Row } from '../types.js';
 import { hasRowDetailToRender } from './expander.js';
+import { getFocusedElement } from './focused-element.js';
 import { trackLoad } from './lazy-load.js';
 
 const FOCUSABLE_ROW_SELECTOR = 'tr[data-index]';
@@ -162,18 +163,7 @@ export class RowVirtualization<TData extends Row> {
   }
 
   #getFocusedRowIndex(): number | undefined {
-    const { shadowRoot, ownerDocument } = this.#host;
-    const row =
-      shadowRoot?.activeElement?.closest<HTMLElement>(FOCUSABLE_ROW_SELECTOR) ??
-      this.#getSlottedFocusedElement(ownerDocument)?.assignedSlot?.closest<HTMLElement>(FOCUSABLE_ROW_SELECTOR);
+    const row = getFocusedElement(this.#host, FOCUSABLE_ROW_SELECTOR);
     return row ? Number(row.dataset.index) : undefined;
-  }
-
-  #getSlottedFocusedElement(ownerDocument: Document): HTMLElement | null {
-    let element = ownerDocument.activeElement as HTMLElement | null;
-    while (element && element.parentElement !== this.#host) {
-      element = element.parentElement;
-    }
-    return element;
   }
 }

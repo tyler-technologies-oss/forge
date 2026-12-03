@@ -6,13 +6,13 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { getGroupStartColumnIds } from '../columns/column-utils.js';
 import { DEFAULT_ROW_HEIGHT, DENSE_ROW_HEIGHT } from '../constants.js';
-import { getCenterRows, getVisibleCells, isGroupRow, isRowSelected } from '../features/capabilities.js';
+import { getCenterRows, isGroupRow, isRowSelected } from '../features/capabilities.js';
 import { renderRowDetail } from '../features/expander.js';
 import { CLICKABLE_CLASS, hasRowClickAction } from '../features/row-click.js';
 import { getBodyRowIndex } from '../features/row-indexing.js';
 import { getVirtualRowItems, type RowVirtualizer } from '../features/virtualization.js';
 import type { Row } from '../types.js';
-import { renderBodyCell } from './body-cell.js';
+import { renderRowCells } from './body-cell.js';
 import { getRowMeta, type BodyContext } from './body.js';
 
 /**
@@ -73,11 +73,7 @@ export function renderMeasuredTableBody<TData extends Row>(context: BodyContext<
               'min-height': `${minHeight}px`
             })}
             ${ref(virtualization.measure)}>
-            ${repeat(
-              getVisibleCells(row),
-              cell => cell.id,
-              cell => renderBodyCell(context, cell, row.id, groupStartColumnIds)
-            )}
+            ${renderRowCells(context, row, groupStartColumnIds, true)}
           </tr>
         `;
       }

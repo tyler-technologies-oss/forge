@@ -86,6 +86,7 @@ import { canExpandRow, ExpandedSlotController, hasExpandableData, isSameExpanded
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
 import { whenLoaded } from './features/lazy-load.js';
+import { ColumnVirtualization } from './features/column-virtualization.js';
 import { RowVirtualization } from './features/virtualization.js';
 import { createDataTableFeatures, type DataTableFeatures } from './table-features.js';
 import { BASELINE_FEATURES, getRequiredFeatures, isResizingEnabled, isSameFeatureSet, mergeFeatureSets, type FeatureName } from './features/feature-set.js';
@@ -562,6 +563,17 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public variableRowHeight = false;
 
   /**
+   * Render only the columns in view, to keep a table with many columns fast. It works with or without `virtualized` rows.
+   *
+   * Every column has a fixed width (its `size`, 150px unless a column sets one or is resized), because the table has to know where the columns it does not
+   * render are. The columns pinned to either side, the row selection column, the expander column and the groups column are always rendered, and so is the
+   * column that has focus. A cell scrolled out of view is not in the DOM, so `aria-colindex` and `aria-colcount` are set. The table container needs a
+   * constrained width to scroll. `exportToCsv()` and `print()` still use every column.
+   */
+  @property({ type: Boolean, attribute: 'virtualized-columns' })
+  public virtualizedColumns = false;
+
+  /**
    * Leave the rows that did not change alone when the table renders again, instead of rendering every row.
    *
    * It speeds up large tables that are not virtualized: selecting a row, expanding it or sorting renders the rows involved and keeps the others. A row is kept
@@ -732,6 +744,11 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   #labelledByElements: ReadonlyArray<Element> | null = null;
   #describedByElements: ReadonlyArray<Element> | null = null;
   readonly #virtualization = new RowVirtualization<TData>(this, () => this.#tableContainerRef.value);
+  readonly #columnVirtualization = new ColumnVirtualization<TData>(
+    this,
+    () => this.#tableContainerRef.value,
+    () => [this.#cellSelection.tabStopColumnId]
+  );
   readonly #columnVisibilityController = new ColumnVisibilityController<TData>(this, {
     selectColumnId: SELECT_COLUMN_ID,
     onVisibilityChange: nextState => this.#emitColumnVisibilityChange(nextState)
@@ -760,7 +777,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   readonly #cellSelection = new CellSelectionController<TData>(this, {
     getTable: () => this.#table,
     getScrollElement: () => this.#tableContainerRef.value,
-    scrollToRow: rowIndex => this.#virtualization.scrollToRow(rowIndex)
+    scrollToRow: rowIndex => this.#virtualization.scrollToRow(rowIndex),
+    scrollToColumn: columnId => this.#columnVirtualization.scrollToColumn(columnId)
   });
 
   constructor() {
@@ -907,6 +925,10 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     if (changedProperties.has('virtualized') || changedProperties.has('_data' as never)) {
       this.#virtualization.sync(this._data.length);
     }
+
+    if (changedProperties.has('virtualizedColumns')) {
+      this.#columnVirtualization.sync();
+    }
   }
 
   public render(): TemplateResult {
@@ -943,7 +965,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         pinnable: this.pinnable,
         groupable: this.groupable,
         renamable: this.renamable,
-        resizable: this.resizable
+        resizable: this.resizable,
+        virtualizedColumns: this.virtualizedColumns
       },
       manualAggregation: this.#isManual,
       globalFilterFn: this.#globalFiltering.activeFilter?.filterFn ?? 'auto',
@@ -989,8 +1012,9 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     this.#table = table;
     this.#cellSelection.updateTabStop(table);
     const rowIndexing = getRowIndexing(this, table);
+    const columnWindow = this.#columnVirtualization.getWindow(table);
 
-    if (!this.#sizingOnlyUpdate || hasPinnedColumns(table)) {
+    if (!this.#sizingOnlyUpdate || hasPinnedColumns(table) || this.virtualizedColumns) {
       this.#bodyVersion++;
     }
 
@@ -1010,16 +1034,18 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
             'sticky-footer': this.stickyFooter,
             'sticky-header': this.stickyHeader,
             striped: this.striped,
+            'virtualized-columns': this.virtualizedColumns,
             virtualized: this.virtualized
           })}
           role=${ifDefined(this.cellSelection ? 'grid' : undefined)}
           aria-multiselectable=${ifDefined(this.cellSelection ? 'true' : undefined)}
           aria-busy=${ifDefined(this.busy ? 'true' : undefined)}
           aria-rowcount=${ifDefined(rowIndexing && getAriaRowCount(rowIndexing))}
+          aria-colcount=${ifDefined(columnWindow?.ids.length)}
           .ariaLabelledByElements=${this.#labelledByElements}
           .ariaDescribedByElements=${this.#describedByElements}
           style=${styleMap(getColumnSizeStyles(table))}>
-          ${renderColumnGroup(table)}
+          ${renderColumnGroup(table, this.virtualizedColumns)}
           <thead>
             ${renderTableHeader({
               host: this,
@@ -1028,7 +1054,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               rename: this.#columnRename,
               filterFn: this.#columnFilterFn,
               reorder: this.#columnReorderController,
-              rowIndexing
+              rowIndexing,
+              columnWindow
             })}
           </thead>
           ${guard([this.#bodyVersion], () =>
@@ -1044,10 +1071,11 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               rowMemo: this.memoizeRows ? { epoch: this.#rowEpoch } : undefined,
               virtualization: this.#virtualization,
               pagination: this.#pagination,
-              rowIndexing
+              rowIndexing,
+              columnWindow
             })
           )}
-          ${renderTableFooter(table, rowIndexing)}
+          ${renderTableFooter(table, rowIndexing, columnWindow)}
         </table>
       </div>
       ${renderPaginator(this, this.#pagination)}
@@ -1122,6 +1150,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         hasSlottedRowContent: this.#expandedSlots.hasContent,
         rowPinning: this._rowPinning,
         hasRowCanPin: !!this.getRowCanPin,
+        virtualizedColumns: this.virtualizedColumns,
         requested: getRequestedFeatures(this)
       })
     );
