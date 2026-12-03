@@ -38,7 +38,7 @@ declare global {
  *
  * @property {Date | string | null | undefined} [from=null] - Gets/sets the "from" date range value.
  * @property {Date | string | null | undefined} [to=null] - Gets/sets the "to" date range value.
- * @property {string | null | undefined} [value=null] - Gets/sets the date range value.
+ * @property {IDatePickerRange | null | undefined} [value=null] - Gets/sets the date range value.
  * @property {Date | string | null | undefined} [min=null] - Gets/sets the minimum date range value.
  * @property {Date | string | null | undefined} [max=null] - Gets/sets the maximum date range value.
  * @property {Date | Date[] | null | undefined} [disabledDates=null] - Gets/sets the disabled date range values.
