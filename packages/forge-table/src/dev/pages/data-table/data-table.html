@@ -47,6 +47,12 @@ include('./src/partials/page.ejs', {
       section('Rows'),
       { type: 'switch', label: 'Allow row click', id: 'opt-allow-row-click' },
       { type: 'switch', label: 'Paginate', id: 'opt-paginate' },
+      { type: 'switch', label: 'Pin first and last rows', id: 'opt-pin-rows' },
+      { type: 'switch', label: 'Merge cells', id: 'opt-merge-cells' },
+      section('Virtualization'),
+      { type: 'switch', label: 'Virtualized rows', id: 'opt-virtualized' },
+      { type: 'switch', label: 'Variable row height', id: 'opt-variable-row-height' },
+      { type: 'switch', label: 'Virtualized columns', id: 'opt-virtualized-columns' },
       section('Selection'),
       { type: 'switch', label: 'Cell selection', id: 'opt-cell-selection' },   
       {

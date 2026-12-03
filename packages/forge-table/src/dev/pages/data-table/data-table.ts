@@ -542,6 +542,57 @@ singleGroupColumnToggle.addEventListener('forge-switch-change', ({ detail: selec
 const paginateToggle = document.querySelector('#opt-paginate') as ISwitchComponent;
 paginateToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.paginate = selected));
 
+const VIRTUALIZED_HEIGHT = '420px';
+
+const virtualizedToggle = document.querySelector('#opt-virtualized') as ISwitchComponent;
+virtualizedToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
+  dataTable.virtualized = selected;
+  dataTable.style.height = selected ? VIRTUALIZED_HEIGHT : '';
+});
+
+const variableRowHeightToggle = document.querySelector('#opt-variable-row-height') as ISwitchComponent;
+variableRowHeightToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
+  dataTable.variableRowHeight = selected;
+  if (selected && !virtualizedToggle.on) {
+    virtualizedToggle.on = true;
+    dataTable.virtualized = true;
+    dataTable.style.height = VIRTUALIZED_HEIGHT;
+  }
+});
+
+const virtualizedColumnsToggle = document.querySelector('#opt-virtualized-columns') as ISwitchComponent;
+virtualizedColumnsToggle.addEventListener('forge-switch-change', ({ detail: selected }) => (dataTable.virtualizedColumns = selected));
+
+const pinRowsToggle = document.querySelector('#opt-pin-rows') as ISwitchComponent;
+pinRowsToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
+  dataTable.setRowPinning(selected ? { top: ['0'], bottom: [String(employees.length - 1)] } : { top: [], bottom: [] });
+});
+
+const HR_DEPARTMENT = 'HR';
+
+const mergeCellsToggle = document.querySelector('#opt-merge-cells') as ISwitchComponent;
+mergeCellsToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
+  const updateColumns = (columns: ColumnDef<RowData>[]): void => {
+    columns.forEach(column => {
+      if (column.columns) {
+        updateColumns(column.columns as ColumnDef<RowData>[]);
+      } else if (column.property === 'department') {
+        column.spanRows = selected ? true : undefined;
+      } else if (column.property === 'position') {
+        column.spanColumns = selected ? ({ row }) => (row.original.department === HR_DEPARTMENT ? 2 : 1) : undefined;
+      }
+    });
+  };
+
+  updateColumns(dataTable.columns);
+  dataTable.columns = [...dataTable.columns];
+  if (selected) {
+    sortableToggle.on = true;
+    dataTable.sortable = true;
+  }
+  dataTable.setSorting(selected ? [{ id: 'department', desc: false }] : []);
+});
+
 const customCellTemplateToggle = document.querySelector('#opt-custom-cell-template') as ISwitchComponent;
 customCellTemplateToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
   const findColumn = (columns: ColumnDef<RowData>[]): ColumnDef<RowData> | undefined => {
