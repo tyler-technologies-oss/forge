@@ -1,13 +1,12 @@
 import { readFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+import { REMOTE_CACHE_TTL_MS, REMOTE_FETCH_TIMEOUT_MS } from './remote-data-settings.js';
 
 // Agent guidance generated from the Forge docs site by docs/scripts/build-forge-skill.mjs.
 const DEFAULT_GUIDANCE_URL = 'https://tylerforge.design/skill/forge-design';
 const SUPPORTED_SCHEMA_VERSION = 1;
-const CACHE_TTL_MS = 5 * 60 * 1000;
 const BLOCKING_FETCH_TIMEOUT_MS = 1500;
-const BACKGROUND_FETCH_TIMEOUT_MS = 10_000;
 
 /** Files scripts/bundle-guidance.js copies into dist/bundled-guidance/ as an offline fallback. */
 export const BUNDLED_GUIDANCE_FILES = ['rules.md', 'rules.json', 'manifest.json'] as const;
@@ -117,8 +116,8 @@ export async function getGuidanceFile(path: string): Promise<string> {
 
   const cached = _cache.get(path);
   if (cached) {
-    if (Date.now() - cached.fetchedAt > CACHE_TTL_MS) {
-      refresh(path, BACKGROUND_FETCH_TIMEOUT_MS).catch(() => undefined);
+    if (Date.now() - cached.fetchedAt > REMOTE_CACHE_TTL_MS) {
+      refresh(path, REMOTE_FETCH_TIMEOUT_MS).catch(() => undefined);
     }
     return cached.value;
   }

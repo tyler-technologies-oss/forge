@@ -47,6 +47,28 @@ describe('FindIconsTool', () => {
   });
 
   it('should ask for input when nothing is provided', async () => {
-    expect(textOf(await tool.execute({}))).toContain('Provide `query`, `queries`, or `verify`');
+    await expect(tool.execute({})).rejects.toThrow('Provide `query`, `queries`, or `verify`');
+  });
+
+  it('should fail every concurrent search when the icon catalog cannot load', async () => {
+    vi.spyOn(global, 'fetch').mockResolvedValue({ ok: false, statusText: 'Service Unavailable' } as Response);
+
+    const results = await Promise.allSettled([tool.execute({ verify: ['person'] }), tool.execute({ verify: ['star'] })]);
+
+    expect(results.map(result => result.status)).toEqual(['rejected', 'rejected']);
+  });
+
+  it('should time out the icon catalog fetch', async () => {
+    await tool.execute({ verify: ['person'] });
+
+    expect(vi.mocked(fetch).mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('should retry loading the icon catalog after a failed load', async () => {
+    const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: false, statusText: 'Service Unavailable' } as Response);
+    fetchMock.mockResolvedValue({ ok: true, json: () => Promise.resolve(icons) } as Response);
+
+    await expect(tool.execute({ verify: ['person'] })).rejects.toThrow('Service Unavailable');
+    expect(textOf(await tool.execute({ verify: ['person'] }))).toContain('Verified: person');
   });
 });

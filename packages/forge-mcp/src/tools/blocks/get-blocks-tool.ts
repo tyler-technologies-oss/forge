@@ -38,6 +38,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get Forge blocks',
       description: this.description,
       inputSchema: {
         type: 'object',
@@ -60,7 +61,8 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
           },
           limit: {
             type: 'number',
-            description: 'Maximum blocks listed (default 20).'
+            description: 'Maximum blocks listed (default 20).',
+            minimum: 1
           },
           format: {
             type: 'string',

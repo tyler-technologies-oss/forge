@@ -29,6 +29,7 @@ export class ComponentDocumentationTool extends BaseToolHandler<ComponentDocumen
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get component docs',
       description: this.description,
       inputSchema: {
         type: 'object',

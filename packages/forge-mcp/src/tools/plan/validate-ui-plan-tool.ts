@@ -38,6 +38,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Validate UI plan',
       description: this.description,
       inputSchema: {
         type: 'object',

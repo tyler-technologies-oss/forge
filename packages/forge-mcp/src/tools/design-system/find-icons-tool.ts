@@ -28,6 +28,7 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Find icons',
       description: this.description,
       inputSchema: {
         type: 'object',
@@ -68,10 +69,10 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
     const names = verify.map(name => name.trim()).filter(Boolean);
 
     if (searches.length === 0 && names.length === 0) {
-      return this._createTextResponse('Error: Provide `query`, `queries`, or `verify`.');
+      throw new Error('Provide `query`, `queries`, or `verify`.');
     }
     if (limit < 1 || limit > MAX_LIMIT) {
-      return this._createTextResponse(`Error: Limit must be between 1 and ${MAX_LIMIT}.`);
+      throw new Error(`Limit must be between 1 and ${MAX_LIMIT}.`);
     }
 
     try {
@@ -88,7 +89,7 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
 
       return this._createTextResponse(content.trimEnd());
     } catch (error) {
-      return this._createTextResponse(`Error searching icons: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(`Error searching icons: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 }

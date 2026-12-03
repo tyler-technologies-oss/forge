@@ -16,6 +16,7 @@ export class DesignTokensTool extends BaseToolHandler<DesignTokensInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get design tokens',
       description: this.description,
       inputSchema: {
         type: 'object',

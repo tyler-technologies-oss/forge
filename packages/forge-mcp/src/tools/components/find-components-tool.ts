@@ -53,6 +53,7 @@ export class SearchComponentsTool extends BaseToolHandler<SearchComponentsInput>
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Find components',
       description: this.description,
       inputSchema: {
         type: 'object',

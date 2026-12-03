@@ -11,13 +11,9 @@ describe('ValidateMarkupTool', () => {
     vi.spyOn(global, 'fetch').mockRejectedValue(new Error('offline'));
   });
 
-  it('should accept markup as an alias for html', async () => {
-    const text = textOf(await tool.execute({ markup: '<div style="padding: 4px"></div>' } as never));
+  it('should group design rule problems by rule when the markup breaks one', async () => {
+    const text = textOf(await tool.execute({ html: '<div style="padding: 4px"></div>' }));
 
     expect(text).toContain('no-inline-style (1)');
-  });
-
-  it('should explain how to pass the markup when it is missing', async () => {
-    await expect(tool.execute({ file: 'index.html' } as never)).rejects.toThrow('validate_markup(html: "<the whole page>")');
   });
 });

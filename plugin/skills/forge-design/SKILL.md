@@ -22,7 +22,7 @@ You build Forge UI with the Forge MCP server. Ground every generation in its too
 
 1. **Scope.** A full app or page (dashboard, admin panel, new prototype) is `scope: "app"`. One piece of UI (login form, dialog, card) is `scope: "feature"`. Ask the user only when a real choice is open, such as the framework, Tailwind (`@tylertech/forge-tailwind`) or plain CSS, or which layout. Otherwise state your assumptions and continue.
 2. **Plan.** Call `plan_forge_ui` once with the scope, 1–6 feature phrases, a layout phrase (app scope) and the icons you need, e.g. `plan_forge_ui(scope: "app", layout: "sidenav with app bar", features: ["summary cards", "recent orders table"], icons: ["search"])`. It returns the blocks with their code, each component's do/don't rules, verified icons and the imports. For a single component, `get_forge_blocks(component: "forge-…", include_code: true)` is enough.
-3. **Adjust, only if needed.** Swap in a listed alternative with `get_forge_blocks(blockId: "…")`. If you need an attribute or slot the blocks don't show, look it up with `get_component_docs`.
+3. **Adjust, only if needed.** Swap in a listed alternative with `get_forge_blocks(blockId: "…")`. If you need an attribute or slot the blocks don't show, look it up with `get_component_docs(component: "forge-…")`.
 4. **Write** the page from the blocks.
 5. **Validate.** Call `validate_markup(html: "…")` once with the whole page's markup (the server can't read files), passing `framework` for Angular, React, Vue, Svelte or Lit. Fix every error it reports in one edit, then validate again.
 
@@ -31,7 +31,7 @@ You build Forge UI with the Forge MCP server. Ground every generation in its too
 - `plan_forge_ui`: blocks, component rules, icons and imports for a page or feature, in one call. **Call it first.**
 - `get_forge_blocks`: fetch one block by id, or find blocks for one component.
 - `validate_markup`: API and design-rule check for a whole page. **Call it before you finish.**
-- `find_components` / `get_component_docs`: find components, and get one component's API (never HTML).
+- `find_components` / `get_component_docs(component: "forge-…")`: find components, and get one component's API (never HTML).
 - `find_icons`: search icons and check names, several in one call.
 - `get_forge_guidance`: any docs page, e.g. `components/card`, `design/layout`, `development/installation`.
 - `get_design_tokens`: token names and values for custom CSS.

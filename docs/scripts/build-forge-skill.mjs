@@ -678,6 +678,13 @@ const RULES_INTRO = `# Tyler Forge rules and workflow
 You build Forge UI with the Forge MCP server. Ground every generation in its tools and the Forge guidance, never in memory. The guidance is generated from the Forge docs site (${SITE_URL}), so it is the source of truth. The index of every guidance page is at ${SITE_SKILL_URL}/manifest.json.`;
 
 /**
+ * forge-mcp sends rules.md plus a short footer as its server instructions, and Claude Code cuts
+ * instructions off at 4,096 characters. This leaves room for the footer
+ * (packages/forge-mcp/templates/guidance/instructions.md, checked by server-instructions.test.ts).
+ */
+export const RULES_MD_MAX_CHARS = 3850;
+
+/**
  * The rules, workflow and tool list from the skill template, with links made absolute so the
  * text still works when an MCP server sends it as instructions rather than as a file on the site.
  */
@@ -688,7 +695,13 @@ export function buildRulesMd(template) {
     throw new BuildError(`${TEMPLATE_PATH} needs "${RULES_START_HEADING}" followed by "${RULES_END_HEADING}" to build rules.md`);
   }
   const body = template.slice(start, end).trim().replaceAll("](references/", `](${SITE_SKILL_URL}/references/`);
-  return `${RULES_INTRO}\n\n${body}\n`;
+  const rules = `${RULES_INTRO}\n\n${body}\n`;
+  if (rules.length > RULES_MD_MAX_CHARS) {
+    throw new BuildError(
+      `rules.md is ${rules.length} characters, over the ${RULES_MD_MAX_CHARS} budget. MCP clients truncate server instructions past that, so trim the rules in ${TEMPLATE_PATH} (move detail into a reference page).`,
+    );
+  }
+  return rules;
 }
 
 /** Relative imports and re-exports (`from './x/index.js'`, `import './x.js'`) in a TypeScript source. */

@@ -10,6 +10,7 @@ import {
   cleanMdxBody,
   rewriteSiteLink,
   buildRulesMd,
+  RULES_MD_MAX_CHARS,
   buildLlmsTxt,
   findSubpathOnlyComponents,
   extractRules,
@@ -172,6 +173,11 @@ test("buildRulesMd: should keep the rules through the tool list and make referen
   assert.match(out, /\[layout\]\(https:\/\/tylerforge\.design\/skill\/forge-design\/references\/design\/layout\.md\)/);
   assert.match(out, /## Workflow\n\nStep one\./);
   assert.doesNotMatch(out, /## References|Skill intro|components\/card/);
+});
+
+test("buildRulesMd: should fail when the rules are over the instructions budget", () => {
+  const long = RULES_TEMPLATE.replace("Step one.", "x".repeat(RULES_MD_MAX_CHARS));
+  assert.throws(() => buildRulesMd(long), /over the 3850 budget/);
 });
 
 test("buildRulesMd: should fail when the template no longer has the rules headings", () => {

@@ -1,3 +1,5 @@
+import { REMOTE_CACHE_TTL_MS, REMOTE_FETCH_TIMEOUT_MS } from './remote-data-settings.js';
+
 // Remote catalog of Forge UI blocks — pre-built HTML patterns demonstrating
 // correct Forge component usage.
 const BLOCKS_BASE_URL = 'https://forge.tylerdev.io/blocks/v1';
@@ -18,27 +20,46 @@ export interface BlocksManifest {
   generatedAt: string;
 }
 
-let _cachedManifest: BlocksManifest | null = null;
+let _cachedManifest: { manifest: BlocksManifest; fetchedAt: number } | null = null;
+let _inFlight: Promise<BlocksManifest> | null = null;
 
-/**
- * Fetch the Forge blocks manifest, caching it for the life of the process.
- * @throws Error if the manifest cannot be fetched
- */
-export async function getBlocksManifest(): Promise<BlocksManifest> {
-  if (_cachedManifest) {
-    return _cachedManifest;
-  }
-  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`);
+async function fetchManifest(): Promise<BlocksManifest> {
+  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
   if (!response.ok) {
     throw new Error(`Failed to fetch blocks manifest: ${response.status} ${response.statusText}`);
   }
-  _cachedManifest = (await response.json()) as BlocksManifest;
-  return _cachedManifest;
+  return (await response.json()) as BlocksManifest;
 }
 
-/** Test-only hook to clear the process-lifetime cache between test cases. */
+function refreshManifest(): Promise<BlocksManifest> {
+  _inFlight ??= fetchManifest()
+    .then(manifest => {
+      _cachedManifest = { manifest, fetchedAt: Date.now() };
+      return manifest;
+    })
+    .finally(() => (_inFlight = null));
+  return _inFlight;
+}
+
+/**
+ * Fetch the Forge blocks manifest. A cached copy is returned immediately; once it is older than
+ * the TTL a background refresh replaces it, so an outage keeps serving the last good copy.
+ * @throws Error if the manifest cannot be fetched and nothing is cached
+ */
+export async function getBlocksManifest(): Promise<BlocksManifest> {
+  if (!_cachedManifest) {
+    return refreshManifest();
+  }
+  if (Date.now() - _cachedManifest.fetchedAt > REMOTE_CACHE_TTL_MS) {
+    refreshManifest().catch(() => undefined);
+  }
+  return _cachedManifest.manifest;
+}
+
+/** Test-only hook to clear the cache between test cases. */
 export function _resetBlocksManifestCacheForTests(): void {
   _cachedManifest = null;
+  _inFlight = null;
 }
 
 /**
@@ -46,7 +67,7 @@ export function _resetBlocksManifestCacheForTests(): void {
  * @throws Error if the block content cannot be fetched
  */
 export async function getBlockContent(file: string): Promise<string> {
-  const response = await fetch(`${BLOCKS_BASE_URL}/${file}`);
+  const response = await fetch(`${BLOCKS_BASE_URL}/${file}`, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
   if (!response.ok) {
     throw new Error(`Failed to fetch block content: ${response.status} ${response.statusText}`);
   }

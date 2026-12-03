@@ -81,6 +81,7 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Plan Forge UI',
       description: this.description,
       inputSchema: {
         type: 'object',

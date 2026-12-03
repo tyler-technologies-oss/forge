@@ -29,6 +29,7 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Generate UI plan',
       description: this.description,
       inputSchema: {
         type: 'object',

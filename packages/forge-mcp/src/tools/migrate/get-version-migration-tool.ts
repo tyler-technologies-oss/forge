@@ -20,6 +20,7 @@ export class VersionMigrationTool extends BaseToolHandler<VersionMigrationInput>
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get version migration guide',
       description: this.description,
       inputSchema: {
         type: 'object',
