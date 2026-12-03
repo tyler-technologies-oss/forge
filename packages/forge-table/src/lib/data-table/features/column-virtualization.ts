@@ -1,4 +1,4 @@
-import type { Cell, Column, Header, Table } from '@tanstack/lit-table';
+import type { Column, Header, Table } from '@tanstack/lit-table';
 import type { VirtualizerController } from '@tanstack/lit-virtual';
 import { EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
@@ -82,24 +82,6 @@ export function planColumns<T>(
 
   addSpacer(total);
   return slots;
-}
-
-/**
- * The cells of a row that are in the window, with spacers for the ones that are not.
- */
-export function planRowCells<TData extends Row>(
-  window: ColumnWindow,
-  cells: ReadonlyArray<Cell<DataTableFeatures, TData>>
-): ColumnSlot<Cell<DataTableFeatures, TData>>[] {
-  return planColumns(
-    window,
-    cells.filter(cell => window.renderedIds.has(cell.column.id)),
-    cell => {
-      const index = window.indexes.get(cell.column.id);
-      return index === undefined ? undefined : { index, count: 1 };
-    },
-    cell => cell.id
-  );
 }
 
 export interface ColumnPlacement {

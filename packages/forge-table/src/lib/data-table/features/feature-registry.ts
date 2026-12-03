@@ -8,6 +8,7 @@ export type FeatureSlots = Record<string, unknown>;
 const FEATURE_ENTRY_POINTS: Readonly<Record<FeatureName, string>> = {
   aggregation: 'aggregation',
   cellSelection: 'cell-selection',
+  cellSpanning: 'cell-spanning',
   expanding: 'expanding',
   filtering: 'filtering',
   grouping: 'grouping',

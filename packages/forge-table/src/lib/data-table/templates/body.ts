@@ -126,7 +126,9 @@ function renderTableBody<TData extends Row>(context: BodyContext<TData>): Templa
                   isRowSelected(row),
                   isRowExpanded(row),
                   host.cellSelection ? cellSelection.state : undefined,
-                  host.cellSelection ? cellSelection.tabStopId : undefined
+                  host.cellSelection ? cellSelection.tabStopId : undefined,
+                  context.cellSpans?.index,
+                  context.cellSpans?.detailKey
                 ],
                 renderRow
               )

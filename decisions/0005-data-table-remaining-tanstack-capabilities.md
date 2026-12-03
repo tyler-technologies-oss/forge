@@ -2,7 +2,7 @@
 
 ## Status
 
-In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning), 3 (dynamic row measurement) and 4 (column virtualization) are implemented. Stages 5 (cell spanning) and 6 (documentation and hardening) are not.
+In progress (2026-12-03). Stages 1 (option pass-throughs), 2 (row pinning), 3 (dynamic row measurement), 4 (column virtualization) and 5 (cell spanning) are implemented. Stage 6 (documentation and hardening) is not.
 
 ## Context
 
@@ -68,3 +68,14 @@ Stage 4, column virtualization (2026-12-03):
 - **`lightDomRender` removes its light DOM element when its cell goes away** (it became an `AsyncDirective`). Before, the host kept one element per cell that had ever rendered, which also affected `virtualized` rows. A disconnected host keeps its elements.
 - Not windowed: the skeleton body, detail rows (they span every column) and the empty state. Resizing "Fit content" measures only the rendered cells, like it already does for rows.
 - Open for Stage 5: spans must be computed over the rendered window (a span cell renders when any column it covers is rendered), which the plan helpers `planRowCells` and `planColumns` are the place for.
+
+Stage 5, cell spanning (2026-12-03):
+
+- `cellSpanningFeature` is registered by the `cell-spanning` entry (`FeatureName` `cellSpanning`). It is asked for when a leaf column sets `spanRows` or `spanColumns`. New API: `ColumnDef.spanRows`, `spanColumns`, `enableCellSpanning` and the table's `enableCellSpanning` (default `true`, a boolean property with an attribute like `multiSortRemove`, decision 5).
+- Decision 2 as written: while `virtualized` is on, `spanRows` is ignored with one `console.error` per column and host, and `spanColumns` is honored. The error is based on the span index, so it names columns that produced a merge, not every column that sets the option.
+- **A run of merged rows with an open detail row inside it is not merged** (an addition). The detail row is one cell as wide as the table, and the HTML table model has no way to place it around a rowspan cell, so the merge is dropped while the row is expanded and comes back when it is collapsed. A detail row below the last row of a run does not matter. Pinned rows have no detail rows and are not counted.
+- A span cell in the end-pinned region sticks by the columns after the last column it covers; one in the start-pinned region takes the `pinned-edge` class of its last column. In the flex rows of a virtualized table a column span is as wide as the covered columns together, and has `aria-colspan`.
+- Column spans are clipped to the columns that column virtualization renders, so a cell whose anchor column is scrolled out of view still renders when a column it covers is in view, with its content starting at the first rendered column.
+- **CSV and clipboard text keep the real value of every cell**, merged or not (the plan said to pick repeat or blank): `buildCsv` reads accessor values per row and `getSelectedCellRangesData` is TanStack's, so nothing is blank and no value is lost when a `spanRows` function merges different values.
+- Cell selection needs nothing of its own: TanStack's feature is merge-aware when both are registered (ranges grow to whole merged cells, navigation crosses a merge in one step).
+- `memoizeRows` keeps a row only while the span index (and the positions of detail rows) are the same, because a row's spans depend on the rows around it.

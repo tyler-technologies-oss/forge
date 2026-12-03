@@ -44,6 +44,7 @@ describe('Feature entry points', () => {
     expect(getFeatureEntryPoint('rowSelection')).toBe('@tylertech/forge-table/features/row-selection');
     expect(getFeatureEntryPoint('sorting')).toBe('@tylertech/forge-table/features/sorting');
     expect(getFeatureEntryPoint('rowPinning')).toBe('@tylertech/forge-table/features/row-pinning');
+    expect(getFeatureEntryPoint('cellSpanning')).toBe('@tylertech/forge-table/features/cell-spanning');
   });
 
   describe('a table without the features it needs', () => {
@@ -89,6 +90,15 @@ describe('Feature entry points', () => {
       ['single group column', { singleGroupColumn: true, grouping: ['name'] }],
       ['expandable rows', { getRowHasDetail: () => true }],
       ['pinnable rows', { getRowCanPin: () => true }],
+      [
+        'spanning cells',
+        {
+          columns: [
+            { id: 'name', header: 'Name', property: 'name', spanRows: true },
+            { id: 'age', header: 'Age', property: 'age', spanColumns: 2 }
+          ] as ColumnDef<Person>[]
+        }
+      ],
       ['hideable and pinnable columns', { hideable: true, pinnable: true }],
       [
         'filtered, aggregated and pinned by its columns',

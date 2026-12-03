@@ -3,6 +3,7 @@ import type { ColumnDef, RowSelectionType } from '../types.js';
 export type FeatureName =
   | 'aggregation'
   | 'cellSelection'
+  | 'cellSpanning'
   | 'expanding'
   | 'filtering'
   | 'grouping'
@@ -32,6 +33,7 @@ export const FEATURE_NAMES: ReadonlyArray<FeatureName> = [
   'expanding',
   'pagination',
   'rowPinning',
+  'cellSpanning',
   'rowSelection',
   'sorting'
 ];
@@ -130,6 +132,10 @@ export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
 
   if (demand.hasRowCanPin || demand.rowPinning.top.length > 0 || demand.rowPinning.bottom.length > 0) {
     add('rowPinning');
+  }
+
+  if (hasLeaf(column => !!column.spanRows || column.spanColumns !== undefined)) {
+    add('cellSpanning');
   }
 
   if (demand.rowSelection !== 'off') {

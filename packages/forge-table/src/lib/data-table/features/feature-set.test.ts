@@ -105,6 +105,18 @@ describe('getRequiredFeatures', () => {
     expect(required(demand).has('rowPinning')).toBe(true);
   });
 
+  it.each<[string, ColumnDef<any>]>([
+    ['a column merges rows', { id: 'a', header: 'A', property: 'a', spanRows: true }],
+    ['a column spans columns', { id: 'a', header: 'A', property: 'a', spanColumns: 2 }],
+    ['a column spans columns by function', { id: 'a', header: 'A', property: 'a', spanColumns: () => 2 }]
+  ])('should require cell spanning when %s', (_, column) => {
+    expect(required({ columns: [column] }).has('cellSpanning')).toBe(true);
+  });
+
+  it('should not require cell spanning when no column spans', () => {
+    expect(required({ columns: [{ id: 'a', header: 'A', property: 'a', spanRows: false }] }).has('cellSpanning')).toBe(false);
+  });
+
   it('should not require row pinning when no row is pinned', () => {
     expect(required({}).has('rowPinning')).toBe(false);
   });

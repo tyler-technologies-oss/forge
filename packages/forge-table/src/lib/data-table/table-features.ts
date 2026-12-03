@@ -2,6 +2,7 @@
 import { metaHelper, tableFeatures } from '@tanstack/lit-table';
 import type {
   cellSelectionFeature,
+  cellSpanningFeature,
   columnFacetingFeature,
   columnFilteringFeature,
   columnGroupingFeature,
@@ -42,6 +43,7 @@ import type { ColumnDefMeta } from './types.js';
 export type DataTableFeatures = ReturnType<
   typeof tableFeatures<{
     cellSelectionFeature: typeof cellSelectionFeature;
+    cellSpanningFeature: typeof cellSpanningFeature;
     columnFacetingFeature: typeof columnFacetingFeature;
     columnFilteringFeature: typeof columnFilteringFeature;
     columnGroupingFeature: typeof columnGroupingFeature;

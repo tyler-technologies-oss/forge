@@ -80,6 +80,7 @@ export const DATA_TABLE_DEF_KEYS = {
   subRowSelection: false,
   cellSelection: false,
   enableCellSelection: false,
+  enableCellSpanning: false,
   reorderable: false,
   allowRowClick: false,
   alwaysShowExpanderColumn: false,

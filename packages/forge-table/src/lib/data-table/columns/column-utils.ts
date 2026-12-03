@@ -170,6 +170,9 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
         ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
         ...(column.sortDescFirst !== undefined && { sortDescFirst: column.sortDescFirst }),
+        ...(column.spanRows !== undefined && { spanRows: column.spanRows }),
+        ...(column.spanColumns !== undefined && { spanColumns: column.spanColumns }),
+        ...(column.enableCellSpanning !== undefined && { enableCellSpanning: column.enableCellSpanning }),
         ...(aggregationFn && { aggregationFn, getAggregationValue: getSuppliedAggregate }),
         ...(column.editable
           ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }

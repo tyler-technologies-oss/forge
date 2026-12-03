@@ -1,5 +1,6 @@
 import './aggregation/index.js';
 import './cell-selection/index.js';
+import './cell-spanning/index.js';
 import './expanding/index.js';
 import './filtering/index.js';
 import './grouping/index.js';

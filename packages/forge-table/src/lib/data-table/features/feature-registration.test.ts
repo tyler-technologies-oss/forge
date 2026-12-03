@@ -153,6 +153,19 @@ describe('Feature registration', () => {
     });
   });
 
+  describe('cell spanning', () => {
+    it('should merge cells when a column that spans is set after the first render', async () => {
+      const element = await createTable();
+      expect(element.shadowRoot?.querySelector('tbody [rowspan]')).toBeNull();
+
+      element.columns = [{ id: 'dept', header: 'Dept', property: 'dept', spanRows: true }, ...COLUMNS.slice(0, 2)];
+      element.data = [DATA[0], DATA[2], DATA[1]];
+      await element.updateComplete;
+
+      expect(element.shadowRoot?.querySelector('tbody td[rowspan="2"]')?.textContent?.trim()).toBe('Eng');
+    });
+  });
+
   describe('selection, pagination, resizing and expanding', () => {
     it('should select rows when rowSelection is turned on after the first render', async () => {
       const element = await createTable();

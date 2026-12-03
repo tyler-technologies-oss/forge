@@ -309,6 +309,23 @@ Pins rows to the top or bottom of the table so they stay in view while the other
 - Methods: `selectCellRange(range, { mode?: 'replace' | 'include' | 'exclude' })` and `getSelectedCellRangesData()` (`[region][row][column]` of accessor values in display order).
 - Emits `forge-data-table-cell-select`. The selection clears when the rows change.
 
+### Cell spanning
+
+Merges cells: adjacent rows of a column that have the same value become one cell (`spanRows`), and a cell can take the place of the cells after it in its row (`spanColumns`). Registered by the `cell-spanning` feature entry point (`@tylertech/forge-table/features/cell-spanning`), which a table needs once a column sets `spanRows` or `spanColumns`.
+
+| Option               | On                             | Type                              | Description                                                                                                                                                                                     |
+| -------------------- | ------------------------------ | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spanRows`           | `ColumnDef`                    | `boolean \| (context) => boolean` | `true` merges adjacent rows with the same value (`Object.is`, empty values never merge). A function decides whether `row` joins the run that starts at `anchorRow` (it may merge empty values). |
+| `spanColumns`        | `ColumnDef`                    | `number \| (context) => number`   | How many columns the cell spans in a row, in display order. `Infinity` is the rest of the columns before the next pinned region.                                                                |
+| `enableCellSpanning` | `ColumnDef`                    | `boolean`                         | `false` keeps the column out of spanning, whatever its options and the other columns say.                                                                                                       |
+| `enableCellSpanning` | table (`enable-cell-spanning`) | `boolean` (default `true`)        | `false` shows every cell on its own.                                                                                                                                                            |
+
+- Spans follow the rows that are displayed, so sorting, filtering and paging only change which rows are next to each other. Sort by the column (or order the data) to put equal values together. A run never crosses a page, the boundary of pinned rows, a group row or a change of depth in sub rows, and a column that is grouped does not merge.
+- A span never crosses the boundary of the pinned columns. The cells it covers are not rendered; the merged cell carries `rowspan` and `colspan`. Group rows are never spanned.
+- A run with a detail row open inside it (not after its last row) is not merged until the row is collapsed, because the detail row is one cell as wide as the table and cannot go around a merged cell.
+- Cell selection: ranges grow to include whole merged cells, arrow keys move across a merged cell in one step, and a merged cell is selected as one cell. Clipboard text and CSV export keep the real value of every cell, merged or not, so nothing is blank.
+- While `virtualized` is on, `spanRows` is ignored (rows are positioned one by one, and a cell cannot reach into another row) and the table logs one error naming each column; `spanColumns` works, with `aria-colspan`. With `virtualizedColumns`, a spanning cell is rendered when any column it covers is in view, even if its own column is not, and covers the columns of it that are rendered.
+
 ---
 
 ## Row expansion, detail rows and sub rows

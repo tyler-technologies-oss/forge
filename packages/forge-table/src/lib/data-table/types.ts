@@ -3,6 +3,7 @@ import type {
   Cell,
   Column,
   ColumnFiltersState,
+  ColSpanContext,
   ColumnOrderState,
   ColumnVisibilityState,
   FilterFn,
@@ -11,6 +12,7 @@ import type {
   PaginationState,
   RowData,
   RowModel,
+  RowSpanContext,
   Row as TanstackRow,
   SortFn,
   SortingState
@@ -248,6 +250,16 @@ export type ColumnFilterOption<TData extends Row = Row> = ColumnFilter<TData> | 
 export type ColumnSortFn<TData extends Row = Row> = SortFn<DataTableFeatures, TData>;
 
 /**
+ * What a column's `spanRows` function is given for each row that could join the run of merged rows that starts at `anchorRow`.
+ */
+export type ColumnSpanRowsContext<TData extends Row = Row, TValue = unknown> = RowSpanContext<DataTableFeatures, TData, TValue>;
+
+/**
+ * What a column's `spanColumns` function is given for each row.
+ */
+export type ColumnSpanColumnsContext<TData extends Row = Row, TValue = unknown> = ColSpanContext<DataTableFeatures, TData, TValue>;
+
+/**
  * A `ColumnFilter` whose `filterFn` has been resolved from a registered name to the function itself.
  */
 export type ResolvedColumnFilter<TData extends Row = Row> = ColumnFilter<TData> & { filterFn: ColumnFilterFn<TData> };
@@ -478,6 +490,25 @@ export interface ColumnDef<TData extends Row = Row> {
    */
   editable?: boolean | ((row: TData) => boolean);
   /**
+   * Merges adjacent rows of the column into one cell that spans them. `true` merges rows whose values for the column are the same (`Object.is`, and a
+   * `null` or `undefined` value never merges); a function decides whether `row` joins the run that starts at `anchorRow`, and may merge empty values. Spans
+   * follow the rows that are displayed, so sort the column (or order the data) to put equal values next to each other; a run never crosses a page, a pinned
+   * row boundary, a group row or a row that has a detail row open.
+   *
+   * It has no effect while `virtualized` is on, because the rows of a virtualized body are positioned one by one: the table logs one error naming the column.
+   */
+  spanRows?: boolean | ((context: ColumnSpanRowsContext<TData>) => boolean);
+  /**
+   * The number of columns the column's cell spans in a row, counted in the order the columns are displayed (hidden columns are not counted). Use a function to
+   * decide per row, and `Infinity` for the rest of the columns before the next pinned region. A span never crosses the boundary of pinned columns, and
+   * the cells it covers are not rendered. Group rows are not spanned.
+   */
+  spanColumns?: number | ((context: ColumnSpanColumnsContext<TData>) => number);
+  /**
+   * Turns cell spanning off for the column, even when its `spanRows` or `spanColumns` is set or another column's span would cover it.
+   */
+  enableCellSpanning?: boolean;
+  /**
    * Whether the column's cells can be selected (a function decides per cell), when cell selection is on. It wins over the table's `enableCellSelection`.
    */
   enableCellSelection?: boolean | EnableCellSelectionFn<TData>;
@@ -661,6 +692,10 @@ export interface DataTableDef<TData extends Row = Row> {
    * Whether cells can be selected, as ranges, independently of row selection.
    */
   cellSelection?: boolean;
+  /**
+   * Whether the cells of columns with `spanRows` or `spanColumns` are merged. `false` shows every cell on its own.
+   */
+  enableCellSpanning?: boolean;
   /**
    * Whether cells can be selected (a function decides per cell), while `cellSelection` is on. A column's `enableCellSelection` wins over it.
    */

@@ -86,6 +86,7 @@ import { canExpandRow, ExpandedSlotController, hasExpandableData, isSameExpanded
 import { getGroupedColumnOrder } from './features/row-grouping.js';
 import { isMultiSortEvent } from './features/sorting.js';
 import { whenLoaded } from './features/lazy-load.js';
+import { createCellSpanResolver } from './features/cell-spanning.js';
 import { ColumnVirtualization } from './features/column-virtualization.js';
 import { RowVirtualization } from './features/virtualization.js';
 import { createDataTableFeatures, type DataTableFeatures } from './table-features.js';
@@ -497,6 +498,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    */
   @property({ attribute: false })
   public enableCellSelection: boolean | EnableCellSelectionFn<any, any> = true;
+
+  /**
+   * Merge the cells of columns that set `spanRows` or `spanColumns`. Set it to `false` to show every cell on its own.
+   *
+   * A column's `enableCellSpanning` takes precedence for that column.
+   */
+  @property({ type: Boolean, attribute: 'enable-cell-spanning' })
+  public enableCellSpanning = true;
 
   /**
    * Allow columns to be reordered.
@@ -984,6 +993,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
       autoResetExpanded: this.#isManual ? false : undefined,
       onPaginationChange: updaterOrValue => this.#onPagination(updaterOrValue),
       enableCellSelection: this.cellSelection && (cell => this.#cellSelection.canSelect(cell)),
+      enableCellSpanning: this.enableCellSpanning,
       onCellSelectionChange: updaterOrValue => this.#cellSelection.onSelectionChange(updaterOrValue),
       onColumnVisibilityChange: updaterOrValue => this.#onColumnVisibilityChange(updaterOrValue),
       onColumnOrderChange: updaterOrValue => this.#onColumnOrderChange(updaterOrValue),
@@ -1072,7 +1082,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
               virtualization: this.#virtualization,
               pagination: this.#pagination,
               rowIndexing,
-              columnWindow
+              columnWindow,
+              cellSpans: createCellSpanResolver(this, table)
             })
           )}
           ${renderTableFooter(table, rowIndexing, columnWindow)}
