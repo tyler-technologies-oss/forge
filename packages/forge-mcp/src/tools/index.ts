@@ -69,7 +69,7 @@ import { PlanForgeUITool } from './plan/plan-forge-ui-tool.js';
 // Guidance tools
 import { GetGuidanceTool } from './guidance/get-guidance-tool.js';
 
-/** Tools replaced by plan_forge_ui, validate_markup, find_components and get_forge_guidance, kept for plugins that still call them. */
+/** Tools replaced by plan_forge_ui, validate_markup, find_components, find_icons and get_forge_guidance, kept for plugins that still call them. */
 export const LEGACY_TOOL_NAMES = [
   'generate_ui_plan',
   'validate_ui_plan',
@@ -99,21 +99,22 @@ export function createToolRegistry({ legacyTools = isLegacyToolsEnabled() }: Too
   registry.register(new SearchComponentsTool());
   registry.register(new ComponentDocumentationTool());
   registry.register(new FindIconsTool());
-  registry.register(new ValidateMarkupTool());
-  // Guidance comes live from the docs site, so its results aren't cached for the process.
+  // Keyed on the whole page's markup, so a cached result is almost never reused.
+  registry.register(new ValidateMarkupTool(), { cacheResults: false });
+  // Guidance comes live from the docs site, which has its own cache.
   registry.register(new GetGuidanceTool(), { cacheResults: false });
   registry.register(new DesignTokensTool());
   registry.register(new VersionMigrationTool());
 
   if (legacyTools) {
-    registry.register(new GenerateUIPlanTool(), { cacheResults: false });
-    registry.register(new ValidateUIPlanTool());
-    registry.register(new ListComponentsTool());
-    registry.register(new ValidateComponentApiTool());
-    registry.register(new UsageGuideTool());
-    registry.register(new FrameworkSetupTool());
-    registry.register(new IconsGuideTool());
-    registry.register(new TypographySetupTool());
+    registry.register(new GenerateUIPlanTool(), { cacheResults: false, replacedBy: 'plan_forge_ui' });
+    registry.register(new ValidateUIPlanTool(), { replacedBy: 'validate_markup' });
+    registry.register(new ListComponentsTool(), { replacedBy: 'find_components' });
+    registry.register(new ValidateComponentApiTool(), { replacedBy: 'validate_markup' });
+    registry.register(new UsageGuideTool(), { replacedBy: 'get_forge_guidance' });
+    registry.register(new FrameworkSetupTool(), { replacedBy: 'get_forge_guidance' });
+    registry.register(new IconsGuideTool(), { replacedBy: 'find_icons' });
+    registry.register(new TypographySetupTool(), { replacedBy: 'get_forge_guidance' });
   }
 
   return registry;

@@ -72,6 +72,8 @@ When suggesting code changes or additions, please adhere to the following guidel
 - `plan_forge_ui` (`src/tools/plan/plan-forge-ui-tool.ts`) is the entry point for building UI: one call returns blocks with code, component rules, icons and imports. See `docs/adr/0002-plan-forge-ui-server-does-lookups.md`.
 - `validate_markup` enforces the component API and the design rules. Design rules live in `src/services/markup-rules.ts`, one entry per rule id with its fix and guidance topic. Add a rule there (with a fixture in `markup-rules.test.ts`) rather than in the plugin hooks; the hooks only gate on tool calls.
 - `block-catalog.test.ts` runs the validator over every block. `KNOWN_DRIFT` (API) and `KNOWN_RULE_DRIFT` (design rules) list blocks that still fail; remove an entry when its block is fixed.
+- Tools throw on bad input or failed lookups; `ToolRegistry` (`src/tools/tool-registry.ts`) turns that into an `isError` result, validates arguments against `inputSchema`, adds the read-only annotations, and never caches error results. Don't return error text as a successful result. Only an unknown tool name is a protocol error (`-32602`).
+- Server instructions (rules.md plus `templates/guidance/instructions.md`) must stay under 4,096 characters, where Claude Code truncates them. The docs build enforces `RULES_MD_MAX_CHARS`; `server-instructions.test.ts` checks the footer fits.
 - Legacy tools (`LEGACY_TOOL_NAMES` in `src/tools/index.ts`) stay registered unless `FORGE_MCP_LEGACY_TOOLS=false`, which the current plugin's `.mcp.json` sets. Older plugins still call them.
 - `evals/run-evals.mjs` measures tool calls, tokens and validator errors per prompt with `claude -p`; see `evals/README.md`.
 

@@ -6,15 +6,17 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createForgeServer } from './server.js';
 import { getCEMLoader } from './services/cem-loader.js';
 import { getGuidanceRulesMd } from './services/guidance-service.js';
+import { isOriginAllowed, parseAllowedOrigins } from './http-origin.js';
 
 const MCP_PATH = '/mcp';
 const MAX_BODY_BYTES = 4 * 1024 * 1024; // 4mb, matches SDK's own request size limit
+const ALLOWED_ORIGINS = parseAllowedOrigins(process.env.FORGE_MCP_ALLOWED_ORIGINS);
 
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version',
-  'Access-Control-Expose-Headers': 'Mcp-Session-Id'
+  'Access-Control-Allow-Headers': 'Content-Type, Accept, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name, Last-Event-ID',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id',
+  Vary: 'Origin'
 };
 
 function sendJsonRpcError(res: ServerResponse, status: number, message: string): void {
@@ -92,19 +94,28 @@ async function handleMcpRequest(req: IncomingMessage, res: ServerResponse): Prom
 }
 
 const httpServer = createServer((req, res) => {
-  Object.entries(CORS_HEADERS).forEach(([key, value]) => {
-    res.setHeader(key, value);
-  });
-
-  if (req.method === 'OPTIONS') {
-    res.writeHead(204).end();
-    return;
-  }
-
   const url = new URL(req.url ?? '/', 'http://localhost');
 
   if (url.pathname === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok');
+    return;
+  }
+
+  const { origin } = req.headers;
+  if (!isOriginAllowed(origin, ALLOWED_ORIGINS)) {
+    sendJsonRpcError(res, 403, 'Origin not allowed.');
+    return;
+  }
+
+  Object.entries(CORS_HEADERS).forEach(([key, value]) => {
+    res.setHeader(key, value);
+  });
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204).end();
     return;
   }
 

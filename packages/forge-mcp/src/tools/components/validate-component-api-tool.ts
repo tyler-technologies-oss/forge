@@ -33,6 +33,7 @@ export class ValidateComponentApiTool extends BaseToolHandler<ComponentApiValida
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Validate component API',
       description: this.description,
       inputSchema: {
         type: 'object',

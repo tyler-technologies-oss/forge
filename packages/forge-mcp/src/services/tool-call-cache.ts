@@ -1,65 +1,71 @@
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
+const DEFAULT_MAX_ENTRIES = 500;
+const DEFAULT_TTL_MS = 5 * 60 * 1000;
+
+export interface ToolCallCacheOptions {
+  maxEntries?: number;
+  ttlMs?: number;
+}
+
+interface CacheEntry {
+  result: CallToolResult;
+  storedAt: number;
+}
+
 /**
- * Cache for tool call results to avoid redundant computations during a session.
+ * Process-wide cache of tool results, so repeated calls with the same arguments skip the work.
  *
- * Since CEM data and other Forge resources don't change during an MCP session,
- * caching tool results significantly improves response times when tools are
- * called multiple times with the same arguments.
+ * It's bounded: the least recently used entry is evicted past `maxEntries`, and entries expire
+ * after `ttlMs` so remote content (blocks, icons) can change while the server runs.
  */
 export class ToolCallCache {
-  private _cache = new Map<string, CallToolResult>();
+  private readonly _cache = new Map<string, CacheEntry>();
+  private readonly _maxEntries: number;
+  private readonly _ttlMs: number;
   private _hits = 0;
   private _misses = 0;
 
-  /**
-   * Generate a cache key from tool name and arguments.
-   * Uses a stable JSON stringification for consistent keys.
-   */
+  constructor({ maxEntries = DEFAULT_MAX_ENTRIES, ttlMs = DEFAULT_TTL_MS }: ToolCallCacheOptions = {}) {
+    this._maxEntries = maxEntries;
+    this._ttlMs = ttlMs;
+  }
+
+  /** A key from the tool name and its arguments, stable across argument key order. */
   public generateKey(toolName: string, args: Record<string, unknown>): string {
-    const sortedArgs = this._sortObject(args);
-    return `${toolName}:${JSON.stringify(sortedArgs)}`;
+    return `${toolName}:${JSON.stringify(this._sortObject(args))}`;
   }
 
-  /**
-   * Check if a cached result exists for the given key.
-   */
-  public has(key: string): boolean {
-    return this._cache.has(key);
-  }
-
-  /**
-   * Get a cached result by key.
-   */
+  /** The cached result for a key, or undefined when it's missing or expired. */
   public get(key: string): CallToolResult | undefined {
-    const result = this._cache.get(key);
-    if (result) {
-      this._hits++;
-    } else {
+    const entry = this._cache.get(key);
+    if (!entry || Date.now() - entry.storedAt > this._ttlMs) {
+      this._cache.delete(key);
       this._misses++;
+      return undefined;
     }
-    return result;
+    // Re-inserting moves the key to the end, so Map order tracks recency.
+    this._cache.delete(key);
+    this._cache.set(key, entry);
+    this._hits++;
+    return entry.result;
   }
 
-  /**
-   * Store a tool result in the cache.
-   */
   public set(key: string, result: CallToolResult): void {
-    this._cache.set(key, result);
+    this._cache.delete(key);
+    this._cache.set(key, { result, storedAt: Date.now() });
+    while (this._cache.size > this._maxEntries) {
+      const oldest = this._cache.keys().next().value as string;
+      this._cache.delete(oldest);
+    }
   }
 
-  /**
-   * Clear all cached results.
-   */
   public clear(): void {
     this._cache.clear();
     this._hits = 0;
     this._misses = 0;
   }
 
-  /**
-   * Get cache statistics for diagnostics.
-   */
   public getStats(): { size: number; hits: number; misses: number } {
     return {
       size: this._cache.size,
@@ -68,9 +74,6 @@ export class ToolCallCache {
     };
   }
 
-  /**
-   * Sort object keys recursively for stable JSON stringification.
-   */
   private _sortObject(obj: unknown): unknown {
     if (obj === null || typeof obj !== 'object') {
       return obj;
@@ -81,8 +84,7 @@ export class ToolCallCache {
     }
 
     const sorted: Record<string, unknown> = {};
-    const keys = Object.keys(obj as Record<string, unknown>).sort();
-    for (const key of keys) {
+    for (const key of Object.keys(obj as Record<string, unknown>).sort()) {
       sorted[key] = this._sortObject((obj as Record<string, unknown>)[key]);
     }
     return sorted;
@@ -91,9 +93,7 @@ export class ToolCallCache {
 
 let toolCallCacheInstance: ToolCallCache | null = null;
 
-/**
- * Get the singleton tool call cache instance.
- */
+/** The process-wide tool call cache, shared by every registry (the HTTP server builds one per request). */
 export function getToolCallCache(): ToolCallCache {
   if (!toolCallCacheInstance) {
     toolCallCacheInstance = new ToolCallCache();

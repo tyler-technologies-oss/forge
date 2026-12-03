@@ -28,6 +28,26 @@ describe('createToolRegistry', () => {
     expect(toolNames(true)).toEqual([...LEAN_TOOL_NAMES, ...LEGACY_TOOL_NAMES].sort());
   });
 
+  it('should give every tool a title and read-only annotations', () => {
+    for (const tool of createToolRegistry({ legacyTools: true }).getTools()) {
+      expect(tool.title, tool.name).toBeTruthy();
+      expect(tool.annotations, tool.name).toMatchObject({ title: tool.title, readOnlyHint: true, idempotentHint: true, openWorldHint: false });
+    }
+  });
+
+  it('should mark only the legacy tools deprecated, naming a lean replacement', () => {
+    const tools = createToolRegistry({ legacyTools: true }).getTools();
+
+    for (const tool of tools) {
+      const replacement = /^Deprecated: use (\w+)\./.exec(tool.description ?? '')?.[1];
+      if ((LEGACY_TOOL_NAMES as readonly string[]).includes(tool.name)) {
+        expect(LEAN_TOOL_NAMES, tool.name).toContain(replacement);
+      } else {
+        expect(replacement, tool.name).toBeUndefined();
+      }
+    }
+  });
+
   it('should keep legacy tools unless FORGE_MCP_LEGACY_TOOLS is false', () => {
     expect(isLegacyToolsEnabled({})).toBe(true);
     expect(isLegacyToolsEnabled({ FORGE_MCP_LEGACY_TOOLS: 'true' })).toBe(true);

@@ -1,6 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { GetBlocksTool } from './get-blocks-tool.js';
 import { _resetBlocksManifestCacheForTests } from '../../services/blocks-manifest-service.js';
+
+const textOf = (result: CallToolResult): string => (result.content[0].type === 'text' ? result.content[0].text : '');
 
 // Mock manifest data matching the real manifest structure
 const mockManifest = {
@@ -310,8 +313,6 @@ describe('GetBlocksTool', () => {
       );
     });
 
-    const textOf = (result: Awaited<ReturnType<GetBlocksTool['execute']>>): string => (result.content[0].type === 'text' ? result.content[0].text : '');
-
     it('should return only the body markup by default when fetching a block', async () => {
       const text = textOf(await tool.execute({ blockId: 'cards/profile-card/profile-card' }));
 
@@ -371,6 +372,39 @@ describe('GetBlocksTool', () => {
       } as Response);
 
       await expect(tool.execute({})).rejects.toThrow('Failed to fetch blocks manifest');
+    });
+  });
+
+  describe('manifest freshness', () => {
+    const renamed = { ...mockManifest, blocks: mockManifest.blocks.map(block => ({ ...block, name: `${block.name} v2` })) };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should serve the cached manifest and refresh it in the background when it is stale', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockManifest) } as Response);
+      fetchSpy.mockResolvedValue({ ok: true, json: () => Promise.resolve(renamed) } as Response);
+
+      await tool.execute({});
+      vi.setSystemTime(Date.now() + 6 * 60 * 1000);
+      const stale = await tool.execute({});
+      await vi.waitFor(async () => expect(textOf(await tool.execute({}))).toContain('v2'));
+
+      expect(textOf(stale)).not.toContain('v2');
+    });
+
+    it('should keep serving the cached manifest when a refresh fails', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: true, json: () => Promise.resolve(mockManifest) } as Response);
+      fetchSpy.mockResolvedValue({ ok: false, status: 503, statusText: 'Service Unavailable' } as Response);
+
+      await tool.execute({});
+      vi.setSystemTime(Date.now() + 6 * 60 * 1000);
+
+      await expect(tool.execute({})).resolves.toBeDefined();
+      await expect(tool.execute({})).resolves.toBeDefined();
     });
   });
 });

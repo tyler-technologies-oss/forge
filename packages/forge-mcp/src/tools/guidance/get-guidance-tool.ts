@@ -49,6 +49,7 @@ export class GetGuidanceTool extends BaseToolHandler<GetGuidanceInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get Forge guidance',
       description: this.description,
       inputSchema: {
         type: 'object',

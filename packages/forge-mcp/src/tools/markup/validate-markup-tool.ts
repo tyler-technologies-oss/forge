@@ -31,6 +31,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Validate markup',
       description: this.description,
       inputSchema: {
         type: 'object',
