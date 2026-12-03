@@ -830,6 +830,23 @@ describe('setTrustedImageOrigin', () => {
     expect(img?.getAttribute('src')).toBe(`${SERVICE}/api/files/chart.png`);
   });
 
+  it('should resolve a path-relative image from the trusted origin on a nested page', () => {
+    const page = window.location.href;
+    try {
+      window.history.replaceState(null, '', '/guides/nested/page');
+      setTrustedImageOrigin(window.location.origin, { resolveRelativeImagesFromOrigin: true });
+      const body = parseBody(renderMarkdown('![chart](images/chart.png) [docs](guide.html)', { streaming: false }));
+
+      expect(body.querySelector('img')?.getAttribute('src')).toBe(`${window.location.origin}/images/chart.png`);
+      expect(body.querySelector('a')?.getAttribute('href')).toBe('guide.html');
+      setTrustedImageOrigin(window.location.origin);
+      const reset = parseBody(renderMarkdown('![chart](images/chart.png)', { streaming: false }));
+      expect(reset.querySelector('img')?.getAttribute('src')).toBe('images/chart.png');
+    } finally {
+      window.history.replaceState(null, '', page);
+    }
+  });
+
   it('should render an image from the host page as a link once another origin is trusted', () => {
     setTrustedImageOrigin(SERVICE);
     const body = parseBody(renderMarkdown(`![logo](${window.location.origin}/logo.png)`, { streaming: false }));
