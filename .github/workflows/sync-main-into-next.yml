@@ -20,7 +20,7 @@ jobs:
       # A PR opened with the default GITHUB_TOKEN does not trigger other workflows, so the required Build check would never report.
       - name: Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.FORGE_AUTOBOT_ID }}
           private-key: ${{ secrets.FORGE_AUTOBOT_SECRET }}
@@ -28,7 +28,7 @@ jobs:
           permission-pull-requests: write
 
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
