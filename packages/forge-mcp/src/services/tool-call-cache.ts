@@ -1,7 +1,7 @@
 import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { REMOTE_CACHE_TTL_MS } from './remote-data-settings.js';
 
 const DEFAULT_MAX_ENTRIES = 500;
-const DEFAULT_TTL_MS = 5 * 60 * 1000;
 
 export interface ToolCallCacheOptions {
   maxEntries?: number;
@@ -26,7 +26,7 @@ export class ToolCallCache {
   private _hits = 0;
   private _misses = 0;
 
-  constructor({ maxEntries = DEFAULT_MAX_ENTRIES, ttlMs = DEFAULT_TTL_MS }: ToolCallCacheOptions = {}) {
+  constructor({ maxEntries = DEFAULT_MAX_ENTRIES, ttlMs = REMOTE_CACHE_TTL_MS }: ToolCallCacheOptions = {}) {
     this._maxEntries = maxEntries;
     this._ttlMs = ttlMs;
   }

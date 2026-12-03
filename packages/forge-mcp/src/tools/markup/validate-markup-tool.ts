@@ -10,8 +10,6 @@ const FRAMEWORKS: readonly MarkupFramework[] = ['html', 'angular', 'react', 'vue
 
 export interface ValidateMarkupInput extends ToolInput {
   html: string;
-  /** Alias for `html`: models often guess this name from the tool's. */
-  markup?: string;
   framework?: MarkupFramework;
   version?: string;
 }
@@ -38,7 +36,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
         properties: {
           html: {
             type: 'string',
-            description: 'The whole page or template: HTML, Angular, React/JSX, Vue, Svelte or Lit.'
+            description: "The whole page or template as a string: HTML, Angular, React/JSX, Vue, Svelte or Lit. The server can't read files."
           },
           framework: {
             type: 'string',
@@ -56,11 +54,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   }
 
   public async execute(args: ValidateMarkupInput): Promise<CallToolResult> {
-    const html = args.html ?? args.markup;
-    if (typeof html !== 'string') {
-      throw new Error('validate_markup needs the markup itself as a string: validate_markup(html: "<the whole page>"). The server can\'t read files.');
-    }
-    const { framework = 'html', version } = args;
+    const { html, framework = 'html', version } = args;
 
     if (!FRAMEWORKS.includes(framework)) {
       throw new Error(`Unsupported framework "${framework}". Use one of: ${FRAMEWORKS.join(', ')}.`);

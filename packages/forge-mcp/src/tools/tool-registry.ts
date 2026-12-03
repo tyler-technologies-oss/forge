@@ -11,7 +11,11 @@ export interface ToolRegistrationOptions {
   replacedBy?: string;
 }
 
-/** Every Forge tool only reads docs, blocks, icons and tokens, so the same hints apply to all of them. */
+/**
+ * Every Forge tool only reads Forge's own docs, blocks, icons, tokens and package manifests, so the same
+ * hints apply to all of them. Some fetch from the docs site, the icon CDN or npm, but those are fixed
+ * first-party sources, not an open world of entities like web search, so `openWorldHint` is false.
+ */
 const DEFAULT_ANNOTATIONS: ToolAnnotations = {
   readOnlyHint: true,
   idempotentHint: true,

@@ -1,4 +1,5 @@
 import levenshtein from 'js-levenshtein-esm';
+import { REMOTE_FETCH_TIMEOUT_MS } from './remote-data-settings.js';
 
 export interface IconMetadata {
   name: string;
@@ -32,7 +33,6 @@ export function convertToEsmImportName(iconName: string): string {
 }
 
 const ICON_METADATA_URI = 'https://cdn.forge.tylertech.com/v1/metadata/icons/tyler-icons-metadata-all.json';
-const FETCH_TIMEOUT_MS = 10_000;
 const SIMILARITY_THRESHOLD = 0.6;
 const FUZZY_MIN_SCORE = 0.6;
 const FUZZY_SCORE_MULTIPLIER = 0.19;
@@ -70,7 +70,7 @@ export class IconSearchService {
 
   private async _fetchIcons(): Promise<IconMetadata[]> {
     try {
-      const response = await fetch(ICON_METADATA_URI, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const response = await fetch(ICON_METADATA_URI, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
       if (!response.ok) {
         throw new Error(`Failed to fetch icons: ${response.statusText}`);
       }

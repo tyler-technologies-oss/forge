@@ -58,6 +58,12 @@ describe('FindIconsTool', () => {
     expect(results.map(result => result.status)).toEqual(['rejected', 'rejected']);
   });
 
+  it('should time out the icon catalog fetch', async () => {
+    await tool.execute({ verify: ['person'] });
+
+    expect(vi.mocked(fetch).mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+
   it('should retry loading the icon catalog after a failed load', async () => {
     const fetchMock = vi.spyOn(global, 'fetch').mockResolvedValueOnce({ ok: false, statusText: 'Service Unavailable' } as Response);
     fetchMock.mockResolvedValue({ ok: true, json: () => Promise.resolve(icons) } as Response);

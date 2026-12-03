@@ -1,3 +1,5 @@
+import { REMOTE_CACHE_TTL_MS, REMOTE_FETCH_TIMEOUT_MS } from './remote-data-settings.js';
+
 // Remote catalog of Forge UI blocks — pre-built HTML patterns demonstrating
 // correct Forge component usage.
 const BLOCKS_BASE_URL = 'https://forge.tylerdev.io/blocks/v1';
@@ -18,14 +20,11 @@ export interface BlocksManifest {
   generatedAt: string;
 }
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const FETCH_TIMEOUT_MS = 10_000;
-
 let _cachedManifest: { manifest: BlocksManifest; fetchedAt: number } | null = null;
 let _inFlight: Promise<BlocksManifest> | null = null;
 
 async function fetchManifest(): Promise<BlocksManifest> {
-  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
   if (!response.ok) {
     throw new Error(`Failed to fetch blocks manifest: ${response.status} ${response.statusText}`);
   }
@@ -51,7 +50,7 @@ export async function getBlocksManifest(): Promise<BlocksManifest> {
   if (!_cachedManifest) {
     return refreshManifest();
   }
-  if (Date.now() - _cachedManifest.fetchedAt > CACHE_TTL_MS) {
+  if (Date.now() - _cachedManifest.fetchedAt > REMOTE_CACHE_TTL_MS) {
     refreshManifest().catch(() => undefined);
   }
   return _cachedManifest.manifest;
@@ -68,7 +67,7 @@ export function _resetBlocksManifestCacheForTests(): void {
  * @throws Error if the block content cannot be fetched
  */
 export async function getBlockContent(file: string): Promise<string> {
-  const response = await fetch(`${BLOCKS_BASE_URL}/${file}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const response = await fetch(`${BLOCKS_BASE_URL}/${file}`, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
   if (!response.ok) {
     throw new Error(`Failed to fetch block content: ${response.status} ${response.statusText}`);
   }

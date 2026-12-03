@@ -402,9 +402,34 @@ describe('GetBlocksTool', () => {
 
       await tool.execute({});
       vi.setSystemTime(Date.now() + 6 * 60 * 1000);
+      await tool.execute({});
+      await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(2));
 
-      await expect(tool.execute({})).resolves.toBeDefined();
-      await expect(tool.execute({})).resolves.toBeDefined();
+      expect(textOf(await tool.execute({}))).toContain('Login Form');
+    });
+
+    it('should share one manifest request between concurrent calls on a cold cache', async () => {
+      const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: () => Promise.resolve(mockManifest) } as Response);
+
+      const results = await Promise.all([tool.execute({}), tool.execute({ query: 'login' })]);
+
+      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(results.map(textOf).every(text => text.includes('Login Form'))).toBe(true);
+    });
+
+    it('should time out the manifest and block fetches', async () => {
+      const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve(mockManifest),
+        text: () => Promise.resolve('<forge-card></forge-card>')
+      } as Response);
+
+      await tool.execute({ blockId: 'forms/login/login' });
+
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+      for (const [, init] of fetchSpy.mock.calls) {
+        expect(init?.signal).toBeInstanceOf(AbortSignal);
+      }
     });
   });
 });
