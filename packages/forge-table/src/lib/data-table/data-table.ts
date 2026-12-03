@@ -975,6 +975,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         groupable: this.groupable,
         renamable: this.renamable,
         resizable: this.resizable,
+        virtualized: this.virtualized,
         virtualizedColumns: this.virtualizedColumns
       },
       manualAggregation: this.#isManual,
@@ -1024,7 +1025,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
     const rowIndexing = getRowIndexing(this, table);
     const columnWindow = this.#columnVirtualization.getWindow(table);
 
-    if (!this.#sizingOnlyUpdate || hasPinnedColumns(table) || this.virtualizedColumns) {
+    if (!this.#sizingOnlyUpdate || hasPinnedColumns(table) || this.virtualized || this.virtualizedColumns) {
       this.#bodyVersion++;
     }
 
@@ -1055,7 +1056,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
           .ariaLabelledByElements=${this.#labelledByElements}
           .ariaDescribedByElements=${this.#describedByElements}
           style=${styleMap(getColumnSizeStyles(table))}>
-          ${renderColumnGroup(table, this.virtualizedColumns)}
+          ${renderColumnGroup(table, this.virtualized || this.virtualizedColumns)}
           <thead>
             ${renderTableHeader({
               host: this,
@@ -1161,6 +1162,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
         hasSlottedRowContent: this.#expandedSlots.hasContent,
         rowPinning: this._rowPinning,
         hasRowCanPin: !!this.getRowCanPin,
+        virtualized: this.virtualized,
         virtualizedColumns: this.virtualizedColumns,
         requested: getRequestedFeatures(this)
       })

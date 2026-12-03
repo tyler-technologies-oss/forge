@@ -854,7 +854,11 @@ table.has-pinned-columns {
   }
 }
 
+// The rows are flex rows, so the header cells and the cells of the rows only line up when every column has the fixed width that the `<colgroup>` and the cells set
 table.virtualized {
+  table-layout: fixed;
+  width: fit-content;
+
   .virtualized-tbody {
     position: relative;
     width: 100%;

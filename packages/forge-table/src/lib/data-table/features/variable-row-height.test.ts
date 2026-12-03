@@ -280,9 +280,9 @@ describe('Variable row height', () => {
 
       await expand(element, '0');
 
-      const container = element.shadowRoot?.querySelector('.table-container') as HTMLElement;
+      const table = element.shadowRoot?.querySelector('table') as HTMLElement;
       const detail = getDetailRows(element)[0].querySelector('.expanded-content') as HTMLElement;
-      expect(detail.offsetWidth).toBeGreaterThan(container.clientWidth * 0.8);
+      expect(detail.offsetWidth).toBeGreaterThan(table.offsetWidth * 0.8);
     });
 
     it('should move the rows below it down by the height of the detail', async () => {

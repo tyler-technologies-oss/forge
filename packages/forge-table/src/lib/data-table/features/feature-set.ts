@@ -72,6 +72,7 @@ export interface FeatureDemand {
   hasSlottedRowContent: boolean;
   rowPinning: Readonly<{ top: ReadonlyArray<string>; bottom: ReadonlyArray<string> }>;
   hasRowCanPin: boolean;
+  virtualized?: boolean;
   virtualizedColumns?: boolean;
   requested?: ReadonlySet<FeatureName>;
 }
@@ -170,7 +171,7 @@ export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
     add('ordering');
   }
 
-  if (features.has('resizing') || features.has('pinning') || demand.virtualizedColumns) {
+  if (features.has('resizing') || features.has('pinning') || demand.virtualized || demand.virtualizedColumns) {
     add('sizing');
   }
 

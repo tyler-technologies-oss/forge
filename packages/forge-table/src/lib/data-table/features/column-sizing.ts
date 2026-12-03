@@ -1,5 +1,6 @@
 import type { Column, columnResizingState, Table } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
+import { DEFAULT_COLUMN_WIDTH } from '../constants.js';
 import { hasPinnedColumns } from './capabilities.js';
 import { isColumnResizable } from './column-opt-in.js';
 import { getTableMeta } from './table-meta.js';
@@ -32,12 +33,16 @@ export function getColumnSizeStyles<TData extends Row>(table: Table<DataTableFea
   return colStyles;
 }
 
+const getColumnPixelSize = <TData extends Row>(column: Column<DataTableFeatures, TData>): number =>
+  typeof column.getSize === 'function' ? column.getSize() : (column.columnDef.size ?? DEFAULT_COLUMN_WIDTH);
+
 export function getColumnWidthStyle<TData extends Row>(column: Column<DataTableFeatures, TData>): string | null {
   if (isColumnResizable(column)) {
     return `var(${getColumnSizeVarName(column.id)})`;
   }
 
-  return hasPinnedColumns(column.table) || getTableMeta(column.table)?.virtualizedColumns ? `${column.getSize()}px` : null;
+  const meta = getTableMeta(column.table);
+  return hasPinnedColumns(column.table) || meta?.virtualized || meta?.virtualizedColumns ? `${getColumnPixelSize(column)}px` : null;
 }
 
 const MEASURED_CELL_SELECTOR = 'thead th[data-column-id], [data-column-key]';

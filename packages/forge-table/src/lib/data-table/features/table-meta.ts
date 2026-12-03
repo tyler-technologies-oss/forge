@@ -12,6 +12,7 @@ export interface DataTableMeta {
   resizable?: boolean;
   groupable?: boolean;
   renamable?: boolean;
+  virtualized?: boolean;
   virtualizedColumns?: boolean;
 }
 
