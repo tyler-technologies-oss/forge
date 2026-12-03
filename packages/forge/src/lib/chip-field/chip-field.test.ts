@@ -662,6 +662,61 @@ describe('Chip Field', () => {
       await expect(el).toBeAccessible();
     });
 
+    it('should connect slotted label to input when the label is slotted before the input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(input);
+      await frame();
+
+      expect(input.id).not.toBe('');
+      expect(label.htmlFor).toBe(input.id);
+      await expect(el).toBeAccessible();
+    });
+
+    it('should connect slotted forge label to input when the label is slotted before the input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement(LABEL_CONSTANTS.elementName);
+      const input = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(input);
+      await frame();
+
+      expect(label.forElement).toBe(el);
+      expect(input.ariaLabel).toBe(label.textContent);
+      await expect(el).toBeAccessible();
+    });
+
+    it('should connect slotted label to an input that replaces the original input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement('label');
+      const oldInput = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(oldInput);
+      await frame();
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      expect(label.htmlFor).toBe(newInput.id);
+      expect(label.control).toBe(newInput);
+      await expect(el).toBeAccessible();
+    });
+
     it('should update input label when forge label text changes', async () => {
       const screen = render(html`<forge-chip-field></forge-chip-field>`);
       const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
@@ -789,6 +844,27 @@ describe('Chip Field', () => {
       newInput.focus();
       newInput.value = 'New Chip';
       await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(oldInput.value).toBe('Old Chip');
+    });
+
+    it('should stop handling blur on an input that is replaced when addOnBlur is true', async () => {
+      const { chipField, inputElement: oldInput } = await createLateSlottedFixture({ addOnBlur: true });
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      oldInput.value = 'Old Chip';
+      oldInput.dispatchEvent(new FocusEvent('blur'));
+
+      newInput.focus();
+      newInput.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
 
       expect(memberAddedSpy).toHaveBeenCalledOnce();
       expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');

@@ -108,7 +108,7 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     const target = evt.target as HTMLSlotElement;
     switch (target.name) {
       case 'label':
-        this._adapter.tryConnectSlottedLabel(target);
+        this._adapter.tryConnectSlottedLabel();
         break;
       case 'member':
         this._adapter.toggleContainerClass(CHIP_FIELD_CONSTANTS.classes.HAS_MEMBERS, target.assignedElements().length > 0);
@@ -120,6 +120,7 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
         this._adapter.handleDefaultSlotChange(target, this._inputAttributeListener);
         this._addInputListeners();
         this._adapter.tryAddValueChangeListener(this, this._valueChangeListener);
+        this._adapter.tryConnectSlottedLabel();
         this._tryFloatLabel();
         break;
     }
