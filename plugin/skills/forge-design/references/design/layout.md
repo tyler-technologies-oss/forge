@@ -83,6 +83,17 @@ A card containing a header toolbar, a padded body, and a footer toolbar with act
 
 Example (A long form divided into sections on a 6-column grid.): `get_forge_blocks(blockId: "forms/complex-form-with-grouped-sections/complex-form-with-grouped-sections")`
 
+### Detail page
+
+The page for a single record, opened by selecting a row in a list or table, like a user from a Users table. It's a full page, not a side panel, and every detail page in an app uses the same shell.
+
+- **Body header:** the record's name as the page title, with its status badge beside it if it has one. The primary action, like "Edit", goes in `end`.
+- **Navigation:** keep the parent list's destination selected in the nav drawer.
+- **Breadcrumb:** at the top of the body, above the first card, with `--forge-spacing-medium` below it. The trail runs from home to the parent list and ends with the record's name as the `current` item.
+- **Primary information:** the record's key fields on a card with a header toolbar, as [label-value](../components/label-value.md) pairs in a grid: 1 column on mobile, 2 at 640px, 3 at 1024px. Put related records, like a user's groups or recent activity, on their own cards below it.
+
+Example (A user's detail page with the page title and Edit action in the body header, and a breadcrumb above the user information card.): `get_forge_blocks(blockId: "application-layout/detail-page/detail-page")`
+
 ### Master-detail
 
 A primary list or table in the body, with details for the selected item in a right side panel. The body and the panel **scroll independently**, so design both as separate scroll areas.
