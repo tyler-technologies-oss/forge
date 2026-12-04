@@ -180,6 +180,11 @@ export function buildNavigation(
                   label: "Forge MCP Server",
                   href: "/developing/mcp-server/",
                 },
+                {
+                  id: "dev-claude-code-plugin",
+                  label: "Claude Code Plugin",
+                  href: "/developing/claude-code-plugin/",
+                },
               ],
             },
           ],
