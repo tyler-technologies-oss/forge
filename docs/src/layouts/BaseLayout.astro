@@ -5,6 +5,7 @@ import PendoAnalytics from "../components/PendoAnalytics.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SearchField from "../components/SearchField.astro";
 import Sidenav from "../components/Sidenav.astro";
+import { getCollection } from "astro:content";
 import "../styles/global.css";
 import "../styles/dark-theme.scss";
 
@@ -38,6 +39,8 @@ const {
   flush = false,
   searchable = true,
 } = Astro.props;
+
+const components = await getCollection("components");
 
 const SEARCH_SECTIONS: Record<string, string> = {
   blocks: "Blocks",
@@ -319,7 +322,7 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
         slot="left"
         data-sidenav
         transition:persist>
-        <Sidenav />
+        <Sidenav components={components} />
       </div>
 
       <main
