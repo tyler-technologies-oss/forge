@@ -7,7 +7,6 @@ import type {
   AiClarificationStatus,
   AiClarificationStepperSubmitEventData
 } from '../../ai-clarification-stepper/index.js';
-import { type ClarificationResult, resolveClarification, watchClarification } from './pending-clarifications.js';
 import { type ClarificationStepperData, sanitizeQuestions } from './questions.js';
 
 import '../../ai-clarification-stepper/ai-clarification-stepper.js';
@@ -18,13 +17,36 @@ declare global {
   interface HTMLElementTagNameMap {
     'forge-ai-tool-clarification-stepper': ClarificationStepperToolElement;
   }
+
+  interface HTMLElementEventMap {
+    'forge-ai-tool-clarification-stepper-submit': CustomEvent<ClarificationStepperToolSubmitEventData>;
+  }
+}
+
+/**
+ * The tool result the renderer expects. `dismissed` marks a question that ended without the person answering.
+ */
+export interface ClarificationResult extends Record<string, unknown> {
+  answers: AiClarificationAnswer[];
+  dismissed?: boolean;
+}
+
+export interface ClarificationStepperToolSubmitEventData {
+  /** The id of the tool call being answered. */
+  toolCallId: string;
+  answers: AiClarificationAnswer[];
 }
 
 /**
  * Clarification stepper tool renderer. Maps an `askClarification` tool call onto the presentational
- * `forge-ai-clarification-stepper` primitive. Submitting settles the tool's waiting handler.
+ * `forge-ai-clarification-stepper` primitive and reports the person's answers in an event. Settling the tool call
+ * with those answers is up to the host.
  *
  * @tag forge-ai-tool-clarification-stepper
+ *
+ * @event {CustomEvent<ClarificationStepperToolSubmitEventData>} forge-ai-tool-clarification-stepper-submit - Fired
+ * when the person submits their answers. The stepper then waits for the call to complete. Call `preventDefault()`
+ * when nothing is waiting for the answers, to keep the stepper editable.
  */
 @customElement('forge-ai-tool-clarification-stepper')
 export class ClarificationStepperToolElement extends LitElement implements IToolRenderer<ClarificationStepperData, ClarificationResult> {
@@ -34,61 +56,52 @@ export class ClarificationStepperToolElement extends LitElement implements ITool
   @property({ attribute: false })
   public toolCall!: ToolCall<ClarificationStepperData, ClarificationResult>;
 
+  /** The tool call whose answers were submitted, so a renderer reused for another call starts out editable. */
   @state()
-  private _submitted = false;
+  private _submittedId?: string;
 
   #questions: AiClarificationQuestion[] = [];
   #questionsKey = '';
-  #release?: () => void;
 
-  public override connectedCallback(): void {
-    super.connectedCallback();
-    this.#watch();
-  }
-
-  public override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#release?.();
-    this.#release = undefined;
-  }
-
-  // The stepper resets on a new `questions` array, so rebuild only when the arguments differ to keep selections.
+  // The stepper resets on a new `questions` array, so rebuild only for another call or different arguments.
   public override willUpdate(changedProperties: PropertyValues<this>): void {
     if (!changedProperties.has('toolCall')) {
       return;
     }
 
     const raw = this.toolCall?.args?.questions;
-    const key = JSON.stringify(raw ?? null);
+    const key = JSON.stringify([this.toolCall?.id ?? null, raw ?? null]);
     if (key !== this.#questionsKey) {
       this.#questionsKey = key;
       this.#questions = sanitizeQuestions(raw);
     }
-
-    this.#watch();
-  }
-
-  // The call's id can arrive after the element connects, so this also runs when the tool call is assigned.
-  #watch(): void {
-    if (this.#release || !this.isConnected || !this.toolCall?.id) {
-      return;
-    }
-
-    this.#release = watchClarification(this.toolCall.id);
   }
 
   #handleSubmit(evt: CustomEvent<AiClarificationStepperSubmitEventData>): void {
-    if (this._submitted || this.toolCall.status === 'complete') {
+    evt.stopPropagation();
+    const toolCallId = this.toolCall.id;
+    if (this._submittedId === toolCallId || this.toolCall.status !== 'executing') {
       return;
     }
 
-    this._submitted = true;
-    resolveClarification({ toolCallId: this.toolCall.id, answers: evt.detail.answers });
+    const submitEvent = new CustomEvent<ClarificationStepperToolSubmitEventData>('forge-ai-tool-clarification-stepper-submit', {
+      detail: { toolCallId, answers: evt.detail.answers },
+      bubbles: true,
+      composed: true,
+      cancelable: true
+    });
+    if (this.dispatchEvent(submitEvent)) {
+      this._submittedId = toolCallId;
+    }
   }
 
   get #deliveredAnswers(): AiClarificationAnswer[] {
-    const answers = this.toolCall.result?.answers;
-    return Array.isArray(answers) ? answers : [];
+    const result = this.toolCall.result;
+    if (result?.dismissed) {
+      return [];
+    }
+
+    return Array.isArray(result?.answers) ? result.answers : [];
   }
 
   get #status(): AiClarificationStatus {
@@ -96,13 +109,13 @@ export class ClarificationStepperToolElement extends LitElement implements ITool
       return 'sent';
     }
 
-    return this._submitted ? 'sending' : 'editing';
+    return this._submittedId === this.toolCall.id ? 'sending' : 'editing';
   }
 
   public override render(): TemplateResult | typeof nothing {
-    // Arguments are incomplete until the call is `executing`, and a failed call has nothing to answer.
+    // Arguments are incomplete until the call is `executing`, and a call that ended without completing cannot be answered.
     const status = this.toolCall?.status;
-    if (!this.toolCall || status === 'pending' || status === 'parsing' || status === 'error') {
+    if (!this.toolCall || status === 'pending' || status === 'parsing' || status === 'error' || status === 'cancelled') {
       return nothing;
     }
 

@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { html } from 'lit';
 import { renderFixture } from '../../../testing/fixture.js';
 import type { AiClarificationStepperComponent } from '../../ai-clarification-stepper/ai-clarification-stepper.js';
-import type { ClarificationStepperToolElement } from './ai-clarification-stepper.js';
-import { resolveClarification, waitForClarification, watchClarification } from './pending-clarifications.js';
+import type { ClarificationStepperToolElement, ClarificationStepperToolSubmitEventData } from './ai-clarification-stepper.js';
 import type { ClarificationStepperData } from './questions.js';
 
 import './ai-clarification-stepper.js';
@@ -62,95 +61,15 @@ function stepperOf(el: ClarificationStepperToolElement): AiClarificationStepperC
   return el.shadowRoot!.querySelector<AiClarificationStepperComponent>('forge-ai-clarification-stepper');
 }
 
-function oneEvent(el: HTMLElement, eventName: string): Promise<CustomEvent<{ answers: unknown[] }>> {
-  return new Promise(resolve => el.addEventListener(eventName, evt => resolve(evt as CustomEvent<{ answers: unknown[] }>), { once: true }));
+function collectSubmits(el: HTMLElement): CustomEvent<ClarificationStepperToolSubmitEventData>[] {
+  const events: CustomEvent<ClarificationStepperToolSubmitEventData>[] = [];
+  el.addEventListener('forge-ai-tool-clarification-stepper-submit', evt => events.push(evt));
+  return events;
 }
 
-async function settled<T>(promise: Promise<T>): Promise<T | 'pending'> {
-  return Promise.race([promise, new Promise<'pending'>(resolve => setTimeout(() => resolve('pending'), 30))]);
+function submitFromStepper(stepper: AiClarificationStepperComponent, answers: unknown[] = []): void {
+  stepper.dispatchEvent(new CustomEvent('forge-ai-clarification-stepper-submit', { detail: { answers }, bubbles: true, composed: true }));
 }
-
-describe('pending clarifications', () => {
-  const answers = [{ questionId: 'a', value: 'x', label: 'X', custom: false }];
-  const fallback = [{ questionId: 'a', value: 'y', label: 'Y', custom: false }];
-
-  it('should resolve a waiting request once, with the answers', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-once', fallback });
-
-    expect(resolveClarification({ toolCallId: 'pending-once', answers })).toBe(true);
-    expect(await request).toEqual({ answers });
-    expect(resolveClarification({ toolCallId: 'pending-once', answers })).toBe(false);
-  });
-
-  it('should report that nothing was waiting for an unknown call', () => {
-    expect(resolveClarification({ toolCallId: 'pending-unknown', answers })).toBe(false);
-  });
-
-  it('should abandon a request, as dismissed, once nothing is showing it', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-abandon', fallback });
-    const release = watchClarification('pending-abandon');
-
-    expect(await settled(request)).toBe('pending');
-    release();
-
-    expect(await request).toEqual({ answers: fallback, dismissed: true });
-  });
-
-  it('should not abandon a request while another renderer is still showing it', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-shared', fallback });
-    const first = watchClarification('pending-shared');
-    const second = watchClarification('pending-shared');
-
-    first();
-    expect(await settled(request)).toBe('pending');
-
-    second();
-    expect(await request).toEqual({ answers: fallback, dismissed: true });
-  });
-
-  it('should not abandon a request that a replacement renderer picks up in the same task', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-replaced', fallback });
-    const original = watchClarification('pending-replaced');
-
-    original();
-    const replacement = watchClarification('pending-replaced');
-
-    expect(await settled(request)).toBe('pending');
-    replacement();
-    expect(await request).toEqual({ answers: fallback, dismissed: true });
-  });
-
-  it('should release only once, however many times release is called', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-twice', fallback });
-    const first = watchClarification('pending-twice');
-    watchClarification('pending-twice');
-
-    first();
-    first();
-
-    expect(await settled(request)).toBe('pending');
-  });
-
-  it('should not let a stale release drop a renderer that has since taken the call over', async () => {
-    const request = waitForClarification({ toolCallId: 'pending-stale', fallback });
-    const original = watchClarification('pending-stale');
-
-    original();
-    const replacement = watchClarification('pending-stale');
-    original();
-
-    expect(await settled(request)).toBe('pending');
-    replacement();
-    expect(await request).toEqual({ answers: fallback, dismissed: true });
-  });
-
-  it('should ignore a release for a call that is not waiting', async () => {
-    watchClarification('pending-nothing')();
-    await settled(Promise.resolve());
-
-    expect(resolveClarification({ toolCallId: 'pending-nothing', answers })).toBe(false);
-  });
-});
 
 describe('ClarificationStepperToolElement', () => {
   it('should contain shadow root', async () => {
@@ -227,14 +146,16 @@ describe('ClarificationStepperToolElement', () => {
       expect(stepperOf(el)!.status).toBe('editing');
     });
 
-    it('should draw nothing for a call that failed', async () => {
-      const el = await renderFixture<ClarificationStepperToolElement>(
-        html`<forge-ai-tool-clarification-stepper .toolCall=${createToolCall({ status: 'error' })}></forge-ai-tool-clarification-stepper>`,
-        'forge-ai-tool-clarification-stepper'
-      );
+    for (const status of ['error', 'cancelled'] as const) {
+      it(`should draw nothing for a call that is ${status}`, async () => {
+        const el = await renderFixture<ClarificationStepperToolElement>(
+          html`<forge-ai-tool-clarification-stepper .toolCall=${createToolCall({ status })}></forge-ai-tool-clarification-stepper>`,
+          'forge-ai-tool-clarification-stepper'
+        );
 
-      expect(stepperOf(el)).toBeNull();
-    });
+        expect(stepperOf(el)).toBeNull();
+      });
+    }
   });
 
   describe('sanitizing', () => {
@@ -324,49 +245,79 @@ describe('ClarificationStepperToolElement', () => {
       stepper.shadowRoot!.querySelector<HTMLButtonElement>('.next-button')!.click();
     }
 
-    it('should settle the waiting handler with the answers, and show the stepper as sending until the call completes', async () => {
+    it('should report the answers with the tool call id, and show the stepper as sending until the call completes', async () => {
       const toolCall = createToolCall({ args: { questions: singleQuestion } });
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback: [] });
       const { el, stepper } = await renderTool(toolCall);
+      const events = collectSubmits(el);
 
       submit(stepper);
       await el.updateComplete;
       await stepper.updateComplete;
 
-      expect(await request).toEqual({
-        answers: [{ questionId: 'window', value: 'calendar', label: 'Calendar quarter', custom: false }]
-      });
+      expect(events.map(evt => evt.detail)).toEqual([
+        { toolCallId: toolCall.id, answers: [{ questionId: 'window', value: 'calendar', label: 'Calendar quarter', custom: false }] }
+      ]);
       expect(stepper.status).toBe('sending');
     });
 
-    it('should let the submit event reach the tool element', async () => {
-      const toolCall = createToolCall({ args: { questions: singleQuestion } });
-      const { el, stepper } = await renderTool(toolCall);
+    it('should bubble the submit event out of the shadow roots it is rendered in', async () => {
+      const { stepper } = await renderTool(createToolCall({ args: { questions: singleQuestion } }));
+      const events = collectSubmits(document.body);
 
-      const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
       submit(stepper);
-      const { detail } = await submitted;
 
-      expect(detail.answers).toEqual([{ questionId: 'window', value: 'calendar', label: 'Calendar quarter', custom: false }]);
+      expect(events).toHaveLength(1);
     });
 
-    it('should settle the handler only once however often it is submitted', async () => {
-      const toolCall = createToolCall({ args: { questions: singleQuestion } });
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback: [] });
-      const { el, stepper } = await renderTool(toolCall);
+    it("should not let the stepper's own submit event escape the tool element", async () => {
+      const { el, stepper } = await renderTool(createToolCall({ args: { questions: singleQuestion } }));
+      let escaped = false;
+      el.addEventListener('forge-ai-clarification-stepper-submit', () => (escaped = true));
 
-      stepper.dispatchEvent(
-        new CustomEvent('forge-ai-clarification-stepper-submit', {
-          detail: { answers: [] },
-          bubbles: true,
-          composed: true
-        })
-      );
+      submit(stepper);
+
+      expect(escaped).toBe(false);
+    });
+
+    it('should report the answers only once however often it is submitted', async () => {
+      const { el, stepper } = await renderTool(createToolCall({ args: { questions: singleQuestion } }));
+      const events = collectSubmits(el);
+
+      submitFromStepper(stepper);
+      await el.updateComplete;
       submit(stepper);
       await el.updateComplete;
 
-      expect(await request).toEqual({ answers: [] });
-      expect(resolveClarification({ toolCallId: toolCall.id, answers: [] })).toBe(false);
+      expect(events).toHaveLength(1);
+    });
+
+    it('should stay editable when the host cancels the submit event because nothing is waiting', async () => {
+      const toolCall = createToolCall({ args: { questions: singleQuestion } });
+      const { el, stepper } = await renderTool(toolCall);
+      el.addEventListener('forge-ai-tool-clarification-stepper-submit', evt => evt.preventDefault(), { once: true });
+      const events = collectSubmits(el);
+
+      submit(stepper);
+      await el.updateComplete;
+      await stepper.updateComplete;
+      expect(stepper.status).toBe('editing');
+
+      submit(stepper);
+      await el.updateComplete;
+      await stepper.updateComplete;
+      expect(events).toHaveLength(2);
+      expect(stepper.status).toBe('sending');
+    });
+
+    it('should hide the stepper when the call is cancelled after it was answered', async () => {
+      const toolCall = createToolCall({ args: { questions: singleQuestion } });
+      const { el, stepper } = await renderTool(toolCall);
+
+      submit(stepper);
+      el.toolCall = { ...toolCall, status: 'cancelled' };
+      await el.updateComplete;
+
+      expect(stepperOf(el)).toBeNull();
     });
 
     it('should show the answers that were delivered, as a record, once the call completes', async () => {
@@ -406,79 +357,26 @@ describe('ClarificationStepperToolElement', () => {
       }
     });
 
+    it('should record nothing for a call that was dismissed, even when the result holds answers', async () => {
+      const answers = [{ questionId: 'window', value: 'calendar', label: 'Calendar quarter', custom: false }];
+      const { stepper } = await renderTool(createToolCall({ args: { questions: singleQuestion }, status: 'complete', result: { answers, dismissed: true } }));
+
+      expect(stepper.status).toBe('sent');
+      expect(stepper.shadowRoot!.querySelector('.record-answer')).toBeNull();
+    });
+
     it('should ignore a submit that arrives after the call has completed', async () => {
       const toolCall = createToolCall({ args: { questions: singleQuestion } });
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback: [] });
       const { el, stepper } = await renderTool(toolCall);
+      const events = collectSubmits(el);
 
       el.toolCall = { ...toolCall, status: 'complete', result: { answers: [] } };
       await el.updateComplete;
-      stepper.dispatchEvent(
-        new CustomEvent('forge-ai-clarification-stepper-submit', {
-          detail: { answers: [] },
-          bubbles: true,
-          composed: true
-        })
-      );
+      submitFromStepper(stepper);
       await el.updateComplete;
 
-      expect(await settled(request)).toBe('pending');
+      expect(events).toHaveLength(0);
       expect(stepper.status).toBe('sent');
-    });
-  });
-
-  describe('abandoning', () => {
-    const fallback = [{ questionId: 'window', value: 'calendar', label: 'Calendar quarter', custom: false }];
-
-    it('should abandon the question when the element leaves the page for good', async () => {
-      const toolCall = createToolCall();
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback });
-      const { el } = await renderTool(toolCall);
-
-      el.remove();
-
-      expect(await request).toEqual({ answers: fallback, dismissed: true });
-    });
-
-    it('should keep the question when the element is only moved', async () => {
-      const toolCall = createToolCall();
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback });
-      const { el } = await renderTool(toolCall);
-      const parent = el.parentElement!;
-
-      el.remove();
-      parent.append(el);
-
-      expect(await settled(request)).toBe('pending');
-    });
-
-    it('should keep the question when the host replaces the element with a fresh one for the same call', async () => {
-      const toolCall = createToolCall();
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback });
-      const { el } = await renderTool(toolCall);
-      const replacement = document.createElement('forge-ai-tool-clarification-stepper');
-      replacement.toolCall = toolCall;
-
-      el.replaceWith(replacement);
-
-      expect(await settled(request)).toBe('pending');
-      replacement.remove();
-      expect(await request).toEqual({ answers: fallback, dismissed: true });
-    });
-
-    it('should watch a call whose id arrives after the element connects', async () => {
-      const toolCall = createToolCall();
-      const request = waitForClarification({ toolCallId: toolCall.id, fallback });
-      const el = await renderFixture<ClarificationStepperToolElement>(
-        html`<forge-ai-tool-clarification-stepper></forge-ai-tool-clarification-stepper>`,
-        'forge-ai-tool-clarification-stepper'
-      );
-
-      el.toolCall = toolCall;
-      await el.updateComplete;
-      el.remove();
-
-      expect(await request).toEqual({ answers: fallback, dismissed: true });
     });
   });
 
@@ -517,6 +415,30 @@ describe('ClarificationStepperToolElement', () => {
 
       expect(stepper.questions).not.toBe(before);
       expect(stepper.questions.map(question => question.id)).toEqual(['other']);
+    });
+
+    it('should start editable, with fresh selections, when the element is reused for another call', async () => {
+      const first = createToolCall({ args: { questions: [validQuestions[1]] } });
+      const { el, stepper } = await renderTool(first);
+      const radios = (): HTMLInputElement[] => Array.from(stepper.shadowRoot!.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+      radios()[1].click();
+      await stepper.updateComplete;
+      stepper.shadowRoot!.querySelector<HTMLButtonElement>('.next-button')!.click();
+      await el.updateComplete;
+      await stepper.updateComplete;
+      expect(stepper.status).toBe('sending');
+
+      const second = createToolCall({ args: { questions: [validQuestions[1]] } });
+      el.toolCall = second;
+      await el.updateComplete;
+      await stepper.updateComplete;
+
+      expect(stepper.status).toBe('editing');
+      expect(radios().map(radio => radio.checked)).toEqual([true, false]);
+
+      const events = collectSubmits(el);
+      stepper.shadowRoot!.querySelector<HTMLButtonElement>('.next-button')!.click();
+      expect(events.map(evt => evt.detail.toolCallId)).toEqual([second.id]);
     });
 
     it('should not rebuild the questions when an unrelated property changes', async () => {
