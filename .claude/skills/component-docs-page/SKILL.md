@@ -9,13 +9,13 @@ A component is on the docs site when every item below is done. Work through them
 
 Everything lives in `docs/src/content/components/<slug>/`. The slug must be the primary tag name without `forge-`, because that's how the API tab finds the component in `custom-elements.json` (`forge-date-picker` → `date-picker`). A slug that doesn't match shows "coming soon" on the API tab; `tabs` (tag `forge-tab-bar`) currently has this problem.
 
-## 1. Blocks first, on their own branch
+## 1. Blocks first
 
-Every demo on the page comes from a block, so the blocks have to exist and be deployed before the page can point at them.
+Every demo on the page comes from a block. The blocks and the docs page can go in the same PR.
 
 - Use the **`forge-blocks-authoring`** skill: a `demo` block for "Basic usage" from the component's `Demo` story in `packages/forge/src/stories/components/<name>/`, plus one block per variant the page documents.
-- Branch off `main` for the blocks, separate from the docs branch. A `blockUrl` is checked against the live block manifest, so it only resolves once the blocks PR is merged and deployed.
-- Until then, leave `blockUrl` off an `<Example>`. The skill generator derives the block ID from the section heading (`## Basic usage` → `components/<slug>/demo/demo`, `## Vertical` → `components/<slug>/vertical/vertical`) and reports it as PENDING instead of failing. Name variant headings so they derive the block IDs you created.
+- Point each `<Example blockUrl>` at its block (`https://forge.tylerdev.io/blocks/v1/<id>.html`). The skill generator checks every `blockUrl` against `blocks/src/blocks`, not the live site, so a block added in the same PR passes CI.
+- On merge, Deploy Blocks publishes the blocks first and then rebuilds the docs, so the page never goes live before its blocks. Until then, the docs dev server shows a new block's preview as missing.
 
 ## 2. `usage.mdx`: frontmatter
 
@@ -85,7 +85,7 @@ The card on `docs/src/pages/components/index.astro` takes its title and descript
 
 1. `pnpm --filter forge-docs build:forge-skill` and commit the changes under `plugin/skills/forge-design/`.
 2. Add a changeset for `@tylertech/forge-plugin` (`minor` for a new component page, `patch` for wording fixes) by writing `.changeset/<slug>.md` directly.
-3. `pnpm --filter forge-docs check:forge-skill` until it's clean apart from PENDING block IDs from step 1.
+3. `pnpm --filter forge-docs check:forge-skill` until it's clean.
 
 ## 9. Verify
 
@@ -95,7 +95,7 @@ The card on `docs/src/pages/components/index.astro` takes its title and descript
 
 ## Done when
 
-- [ ] Blocks exist for every story (merged and deployed, or PENDING with matching headings)
+- [ ] Blocks exist in `blocks/src/blocks` for every story, and every `<Example>` has a `blockUrl`
 - [ ] Frontmatter complete and valid
 - [ ] `header.astro` exists and is rendered as `<Header />` (no inline `<ComponentHeader>`)
 - [ ] Overview, Usage, Rules, Basic usage, and one section per variant

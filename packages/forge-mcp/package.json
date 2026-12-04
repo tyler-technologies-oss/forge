@@ -9,7 +9,8 @@
   },
   "scripts": {
     "prebuild": "rimraf dist",
-    "build": "tsc && node scripts/bundle-manifests.js",
+    "build": "tsc && node scripts/bundle-manifests.js && node scripts/bundle-guidance.js",
+    "build:staging": "rimraf dist && tsc && node scripts/bundle-manifests.js && node scripts/bundle-guidance.js --local",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "start:http": "node dist/http.js",
@@ -57,6 +58,6 @@
     "prettier": "catalog:",
     "rimraf": "catalog:",
     "typescript": "~5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   }
 }
