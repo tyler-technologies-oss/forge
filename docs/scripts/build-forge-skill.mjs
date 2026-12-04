@@ -6,8 +6,9 @@
  * - Live previews (<StorybookEmbed>, <ComponentHeader>, <Header>, <AnatomyDemo>) are dropped.
  * - Callouts (<InlineMessage>, <Blockquote>) are unwrapped; <table> becomes markdown.
  * - Each <Example> becomes a `get_forge_blocks(blockId: "...")` pointer, and
- *   every block id is checked against the live block manifest. Ids derived
- *   for unpublished blocks only fail the build with --strict.
+ *   every block id is checked against the blocks in this repo (blocks/src/blocks), so a
+ *   block can land in the same PR as the docs that use it. Ids derived from a section
+ *   heading for blocks that don't exist yet only fail the build with --strict.
  *
  * The same references are published to the docs site under dist/skill/forge-design/, with
  * manifest.json (topic index), rules.md (top-level rules and workflow) and rules.json (data
@@ -24,10 +25,10 @@ import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 
-// Same catalogue get_forge_blocks reads (forge-MCP/src/services/blocks-manifest-service.ts).
-const BLOCKS_BASE_URL = "https://forge.tylerdev.io/blocks/v1";
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The source of the catalogue get_forge_blocks reads; Deploy Blocks publishes it before docs rebuild. */
+const BLOCKS_SRC_DIR = path.resolve(ROOT, "../blocks/src/blocks");
 const COMPONENTS_DIR = path.join(ROOT, "src/content/components");
 const DEVELOPMENT_DIR = path.join(ROOT, "src/content/developing");
 const DESIGN_DIR = path.join(ROOT, "src/content/designing");
@@ -799,12 +800,21 @@ export function blockExists(manifest, blockId) {
   );
 }
 
-async function fetchManifest() {
-  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`);
-  if (!response.ok) {
-    throw new BuildError(`Could not fetch block manifest to validate examples: ${response.status} ${response.statusText}`);
+/**
+ * Lists the blocks in `dir` the way the blocks manifest does: every `.html` file whose first
+ * comment has an `@block` annotation, with `id` as its path minus `.html`.
+ */
+export async function readBlockCatalogue(dir = BLOCKS_SRC_DIR) {
+  const files = await readdir(dir, { recursive: true });
+  const blocks = [];
+  for (const file of files.filter((f) => f.endsWith(".html")).sort()) {
+    const content = await readFile(path.join(dir, file), "utf8");
+    const header = content.match(/<!--([\s\S]*?)-->/)?.[1] ?? "";
+    if (!/@block\s+\S/.test(header)) continue;
+    const posixPath = file.split(path.sep).join("/");
+    blocks.push({ id: posixPath.slice(0, -".html".length), file: posixPath });
   }
-  return response.json();
+  return { blocks };
 }
 
 /** Prints the summary + dangling report; returns true when the build should fail. */
@@ -824,7 +834,7 @@ function reportExamples(examples, manifest, strict) {
     pending.forEach((e) => console.warn(fmt(e)));
   }
   if (fatal.length) {
-    console.error(`\n${fatal.length} DANGLING block id(s) not in the block catalogue:`);
+    console.error(`\n${fatal.length} DANGLING block id(s) not in blocks/src/blocks:`);
     fatal.forEach((e) => console.error(fmt(e)));
   }
   return fatal.length > 0;
@@ -867,7 +877,7 @@ async function main() {
 async function run() {
   try {
     const examples = await main();
-    const manifest = await fetchManifest();
+    const manifest = await readBlockCatalogue();
     if (reportExamples(examples, manifest, process.argv.includes("--strict"))) process.exitCode = 1;
   } catch (e) {
     if (!(e instanceof BuildError)) throw e;
