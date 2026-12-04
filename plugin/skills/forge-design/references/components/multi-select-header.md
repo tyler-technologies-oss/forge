@@ -63,6 +63,12 @@ header.addEventListener('forge-multi-select-header-select-all', () => {
 });
 ```
 
+## With a table
+
+Show the header in place of a table's title toolbar while rows are selected. Listen for `forge-table-select` and `forge-table-select-all`, update `text` from `getSelectedRows()`, and hide the title toolbar while the header is showing. When the selection is cleared, hide the header and bring the title back.
+
+Example (A card with a multiselect table whose title toolbar is replaced by a multi select header with a selection count and download and delete actions while rows are selected.): `get_forge_blocks(blockId: "components/multi-select-header/with-table/with-table")`
+
 ## Divider
 
 The toolbar divider is hidden by default. Set the `noBorder` property to `false` to show it, for example when the header sits directly on a surface with no other separation from the content below.
