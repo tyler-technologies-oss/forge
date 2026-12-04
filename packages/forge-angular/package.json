@@ -73,7 +73,7 @@
     "rxjs": "^7.8.2",
     "sass": "catalog:",
     "typescript": "~5.9.3",
-    "vitest": "^3.2.4",
+    "vitest": "^4.1.11",
     "zone.js": "~0.15.1"
   },
   "lint-staged": {
