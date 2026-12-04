@@ -27,10 +27,10 @@ const meta = {
     return html`
       <forge-multi-select-header .text=${args.text} .noBorder=${args.noBorder} @forge-multi-select-header-select-all=${handleSelectAll}>
         ${args.selectAllText ? html`<span slot="select-all-button-text">${args.selectAllText}</span>` : ''}
-        <forge-icon-button slot="actions" aria-label="Select all items">
+        <forge-icon-button slot="actions" aria-label="Download selected">
           <forge-icon name="download"></forge-icon>
         </forge-icon-button>
-        <forge-icon-button slot="actions" aria-label="Clear selection">
+        <forge-icon-button slot="actions" aria-label="Delete selected">
           <forge-icon name="delete"></forge-icon>
         </forge-icon-button>
         <forge-menu slot="actions" .options=${options}>
