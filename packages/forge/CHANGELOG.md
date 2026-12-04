@@ -1,5 +1,32 @@
 # @tylertech/forge
 
+## 3.28.0
+
+### Features
+
+- 024be8b: **app-launcher**: add `loaded` to show an empty state when there are no apps
+
+  Empty `relatedApps` and `allApps` still show the loading skeleton by default. Set `loaded` once your request finishes, and if both lists are empty the launcher shows "No applications found" (the `empty-state-text` slot) instead of loading forever.
+- db8aac5: list the allowed values of attributes and properties in the custom elements manifest
+
+  Attributes and properties typed with a type alias, such as `forge-stepper`'s `layout-mode` (`StepperLayoutMode`), now include a `parsedType` with the values it allows (`'fixed' | 'clustered'`). `vscode.html-custom-data.json` uses these to suggest attribute values in VS Code instead of the type name. The existing `type` field is unchanged.
+- 8dcca2e: **tree**: add `dense` to render tree items with a reduced height and smaller text
+- 8dcca2e: **tree**: add `reorderable` to let users move items within the tree, including into other parents, by dragging or with Alt + Arrow keys
+
+### Bug Fixes
+
+- 3a076bd: **autocomplete**: keep option groups intact when `forceFilter` preserves the selected value
+- a3cb7a7: **chip-field**: cancel the Enter keydown when it adds a member so it no longer submits the parent form
+- a3cb7a7: **chip-field**: handle Enter, add-on-blur and label connection for an input slotted after the element connects
+- 434279e: **select**: cycle through matching options when the same character is typed repeatedly
+- 8dcca2e: **tree-item**: remove the extra gap around slots with no content
+
+### Performance
+
+- 8dcca2e: reduce re-renders and DOM work in components that hide empty slots
+
+  Updates to slotted content in `forge-app-bar`, `forge-content-scaffold`, `forge-count-card`, `forge-process-step`, `forge-structured-card`, `forge-timeline-item`, and `forge-tree-item` now trigger fewer component re-renders and style updates, and each instance uses fewer event listeners. This is most noticeable on pages with many of these components. There are no API or visual changes.
+
 ## 3.27.0
 
 ### Bug Fixes
