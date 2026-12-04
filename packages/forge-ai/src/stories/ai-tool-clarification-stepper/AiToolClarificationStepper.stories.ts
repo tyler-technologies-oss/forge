@@ -1,5 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import { action } from 'storybook/actions';
 import type { ToolCall } from '@tylertech/forge-ai/types';
 
 import '@tylertech/forge-ai/tools';
@@ -38,7 +39,10 @@ function createToolCall(status: ToolCall['status'], result?: unknown): ToolCall 
 const meta = {
   title: 'Components/Tools & Reasoning/Tool Clarification Stepper',
   component,
-  render: () => html`<forge-ai-tool-clarification-stepper .toolCall=${createToolCall('executing')}></forge-ai-tool-clarification-stepper>`
+  render: () =>
+    html`<forge-ai-tool-clarification-stepper
+      .toolCall=${createToolCall('executing')}
+      @forge-ai-tool-clarification-stepper-submit=${action('forge-ai-tool-clarification-stepper-submit')}></forge-ai-tool-clarification-stepper>`
 } satisfies Meta;
 
 export default meta;

@@ -16,37 +16,53 @@ The tool call's `args.questions` supplies the questions. Nothing is shown until 
 
 ## Registering
 
-Define a tool named `askClarification` that takes a `questions` array, render it with this element, and give it a `handler` that waits for the person. Set `renderOnStart` so the renderer shows while the call is `executing`, which is for as long as the handler waits.
+Define a tool named `askClarification` that takes a `questions` array, render it with this element, and set `renderOnStart` so the renderer shows while the call is `executing`. The renderer only displays the questions and reports the answers, so the tool's `handler` waits for them. When the person submits, the renderer fires `forge-ai-tool-clarification-stepper-submit` with the `toolCallId` and the `answers`. The event bubbles out of the chat, so the host can settle the handler from one listener.
 
 ```ts
-import { sanitizeQuestions, waitForClarification } from '@tylertech/forge-ai/tools';
-import { recommendedAnswers } from '@tylertech/forge-ai/ai-clarification-stepper';
+import { sanitizeQuestions } from '@tylertech/forge-ai/tools';
+
+const pending = new Map();
 
 const askClarification = {
   name: 'askClarification',
   renderOnStart: true,
   renderer: { elementTag: 'forge-ai-tool-clarification-stepper' },
-  handler: ({ toolCallId, args }) => {
-    const questions = sanitizeQuestions(args.questions);
-    if (questions.length === 0) {
+  handler: ({ toolCallId, args, signal }) => {
+    if (sanitizeQuestions(args.questions).length === 0) {
       return { answers: [], dismissed: true };
     }
 
-    return waitForClarification({ toolCallId, fallback: recommendedAnswers(questions) });
+    return new Promise(resolve => {
+      pending.set(toolCallId, resolve);
+      signal?.addEventListener('abort', () => {
+        pending.delete(toolCallId);
+        resolve({ answers: [], dismissed: true });
+      });
+    });
   }
   // parameters: a `questions` array of { id, question, options: { label, value?, recommended? }[], allowCustom? }
 };
+
+chat.addEventListener('forge-ai-tool-clarification-stepper-submit', evt => {
+  const resolve = pending.get(evt.detail.toolCallId);
+  if (!resolve) {
+    evt.preventDefault();
+    return;
+  }
+
+  pending.delete(evt.detail.toolCallId);
+  resolve({ answers: evt.detail.answers });
+});
 ```
 
-## Waiting for the person
+## Answers and results
 
-The handler and the renderer only share the tool call's id. `waitForClarification` parks the handler's promise under that id, and submitting the stepper settles it through `resolveClarification`, so the host holds the agent's turn until the person answers. The answers come back as the tool result, shaped like the stepper's submit event:
+The tool result is shaped like the event, as `{ answers, dismissed? }`:
 
 - A typed answer has `custom: true`. It is an instruction rather than a value, so the tool description should tell the agent to interpret it.
-- A question that is left behind cannot be answered, and the host would stay busy for as long as the handler waits, so it is abandoned. The agent then receives its own recommended options, marked `dismissed`. This happens when the stepper leaves the page for good, such as when the thread is cleared or replaced. A stepper that is only moved, or replaced by a fresh one for the same call within the same task, does not count as leaving.
-- When the agent sends nothing usable to ask, `sanitizeQuestions` returns an empty list and the handler answers straight away with no answers, marked `dismissed`.
-
-Only a pending question is held. A stepper restored from history while still unanswered, such as after a page reload, has no waiting handler and cannot be answered.
+- After submitting, the stepper waits as `sending` until the call completes. When nothing is waiting for the answers, such as for a call restored from history while still unanswered, call `preventDefault()` on the event to keep the stepper editable.
+- When a question ends without an answer, for example when the run is stopped, resolve with `answers: []` and `dismissed: true` so the agent can tell it was not answered. A dismissed call shows no record.
+- A call that is `cancelled` or ends in an `error` shows nothing.
 
 ## Untrusted arguments
 
