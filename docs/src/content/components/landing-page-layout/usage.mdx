@@ -34,24 +34,27 @@ import '@tylertech/forge/landing-page-layout';
 
 ## Slot locations
 
-<AnatomyDemo fit="cover" zoom={0.6} height="560px">
-  <forge-landing-page-layout mode="three">
-    <span slot="secondary-title" class="relative inline-block">
-      Welcome
-      <AnatomyMarker label={1} title="Secondary title" description="A short eyebrow above the main title, styled as subheading7." placement="top-end" outside />
+<AnatomyDemo fit="cover" zoom={0.6} height="540px">
+  <forge-landing-page-layout
+    mode="three"
+    class="[--forge-landing-page-layout-header-gradient-start:var(--forge-theme-brand)] [--forge-landing-page-layout-header-gradient-end:color-mix(in_srgb,var(--forge-theme-brand),black_30%)] [--forge-landing-page-layout-header-color:var(--forge-theme-on-brand)]">
+    <span slot="secondary-title">
+      <span class="relative inline-block pe-medium">
+        <span>Welcome</span>
+        <AnatomyMarker label={1} title="Secondary title" description="A short eyebrow above the main title, styled as subheading7." placement="end" outside />
+      </span>
     </span>
-    <span slot="main-title" class="relative inline-block">
-      Get started with your services
-      <AnatomyMarker label={2} title="Main title" description="The page's main heading, styled as display6." placement="top-end" outside />
+    <span slot="main-title">
+      <span class="relative inline-block pe-medium">
+        <span>Get started with your services</span>
+        <AnatomyMarker label={2} title="Main title" description="The page's main heading, styled as display6." placement="end" outside />
+      </span>
     </span>
     <span slot="action" class="relative inline-flex">
       <forge-button variant="filled">Pay a bill</forge-button>
-      <AnatomyMarker label={3} title="Action" description="One or more calls to action below the title. They stack on phones." placement="bottom-end" outside />
+      <AnatomyMarker label={3} title="Action" description="One or more calls to action below the title. They stack on phones." placement="end" outside />
     </span>
-    <forge-button slot="action" variant="outlined">
-      Report an issue
-    </forge-button>
-    <forge-card slot="announcements" class="relative" style="--forge-card-overflow: visible">
+    <forge-card slot="announcements" class="relative [--forge-card-overflow:visible]">
       <p class="m-0 mb-xsmall text-heading3">Holiday hours</p>
       <p class="m-0 text-body1">City offices close at noon on Friday.</p>
       <AnatomyMarker
@@ -62,28 +65,27 @@ import '@tylertech/forge/landing-page-layout';
         outside
       />
     </forge-card>
-    <div slot="top" class="relative">
-      <div class="striped-box h-16"></div>
+    <forge-card slot="top" class="relative">
+      <div class="striped-box h-8"></div>
       <AnatomyMarker label={5} title="Top" description="Full-width content above the columns, like a row of highlights." placement="center" />
-    </div>
-    <div slot="left" class="relative">
-      <div class="striped-box h-48"></div>
+    </forge-card>
+    <forge-card slot="left" class="relative">
+      <div class="striped-box h-32"></div>
       <AnatomyMarker label={6} title="Left" description="The first body column, and the only one in single mode." placement="center" />
-    </div>
-    <div slot="center" class="relative">
-      <div class="striped-box h-48"></div>
+    </forge-card>
+    <forge-card slot="center" class="relative">
+      <div class="striped-box h-32"></div>
       <AnatomyMarker label={7} title="Center" description="The middle column, shown only when mode is three." placement="center" />
-    </div>
-    <div slot="right" class="relative">
-      <div class="striped-box h-48"></div>
+    </forge-card>
+    <forge-card slot="right" class="relative">
+      <div class="striped-box h-32"></div>
       <AnatomyMarker label={8} title="Right" description="The last body column. Hidden in single mode." placement="center" />
-    </div>
-    <div slot="body-footer" class="relative">
-      <div class="striped-box h-16"></div>
+    </forge-card>
+    <forge-card slot="body-footer" class="relative mb-large">
+      <div class="striped-box h-8"></div>
       <AnatomyMarker label={9} title="Body footer" description="Full-width content below the columns, inside the body's max width." placement="center" />
-    </div>
-    <div slot="footer" class="relative py-large">
-      <div class="h-16"></div>
+    </forge-card>
+    <div slot="footer" class="relative h-24">
       <AnatomyMarker label={10} title="Footer" description="The full-width page footer on a dark surface, for links and legal text." placement="center" />
     </div>
   </forge-landing-page-layout>
