@@ -101,7 +101,8 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
           },
           layout: {
             type: 'string',
-            description: 'App scope only: the shell you want, e.g. "sidenav with app bar" or "tabs under the app bar".'
+            description:
+              'App scope only: the shell you want, e.g. "sidenav with app bar", "tabs under the app bar" or "detail page" (one record opened from a list or table).'
           },
           icons: {
             type: 'array',
