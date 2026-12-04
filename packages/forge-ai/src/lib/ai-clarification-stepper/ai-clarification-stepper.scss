@@ -66,6 +66,7 @@
   white-space: nowrap;
 }
 
+.choices,
 .options {
   display: flex;
   flex-direction: column;
@@ -165,6 +166,32 @@ input:checked + .option-index {
 
 .option--custom {
   cursor: text;
+
+  // The field draws no ring of its own, so the row shows where focus is.
+  &:has(.custom-input:focus-visible) {
+    outline: #{forge-border.variable(medium)} solid #{forge-theme.variable(primary)};
+  }
+}
+
+.option--auto {
+  appearance: none;
+  inline-size: 100%;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: start;
+
+  &:hover:not(:disabled) {
+    background-color: #{forge-theme.variable(tertiary-container-low)};
+  }
+
+  &:focus-visible {
+    outline: #{forge-border.variable(medium)} solid #{forge-theme.variable(primary)};
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 }
 
 // Both focus widths are zeroed because the ring animates out to the active width before settling at the resting one.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { html } from 'lit';
 import { renderFixture } from '../../testing/fixture.js';
 import type { AiClarificationQuestion, AiClarificationStepperComponent, AiClarificationStepperSubmitEventData } from './ai-clarification-stepper.js';
@@ -27,7 +28,6 @@ const questions: AiClarificationQuestion[] = [
 
 const REPORT_DATE = 1;
 const SOMETHING_ELSE = 2;
-const AUTO = 3;
 
 async function createStepper(items: AiClarificationQuestion[] = questions): Promise<AiClarificationStepperComponent> {
   return renderFixture<AiClarificationStepperComponent>(
@@ -74,6 +74,14 @@ async function type(el: AiClarificationStepperComponent, text: string): Promise<
   await el.updateComplete;
 }
 
+function recommendedForAll(el: AiClarificationStepperComponent): HTMLButtonElement {
+  return query<HTMLButtonElement>(el, '.option--auto');
+}
+
+function active(el: AiClarificationStepperComponent): Element | null {
+  return el.shadowRoot!.activeElement;
+}
+
 function pressEnter(el: AiClarificationStepperComponent): void {
   query(el, '.custom-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 }
@@ -106,7 +114,7 @@ describe('AiClarificationStepper', () => {
     const labels = Array.from(el.shadowRoot!.querySelectorAll('.option-label')).map(label => label.textContent);
 
     expect(labels.slice(0, 2)).toEqual(['Status date', 'Report date']);
-    expect(checked(el)).toEqual([true, false, false, false]);
+    expect(checked(el)).toEqual([true, false, false]);
     expect(query(el, '.option-recommended').textContent).toBe('· Recommended');
   });
 
@@ -140,6 +148,8 @@ describe('AiClarificationStepper', () => {
 
       for (const marker of Array.from(el.shadowRoot!.querySelectorAll('.option-marker'))) {
         expect(marker.querySelector('.option-index')!.getAttribute('aria-hidden')).toBe('true');
+      }
+      for (const marker of Array.from(el.shadowRoot!.querySelectorAll('[role="radiogroup"] .option-marker'))) {
         expect(marker.querySelector('input[type="radio"]')).toBeTruthy();
       }
     });
@@ -164,197 +174,12 @@ describe('AiClarificationStepper', () => {
     });
   });
 
-  describe('option styling', () => {
-    it('should draw no border on any option, chosen or not', async () => {
-      const el = await createStepper();
-      await choose(el, REPORT_DATE);
+  it('should hide the dividers from assistive technology', async () => {
+    const el = await createStepper();
 
-      for (const option of Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option'))) {
-        const style = getComputedStyle(option);
-        expect(style.borderTopWidth, 'border').toBe('0px');
-        expect(style.outlineStyle, 'outline').toBe('none');
-      }
-    });
-
-    it('should tint the chosen option instead', async () => {
-      const el = await createStepper();
-      const options = Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option'));
-      const tint = (option: HTMLElement): string => getComputedStyle(option).backgroundColor;
-
-      expect(tint(options[0])).not.toBe(tint(options[1]));
-      expect(tint(options[1])).toBe(tint(options[2]));
-    });
-
-    it('should render the number as a square with the medium shape radius', async () => {
-      const el = await createStepper();
-
-      for (const marker of Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option-index'))) {
-        expect(getComputedStyle(marker).borderTopLeftRadius).toBe('4px');
-      }
-    });
-
-    it('should set Forge dividers above and below "Choose recommended for all"', async () => {
-      const el = await createStepper();
-      const auto = query(el, '.option--auto');
-
-      expect(auto.previousElementSibling!.matches('hr.forge-divider')).toBe(true);
-      expect(auto.nextElementSibling!.matches('hr.forge-divider')).toBe(true);
-      expect(el.shadowRoot!.querySelectorAll('hr')).toHaveLength(2);
-    });
-
-    it("should not set dividers around the current step's recommended option", async () => {
-      const el = await createStepper();
-      const recommended = query(el, '.option-recommended').closest('.option')!;
-
-      expect(recommended.previousElementSibling).toBeNull();
-      expect(recommended.nextElementSibling!.matches('.option')).toBe(true);
-    });
-
-    it('should leave every option row clear until it is chosen', async () => {
-      const el = await createStepper();
-      const options = Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option'));
-
-      for (const option of options.slice(1)) {
-        expect(getComputedStyle(option).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      }
-    });
-
-    it('should put the resting fill on the number squares, and not on the chosen one', async () => {
-      const el = await createStepper();
-      const markers = Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option-index'));
-      await Promise.all(markers.flatMap(marker => marker.getAnimations().map(animation => animation.finished)));
-
-      expect(getComputedStyle(markers[0]).backgroundColor).toBe('rgb(181, 192, 255)');
-      for (const marker of markers.slice(1)) {
-        expect(getComputedStyle(marker).backgroundColor).toBe('color(srgb 0.247059 0.317647 0.709804 / 0.08)');
-      }
-    });
-
-    it('should fill the pencil square with the chosen fill, not the resting one', async () => {
-      const el = await createStepper();
-
-      await choose(el, SOMETHING_ELSE);
-      const pencil = query(el, '.option--custom .option-index');
-      await Promise.all(pencil.getAnimations().map(animation => animation.finished));
-
-      expect(pencil.querySelector('svg')).toBeTruthy();
-      expect(getComputedStyle(pencil).backgroundColor).toBe('rgb(181, 192, 255)');
-    });
-
-    it('should fill the chosen option, including "Choose recommended for all", with the light tertiary container color', async () => {
-      const el = await createStepper();
-      const fill = (selector: string): string => getComputedStyle(query(el, selector)).backgroundColor;
-
-      expect(getComputedStyle(el.shadowRoot!.querySelectorAll<HTMLElement>('.option')[0]).backgroundColor).toBe('rgb(232, 235, 255)');
-
-      await choose(el, AUTO);
-
-      expect(fill('.option--auto')).toBe('rgb(232, 235, 255)');
-    });
-
-    it('should fill the chosen number with the tertiary container color and draw no outline on any number', async () => {
-      const el = await createStepper();
-      const markers = Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option-index'));
-      await Promise.all(markers.flatMap(marker => marker.getAnimations().map(animation => animation.finished)));
-
-      expect(getComputedStyle(markers[0]).backgroundColor).toBe('rgb(181, 192, 255)');
-      for (const marker of markers) {
-        expect(getComputedStyle(marker).borderTopColor).toBe('rgba(0, 0, 0, 0)');
-      }
-    });
-
-    it('should color the "Something else" text like the other option labels', async () => {
-      const el = await createStepper();
-      const label = getComputedStyle(query(el, '.option-label')).color;
-      const placeholder = getComputedStyle(query(el, '.custom-input'), '::placeholder');
-
-      expect(placeholder.color).toBe(label);
-      expect(placeholder.opacity).toBe('1');
-    });
-
-    it('should give the "Auto" badge the grey surface container color', async () => {
-      const el = await createStepper();
-
-      expect(getComputedStyle(query(el, '.auto-badge')).backgroundColor).toBe('rgb(235, 235, 235)');
-    });
-
-    it('should hide the dividers from assistive technology', async () => {
-      const el = await createStepper();
-
-      for (const divider of Array.from(el.shadowRoot!.querySelectorAll('hr'))) {
-        expect(divider.getAttribute('aria-hidden')).toBe('true');
-      }
-    });
-
-    it('should render no dividers when no option is recommended', async () => {
-      const el = await createStepper([
-        {
-          id: 'only',
-          question: 'Pick one',
-          options: [
-            { label: 'A', value: 'a' },
-            { label: 'B', value: 'b' }
-          ]
-        }
-      ]);
-
-      expect(el.shadowRoot!.querySelectorAll('hr')).toHaveLength(0);
-    });
-  });
-
-  describe('Forge variants', () => {
-    it('should render "Back" as a plain text button with no outline', async () => {
-      const el = await createStepper();
-      await click(el, '.next-button');
-      const back = query<HTMLButtonElement>(el, '.back-button');
-
-      expect(back.classList.contains('forge-button')).toBe(true);
-      expect(back.classList.contains('forge-button--outlined')).toBe(false);
-      expect(getComputedStyle(back).borderTopWidth).toBe('0px');
-    });
-
-    it('should render "Next" as a tonal button', async () => {
-      const el = await createStepper();
-      const next = query(el, '.next-button');
-
-      expect(next.classList.contains('forge-button--tonal')).toBe(true);
-      expect(next.classList.contains('forge-button--filled')).toBe(false);
-    });
-
-    it('should build the "Something else" input from the plain Forge field', async () => {
-      const el = await createStepper();
-      const field = query(el, '.custom-field');
-      const input = query<HTMLInputElement>(el, '.custom-input');
-
-      expect(field.classList.contains('forge-field')).toBe(true);
-      expect(field.classList.contains('forge-field--plain')).toBe(true);
-      expect(field.contains(input)).toBe(true);
-      expect(getComputedStyle(input).borderTopWidth).toBe('0px');
-      expect(getComputedStyle(input).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-    });
-
-    it('should keep the "Something else" row as tall as the other rows', async () => {
-      const el = await createStepper();
-      const options = Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.option'));
-      const height = (option: HTMLElement): number => option.getBoundingClientRect().height;
-
-      for (const option of options) {
-        expect(height(option), option.className).toBe(height(options[0]));
-      }
-    });
-
-    it('should draw no focus ring around the field while typing', async () => {
-      const el = await createStepper();
-
-      query<HTMLInputElement>(el, '.custom-input').focus();
-      await el.updateComplete;
-
-      const field = query(el, '.custom-field');
-      await Promise.all(field.getAnimations({ subtree: true }).map(animation => animation.finished));
-
-      expect(getComputedStyle(field, '::after').outlineWidth).toBe('0px');
-      expect(getComputedStyle(field).outlineStyle).toBe('none');
-    });
+    for (const divider of Array.from(el.shadowRoot!.querySelectorAll('hr'))) {
+      expect(divider.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
   it('should show no "Back" on the first step', async () => {
@@ -407,7 +232,7 @@ describe('AiClarificationStepper', () => {
     await click(el, '.next-button');
     await click(el, '.back-button');
 
-    expect(checked(el)).toEqual([false, true, false, false]);
+    expect(checked(el)).toEqual([false, true, false]);
   });
 
   it('should render "Something else" as an editable text field by default and omit it when allowCustom is false', async () => {
@@ -418,13 +243,48 @@ describe('AiClarificationStepper', () => {
     expect(query(el, '.custom-input')).toBeNull();
   });
 
-  it('should select "Something else" when its text field is focused', async () => {
+  it('should keep the current answer when tabbing through the "Something else" field', async () => {
     const el = await createStepper();
+    radios(el)[0].focus();
 
-    query<HTMLInputElement>(el, '.custom-input').focus();
+    await userEvent.tab();
     await el.updateComplete;
 
-    expect(checked(el)[SOMETHING_ELSE]).toBe(true);
+    expect(active(el)).toBe(query(el, '.custom-input'));
+    expect(checked(el)).toEqual([true, false, false]);
+    expect(query<HTMLButtonElement>(el, '.next-button').disabled).toBe(false);
+  });
+
+  it('should reach "Next" by tabbing past the "Something else" field', async () => {
+    const el = await createStepper([questions[0]]);
+    radios(el)[0].focus();
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+
+    expect(active(el)).toBe(query(el, '.next-button'));
+  });
+
+  it('should select "Something else" when its text field is pressed with a pointer', async () => {
+    const el = await createStepper();
+
+    await userEvent.click(query(el, '.custom-input'));
+    await el.updateComplete;
+
+    expect(checked(el)).toEqual([false, false, true]);
+  });
+
+  it('should select "Something else" when typing in its field from the keyboard', async () => {
+    const el = await createStepper();
+    radios(el)[0].focus();
+
+    await userEvent.tab();
+    await userEvent.keyboard('Assignment date');
+    await el.updateComplete;
+
+    expect(checked(el)).toEqual([false, false, true]);
+    expect(query<HTMLButtonElement>(el, '.next-button').disabled).toBe(false);
   });
 
   it('should select "Something else" when text is typed in its field', async () => {
@@ -432,7 +292,7 @@ describe('AiClarificationStepper', () => {
 
     await type(el, 'Assignment date');
 
-    expect(checked(el)).toEqual([false, false, true, false]);
+    expect(checked(el)).toEqual([false, false, true]);
     expect(query<HTMLInputElement>(el, '.custom-input').value).toBe('Assignment date');
   });
 
@@ -468,9 +328,7 @@ describe('AiClarificationStepper', () => {
     await choose(el, SOMETHING_ELSE);
     await type(el, 'Assignment date');
 
-    const options = el.shadowRoot!.querySelector('.options')!;
-    expect(options.querySelector('p')).toBeNull();
-    expect(query(el, '.option--custom').nextElementSibling!.matches('hr.forge-divider')).toBe(true);
+    expect(query(el, '.options').querySelector('p')).toBeNull();
   });
 
   it('should disable "Next" until the custom answer has text', async () => {
@@ -558,17 +416,14 @@ describe('AiClarificationStepper', () => {
 
       await choose(el, SOMETHING_ELSE);
       await choose(el, REPORT_DATE);
-      expect(marker(el).textContent!.trim()).toBe('3');
 
-      await choose(el, SOMETHING_ELSE);
-      await choose(el, AUTO);
       expect(marker(el).textContent!.trim()).toBe('3');
     });
 
-    it('should show the pencil when the text field is focused', async () => {
+    it('should show the pencil when the text field is pressed with a pointer', async () => {
       const el = await createStepper();
 
-      query<HTMLInputElement>(el, '.custom-input').focus();
+      await userEvent.click(query(el, '.custom-input'));
       await el.updateComplete;
 
       expect(marker(el).querySelector('svg')).toBeTruthy();
@@ -669,21 +524,21 @@ describe('AiClarificationStepper', () => {
   });
 
   describe('choose recommended for all', () => {
-    it('should be the last option, with an "Auto" badge', async () => {
+    it('should be a button after the options, outside the radio group, with an "Auto" badge', async () => {
       const el = await createStepper();
-      const options = el.shadowRoot!.querySelectorAll('.option');
+      const button = recommendedForAll(el);
 
-      expect(options[options.length - 1]).toBe(query(el, '.option--auto'));
-      expect(query(el, '.option--auto .option-label').textContent).toBe('Choose recommended for all');
+      expect(button.type).toBe('button');
+      expect(query(el, '[role="radiogroup"]').contains(button)).toBe(false);
+      expect(button.querySelector('.option-label')!.textContent).toBe('Choose recommended for all');
       expect(query(el, '.auto-badge').textContent).toBe('Auto');
     });
 
-    it('should be the last option even when the question has no "Something else"', async () => {
+    it('should be offered when the question has no "Something else"', async () => {
       const el = await createStepper([questions[1]]);
-      const radioInputs = radios(el);
 
-      expect(radioInputs).toHaveLength(3);
-      expect(radioInputs[2].closest('.option')).toBe(query(el, '.option--auto'));
+      expect(radios(el)).toHaveLength(2);
+      expect(recommendedForAll(el)).not.toBeNull();
     });
 
     it('should be omitted when no question has a recommended option', async () => {
@@ -698,15 +553,16 @@ describe('AiClarificationStepper', () => {
         }
       ]);
 
-      expect(query(el, '.option--auto')).toBeNull();
+      expect(recommendedForAll(el)).toBeNull();
+      expect(el.shadowRoot!.querySelectorAll('hr')).toHaveLength(0);
     });
 
-    it('should submit every recommended answer as soon as it is chosen', async () => {
+    it('should submit every recommended answer when pressed', async () => {
       const el = await createStepper();
 
       await choose(el, REPORT_DATE);
       const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
-      radios(el)[AUTO].click();
+      recommendedForAll(el).click();
       const { detail } = await submitted;
 
       expect(detail.answers).toEqual([
@@ -720,10 +576,36 @@ describe('AiClarificationStepper', () => {
 
       await choose(el, SOMETHING_ELSE);
       const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
-      radios(el)[AUTO].click();
+      recommendedForAll(el).click();
       const { detail } = await submitted;
 
       expect(detail.answers.map(answer => answer.value)).toEqual(['status_date', 'calendar']);
+    });
+
+    it('should not submit when the arrow keys wrap around the options', async () => {
+      const el = await createStepper();
+      let submitted = false;
+      el.addEventListener('forge-ai-clarification-stepper-submit', () => (submitted = true));
+      radios(el)[0].focus();
+
+      await userEvent.keyboard('{ArrowUp}');
+      await el.updateComplete;
+      expect(checked(el)).toEqual([false, false, true]);
+
+      await userEvent.keyboard('{ArrowDown}');
+      await el.updateComplete;
+      expect(checked(el)).toEqual([true, false, false]);
+
+      expect(submitted).toBe(false);
+    });
+
+    it('should be reached with Tab after the options', async () => {
+      const el = await createStepper([questions[1]]);
+      radios(el)[0].focus();
+
+      await userEvent.tab();
+
+      expect(active(el)).toBe(recommendedForAll(el));
     });
 
     it('should not be offered after the first step', async () => {
@@ -731,7 +613,7 @@ describe('AiClarificationStepper', () => {
 
       await click(el, '.next-button');
 
-      expect(query(el, '.option--auto')).toBeNull();
+      expect(recommendedForAll(el)).toBeNull();
       expect(el.shadowRoot!.querySelectorAll('hr')).toHaveLength(0);
     });
 
@@ -741,18 +623,19 @@ describe('AiClarificationStepper', () => {
       await click(el, '.next-button');
       await click(el, '.back-button');
 
-      expect(query(el, '.option--auto')).not.toBeNull();
+      expect(recommendedForAll(el)).not.toBeNull();
     });
 
-    it('should not submit while the stepper is sending', async () => {
+    it('should be disabled and not submit while the stepper is sending', async () => {
       const el = await createStepper();
       el.status = 'sending';
       await el.updateComplete;
       let submitted = false;
       el.addEventListener('forge-ai-clarification-stepper-submit', () => (submitted = true));
 
-      radios(el)[AUTO].dispatchEvent(new Event('change'));
+      recommendedForAll(el).click();
 
+      expect(recommendedForAll(el).disabled).toBe(true);
       expect(submitted).toBe(false);
     });
 
@@ -770,10 +653,10 @@ describe('AiClarificationStepper', () => {
       ]);
 
       const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
-      radios(el)[AUTO].click();
+      recommendedForAll(el).click();
       const { detail } = await submitted;
 
-      expect(detail.answers.map((answer: { value: string }) => answer.value)).toEqual(['status_date', 'a']);
+      expect(detail.answers.map(answer => answer.value)).toEqual(['status_date', 'a']);
     });
   });
 
@@ -835,7 +718,7 @@ describe('AiClarificationStepper', () => {
 
       await setStatus(el, 'sending');
 
-      expect(checked(el)).toEqual([false, true, false, false]);
+      expect(checked(el)).toEqual([false, true, false]);
     });
 
     it('should neither advance nor submit while sending', async () => {

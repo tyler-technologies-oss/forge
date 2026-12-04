@@ -76,7 +76,8 @@ export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClar
  * @description
  * Walks one question per step, with a "Step N of M" counter beside the question. Every question has a recommended
  * option that is shown first and preselected, and unless a question opts out, a "Something else" option that is
- * itself an editable text field for a typed answer. On the first step only, "Choose recommended for all" submits every
+ * itself an editable text field for a typed answer. Typing in the field, or pressing it with a pointer, selects it;
+ * tabbing through it does not. On the first step only, the "Choose recommended for all" button submits every
  * recommended answer at once. The final step's forward action submits the full set of answers.
  *
  * This is content in the conversation rather than an overlay: it does not trap focus and does not respond
@@ -89,7 +90,7 @@ export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClar
  * @cssproperty --forge-ai-clarification-stepper-marker-background - The resting background of each number square.
  *
  * @event {CustomEvent<AiClarificationStepperSubmitEventData>} forge-ai-clarification-stepper-submit - Fired
- * with every answer when the person finishes the last step or runs with "Choose recommended for all".
+ * with every answer when the person finishes the last step or presses "Choose recommended for all".
  */
 @customElement(AiClarificationStepperComponentTagName)
 export class AiClarificationStepperComponent extends LitElement {
@@ -116,10 +117,6 @@ export class AiClarificationStepperComponent extends LitElement {
   @state()
   private _customText: Record<string, string> = {};
 
-  /** Whether "Choose recommended for all" is selected. */
-  @state()
-  private _autoAll = false;
-
   readonly #uid = generateUniqueId('clarification');
   #pendingFocus: 'question' | 'custom' | null = null;
 
@@ -141,7 +138,6 @@ export class AiClarificationStepperComponent extends LitElement {
 
   #reset(): void {
     this._stepIndex = 0;
-    this._autoAll = false;
     this._customText = {};
     this._selections = Object.fromEntries(
       this.questions.map(question => [
@@ -189,11 +185,7 @@ export class AiClarificationStepperComponent extends LitElement {
   }
 
   #isAnswered(question: AiClarificationQuestion): boolean {
-    return this._autoAll || !this.#isCustom(question) || this.#customValue(question).length > 0;
-  }
-
-  #answerFor(question: AiClarificationQuestion): AiClarificationAnswer {
-    return this._autoAll ? this.#recommendedAnswerFor(question) : this.#pickedAnswerFor(question);
+    return !this.#isCustom(question) || this.#customValue(question).length > 0;
   }
 
   #pickedAnswerFor(question: AiClarificationQuestion): AiClarificationAnswer {
@@ -204,10 +196,6 @@ export class AiClarificationStepperComponent extends LitElement {
 
     const option = question.options[this._selections[question.id]];
     return { questionId: question.id, value: option.value, label: option.label, custom: false };
-  }
-
-  #recommendedAnswerFor(question: AiClarificationQuestion): AiClarificationAnswer {
-    return recommendedAnswers([question])[0];
   }
 
   #submit(answers: AiClarificationAnswer[]): void {
@@ -230,8 +218,8 @@ export class AiClarificationStepperComponent extends LitElement {
       return;
     }
 
-    if (this.#isLastStep || this._autoAll) {
-      this.#submit(this.questions.map(question => this.#answerFor(question)));
+    if (this.#isLastStep) {
+      this.#submit(this.questions.map(question => this.#pickedAnswerFor(question)));
       return;
     }
 
@@ -243,17 +231,15 @@ export class AiClarificationStepperComponent extends LitElement {
   }
 
   #handleOptionChange(question: AiClarificationQuestion, index: number): void {
-    this._autoAll = false;
     this._selections = { ...this._selections, [question.id]: index };
   }
 
-  #handleAutoChange(): void {
+  #handleRecommendedForAll(): void {
     if (this.#isLocked) {
       return;
     }
 
-    this._autoAll = true;
-    this.#submit(this.questions.map(question => this.#recommendedAnswerFor(question)));
+    this.#submit(recommendedAnswers(this.questions));
   }
 
   // Keyboard selection reports a click with no detail; leave it alone so arrow navigation keeps working.
@@ -263,8 +249,9 @@ export class AiClarificationStepperComponent extends LitElement {
     }
   }
 
-  #handleCustomFocus(question: AiClarificationQuestion): void {
-    if (!this._autoAll && this.#isCustom(question)) {
+  // Only a pointer selects on its own: a keyboard user tabbing through the field keeps their current answer.
+  #handleCustomPointerDown(question: AiClarificationQuestion): void {
+    if (this.#isLocked || this.#isCustom(question)) {
       return;
     }
 
@@ -273,6 +260,9 @@ export class AiClarificationStepperComponent extends LitElement {
 
   #handleCustomInput(question: AiClarificationQuestion, evt: Event): void {
     this._customText = { ...this._customText, [question.id]: (evt.target as HTMLInputElement).value };
+    if (!this.#isCustom(question)) {
+      this.#handleOptionChange(question, CUSTOM_INDEX);
+    }
   }
 
   // Enter never submits, so a fast typist cannot skip the remaining questions.
@@ -313,7 +303,7 @@ export class AiClarificationStepperComponent extends LitElement {
         type="radio"
         name="${this.#uid}-${question.id}"
         ?disabled=${this.#isLocked}
-        .checked=${!this._autoAll && this._selections[question.id] === index}
+        .checked=${this._selections[question.id] === index}
         @change=${() => this.#handleOptionChange(question, index)} />
     `;
 
@@ -326,10 +316,9 @@ export class AiClarificationStepperComponent extends LitElement {
     `;
   }
 
-  // Typing in or focusing the field selects the option, so no separate field is revealed.
   #renderCustomOption(config: { question: AiClarificationQuestion; position: number }): TemplateResult {
     const { question, position } = config;
-    const selected = !this._autoAll && this.#isCustom(question);
+    const selected = this.#isCustom(question);
     const radio = html`
       <input
         type="radio"
@@ -352,7 +341,7 @@ export class AiClarificationStepperComponent extends LitElement {
             aria-label="Something else: ${question.question}"
             ?disabled=${this.#isLocked}
             .value=${this._customText[question.id] ?? ''}
-            @focus=${() => this.#handleCustomFocus(question)}
+            @pointerdown=${() => this.#handleCustomPointerDown(question)}
             @input=${(evt: Event) => this.#handleCustomInput(question, evt)}
             @keydown=${(evt: KeyboardEvent) => this.#handleCustomKeydown(question, evt)} />
         </div>
@@ -360,19 +349,17 @@ export class AiClarificationStepperComponent extends LitElement {
     `;
   }
 
-  #renderAutoOption(config: { question: AiClarificationQuestion; position: number }): TemplateResult {
-    const { question, position } = config;
-    const radio = html`
-      <input type="radio" name="${this.#uid}-${question.id}" ?disabled=${this.#isLocked} .checked=${this._autoAll} @change=${this.#handleAutoChange} />
-    `;
-
+  // A button outside the radio group, so arrowing through the options can never submit.
+  #renderRecommendedForAll(position: number): TemplateResult {
     return html`
       ${this.#divider}
-      <label class="option option--auto">
-        ${this.#renderMarker({ radio, position })}
+      <button type="button" class="option option--auto" ?disabled=${this.#isLocked} @click=${this.#handleRecommendedForAll}>
+        <span class="option-marker">
+          <span class="option-index" aria-hidden="true">${position}</span>
+        </span>
         <span class="option-label">Choose recommended for all</span>
         <span class="auto-badge forge-badge">Auto</span>
-      </label>
+      </button>
       ${this.#divider}
     `;
   }
@@ -396,7 +383,7 @@ export class AiClarificationStepperComponent extends LitElement {
           class="next-button forge-button forge-button--tonal"
           ?disabled=${this.#isLocked || !this.#isAnswered(question)}
           @click=${this.#handleNext}>
-          ${this.#isLastStep || this._autoAll ? 'Run' : 'Next'}
+          ${this.#isLastStep ? 'Run' : 'Next'}
         </button>
       </div>
     `;
@@ -447,10 +434,12 @@ export class AiClarificationStepperComponent extends LitElement {
           <h3 id=${questionId} class="question" tabindex="-1" aria-describedby=${counterId}>${question.question}</h3>
           <p id=${counterId} class="counter">Step ${this._stepIndex + 1} of ${this.questions.length}</p>
         </div>
-        <div class="options" role="radiogroup" aria-labelledby=${questionId}>
-          ${this.#orderedOptions(question).map(({ option, index }, order) => this.#renderOption({ question, option, index, position: order + 1 }))}
-          ${when(hasCustom, () => this.#renderCustomOption({ question, position: customPosition }))}
-          ${when(this.#isFirstStep && this.#hasRecommended, () => this.#renderAutoOption({ question, position: autoPosition }))}
+        <div class="choices">
+          <div class="options" role="radiogroup" aria-labelledby=${questionId}>
+            ${this.#orderedOptions(question).map(({ option, index }, order) => this.#renderOption({ question, option, index, position: order + 1 }))}
+            ${when(hasCustom, () => this.#renderCustomOption({ question, position: customPosition }))}
+          </div>
+          ${when(this.#isFirstStep && this.#hasRecommended, () => this.#renderRecommendedForAll(autoPosition))}
         </div>
         ${this.#summary} ${this.#renderActions(question)}
       </div>
