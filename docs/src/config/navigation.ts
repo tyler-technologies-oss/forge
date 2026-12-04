@@ -59,6 +59,11 @@ export function buildNavigation(
               href: "/designing/spacing/",
             },
             {
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
+            },
+            {
               id: "design-iconography",
               label: "Iconography",
               href: "/designing/iconography/",

@@ -1,12 +1,14 @@
 import * as sass from 'sass';
+import { readFileSync, readdirSync } from 'fs';
 import { writeFile } from 'fs/promises';
-import { resolve } from 'path';
+import { join, resolve } from 'path';
 import { describeCategory, describeToken } from './token-descriptions.js';
 
 const TOKENS_ENTRY = 'src/lib/forge-tokens.scss';
 const STYLES_PATH = 'src/lib/core/styles';
 const NODE_MODULES_PATH = 'node_modules';
-const SCHEMA_VERSION = '1.2.0';
+const SCHEMA_VERSION = '1.3.0';
+const TOKEN_SOURCES_PATH = `${NODE_MODULES_PATH}/@tylertech/forge-tokens/tokens`;
 const CUSTOM_PROPERTY_PATTERN = /(--forge-([a-z0-9]+)-[a-z0-9-]+):\s*([^;]+);/g;
 
 const CATEGORY_BY_PREFIX = {
@@ -82,18 +84,48 @@ export function extractDesignTokens(entry = TOKENS_ENTRY) {
 }
 
 /**
- * Groups tokens by category, preserving the order in which categories first appear, and attaches descriptions when known.
+ * Reads the `$deprecated` messages from the forge-tokens JSON sources, keyed by the custom property each token emits.
+ *
+ * @param {string} [dir] The directory holding the token JSON files.
+ * @returns {Map<string, string>} The deprecation message for each deprecated token, such as `--forge-animation-easing-accelerate`.
+ */
+export function readDeprecations(dir = TOKEN_SOURCES_PATH) {
+  const deprecations = new Map();
+  const files = readdirSync(resolve(dir), { recursive: true }).filter(file => file.endsWith('.json'));
+
+  for (const file of files) {
+    collectDeprecations(JSON.parse(readFileSync(join(resolve(dir), file), 'utf-8')), [], deprecations);
+  }
+
+  return deprecations;
+}
+
+function collectDeprecations(node, path, deprecations) {
+  if (typeof node.$deprecated === 'string' && '$value' in node) {
+    deprecations.set(`--forge-${path.join('-')}`, node.$deprecated);
+  }
+
+  for (const [key, child] of Object.entries(node)) {
+    if (!key.startsWith('$') && child && typeof child === 'object') {
+      collectDeprecations(child, [...path, key], deprecations);
+    }
+  }
+}
+
+/**
+ * Groups tokens by category, preserving the order in which categories first appear, and attaches descriptions and deprecations when known.
  *
  * @param {{ category: string; name: string; value: string; values?: { light: string; dark: string } }[]} tokens The flat list of extracted tokens.
- * @returns {{ name: string; description?: string; tokens: { name: string; value: string; values?: { light: string; dark: string }; description?: string }[] }[]} One entry per category.
+ * @param {Map<string, string>} [deprecations] The deprecation message for each deprecated token.
+ * @returns {{ name: string; description?: string; tokens: { name: string; value: string; values?: { light: string; dark: string }; description?: string; deprecated?: string }[] }[]} One entry per category.
  */
-export function groupTokensByCategory(tokens) {
+export function groupTokensByCategory(tokens, deprecations = new Map()) {
   const categories = new Map();
 
   for (const { category, name, value, values } of tokens) {
     const description = describeToken(name);
     const group = categories.get(category) ?? { name: category, ...optional('description', describeCategory(category)), tokens: [] };
-    group.tokens.push({ name, value, ...(values && { values }), ...optional('description', description) });
+    group.tokens.push({ name, value, ...(values && { values }), ...optional('description', description), ...optional('deprecated', deprecations.get(name)) });
     categories.set(category, group);
   }
 
@@ -122,7 +154,7 @@ export function findMissingDescriptions(categories) {
  */
 export async function buildTokens({ entry = TOKENS_ENTRY, outfile = 'design-tokens.json' } = {}) {
   const tokens = [...extractDesignTokens(entry), ...extractThemeTokens()];
-  const categories = groupTokensByCategory(tokens);
+  const categories = groupTokensByCategory(tokens, readDeprecations());
   const missing = findMissingDescriptions(categories);
   if (missing.length) {
     throw new Error(`Missing design token descriptions. Add them to scripts/token-descriptions.js:\n${missing.join('\n')}`);
