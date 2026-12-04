@@ -1,0 +1,145 @@
+---
+title: Multi Select Header
+description: A multi select header shows how many items are selected and the actions that apply to them, in place of a table's or list's regular header.
+status: stable
+source: core
+category: layout
+storybookId: components-multi-select-header--demo
+---
+
+import Header from './header.astro';
+import Example from '../../../components/Example.astro';
+import Rules from '../../../components/Rules.astro';
+import Rule from '../../../components/Rule.astro';
+import AnatomyDemo from '../../../components/docs/AnatomyDemo.astro';
+import AnatomyMarker from '../../../components/docs/AnatomyMarker.astro';
+
+<Header />
+
+## Overview
+
+The multi select header is a toolbar that appears when people select one or more items in a table, list, or grid. It states what's selected, typically as a count, and holds the bulk actions that apply to the selection, such as delete or export. Its tinted background sets it apart from a regular header, so it's clear a selection is active.
+
+It's typically paired with a table or list that supports multiple selection, and replaces that collection's header while the selection lasts.
+
+## Usage
+
+`forge-multi-select-header` builds on a <a href={`${import.meta.env.BASE_URL}components/toolbar/usage/`}>toolbar</a>: set `text` to describe the selection, put action buttons in the `actions` slot, and slot text into `select-all-button-text` to show a select all button, which fires `forge-multi-select-header-select-all` when clicked. The toolbar's divider is hidden by default; set the `noBorder` property to `false` to show it. Use it only while at least one item is selected, and switch back to the collection's regular header when the selection is cleared. For a header that's always visible, like a page or card title with actions, use a toolbar instead.
+
+## Slot locations
+
+<AnatomyDemo>
+  <div class="relative w-full max-w-xl my-large">
+    <forge-multi-select-header text="3 items selected">
+      <span slot="select-all-button-text">Select all</span>
+      <span slot="actions" class="relative inline-flex">
+        <forge-icon-button aria-label="Download selected">
+          <forge-icon name="download"></forge-icon>
+        </forge-icon-button>
+        <forge-icon-button aria-label="Delete selected">
+          <forge-icon name="delete"></forge-icon>
+        </forge-icon-button>
+        <AnatomyMarker
+          label={3}
+          title="Actions"
+          description="Icon buttons or a menu for bulk actions on the selected items, aligned to the end."
+          placement="top-end"
+          outside
+        />
+      </span>
+    </forge-multi-select-header>
+    <AnatomyMarker
+      label={1}
+      title="Text"
+      description="The text property, describing the selection, such as a count of selected items."
+      placement="top-start"
+      outside
+    />
+    <AnatomyMarker
+      label={2}
+      title="Select all button text"
+      description="Text for a select all button after the selection text. The button only appears when this slot has content."
+      placement="bottom-start"
+      outside
+    />
+  </div>
+</AnatomyDemo>
+
+## Rules
+
+<Rules>
+  <Rule
+    variant="do"
+    rules={[
+      "Show the multi select header only while at least one item is selected, in place of the collection's regular header.",
+      "Keep `text` short and lead with the count, like \"3 items selected\", and update it as the selection changes.",
+      "Put only actions that apply to the selected items in the `actions` slot.",
+      "Give every icon button in `actions` an `aria-label`, like \"Delete selected\".",
+      "Move less common actions into an overflow menu so the header doesn't overflow at narrow widths.",
+      "Offer a select all button when the selection can extend past what's visible, like across pages of a table.",
+    ]}
+  />
+
+  <Rule
+    variant="dont"
+    rules={[
+      "Don't show the header when nothing is selected.",
+      "Don't put actions that don't use the selection, like creating a new item, in the header.",
+      "Don't override the header's background color, since it signals an active selection.",
+      "Don't use a multi select header as a page or card title — use a toolbar.",
+    ]}
+  />
+</Rules>
+
+## Basic usage
+
+Set `text` to the selection count, add a select all button, and put the bulk actions in the `actions` slot, with less common ones in a menu.
+
+<Example
+  description="A multi select header with a selection count, a select all button, and download, delete, and overflow menu actions."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/multi-select-header/demo/demo.html"
+/>
+
+## Actions only
+
+Leave out `select-all-button-text` when people can already select everything from the collection, such as with a header checkbox. The header then shows just the text and its actions.
+
+<Example
+  description="A multi select header with a selection count and a single delete action."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/multi-select-header/basic-implementation/basic-implementation.html"
+/>
+
+## Custom text
+
+`text` accepts any string, so describe the selection in the words that fit the context, like the type of item or what happens next.
+
+<Example
+  description="A multi select header with custom selection text and no actions."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/multi-select-header/with-custom-text/with-custom-text.html"
+/>
+
+## Select all button
+
+Slot text into `select-all-button-text` to show a select all button after the selection text. The button only appears when the slot has content.
+
+<Example
+  description="A multi select header with a selection count and a select all button."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/multi-select-header/with-select-all-button/with-select-all-button.html"
+/>
+
+The header doesn't change the selection itself. Listen for `forge-multi-select-header-select-all`, select the items in your own code, then update `text`. For a `forge-table`:
+
+```js
+header.addEventListener('forge-multi-select-header-select-all', () => {
+  table.selectRows(table.data);
+  header.text = `${table.data.length} items selected`;
+});
+```
+
+## Divider
+
+The toolbar divider is hidden by default. Set the `noBorder` property to `false` to show it, for example when the header sits directly on a surface with no other separation from the content below.
+
+```js
+header.noBorder = false;
+```
