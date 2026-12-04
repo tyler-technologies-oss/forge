@@ -1,0 +1,95 @@
+import { Meta, Title, Canvas } from '@storybook/addon-docs/blocks';
+import CustomArgTypes from '../blocks/CustomArgTypes';
+import * as AiClarificationStepperStories from './AiClarificationStepper.stories';
+
+<Meta of={AiClarificationStepperStories} />
+
+<Title />
+
+The AI Clarification Stepper is an inline component an agent uses to have a person settle a few interpretive choices before it runs a query or builds a report. It walks one question per step, with a "Step N of M" counter beside the question. Every question offers a recommended answer, lets the person type an answer when none of the options fit, and can be answered entirely with the recommendations in one choice.
+
+It is content in the conversation, not an overlay: it does not trap focus, does not respond to Escape, and scrolls away with the rest of the thread.
+
+<Canvas of={AiClarificationStepperStories.Demo} />
+
+## Questions
+
+Each entry in `questions` is one step. A question has an `id`, the `question` text, and 2-4 `options`. Exactly one option should set `recommended`; it is always shown first, preselected, and labeled "· Recommended", so "Choose recommended for all" and the final action always have a defined outcome. The order of `options` otherwise decides the order of the rest.
+
+```ts
+const questions = [
+  {
+    id: 'time-window',
+    question: 'What should "last quarter" mean?',
+    options: [
+      { label: 'Previous calendar quarter', value: 'calendar_quarter', recommended: true },
+      { label: 'Trailing three months', value: 'trailing_3_months' }
+    ],
+    allowCustom: false
+  }
+];
+```
+
+## Numbered options
+
+Each option leads with a number, in display order across the options, "Something else", and "Choose recommended for all". The chosen option's row and number are filled. The resting fill of the numbers can be changed with `--forge-ai-clarification-stepper-marker-background`.
+
+## Something else
+
+Unless a question sets `allowCustom` to `false`, it ends with a "Something else" option. The option is itself a text field, and a pencil replaces its number while it is chosen. Typing in the field, or clicking it, selects the option. After arrowing to it, just start typing: the first character moves focus into the field. Tabbing through the field does not, so a keyboard user keeps their current answer. A blank answer is never valid, so the forward action stays disabled until the field has text.
+Omit the option only when a question is genuinely closed, such as "calendar quarter or trailing three months", which has no third answer.
+
+<Canvas of={AiClarificationStepperStories.ClosedQuestion} />
+
+## Stepping through
+
+- **Next** advances one step. Pressing Enter on an option or in the text field does the same and never submits the whole set, so a fast typist cannot skip the remaining questions.
+- **Back** sits to the left of **Next** as the secondary action. It returns to the previous step and restores its answer, including typed text. It is absent on the first step.
+- Keyboard hints at the bottom left show ↑ ↓ to navigate and, before the last step, Enter for next.
+- **Choose recommended for all** is a button below the options on the first step only, with an "Auto" badge. It appears when any question has a recommended option. Pressing it submits every recommended answer straight away, with no further step or **Run**.
+- On the last step the forward action becomes **Run**.
+- A line above the buttons, styled like the "Step N of M" counter, lists the answers chosen so far, separated by bullets: "Cleared by arrest • Assignment date". It covers the steps up to the current one. A custom answer appears once it has text.
+
+<Canvas of={AiClarificationStepperStories.SingleQuestion} />
+
+## Submitting
+
+Finishing the last step, or pressing "Choose recommended for all", fires `forge-ai-clarification-stepper-submit` with an `answers` array. Each answer carries the `questionId`, the chosen `value` and `label`, and a `custom` flag that is `true` when the person typed their own answer. A custom answer is an instruction rather than a value, so the agent may need to interpret it.
+
+```ts
+stepper.addEventListener('forge-ai-clarification-stepper-submit', evt => {
+  console.log(evt.detail.answers);
+});
+```
+
+## Status
+
+The host drives what happens after the answers are submitted through `status`, because only the host knows whether they were delivered:
+
+- **`editing`** is the default. The person can step through the questions and answer.
+- **`sending`** disables every control while the answers are delivered. Their choices stay where they were.
+- **`sent`** is terminal. The stepper becomes a read-only record of the turn, showing each submitted answer, from `answers`, under the question it answers. It is not a form to revisit, and it can be shown again from history.
+
+<Canvas of={AiClarificationStepperStories.Sending} />
+
+<Canvas of={AiClarificationStepperStories.Sent} />
+
+## Narrow containers
+
+The component fills its container and wraps its actions, so it holds up in a chat column down to 360px.
+
+<Canvas of={AiClarificationStepperStories.Narrow} />
+
+## API
+
+<CustomArgTypes />
+
+## Accessibility
+
+- Each question's options are native radio inputs sharing one `name`, inside a `role="radiogroup"` labelled by the question. That gives true single-select semantics, arrow-key movement within the group, and a single tab stop.
+- The "Something else" radio is named "Something else", and its text field has its own label that includes the question. Choosing the option from the keyboard leaves focus on the radio so arrow-key navigation keeps working. Typing a character there moves focus into the text field with that character; arrows, Space, Tab, Enter, and modifier shortcuts are unaffected. Tab moves on to the text field without changing the answer, and the row shows a focus ring while the field has focus. Shift+Tab from the field returns to the "Something else" radio, which shows its ring on its pencil like any other option.
+- Before the last step, the options and the text field expose Enter with `aria-keyshortcuts`. The keyboard hints are visual only and hidden from assistive technology, since the radio group already announces arrow-key movement.
+- "Choose recommended for all" is a button outside the radio group. Arrow keys never reach it, so moving through the options can never submit. It is reached with Tab after the options.
+- The numbers are decorative and hidden from assistive technology. Selection and announcements ("radio, 2 of 4, selected") come from a native radio over each number. The chosen option is also shown by a filled marker and row, and a chosen "Something else" by its pencil, never by color alone. The dividers are hidden from assistive technology. Keyboard focus on an option is shown as a ring on its number.
+- When the step changes, with Next, Enter, or Back, focus moves to the step's chosen option: the recommended one on a new step, or the earlier answer when going back. The radio group is labelled by the question and the "Step N of M" counter, so the change is announced, and arrows and Enter work straight away.
+- There is no focus trap and no Escape handling.
