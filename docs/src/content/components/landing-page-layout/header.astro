@@ -1,0 +1,24 @@
+---
+import ComponentHeader from "../../../components/ComponentHeader.astro";
+
+const { thumbnail = false } = Astro.props;
+---
+
+<ComponentHeader fit="cover" zoom={0.5} interactive={false} height="320px" {thumbnail}>
+  <forge-landing-page-layout>
+    <span slot="secondary-title">Welcome</span>
+    <span slot="main-title">Get started with your services</span>
+    <forge-button slot="action" variant="filled">Pay a bill</forge-button>
+    <forge-button slot="action" variant="outlined">Report an issue</forge-button>
+    <forge-card slot="announcements">
+      <p class="m-0 mb-xsmall text-heading3">Holiday hours</p>
+      <p class="m-0 text-body1">City offices close at noon on Friday. Online services stay open.</p>
+    </forge-card>
+    <forge-card slot="left">
+      <div class="striped-box h-[360px]"></div>
+    </forge-card>
+    <forge-card slot="right">
+      <div class="striped-box h-[360px]"></div>
+    </forge-card>
+  </forge-landing-page-layout>
+</ComponentHeader>

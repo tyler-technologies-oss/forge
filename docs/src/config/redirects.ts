@@ -38,7 +38,7 @@ const componentRedirects: Record<string, string> = {
   'fields/slider': componentUsage('slider'),
   'fields/text-field': componentUsage('text-field'),
   'fields/time-picker': componentUsage('time-picker'),
-  'layouts/landing-page-layout': COMPONENTS,
+  'layouts/landing-page-layout': componentUsage('landing-page-layout'),
   'layouts/scaffold': componentUsage('scaffold'),
   'lists/list': componentUsage('list'),
   'navigation/drawer': componentUsage('drawer'),
