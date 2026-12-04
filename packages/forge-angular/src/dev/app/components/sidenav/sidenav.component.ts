@@ -81,6 +81,7 @@ export class SidenavComponent implements OnInit {
     { label: 'Icon', value: '/component/icon' },
     { label: 'Icon Button', value: '/component/icon-button' },
     { label: 'Inline Message', value: '/component/inline-message' },
+    { label: 'Landing Page Layout', value: '/component/landing-page-layout' },
     { label: 'Linear Progress', value: '/component/linear-progress' },
     { label: 'List', value: '/component/list' },
     { label: 'Menu', value: '/component/menu' },

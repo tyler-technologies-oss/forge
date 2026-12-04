@@ -12,6 +12,7 @@ import '@tylertech/forge/confirmation-dialog';
 import '@tylertech/forge/content-scaffold';
 import '@tylertech/forge/count-card';
 import '@tylertech/forge/footer';
+import '@tylertech/forge/landing-page-layout';
 import '@tylertech/forge/multi-select-header';
 import '@tylertech/forge/quantity-field';
 import '@tylertech/forge/responsive-toolbar';

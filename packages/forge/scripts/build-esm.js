@@ -17,6 +17,7 @@ const SUBPATH_ONLY_ENTRIES = [
   'content-scaffold',
   'count-card',
   'footer',
+  'landing-page-layout',
   'multi-select-header',
   'quantity-field',
   'responsive-toolbar',

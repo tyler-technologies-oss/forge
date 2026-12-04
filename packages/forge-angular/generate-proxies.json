@@ -41,6 +41,7 @@
     "forge-count-card": "@tylertech/forge/count-card",
     "forge-footer": "@tylertech/forge/footer",
     "forge-footer-item": "@tylertech/forge/footer/footer-item",
+    "forge-landing-page-layout": "@tylertech/forge/landing-page-layout",
     "forge-multi-select-header": "@tylertech/forge/multi-select-header",
     "forge-profile-link": "@tylertech/forge/user-profile/profile-link",
     "forge-quantity-field": "@tylertech/forge/quantity-field",
