@@ -45,6 +45,7 @@ import '@tylertech/forge/list';
 import '@tylertech/forge/listbox';
 import '@tylertech/forge/menu';
 import '@tylertech/forge/meter';
+import '@tylertech/forge/multi-select-header';
 import '@tylertech/forge/open-icon';
 import '@tylertech/forge/option';
 import '@tylertech/forge/page-state';
@@ -108,6 +109,7 @@ import {
   tylIconCursorDefaultClick,
   tylIconDashboard,
   tylIconDateRange,
+  tylIconDelete,
   tylIconDescription,
   tylIconDownload,
   tylIconDrafts,
@@ -221,6 +223,7 @@ IconRegistry.define([
   tylIconCursorDefaultClick,
   tylIconDashboard,
   tylIconDateRange,
+  tylIconDelete,
   tylIconDescription,
   tylIconDownload,
   tylIconDrafts,

@@ -1,0 +1,30 @@
+## Keyboard interaction
+
+The header itself isn't focusable. The select all button and every control in the `actions` slot follow the natural tab order, from start to end.
+
+| Key           | Action                                                                    |
+| ------------- | ------------------------------------------------------------------------- |
+| Tab           | Moves focus to the next control: the select all button, then each action. |
+| Shift + Tab   | Moves focus to the previous control.                                      |
+| Enter / Space | Activates the focused button, or opens the focused menu.                  |
+
+## Screen reader behavior
+
+The selection `text` is read as plain text before the select all button and actions. The header doesn't announce changes to `text` on its own, so when the selection changes, announce the new count from your application, for example through a polite live region.
+
+## Labeling
+
+The select all button takes its accessible name from the text slotted into `select-all-button-text`, so make that text describe the action, like "Select all 120 items". Give every icon button in the `actions` slot an `aria-label` that names the action and its target, like "Delete selected" or "Download selected", since it has no visible text.
+
+```html
+<forge-multi-select-header text="3 items selected">
+  <span slot="select-all-button-text">Select all</span>
+  <forge-icon-button slot="actions" aria-label="Delete selected">
+    <forge-icon name="delete"></forge-icon>
+  </forge-icon-button>
+</forge-multi-select-header>
+```
+
+## Focus management
+
+The header usually replaces the collection's regular header when a selection starts, and is removed when it's cleared. If focus is on an action that removes the header, such as Delete selected, move focus to a sensible place afterwards, like the collection or its regular header, so it isn't lost.

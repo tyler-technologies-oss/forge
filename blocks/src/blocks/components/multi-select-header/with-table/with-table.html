@@ -1,0 +1,26 @@
+<!--
+  @block Multi Select Header — With Table
+  @type pattern
+  @description A card with a multiselect table whose title toolbar is replaced by a multi select header with a selection count and download and delete actions while rows are selected.
+  @tags multi-select-header, with-table, table, multiselect, selection, bulk-actions, card
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <forge-toolbar slot="header" id="title-toolbar">
+        <h2 slot="start" class="text-heading3">Employees</h2>
+        <forge-button slot="end" variant="raised">Add employee</forge-button>
+      </forge-toolbar>
+      <forge-multi-select-header slot="header" id="multi-select-header" hidden>
+        <forge-icon-button slot="actions" id="download-button" aria-label="Download selected">
+          <forge-icon name="download"></forge-icon>
+        </forge-icon-button>
+        <forge-icon-button slot="actions" id="delete-button" aria-label="Delete selected">
+          <forge-icon name="delete"></forge-icon>
+        </forge-icon-button>
+      </forge-multi-select-header>
+
+      <forge-table slot="body" id="employee-table" select multiselect select-key="id"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

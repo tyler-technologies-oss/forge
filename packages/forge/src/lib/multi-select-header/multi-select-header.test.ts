@@ -26,6 +26,14 @@ describe('Multi Select Header', () => {
     expect(harness.displayText).toBe('');
   });
 
+  it('should not be displayed when hidden', async () => {
+    const harness = await createFixture();
+
+    harness.element.hidden = true;
+
+    expect(getComputedStyle(harness.element).display).toBe('none');
+  });
+
   describe('text property', () => {
     it('should display custom text', async () => {
       const harness = await createFixture({ text: '3 items selected' });

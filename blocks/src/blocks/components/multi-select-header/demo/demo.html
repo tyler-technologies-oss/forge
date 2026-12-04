@@ -1,15 +1,15 @@
 <!--
   @block Multi Select Header — Demo
   @type component
-  @description Demo usage example for the forge-multi-select-header component.
+  @description A multi select header with a selection count, a select all button, and download, delete, and overflow menu actions.
   @tags multi-select-header, demo, storybook, component-example
 -->
 <forge-multi-select-header text="3 items selected">
   <span slot="select-all-button-text">Select All</span>
-  <forge-icon-button slot="actions" aria-label="Select all items">
+  <forge-icon-button slot="actions" aria-label="Download selected">
     <forge-icon name="download"></forge-icon>
   </forge-icon-button>
-  <forge-icon-button slot="actions" aria-label="Clear selection">
+  <forge-icon-button slot="actions" aria-label="Delete selected">
     <forge-icon name="delete"></forge-icon>
   </forge-icon-button>
   <forge-menu slot="actions">
