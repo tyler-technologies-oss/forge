@@ -9,6 +9,7 @@
 @use '@tylertech/forge/dist/divider/forge-divider';
 @use '@tylertech/forge/dist/field/forge-field';
 @use '@tylertech/forge/dist/icon/forge-icon';
+@use '@tylertech/forge/sass/kbd/core' as forge-kbd;
 @use '@tylertech/forge/sass/stepper/step/core' as forge-step;
 
 :host {
@@ -46,11 +47,6 @@
   margin: 0;
   font-weight: 700;
   color: #{forge-theme.variable(text-high)};
-
-  // Focus lands here on step change; the heading is not interactive, so no ring.
-  &:focus {
-    outline: none;
-  }
 }
 
 .counter,
@@ -103,7 +99,7 @@
   color: #{forge-theme.variable(text-high)};
   cursor: pointer;
 
-  &:has(input:checked) {
+  &:not(.option--custom):has(input:checked) {
     background-color: #{forge-theme.variable(tertiary-container-low)};
   }
 
@@ -164,13 +160,32 @@ input:checked + .option-index {
   color: #{forge-theme.variable(text-medium)};
 }
 
+// The whole row is the field, so its focus indicator wraps the marker too. The selected border is drawn here because
+// the field drops its own outline whenever any input inside it, the radio included, has focus.
 .option--custom {
+  --forge-field-height: auto;
+  --forge-field-outline-width: 0;
+  --forge-field-placeholder-color: #{forge-theme.variable(text-high)};
+
   cursor: text;
 
-  // The field draws no ring of its own, so the row shows where focus is.
-  &:has(.custom-input:focus-visible) {
-    outline: #{forge-border.variable(medium)} solid #{forge-theme.variable(primary)};
+  &:has(input:checked) {
+    box-shadow: inset 0 0 0 #{forge-border.variable(thin)} #{forge-theme.variable(outline-low)};
   }
+
+  &:has(input:checked):hover:not(:has(input:disabled)) {
+    box-shadow: inset 0 0 0 #{forge-border.variable(thin)} #{forge-theme.variable(outline-high)};
+  }
+
+  // Only the text field gets the field's indicator; a focused radio shows the marker ring like every other option.
+  &:not(:has(.custom-input:focus))::after {
+    display: none;
+  }
+}
+
+.custom-input {
+  flex: 1;
+  min-inline-size: 0;
 }
 
 .option--auto {
@@ -192,17 +207,6 @@ input:checked + .option-index {
   &:disabled {
     cursor: default;
   }
-}
-
-// Both focus widths are zeroed because the ring animates out to the active width before settling at the resting one.
-.custom-field {
-  --forge-field-height: auto;
-  --forge-field-placeholder-color: #{forge-theme.variable(text-high)};
-  --forge-focus-indicator-width: 0;
-  --forge-focus-indicator-active-width: 0;
-
-  flex: 1;
-  min-inline-size: 0;
 }
 
 // Some browsers dim placeholders on their own.
@@ -250,11 +254,40 @@ input:checked + .option-index {
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: #{forge-spacing.variable(small)};
 }
 
-.next-button {
+.actions-end {
+  display: flex;
+  gap: #{forge-spacing.variable(xsmall)};
   margin-inline-start: auto;
+}
+
+.key-hints {
+  @include forge-typography.style(label1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: #{forge-spacing.variable(small)};
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.key-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: #{forge-spacing.variable(xxsmall)};
+}
+
+.kbd {
+  @include forge-kbd.tokens;
+  @include forge-kbd.base;
+}
+
+.kbd-key {
+  @include forge-kbd.key;
+  @include forge-kbd.dense;
 }

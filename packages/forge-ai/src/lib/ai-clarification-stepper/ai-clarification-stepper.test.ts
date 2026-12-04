@@ -122,7 +122,7 @@ describe('AiClarificationStepper', () => {
     const el = await createStepper();
     const group = query(el, '[role="radiogroup"]');
 
-    expect(group.getAttribute('aria-labelledby')).toBe(query(el, '.question').id);
+    expect(group.getAttribute('aria-labelledby')).toBe(`${query(el, '.question').id} ${query(el, '.counter').id}`);
     expect(new Set(radios(el).map(radio => radio.name)).size).toBe(1);
   });
 
@@ -194,8 +194,8 @@ describe('AiClarificationStepper', () => {
     await click(el, '.next-button');
 
     expect(query(el, '.counter').textContent).toBe('Step 2 of 2');
-    const actions = Array.from(query(el, '.actions').children);
-    expect(actions.map(child => child.className.split(' ')[0])).toEqual(['back-button', 'next-button']);
+    const actions = Array.from(el.shadowRoot!.querySelectorAll('.actions button'));
+    expect(actions.map(button => button.className.split(' ')[0])).toEqual(['back-button', 'next-button']);
   });
 
   it('should go back to the previous step', async () => {
@@ -208,12 +208,56 @@ describe('AiClarificationStepper', () => {
     expect(query(el, '.back-button')).toBeNull();
   });
 
-  it('should move focus to the question when the step changes', async () => {
+  it("should select and focus the next step's recommended option when a later option was chosen on this step", async () => {
+    const el = await createStepper();
+    radios(el)[0].focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+
+    expect(checked(el)).toEqual([true, false]);
+    expect(active(el)).toBe(radios(el)[0]);
+  });
+
+  it('should move focus to the recommended option when "Next" is pressed', async () => {
     const el = await createStepper();
 
     await click(el, '.next-button');
 
-    expect(el.shadowRoot!.activeElement).toBe(query(el, '.question'));
+    expect(active(el)).toBe(radios(el)[0]);
+    expect(checked(el)).toEqual([true, false]);
+  });
+
+  it("should move focus to the next step's option when Enter is pressed on an option", async () => {
+    const el = await createStepper();
+    radios(el)[0].focus();
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+
+    expect(query(el, '.counter').textContent).toBe('Step 2 of 2');
+    expect(active(el)).toBe(radios(el)[0]);
+  });
+
+  it('should move focus to the earlier answer when going back', async () => {
+    const el = await createStepper();
+    await choose(el, REPORT_DATE);
+
+    await click(el, '.next-button');
+    await click(el, '.back-button');
+
+    expect(active(el)).toBe(radios(el)[REPORT_DATE]);
+  });
+
+  it('should move focus to the "Something else" option when going back to a typed answer', async () => {
+    const el = await createStepper();
+    await type(el, 'Assignment date');
+
+    await click(el, '.next-button');
+    await click(el, '.back-button');
+
+    expect(active(el)).toBe(radios(el)[SOMETHING_ELSE]);
   });
 
   it('should label the forward action "Run" on the last step', async () => {
@@ -253,6 +297,33 @@ describe('AiClarificationStepper', () => {
     expect(active(el)).toBe(query(el, '.custom-input'));
     expect(checked(el)).toEqual([true, false, false]);
     expect(query<HTMLButtonElement>(el, '.next-button').disabled).toBe(false);
+  });
+
+  it('should move focus to the "Something else" option and keep the typed answer when shift-tabbing out of its field', async () => {
+    const el = await createStepper();
+    await userEvent.click(query(el, '.custom-input'));
+    await userEvent.keyboard('Assignment date');
+    await el.updateComplete;
+
+    await userEvent.tab({ shift: true });
+    await el.updateComplete;
+
+    expect(active(el)).toBe(radios(el)[SOMETHING_ELSE]);
+    expect(checked(el)).toEqual([false, false, true]);
+    expect(query<HTMLInputElement>(el, '.custom-input').value).toBe('Assignment date');
+  });
+
+  it('should leave the options when shift-tabbing from the selected "Something else" option', async () => {
+    const el = await createStepper();
+    await userEvent.click(query(el, '.custom-input'));
+    await userEvent.keyboard('Assignment date');
+    await el.updateComplete;
+
+    await userEvent.tab({ shift: true });
+    await userEvent.tab({ shift: true });
+
+    expect(radios(el)).not.toContain(active(el));
+    expect(active(el)).not.toBe(query(el, '.custom-input'));
   });
 
   it('should reach "Next" by tabbing past the "Something else" field', async () => {
@@ -378,6 +449,96 @@ describe('AiClarificationStepper', () => {
     await el.updateComplete;
 
     expect(submitted).toBe(false);
+  });
+
+  it('should advance on Enter on an option without submitting', async () => {
+    const el = await createStepper();
+    let submitted = false;
+    el.addEventListener('forge-ai-clarification-stepper-submit', () => (submitted = true));
+    radios(el)[0].focus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+
+    expect(query(el, '.counter').textContent).toBe('Step 2 of 2');
+    expect(submitted).toBe(false);
+    await click(el, '.back-button');
+    expect(checked(el)).toEqual([false, true, false]);
+  });
+
+  it('should ignore Enter on the "Something else" option while its field is empty', async () => {
+    const el = await createStepper();
+    await choose(el, SOMETHING_ELSE);
+    radios(el)[SOMETHING_ELSE].focus();
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+
+    expect(query(el, '.counter').textContent).toBe('Step 1 of 2');
+  });
+
+  it('should ignore Enter on an option on the last step', async () => {
+    const el = await createStepper([questions[0]]);
+    let submitted = false;
+    el.addEventListener('forge-ai-clarification-stepper-submit', () => (submitted = true));
+    radios(el)[0].focus();
+
+    await userEvent.keyboard('{Enter}');
+    await el.updateComplete;
+
+    expect(submitted).toBe(false);
+  });
+
+  it('should expose Enter as a keyboard shortcut on the options except on the last step', async () => {
+    const el = await createStepper();
+
+    expect(radios(el).map(radio => radio.ariaKeyShortcuts)).toEqual(['Enter', 'Enter', 'Enter']);
+    expect(query<HTMLInputElement>(el, '.custom-input').ariaKeyShortcuts).toBe('Enter');
+
+    await click(el, '.next-button');
+
+    expect(radios(el).map(radio => radio.ariaKeyShortcuts)).toEqual([null, null]);
+  });
+
+  describe('keyboard hints', () => {
+    function hint(el: AiClarificationStepperComponent, text: string): HTMLElement | undefined {
+      return Array.from(el.shadowRoot!.querySelectorAll<HTMLElement>('.key-hint')).find(item => item.textContent?.includes(text));
+    }
+
+    function isShown(element: HTMLElement | undefined): boolean {
+      return element?.checkVisibility() ?? false;
+    }
+
+    it('should show the arrow and Enter hints without focus', async () => {
+      const el = await createStepper();
+
+      expect(isShown(hint(el, 'Navigate'))).toBe(true);
+      expect(isShown(hint(el, 'Next'))).toBe(true);
+    });
+
+    it('should not offer the Enter hint on the last step', async () => {
+      const el = await createStepper([questions[0]]);
+
+      expect(isShown(hint(el, 'Navigate'))).toBe(true);
+      expect(hint(el, 'Next')).toBeUndefined();
+    });
+
+    it('should not show the hints once the answers are sent', async () => {
+      const el = await createStepper();
+
+      el.status = 'sent';
+      el.answers = [{ questionId: 'field', value: 'status_date', label: 'Status date', custom: false }];
+      await el.updateComplete;
+
+      expect(hint(el, 'Navigate')).toBeUndefined();
+    });
+
+    it('should hide the hints from assistive technology', async () => {
+      const el = await createStepper();
+
+      expect(query(el, '.key-hints').getAttribute('aria-hidden')).toBe('true');
+    });
   });
 
   it('should restore typed custom text when going back', async () => {

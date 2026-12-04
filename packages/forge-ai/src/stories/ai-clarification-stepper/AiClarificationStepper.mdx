@@ -43,8 +43,9 @@ Omit the option only when a question is genuinely closed, such as "calendar quar
 
 ## Stepping through
 
-- **Next** advances one step. Pressing Enter in the text field does the same and never submits the whole set, so a fast typist cannot skip the remaining questions.
-- **Back** returns to the previous step and restores its answer, including typed text. It is absent on the first step.
+- **Next** advances one step. Pressing Enter on an option or in the text field does the same and never submits the whole set, so a fast typist cannot skip the remaining questions.
+- **Back** sits to the left of **Next** as the secondary action. It returns to the previous step and restores its answer, including typed text. It is absent on the first step.
+- Keyboard hints at the bottom left show ↑ ↓ to navigate and, before the last step, Enter for next.
 - **Choose recommended for all** is a button below the options on the first step only, with an "Auto" badge. It appears when any question has a recommended option. Pressing it submits every recommended answer straight away, with no further step or **Run**.
 - On the last step the forward action becomes **Run**.
 - A line above the buttons, styled like the "Step N of M" counter, lists the answers chosen so far, separated by bullets: "Cleared by arrest • Assignment date". It covers the steps up to the current one. A custom answer appears once it has text.
@@ -86,8 +87,9 @@ The component fills its container and wraps its actions, so it holds up in a cha
 ## Accessibility
 
 - Each question's options are native radio inputs sharing one `name`, inside a `role="radiogroup"` labelled by the question. That gives true single-select semantics, arrow-key movement within the group, and a single tab stop.
-- The "Something else" radio is named "Something else", and its text field has its own label that includes the question. Choosing the option from the keyboard leaves focus on the radio so arrow-key navigation keeps working. Tab moves on to the text field without changing the answer, and the row shows a focus ring while the field has focus.
+- The "Something else" radio is named "Something else", and its text field has its own label that includes the question. Choosing the option from the keyboard leaves focus on the radio so arrow-key navigation keeps working. Tab moves on to the text field without changing the answer, and the row shows a focus ring while the field has focus. Shift+Tab from the field returns to the "Something else" radio, which shows its ring on its pencil like any other option.
+- Before the last step, the options and the text field expose Enter with `aria-keyshortcuts`. The keyboard hints are visual only and hidden from assistive technology, since the radio group already announces arrow-key movement.
 - "Choose recommended for all" is a button outside the radio group. Arrow keys never reach it, so moving through the options can never submit. It is reached with Tab after the options.
 - The numbers are decorative and hidden from assistive technology. Selection and announcements ("radio, 2 of 4, selected") come from a native radio over each number. The chosen option is also shown by a filled marker and row, and a chosen "Something else" by its pencil, never by color alone. The dividers are hidden from assistive technology. Keyboard focus on an option is shown as a ring on its number.
-- When the step changes, focus moves to the new question and the "Step N of M" counter is read as its description, so the change is announced.
+- When the step changes, with Next, Enter, or Back, focus moves to the step's chosen option: the recommended one on a new step, or the earlier answer when going back. The radio group is labelled by the question and the "Step N of M" counter, so the change is announced, and arrows and Enter work straight away.
 - There is no focus trap and no Escape handling.

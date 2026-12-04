@@ -1,5 +1,7 @@
 import { LitElement, PropertyValues, TemplateResult, html, nothing, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { keyed } from 'lit/directives/keyed.js';
 import { when } from 'lit/directives/when.js';
 
 import { generateUniqueId } from '../utils/dom.js';
@@ -78,7 +80,8 @@ export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClar
  * option that is shown first and preselected, and unless a question opts out, a "Something else" option that is
  * itself an editable text field for a typed answer. Typing in the field, or pressing it with a pointer, selects it;
  * tabbing through it does not. On the first step only, the "Choose recommended for all" button submits every
- * recommended answer at once. The final step's forward action submits the full set of answers.
+ * recommended answer at once. Enter on an option or in the text field moves to the next step but never submits.
+ * The final step's forward action submits the full set of answers. Keyboard hints in the footer show these keys.
  *
  * This is content in the conversation rather than an overlay: it does not trap focus and does not respond
  * to Escape.
@@ -118,7 +121,7 @@ export class AiClarificationStepperComponent extends LitElement {
   private _customText: Record<string, string> = {};
 
   readonly #uid = generateUniqueId('clarification');
-  #pendingFocus: 'question' | 'custom' | null = null;
+  #pendingFocus: 'option' | 'custom' | null = null;
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
     if (changedProperties.has('questions')) {
@@ -131,7 +134,7 @@ export class AiClarificationStepperComponent extends LitElement {
       return;
     }
 
-    const selector = this.#pendingFocus === 'custom' ? '.custom-input' : '.question';
+    const selector = this.#pendingFocus === 'custom' ? '.custom-input' : '.options input[type="radio"]:checked';
     this.#pendingFocus = null;
     this.shadowRoot?.querySelector<HTMLElement>(selector)?.focus();
   }
@@ -164,6 +167,10 @@ export class AiClarificationStepperComponent extends LitElement {
 
   get #isLastStep(): boolean {
     return this._stepIndex === this.questions.length - 1;
+  }
+
+  get #enterShortcut(): string | undefined {
+    return this.#isLastStep ? undefined : 'Enter';
   }
 
   get #hasRecommended(): boolean {
@@ -208,8 +215,9 @@ export class AiClarificationStepperComponent extends LitElement {
     );
   }
 
+  // Focus lands on the step's chosen option, so arrows and Enter work at once; the group label announces the step.
   #goTo(index: number): void {
-    this.#pendingFocus = 'question';
+    this.#pendingFocus = 'option';
     this._stepIndex = index;
   }
 
@@ -265,8 +273,9 @@ export class AiClarificationStepperComponent extends LitElement {
     }
   }
 
-  // Enter never submits, so a fast typist cannot skip the remaining questions.
-  #handleCustomKeydown(question: AiClarificationQuestion, evt: KeyboardEvent): void {
+  // Enter on an option or in the text field moves forward but never submits, so a fast typist cannot skip the remaining
+  // questions.
+  #handleEnterKeydown(question: AiClarificationQuestion, evt: KeyboardEvent): void {
     if (evt.key !== 'Enter' || evt.isComposing) {
       return;
     }
@@ -303,8 +312,10 @@ export class AiClarificationStepperComponent extends LitElement {
         type="radio"
         name="${this.#uid}-${question.id}"
         ?disabled=${this.#isLocked}
+        aria-keyshortcuts=${ifDefined(this.#enterShortcut)}
         .checked=${this._selections[question.id] === index}
-        @change=${() => this.#handleOptionChange(question, index)} />
+        @change=${() => this.#handleOptionChange(question, index)}
+        @keydown=${(evt: KeyboardEvent) => this.#handleEnterKeydown(question, evt)} />
     `;
 
     return html`
@@ -324,27 +335,28 @@ export class AiClarificationStepperComponent extends LitElement {
         type="radio"
         name="${this.#uid}-${question.id}"
         aria-label="Something else"
+        aria-keyshortcuts=${ifDefined(this.#enterShortcut)}
         ?disabled=${this.#isLocked}
         .checked=${selected}
         @click=${this.#handleCustomRadioClick}
-        @change=${() => this.#handleOptionChange(question, CUSTOM_INDEX)} />
+        @change=${() => this.#handleOptionChange(question, CUSTOM_INDEX)}
+        @keydown=${(evt: KeyboardEvent) => this.#handleEnterKeydown(question, evt)} />
     `;
 
     return html`
-      <div class="option option--custom">
+      <div class="option option--custom forge-field">
         ${this.#renderMarker({ radio, position, showEditIcon: selected })}
-        <div class="forge-field forge-field--plain custom-field">
-          <input
-            class="custom-input"
-            type="text"
-            placeholder="Something else"
-            aria-label="Something else: ${question.question}"
-            ?disabled=${this.#isLocked}
-            .value=${this._customText[question.id] ?? ''}
-            @pointerdown=${() => this.#handleCustomPointerDown(question)}
-            @input=${(evt: Event) => this.#handleCustomInput(question, evt)}
-            @keydown=${(evt: KeyboardEvent) => this.#handleCustomKeydown(question, evt)} />
-        </div>
+        <input
+          class="custom-input"
+          type="text"
+          placeholder="Something else"
+          aria-label="Something else: ${question.question}"
+          aria-keyshortcuts=${ifDefined(this.#enterShortcut)}
+          ?disabled=${this.#isLocked}
+          .value=${this._customText[question.id] ?? ''}
+          @pointerdown=${() => this.#handleCustomPointerDown(question)}
+          @input=${(evt: Event) => this.#handleCustomInput(question, evt)}
+          @keydown=${(evt: KeyboardEvent) => this.#handleEnterKeydown(question, evt)} />
       </div>
     `;
   }
@@ -371,20 +383,44 @@ export class AiClarificationStepperComponent extends LitElement {
     return labels.length > 0 ? html`<p class="summary">${labels.join(' • ')}</p>` : nothing;
   }
 
+  // Visual only: the radio group already announces arrow navigation, and Enter is exposed with `aria-keyshortcuts`.
+  get #keyHints(): TemplateResult {
+    return html`
+      <div class="key-hints" aria-hidden="true">
+        <span class="key-hint">
+          <kbd class="kbd"><kbd class="kbd-key">↑</kbd><kbd class="kbd-key">↓</kbd></kbd>
+          Navigate
+        </span>
+        ${when(
+          !this.#isLastStep,
+          () => html`
+            <span class="key-hint">
+              <kbd class="kbd"><kbd class="kbd-key">Enter</kbd></kbd>
+              Next
+            </span>
+          `
+        )}
+      </div>
+    `;
+  }
+
   #renderActions(question: AiClarificationQuestion): TemplateResult {
     return html`
       <div class="actions">
-        ${when(
-          !this.#isFirstStep,
-          () => html` <button type="button" class="back-button forge-button" ?disabled=${this.#isLocked} @click=${this.#handleBack}>Back</button> `
-        )}
-        <button
-          type="button"
-          class="next-button forge-button forge-button--tonal"
-          ?disabled=${this.#isLocked || !this.#isAnswered(question)}
-          @click=${this.#handleNext}>
-          ${this.#isLastStep ? 'Run' : 'Next'}
-        </button>
+        ${this.#keyHints}
+        <div class="actions-end">
+          ${when(
+            !this.#isFirstStep,
+            () => html` <button type="button" class="back-button forge-button" ?disabled=${this.#isLocked} @click=${this.#handleBack}>Back</button> `
+          )}
+          <button
+            type="button"
+            class="next-button forge-button forge-button--tonal"
+            ?disabled=${this.#isLocked || !this.#isAnswered(question)}
+            @click=${this.#handleNext}>
+            ${this.#isLastStep ? 'Run' : 'Next'}
+          </button>
+        </div>
       </div>
     `;
   }
@@ -431,14 +467,20 @@ export class AiClarificationStepperComponent extends LitElement {
     return html`
       <div class="stepper">
         <div class="header">
-          <h3 id=${questionId} class="question" tabindex="-1" aria-describedby=${counterId}>${question.question}</h3>
+          <h3 id=${questionId} class="question">${question.question}</h3>
           <p id=${counterId} class="counter">Step ${this._stepIndex + 1} of ${this.questions.length}</p>
         </div>
         <div class="choices">
-          <div class="options" role="radiogroup" aria-labelledby=${questionId}>
-            ${this.#orderedOptions(question).map(({ option, index }, order) => this.#renderOption({ question, option, index, position: order + 1 }))}
-            ${when(hasCustom, () => this.#renderCustomOption({ question, position: customPosition }))}
-          </div>
+          <!-- Fresh radios per step: a reused, still-checked radio renamed into the next group would uncheck its answer. -->
+          ${keyed(
+            question.id,
+            html`
+              <div class="options" role="radiogroup" aria-labelledby="${questionId} ${counterId}">
+                ${this.#orderedOptions(question).map(({ option, index }, order) => this.#renderOption({ question, option, index, position: order + 1 }))}
+                ${when(hasCustom, () => this.#renderCustomOption({ question, position: customPosition }))}
+              </div>
+            `
+          )}
           ${when(this.#isFirstStep && this.#hasRecommended, () => this.#renderRecommendedForAll(autoPosition))}
         </div>
         ${this.#summary} ${this.#renderActions(question)}
