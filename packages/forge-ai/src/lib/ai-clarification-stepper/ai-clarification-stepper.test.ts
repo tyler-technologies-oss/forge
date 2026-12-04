@@ -393,6 +393,44 @@ describe('AiClarificationStepper', () => {
     expect(el.shadowRoot!.activeElement).toBe(radios(el)[SOMETHING_ELSE]);
   });
 
+  it('should move into the field and keep every character when typing after arrowing to "Something else"', async () => {
+    const el = await createStepper();
+    radios(el)[0].focus();
+
+    await userEvent.keyboard('{ArrowUp}');
+    await userEvent.keyboard('Assignment date');
+    await el.updateComplete;
+
+    expect(active(el)).toBe(query(el, '.custom-input'));
+    expect(query<HTMLInputElement>(el, '.custom-input').value).toBe('Assignment date');
+    expect(checked(el)).toEqual([false, false, true]);
+  });
+
+  it('should keep arrow navigation on the "Something else" radio', async () => {
+    const el = await createStepper();
+    radios(el)[SOMETHING_ELSE].focus();
+    await choose(el, SOMETHING_ELSE);
+
+    await userEvent.keyboard('{ArrowUp}');
+    await el.updateComplete;
+
+    expect(active(el)).toBe(radios(el)[REPORT_DATE]);
+    expect(checked(el)).toEqual([false, true, false]);
+  });
+
+  it('should leave focus on the "Something else" radio for Space and modifier shortcuts', async () => {
+    const el = await createStepper();
+    radios(el)[SOMETHING_ELSE].focus();
+    await choose(el, SOMETHING_ELSE);
+
+    await userEvent.keyboard(' ');
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await el.updateComplete;
+
+    expect(active(el)).toBe(radios(el)[SOMETHING_ELSE]);
+    expect(query<HTMLInputElement>(el, '.custom-input').value).toBe('');
+  });
+
   it('should show no helper text beneath "Something else" while it is being edited', async () => {
     const el = await createStepper();
 

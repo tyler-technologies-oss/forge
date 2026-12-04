@@ -79,7 +79,7 @@ export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClar
  * Walks one question per step, with a "Step N of M" counter beside the question. Every question has a recommended
  * option that is shown first and preselected, and unless a question opts out, a "Something else" option that is
  * itself an editable text field for a typed answer. Typing in the field, or pressing it with a pointer, selects it;
- * tabbing through it does not. On the first step only, the "Choose recommended for all" button submits every
+ * tabbing through it does not. Typing while its radio has focus moves into the field. On the first step only, the "Choose recommended for all" button submits every
  * recommended answer at once. Enter on an option or in the text field moves to the next step but never submits.
  * The final step's forward action submits the full set of answers. Keyboard hints in the footer show these keys.
  *
@@ -286,6 +286,18 @@ export class AiClarificationStepperComponent extends LitElement {
     }
   }
 
+  // Typing on the focused radio starts the answer: focus moves before the key is handled, so the character lands in
+  // the field. Arrows, Space, Tab, Enter, and shortcuts keep their usual meaning.
+  #handleCustomRadioKeydown(question: AiClarificationQuestion, evt: KeyboardEvent): void {
+    const isCharacter = evt.key.length === 1 && evt.key !== ' ';
+    if (isCharacter && !evt.isComposing && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
+      this.shadowRoot?.querySelector<HTMLInputElement>('.custom-input')?.focus();
+      return;
+    }
+
+    this.#handleEnterKeydown(question, evt);
+  }
+
   readonly #divider = html`<hr class="forge-divider" aria-hidden="true" />`;
 
   #renderMarker(config: { radio: TemplateResult; position: number; showEditIcon?: boolean }): TemplateResult {
@@ -340,7 +352,7 @@ export class AiClarificationStepperComponent extends LitElement {
         .checked=${selected}
         @click=${this.#handleCustomRadioClick}
         @change=${() => this.#handleOptionChange(question, CUSTOM_INDEX)}
-        @keydown=${(evt: KeyboardEvent) => this.#handleEnterKeydown(question, evt)} />
+        @keydown=${(evt: KeyboardEvent) => this.#handleCustomRadioKeydown(question, evt)} />
     `;
 
     return html`

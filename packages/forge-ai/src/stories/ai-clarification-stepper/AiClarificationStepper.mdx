@@ -36,7 +36,7 @@ Each option leads with a number, in display order across the options, "Something
 
 ## Something else
 
-Unless a question sets `allowCustom` to `false`, it ends with a "Something else" option. The option is itself a text field, and a pencil replaces its number while it is chosen. Typing in the field, or clicking it, selects the option. Tabbing through the field does not, so a keyboard user keeps their current answer. A blank answer is never valid, so the forward action stays disabled until the field has text.
+Unless a question sets `allowCustom` to `false`, it ends with a "Something else" option. The option is itself a text field, and a pencil replaces its number while it is chosen. Typing in the field, or clicking it, selects the option. After arrowing to it, just start typing: the first character moves focus into the field. Tabbing through the field does not, so a keyboard user keeps their current answer. A blank answer is never valid, so the forward action stays disabled until the field has text.
 Omit the option only when a question is genuinely closed, such as "calendar quarter or trailing three months", which has no third answer.
 
 <Canvas of={AiClarificationStepperStories.ClosedQuestion} />
@@ -87,7 +87,7 @@ The component fills its container and wraps its actions, so it holds up in a cha
 ## Accessibility
 
 - Each question's options are native radio inputs sharing one `name`, inside a `role="radiogroup"` labelled by the question. That gives true single-select semantics, arrow-key movement within the group, and a single tab stop.
-- The "Something else" radio is named "Something else", and its text field has its own label that includes the question. Choosing the option from the keyboard leaves focus on the radio so arrow-key navigation keeps working. Tab moves on to the text field without changing the answer, and the row shows a focus ring while the field has focus. Shift+Tab from the field returns to the "Something else" radio, which shows its ring on its pencil like any other option.
+- The "Something else" radio is named "Something else", and its text field has its own label that includes the question. Choosing the option from the keyboard leaves focus on the radio so arrow-key navigation keeps working. Typing a character there moves focus into the text field with that character; arrows, Space, Tab, Enter, and modifier shortcuts are unaffected. Tab moves on to the text field without changing the answer, and the row shows a focus ring while the field has focus. Shift+Tab from the field returns to the "Something else" radio, which shows its ring on its pencil like any other option.
 - Before the last step, the options and the text field expose Enter with `aria-keyshortcuts`. The keyboard hints are visual only and hidden from assistive technology, since the radio group already announces arrow-key movement.
 - "Choose recommended for all" is a button outside the radio group. Arrow keys never reach it, so moving through the options can never submit. It is reached with Tab after the options.
 - The numbers are decorative and hidden from assistive technology. Selection and announcements ("radio, 2 of 4, selected") come from a native radio over each number. The chosen option is also shown by a filled marker and row, and a chosen "Something else" by its pencil, never by color alone. The dividers are hidden from assistive technology. Keyboard focus on an option is shown as a ring on its number.
