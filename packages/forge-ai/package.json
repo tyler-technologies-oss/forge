@@ -64,7 +64,7 @@
   "dependencies": {
     "@floating-ui/dom": "catalog:",
     "@lit/context": "catalog:",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "lit": "catalog:",
     "marked": "^18.1.1",
     "remend": "^1.4.0"
