@@ -37,6 +37,7 @@ import styles from './app-launcher.scss';
 
 export interface IAppLauncherComponent extends BaseLitElement {
   open: boolean;
+  loaded: boolean;
   relatedApps: AppLauncherOption[];
   allApps: AppLauncherOption[];
   launcherAriaLabel: string;
@@ -82,7 +83,7 @@ export const APP_LAUNCHER_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-app-lau
  * @slot view-all-apps-button-text - Text for the button that switches to all apps view
  * @slot app-launcher-links-title - Title text for the custom links section
  * @slot app-launcher-link - Individual custom link items using forge-app-launcher-link
- * @slot empty-state-text - Text shown when no applications match the search filter
+ * @slot empty-state-text - Text shown when no applications match the search filter, or when `loaded` is set and there are no applications
  * @slot loading-text - Text shown while the app launcher is in the loading state
  *
  * @state small - The component is displayed in mobile/small screen mode (dialog)
@@ -117,6 +118,13 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
   /** Indicates whether the dialog or popover is open. */
   @property({ type: Boolean })
   public open = false;
+
+  /**
+   * Indicates that the app lists are complete. When set and both lists are empty, the empty state is shown instead
+   * of the loading skeleton.
+   */
+  @property({ type: Boolean })
+  public loaded = false;
 
   /** An array of related apps for the related apps view. */
   @property({ type: Array, attribute: false })
@@ -186,20 +194,8 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
 
   readonly #appLauncherLinkSlot = html`<slot name="app-launcher-link" id="app-launcher-link-slot"></slot>`;
 
-  readonly #emptyState = html`
-    <div class="empty-state">
-      <forge-icon name="search"></forge-icon>
-      <p>${this.#emptyStateTextSlot}</p>
-    </div>
-  `;
-
   public override connectedCallback(): void {
     super.connectedCallback();
-    if (this.#isLoading) {
-      this._appView = 'loading';
-    } else if (!this.relatedApps?.length) {
-      this._appView = 'all';
-    }
     this.#setupMediaQuery();
   }
 
@@ -209,14 +205,8 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
   }
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
-    if (changedProperties.has('relatedApps') || changedProperties.has('allApps')) {
-      if (this.#isLoading) {
-        this._appView = 'loading';
-      } else if (!this.relatedApps?.length) {
-        this._appView = 'all';
-      } else {
-        this._appView = 'related';
-      }
+    if (changedProperties.has('relatedApps') || changedProperties.has('allApps') || changedProperties.has('loaded')) {
+      this._appView = this.#initialView;
     }
   }
 
@@ -345,8 +335,8 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
       showAllApps,
       () => html`
         ${when(
-          !this.#filteredApps?.length && this._filterText,
-          () => html`${this.#emptyState}`,
+          !this.#filteredApps?.length && (this._filterText || this.#isEmpty),
+          () => this.#emptyState,
           () => html`
             <h2>${this.#allAppsTitleSlot}</h2>
             <forge-list>${this.#filteredApps?.map(app => html` ${this.#appListItem(app)} `)}</forge-list>
@@ -355,6 +345,15 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
       `,
       () => nothing
     );
+  }
+
+  get #emptyState(): TemplateResult {
+    return html`
+      <div class="empty-state">
+        <forge-icon name=${this.#isEmpty ? 'apps' : 'search'}></forge-icon>
+        <p>${this.#emptyStateTextSlot}</p>
+      </div>
+    `;
   }
 
   get #loading(): TemplateResult | typeof nothing {
@@ -404,7 +403,7 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
 
   get #searchContainer(): TemplateResult | typeof nothing {
     return when(
-      this._appView === 'all',
+      this._appView === 'all' && !this.#isEmpty,
       () => html`<div class="search-container">${this.#searchAllAppsField}</div>`,
       () => nothing
     );
@@ -444,8 +443,23 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
     return this.allApps?.filter(app => app.label.toLowerCase().includes(this._filterText));
   }
 
+  get #hasApps(): boolean {
+    return !!this.relatedApps?.length || !!this.allApps?.length;
+  }
+
   get #isLoading(): boolean {
-    return !this.relatedApps?.length && !this.allApps?.length;
+    return !this.loaded && !this.#hasApps;
+  }
+
+  get #isEmpty(): boolean {
+    return this.loaded && !this.#hasApps;
+  }
+
+  get #initialView(): AppLauncherView {
+    if (this.#isLoading) {
+      return 'loading';
+    }
+    return this.relatedApps?.length ? 'related' : 'all';
   }
 
   #appListItem(app: AppLauncherOption): TemplateResult {
@@ -521,7 +535,7 @@ export class AppLauncherComponent extends BaseLitElement implements IAppLauncher
   }
 
   #resetState(): void {
-    this._appView = this.#isLoading ? 'loading' : this.relatedApps?.length ? 'related' : 'all';
+    this._appView = this.#initialView;
     this._filterText = '';
     this.open = false;
     if (this._appLauncherPopover) {
