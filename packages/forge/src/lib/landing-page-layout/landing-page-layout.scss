@@ -1,0 +1,457 @@
+@use '@tylertech/forge-tokens/sass/color-palette';
+@use '@tylertech/forge-tokens/sass/elevation';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
+
+// These values come from the original landing page design and have no matching Forge spacing token.
+$content-width: 1040px;
+$content-width-wide: 1280px;
+$footer-padding: 70px;
+$header-background-overlap: 75px;
+$header-background-min-height: 333px;
+
+/* stylelint-disable custom-property-pattern */
+
+:host {
+  --_landing-page-layout-content-width: var(--forge-landing-page-layout-content-width, #{$content-width});
+  --_landing-page-layout-content-width-wide: var(--forge-landing-page-layout-content-width-wide, #{$content-width-wide});
+  --_landing-page-layout-body-padding: var(--forge-landing-page-layout-body-padding, #{spacing.variable(large)});
+  --_landing-page-layout-body-padding-mobile: var(--forge-landing-page-layout-body-padding-mobile, #{spacing.variable(xsmall)});
+  --_landing-page-layout-footer-padding: var(--forge-landing-page-layout-footer-padding, #{$footer-padding});
+  --_landing-page-layout-root-height: var(--forge-landing-page-layout-root-height, 100%);
+  --_landing-page-layout-actions-gap: var(--forge-landing-page-layout-actions-gap, #{spacing.variable(medium)});
+  --_landing-page-layout-actions-gap-mobile: var(--forge-landing-page-layout-actions-gap-mobile, #{spacing.variable(large)});
+  --_landing-page-layout-header-color: var(--forge-landing-page-layout-header-color, #{color-palette.$white});
+  --_landing-page-layout-header-gradient-start: var(--forge-landing-page-layout-header-gradient-start, #{color-palette.$blue-800});
+  --_landing-page-layout-header-gradient-end: var(--forge-landing-page-layout-header-gradient-end, #{color-palette.$indigo-900});
+  --_landing-page-layout-header-overlay-start: var(--forge-landing-page-layout-header-overlay-start, #{rgba(color-palette.$black, 0.75)});
+  --_landing-page-layout-header-overlay-end: var(--forge-landing-page-layout-header-overlay-end, #{rgba(color-palette.$black, 0.55)});
+
+  display: block;
+  box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.root {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  height: var(--_landing-page-layout-root-height);
+}
+
+.container {
+  flex: 1 0 auto;
+}
+
+.footer {
+  background-color: #{theme.variable(surface-inverse)};
+  color: #{theme.variable(on-surface-inverse)};
+  padding: 0 var(--_landing-page-layout-footer-padding);
+}
+
+.header {
+  position: relative;
+}
+
+.header-background {
+  position: absolute;
+  background: linear-gradient(270deg, var(--_landing-page-layout-header-gradient-start), var(--_landing-page-layout-header-gradient-end));
+  height: calc(100% + #{$header-background-overlap} + var(--_landing-page-layout-body-padding));
+  width: 100%;
+  pointer-events: none;
+  min-height: $header-background-min-height;
+
+  ::slotted([slot='image']) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .header-background-picture img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Darkens a background image (more at the top than the bottom) so the header text stays legible.
+:host(:state(has-image)) .header-background::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--_landing-page-layout-header-overlay-start) 0%, var(--_landing-page-layout-header-overlay-end) 100%);
+  pointer-events: none;
+}
+
+.header-body {
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  gap: var(--_landing-page-layout-body-padding);
+  align-items: center;
+  padding: var(--_landing-page-layout-body-padding);
+  padding-block-start: calc(var(--_landing-page-layout-body-padding) * 2);
+}
+
+.header-body-left {
+  @include elevation.z-index(header);
+
+  margin-inline-start: calc(var(--_landing-page-layout-body-padding) * 2);
+  grid-column: 1 / span 4;
+  color: var(--_landing-page-layout-header-color);
+}
+
+.header-body-right {
+  @include elevation.z-index(header);
+
+  height: 100%;
+  grid-column: 5 / span 2;
+}
+
+.header-welcome {
+  display: block;
+  margin: 0 0 #{spacing.variable(large)};
+
+  ::slotted(*) {
+    display: block;
+    margin: 0;
+    color: var(--_landing-page-layout-header-color);
+  }
+
+  ::slotted([slot='secondary-title']) {
+    color: var(--_landing-page-layout-header-color);
+
+    @include typography.style(subheading7);
+  }
+
+  ::slotted([slot='main-title']) {
+    margin-block-start: #{spacing.variable(medium)};
+    color: var(--_landing-page-layout-header-color);
+
+    @include typography.style(display6);
+  }
+}
+
+.header-actions {
+  display: inline-flex;
+
+  ::slotted(:not(:last-child)) {
+    margin-inline-end: var(--_landing-page-layout-actions-gap);
+  }
+
+  // Opt-in `on-image` class for slotted buttons: text/outlined render white, filled swaps to white with a dark label.
+  ::slotted(.on-image) {
+    --forge-button-primary-color: var(--_landing-page-layout-header-color);
+    --forge-button-filled-background: #{color-palette.$white};
+    --forge-button-filled-color: #{color-palette.$black};
+  }
+}
+
+.body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+  gap: var(--_landing-page-layout-body-padding);
+  padding: 0 var(--_landing-page-layout-body-padding);
+  margin: auto;
+  margin-block-start: #{spacing.variable(large)};
+  position: relative;
+
+  > *,
+  ::slotted(*),
+  slot > * {
+    @include elevation.z-index(header);
+  }
+}
+
+.body-top {
+  grid-row: 1;
+  grid-column: 1 / span 6;
+}
+
+.body-left,
+.body-center,
+.body-right {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--_landing-page-layout-body-padding);
+  height: fit-content;
+}
+
+.body-footer {
+  grid-column: 1 / span 6;
+}
+
+:host(:not(:state(size-wide))) {
+  .header-body,
+  .body {
+    max-width: var(--_landing-page-layout-content-width);
+  }
+}
+
+:host(:state(size-wide)) {
+  .header-body,
+  .body {
+    max-width: var(--_landing-page-layout-content-width-wide);
+  }
+}
+
+:host(:state(alignment-left)) {
+  .header-body,
+  .body {
+    margin-inline: unset;
+  }
+
+  .header-body-left {
+    text-align: start;
+  }
+}
+
+:host(:state(mode-single)) {
+  .body-left {
+    grid-row: 2;
+    grid-column: 1 / span 6;
+  }
+
+  .body-right,
+  .body-center {
+    display: none;
+    grid-column: none;
+  }
+}
+
+:host(:state(mode-two-third)) {
+  .body-left {
+    grid-row: 2;
+    grid-column: 1 / span 4;
+  }
+
+  .body-right {
+    grid-row: 2;
+    grid-column: 5 / span 2;
+  }
+
+  .body-center {
+    display: none;
+    grid-column: none;
+  }
+}
+
+:host(:state(mode-equal)) {
+  .body-left {
+    grid-row: 2;
+    grid-column: 1 / span 3;
+  }
+
+  .body-right {
+    grid-row: 2;
+    grid-column: 4 / span 3;
+  }
+
+  .body-center {
+    display: none;
+    grid-column: none;
+  }
+}
+
+:host(:state(mode-three)) {
+  .body-left {
+    grid-row: 2;
+    grid-column: 1 / span 2;
+  }
+
+  .body-center {
+    grid-row: 2;
+    grid-column: 3 / span 2;
+  }
+
+  .body-right {
+    grid-row: 2;
+    grid-column: 5 / span 2;
+  }
+}
+
+:host(:state(empty-announcements)) {
+  .header-body-left {
+    text-align: center;
+    grid-column: 1 / span 6;
+  }
+
+  .header-body-right {
+    display: none;
+  }
+}
+
+:host(:state(alignment-left):state(empty-announcements)) {
+  .header-body-left {
+    text-align: start;
+  }
+}
+
+:host(:state(body-only)) {
+  .body {
+    margin-block-start: 0;
+  }
+
+  .body-top {
+    display: none;
+  }
+
+  .body-left,
+  .body-center,
+  .body-right {
+    grid-row: 1;
+  }
+}
+
+// Tablet
+@media (max-width: 900px) {
+  .header-body {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .header-body-left {
+    margin-inline-start: var(--_landing-page-layout-body-padding);
+    grid-column: 1 / span 2;
+  }
+
+  .header-body-right {
+    grid-column: 3 / span 2;
+  }
+
+  .body {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+
+  .body-footer {
+    grid-column: 1 / span 4;
+  }
+
+  :host(:state(empty-announcements)) {
+    .header-body-left {
+      grid-column: 1 / span 4;
+    }
+  }
+
+  :host(:state(mode-two-third)),
+  :host(:state(mode-equal)) {
+    .body-top {
+      grid-column: 1 / span 4;
+    }
+
+    .body-left {
+      grid-column: 1 / span 2;
+    }
+
+    .body-right {
+      grid-column: 3 / span 2;
+    }
+  }
+
+  :host(:state(mode-single)) {
+    .body-left {
+      grid-row: 2;
+      grid-column: 1 / span 4;
+    }
+  }
+
+  :host(:state(mode-three)) {
+    .body {
+      display: block;
+      margin: auto;
+      margin-block: var(--_landing-page-layout-body-padding);
+      padding: var(--_landing-page-layout-body-padding-mobile);
+    }
+
+    .body-top {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+    }
+
+    .body-left {
+      grid-column: 1 / span 4;
+      grid-row: 2;
+    }
+
+    .body-center {
+      grid-column: 1 / span 4;
+      grid-row: 3;
+    }
+
+    .body-right {
+      grid-column: 1 / span 4;
+      grid-row: 4;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 768px) {
+  .header-background {
+    height: calc(100% + #{$header-background-overlap} + #{spacing.variable(medium)});
+  }
+
+  .header-body {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: var(--_landing-page-layout-body-padding-mobile);
+  }
+
+  .header-body-left {
+    margin: #{spacing.variable(xxlarge)} #{spacing.variable(medium)};
+    grid-column: 1 / span 2;
+    text-align: center;
+  }
+
+  .header-body-right {
+    padding: var(--_landing-page-layout-body-padding-mobile);
+    padding-block-end: calc(var(--_landing-page-layout-body-padding-mobile) * 3);
+    grid-column: 1 / span 2;
+  }
+
+  .header-welcome {
+    margin: 0 0 #{spacing.variable(xlarge)};
+  }
+
+  .header-actions {
+    flex-direction: column;
+
+    ::slotted(:not(:last-child)) {
+      margin-inline-end: 0;
+      margin-block-end: var(--_landing-page-layout-actions-gap-mobile);
+    }
+  }
+
+  .body-left,
+  .body-center,
+  .body-right {
+    gap: var(--_landing-page-layout-body-padding-mobile);
+  }
+
+  .body {
+    display: block;
+    margin: var(--_landing-page-layout-body-padding-mobile);
+    margin-block-end: calc(var(--_landing-page-layout-body-padding-mobile) * 2);
+    padding: 0;
+  }
+
+  .body > *:not(:last-child) {
+    margin-block-end: var(--_landing-page-layout-body-padding-mobile);
+  }
+
+  .body-footer {
+    grid-column: 1 / span 2;
+  }
+
+  :host(:state(mode-single)) {
+    .body-left {
+      grid-row: 2;
+      grid-column: 1 / span 1;
+    }
+  }
+}
+
+/* stylelint-enable custom-property-pattern */

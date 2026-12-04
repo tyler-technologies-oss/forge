@@ -428,6 +428,17 @@
       "docsPath": "components/label-value.md"
     },
     {
+      "name": "landing-page-layout",
+      "title": "Landing Page Layout",
+      "description": "The landing page layout arranges a themed header, one to three body columns, and a page footer into a responsive starting point for citizen-facing landing pages.",
+      "status": "stable",
+      "source": "core",
+      "category": "layout",
+      "storybookId": "components-landing-page-layout--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/landing-page-layout.md"
+    },
+    {
       "name": "linear-progress",
       "title": "Linear Progress",
       "description": "Linear progress indicators display progress by animating along a horizontal track, for both determinate and indeterminate waits.",

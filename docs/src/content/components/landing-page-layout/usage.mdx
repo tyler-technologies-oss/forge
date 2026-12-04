@@ -1,0 +1,209 @@
+---
+title: Landing Page Layout
+description: The landing page layout arranges a themed header, one to three body columns, and a page footer into a responsive starting point for citizen-facing landing pages.
+status: stable
+source: core
+category: layout
+storybookId: components-landing-page-layout--demo
+---
+
+import Header from './header.astro';
+import Example from '../../../components/Example.astro';
+import Rules from '../../../components/Rules.astro';
+import Rule from '../../../components/Rule.astro';
+import AnatomyDemo from '../../../components/docs/AnatomyDemo.astro';
+import AnatomyMarker from '../../../components/docs/AnatomyMarker.astro';
+
+<Header />
+
+## Overview
+
+The landing page layout is the front door of a citizen-facing application. It opens with a bold header (a title, calls to action, and an optional announcement on a gradient or photo background), follows it with one, two, or three columns of content, and closes with a dark page footer. The layout handles the header background, the column grid, and the tablet and phone breakpoints, so teams only supply the content.
+
+Fill the columns with <a href={`${import.meta.env.BASE_URL}components/card/usage/`}>cards</a> and <a href={`${import.meta.env.BASE_URL}components/structured-card/usage/`}>structured cards</a>. Use it on its own for a public site, or in the `body` slot of an <a href={`${import.meta.env.BASE_URL}components/app-layout/usage/`}>app layout</a> when the page also needs an app bar and navigation.
+
+## Usage
+
+`forge-landing-page-layout` places content through named slots: `secondary-title`, `main-title`, `action`, and `announcements` in the header; `top`, `left`, `center`, `right`, and `body-footer` in the body; and `footer` for the page footer. Set `mode` to `two-third` (the default), `equal`, `three`, or `single` to choose the body columns, `alignment` to `center` (the default) or `left` for the header text, and `size` to `normal` (1040px, the default) or `wide` (1280px) for the content width. Set `image-url-large` and `image-url-small` to replace the gradient with a photo. Use it for a landing or home page that introduces an application; for the inner pages of an app, use an <a href={`${import.meta.env.BASE_URL}components/app-layout/usage/`}>app layout</a> with page content in its body instead.
+
+The landing page layout isn't included in the root `@tylertech/forge` import, so register it with its own side-effect import:
+
+```javascript
+import '@tylertech/forge/landing-page-layout';
+```
+
+## Slot locations
+
+<AnatomyDemo fit="cover" zoom={0.6} height="540px">
+  <forge-landing-page-layout
+    mode="three"
+    class="[--forge-landing-page-layout-header-gradient-start:var(--forge-theme-brand)] [--forge-landing-page-layout-header-gradient-end:color-mix(in_srgb,var(--forge-theme-brand),black_30%)] [--forge-landing-page-layout-header-color:var(--forge-theme-on-brand)]">
+    <span slot="secondary-title">
+      <span class="relative inline-block pe-medium">
+        <span>Welcome</span>
+        <AnatomyMarker label={1} title="Secondary title" description="A short eyebrow above the main title, styled as subheading7." placement="end" outside />
+      </span>
+    </span>
+    <span slot="main-title">
+      <span class="relative inline-block pe-medium">
+        <span>Get started with your services</span>
+        <AnatomyMarker label={2} title="Main title" description="The page's main heading, styled as display6." placement="end" outside />
+      </span>
+    </span>
+    <span slot="action" class="relative inline-flex">
+      <forge-button variant="filled">Pay a bill</forge-button>
+      <AnatomyMarker label={3} title="Action" description="One or more calls to action below the title. They stack on phones." placement="end" outside />
+    </span>
+    <forge-card slot="announcements" class="relative [--forge-card-overflow:visible]">
+      <p class="m-0 mb-xsmall text-heading3">Holiday hours</p>
+      <p class="m-0 text-body1">City offices close at noon on Friday.</p>
+      <AnatomyMarker
+        label={4}
+        title="Announcements"
+        description="Time-sensitive news beside the title. When it's empty, the title and actions span the full width."
+        placement="top-end"
+        outside
+      />
+    </forge-card>
+    <forge-card slot="top" class="relative">
+      <div class="striped-box h-8"></div>
+      <AnatomyMarker label={5} title="Top" description="Full-width content above the columns, like a row of highlights." placement="center" />
+    </forge-card>
+    <forge-card slot="left" class="relative">
+      <div class="striped-box h-32"></div>
+      <AnatomyMarker label={6} title="Left" description="The first body column, and the only one in single mode." placement="center" />
+    </forge-card>
+    <forge-card slot="center" class="relative">
+      <div class="striped-box h-32"></div>
+      <AnatomyMarker label={7} title="Center" description="The middle column, shown only when mode is three." placement="center" />
+    </forge-card>
+    <forge-card slot="right" class="relative">
+      <div class="striped-box h-32"></div>
+      <AnatomyMarker label={8} title="Right" description="The last body column. Hidden in single mode." placement="center" />
+    </forge-card>
+    <forge-card slot="body-footer" class="relative mb-large">
+      <div class="striped-box h-8"></div>
+      <AnatomyMarker label={9} title="Body footer" description="Full-width content below the columns, inside the body's max width." placement="center" />
+    </forge-card>
+    <div slot="footer" class="relative h-24">
+      <AnatomyMarker label={10} title="Footer" description="The full-width page footer on a dark surface, for links and legal text." placement="center" />
+    </div>
+  </forge-landing-page-layout>
+</AnatomyDemo>
+
+The header is built from `secondary-title`, `main-title`, `action`, and `announcements`, over a gradient (or the `image` slot). The body holds `top`, then the `left`, `center`, and `right` columns, then `body-footer`. The page `footer` sits below everything on a dark surface.
+
+## Rules
+
+<Rules>
+  <Rule
+    variant="do"
+    rules={[
+      "Use the landing page layout for the landing or home page of a citizen-facing application.",
+      "Keep the header short: a secondary title, one main title, and no more than two actions.",
+      "Put time-sensitive news, like outages or holiday hours, in the `announcements` slot.",
+      "Fill the body columns with cards and structured cards, and title cards with `text-heading3`.",
+      "Add the `on-image` class to buttons in the `action` slot when the header has a background image.",
+      "Set the page's main heading in `main-title`, and keep the heading levels in order below it.",
+    ]}
+  />
+
+  <Rule
+    variant="dont"
+    rules={[
+      "Don't use the landing page layout for the inner pages of an application. Use an app layout.",
+      "Don't style the slotted titles with typography classes. The layout already styles them.",
+      "Don't put content in the `center` slot unless `mode` is `three`. It's hidden in every other mode.",
+      "Don't use a background image that's busy behind the title. Keep the header text legible.",
+    ]}
+  />
+</Rules>
+
+## Basic usage
+
+The default layout: a centered header with announcements, and a body with a two-thirds `left` column and a one-third `right` column.
+
+<Example
+  description="Every region of the landing page layout outlined and labeled by slot name."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/landing-page-layout/demo/demo.html"
+/>
+
+## Three column
+
+Set `mode="three"` to add the `center` column between `left` and `right`. The columns stack into one at tablet widths and below.
+
+<Example
+  description="A centered header over three equal body columns."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/landing-page-layout/three-column/three-column.html"
+/>
+
+`mode="equal"` gives `left` and `right` half the width each, and `two-third` (the default) gives `left` two thirds.
+
+## Single column
+
+Set `mode="single"` to render only the `left` column at full width. Pair it with `alignment="left"` for content-focused pages, like an article or long-form details.
+
+<Example
+  description="A start-aligned header over one full-width body column."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/landing-page-layout/single-column/single-column.html"
+/>
+
+## With top content
+
+Use the `top` slot for full-width content above the columns, like a row of highlights. When `top` is empty, the columns sit flush against the header; when it has content, the layout adds space between them. `body-footer` works the same way below the columns.
+
+<Example
+  description="A row of highlight cards in the top slot, above the two-thirds body columns."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/landing-page-layout/with-top-content/with-top-content.html"
+/>
+
+## With background image
+
+Set `image-url-large` and `image-url-small` to show a photo behind the header. The layout renders a responsive picture that swaps sources at 768px, and darkens it with an overlay so the header text stays legible. For full control, slot your own `<img>` or `<picture>` into the `image` slot instead.
+
+The default button colors don't have enough contrast on a photo. Add the `on-image` class to buttons in the `action` slot: text and outlined buttons turn white, and filled buttons turn white with a dark label.
+
+<Example
+  description="A photo header with on-image actions and an announcement, a conditions row, trail and activity cards, and a multi-column page footer."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/landing-page-layout/with-background-image/with-background-image.html"
+/>
+
+## In an app layout
+
+Put the landing page layout in the `body` slot of an app layout when the page also needs an app bar and navigation. The app title is then the page's top heading, so the main title moves one level down.
+
+<Example
+  description="A landing page inside an application shell with an app bar and navigation drawer."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/landing-page/landing-page.html"
+  height="640px"
+/>
+
+## Header alignment
+
+The header text is centered by default. Set `alignment="left"` to align it, and the body columns, to the start of the page. When `announcements` has content, the header splits into two columns with the announcements at the end; when it's empty, the title and actions span the full width.
+
+## Width
+
+Set `size="wide"` to widen the header and body content from 1040px to 1280px. Override `--forge-landing-page-layout-content-width` or `--forge-landing-page-layout-content-width-wide` for another maximum width.
+
+## Customizing the header
+
+The header defaults to white text on a blue-800 to indigo-900 gradient in every theme. Change it with CSS custom properties on the layout:
+
+- `--forge-landing-page-layout-header-gradient-start` and `--forge-landing-page-layout-header-gradient-end` set the gradient colors.
+- `--forge-landing-page-layout-header-color` sets the title text color.
+- `--forge-landing-page-layout-header-overlay-start` and `--forge-landing-page-layout-header-overlay-end` set the top and bottom of the overlay on a background image.
+
+```css
+forge-landing-page-layout {
+  --forge-landing-page-layout-header-gradient-start: var(--forge-theme-primary);
+  --forge-landing-page-layout-header-gradient-end: var(--forge-theme-tertiary);
+}
+```
+
+## Responsive behavior
+
+The layout responds to the viewport width without any configuration:
+
+- **Tablet (900px and narrower):** the body switches to a four-column grid, and `three` mode stacks its columns.
+- **Phone (768px and narrower):** the header stacks and centers, actions stack vertically, and every body column stacks into one.

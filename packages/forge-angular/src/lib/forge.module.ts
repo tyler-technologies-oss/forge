@@ -54,6 +54,7 @@ import { ForgeKeyModule } from './key/key.module';
 import { ForgeKeyboardShortcutModule } from './keyboard-shortcut';
 import { ForgeLabelModule } from './label';
 import { ForgeLabelValueModule } from './label-value';
+import { ForgeLandingPageLayoutModule } from './landing-page-layout';
 import { ForgeLinearProgressModule } from './linear-progress';
 import { ForgeListModule } from './list';
 import { ForgeListItemModule } from './list-item';
@@ -165,6 +166,7 @@ import { ForgeTimelineItemModule } from './timeline-item/timeline-item.module';
     ForgeKeyboardShortcutModule,
     ForgeLabelModule,
     ForgeLabelValueModule,
+    ForgeLandingPageLayoutModule,
     ForgeLinearProgressModule,
     ForgeListModule,
     ForgeListItemModule,
