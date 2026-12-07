@@ -32,6 +32,7 @@ declare global {
 
 /**
  * @tag forge-list
+ * @category data
  *
  * @summary Lists are vertically oriented groups of related content that allow users to select or view one or more items from a set.
  *

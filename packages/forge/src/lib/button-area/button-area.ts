@@ -24,6 +24,7 @@ type TargetElement = DisableableElement | HTMLAnchorElement;
 
 /**
  * @tag forge-button-area
+ * @category actions
  *
  * @summary Button areas are used to create clickable areas that group related information and actions about a single subject. The button area component wraps any arbitrary content with a `<button>` element to enable accessible, clickable interfaces including nested controls and other complex content.
  *

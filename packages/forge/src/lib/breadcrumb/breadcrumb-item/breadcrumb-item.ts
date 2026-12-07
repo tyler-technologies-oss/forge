@@ -20,6 +20,7 @@ export const BREADCRUMB_ITEM_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-brea
 
 /**
  * @tag forge-breadcrumb-item
+ * @category navigation
  *
  * @summary Breadcrumb items link to a page in the hierarchy, or represent the current page.
  *

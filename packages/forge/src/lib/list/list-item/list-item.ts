@@ -38,6 +38,7 @@ declare global {
 
 /**
  * @tag forge-list-item
+ * @category data
  *
  * @summary List items are individual rows of content inside of a list.
  *

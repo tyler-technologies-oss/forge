@@ -27,6 +27,7 @@ export interface IExpansionPanelComponent extends IBaseComponent {
 
 /**
  * @tag forge-expansion-panel
+ * @category layout
  *
  * @summary Expansion panels provide progressive disclosure of content.
  *

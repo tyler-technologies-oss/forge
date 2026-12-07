@@ -46,6 +46,7 @@ declare global {
 
 /**
  * @tag forge-switch
+ * @category forms
  *
  * @summary Switches toggle the state of a single setting on or off.
  *

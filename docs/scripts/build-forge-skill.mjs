@@ -18,6 +18,7 @@
  * Runs after `astro build` with --site, or alone with `pnpm build:forge-skill [-- --strict]`.
  */
 import { readFile, writeFile, mkdir, readdir, access, rm, cp } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "unified";
@@ -72,11 +73,30 @@ const CATEGORY_LABELS = {
   layout: "Layout",
   navigation: "Navigation",
   forms: "Forms",
-  "data-display": "Data display",
+  data: "Data",
   feedback: "Feedback",
   actions: "Actions",
   utilities: "Utilities",
+  extended: "Extended",
 };
+
+const require = createRequire(import.meta.url);
+
+/** Slug (tag name without `forge-`) → the `@category` from the component's class JSDoc, read from the CEMs. */
+function readCemCategories() {
+  const categories = new Map();
+  for (const pkg of ["@tylertech/forge", "@tylertech/forge-rich-text-editor"]) {
+    const cem = require(`${pkg}/custom-elements.json`);
+    for (const { declarations = [] } of cem.modules) {
+      for (const { kind, tagName, category } of declarations) {
+        if (kind === "class" && tagName && category?.name) {
+          categories.set(tagName.replace(/^forge-/, ""), category.name.trim());
+        }
+      }
+    }
+  }
+  return categories;
+}
 
 const mdxParser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);
 const mdStringifier = unified()
@@ -539,6 +559,7 @@ async function buildComponentDocs(examples) {
   const slugs = entries.filter((e) => e.isDirectory()).map((e) => e.name);
   await mkdir(OUT_COMPONENTS_DIR, { recursive: true });
 
+  const cemCategories = readCemCategories();
   const components = [];
   for (const slug of slugs) {
     const raw = await readFile(path.join(COMPONENTS_DIR, slug, "usage.mdx"), "utf8");
@@ -598,7 +619,7 @@ async function buildComponentDocs(examples) {
       description: frontmatter.description,
       status: frontmatter.status ?? "stable",
       source: frontmatter.source ?? "core",
-      category: frontmatter.category,
+      category: cemCategories.get(slug) ?? frontmatter.category,
       storybookId: frontmatter.storybookId,
       figmaUrl: frontmatter.figmaUrl,
       hasAccessibilityDocs,

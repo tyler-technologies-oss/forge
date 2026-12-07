@@ -28,6 +28,7 @@ declare global {
 
 /**
  * @tag forge-stepper
+ * @category navigation
  *
  * @summary Steppers guide users through multi-step processes by breaking them into logical steps.
  *

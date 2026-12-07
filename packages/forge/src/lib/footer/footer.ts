@@ -26,10 +26,9 @@ export const FOOTER_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-footer';
 
 /**
  * @tag forge-footer
+ * @category extended
  *
  * @summary A footer component for displaying navigation, copyright, and branding information at the bottom of a page.
- *
- * @meta extended
  *
  * @slot - Slot for footer items or custom content.
  * @slot graphic - Slot for footer graphic, such as a logo.

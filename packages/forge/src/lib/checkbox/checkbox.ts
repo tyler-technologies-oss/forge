@@ -36,6 +36,7 @@ declare global {
 
 /**
  * @tag forge-checkbox
+ * @category forms
  *
  * @summary Checkboxes select single values for submission in a form.
  *

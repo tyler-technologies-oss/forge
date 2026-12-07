@@ -33,6 +33,7 @@ export interface IStackComponent extends BaseLitElement {
 
 /**
  * @tag forge-stack
+ * @category layout
  *
  * @summary The stack is a utility component that helps manage spacing and alignment of immediate children along a vertical or horizontal axis. Use stacks sparingly to avoid unnecessary DOM complexity, and prefer CSS flexbox or grid for more complex layouts.
  *

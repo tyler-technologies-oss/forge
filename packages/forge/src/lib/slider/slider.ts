@@ -42,6 +42,7 @@ declare global {
 
 /**
  * @tag forge-slider
+ * @category forms
  *
  * @summary Sliders allow users to make selections from a range of values. You can use sliders for selecting values from either a continuous or discrete range, and they can also be used for selecting a single value or a range of values.
  *

@@ -45,6 +45,7 @@ declare global {
 
 /**
  * @tag forge-split-view-panel
+ * @category layout
  *
  * @summary Individual panels within split views that can be resized and collapsed.
  *

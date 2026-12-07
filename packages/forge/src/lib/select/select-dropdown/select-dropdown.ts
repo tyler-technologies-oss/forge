@@ -35,6 +35,7 @@ declare global {
 
 /**
  * @tag forge-select-dropdown
+ * @category forms
  *
  * @summary A dropdown variant of the select component that renders options in a popover.
  */

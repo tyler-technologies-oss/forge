@@ -27,6 +27,7 @@ declare global {
 
 /**
  * @tag forge-label
+ * @category forms
  *
  * @summary The Label component is used to associate a text label with a compatible Forge component.
  *

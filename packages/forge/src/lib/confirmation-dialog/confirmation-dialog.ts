@@ -43,10 +43,9 @@ export const CONFIRMATION_DIALOG_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-
 
 /**
  * @tag forge-confirmation-dialog
+ * @category extended
  *
  * @summary A modal dialog used to present users with a brief message or alert requiring a primary or secondary decision.
- *
- * @meta extended
  *
  * @dependency forge-button
  * @dependency forge-circular-progress

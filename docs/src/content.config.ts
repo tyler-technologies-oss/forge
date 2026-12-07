@@ -13,7 +13,8 @@ const componentsCollection = defineCollection({
     description: z.string(),
     status: z.enum(['stable', 'beta', 'deprecated', 'planned']).default('stable'),
     source: z.enum(['core', 'block']).default('core'),
-    category: z.enum(categoryIds),
+    // Only for pages with no element of the same name; otherwise the class JSDoc `@category` is used.
+    category: z.enum(categoryIds).optional(),
     storybookId: z.string().optional(),
     playgroundHeight: z.string().optional(),
     figmaUrl: z.string().url().optional(),

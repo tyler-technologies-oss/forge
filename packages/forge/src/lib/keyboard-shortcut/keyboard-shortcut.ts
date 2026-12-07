@@ -33,6 +33,7 @@ export interface IKeyboardShortcutComponent extends BaseLitElement {
 
 /**
  * @tag forge-keyboard-shortcut
+ * @category utilities
  *
  * @summary A utility component that listens for keyboard shortcut combinations and triggers callbacks or events when the specified key bindings are activated.
  *

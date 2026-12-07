@@ -46,6 +46,7 @@ export interface IPaginatorComponent extends BaseLitElement {
 
 /**
  * @tag forge-paginator
+ * @category navigation
  *
  * @summary Paginators provide navigation controls for dividing content across multiple pages. Typically used alongside data tables or lists.
  *

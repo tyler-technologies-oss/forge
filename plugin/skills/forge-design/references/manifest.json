@@ -17,7 +17,7 @@
       "description": "App bars are headers used to display branding, navigation, and actions at the top of an application.",
       "status": "stable",
       "source": "core",
-      "category": "navigation",
+      "category": "extended",
       "storybookId": "components-app-bar--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/app-bar.md"
@@ -28,7 +28,7 @@
       "description": "The app launcher lets a user switch between related apps, browse every available app, and jump to custom links, from the app bar's end slot.",
       "status": "stable",
       "source": "core",
-      "category": "navigation",
+      "category": "extended",
       "storybookId": "components-app-launcher--demo",
       "hasAccessibilityDocs": false,
       "docsPath": "components/app-launcher.md"
@@ -39,7 +39,7 @@
       "description": "The app layout provides a complete application shell with an app bar, responsive navigation drawer, and a body area for page content.",
       "status": "stable",
       "source": "core",
-      "category": "layout",
+      "category": "extended",
       "hasAccessibilityDocs": false,
       "docsPath": "components/app-layout.md"
     },
@@ -60,7 +60,7 @@
       "description": "A non-interactive circle that represents an entity — with an image, initials, or an icon.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-avatar--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/avatar.md"
@@ -104,7 +104,7 @@
       "description": "A busy indicator blocks interaction with a fullscreen or inline region while a longer-running process completes.",
       "status": "stable",
       "source": "core",
-      "category": "feedback",
+      "category": "extended",
       "storybookId": "components-busy-indicator--demo",
       "hasAccessibilityDocs": false,
       "docsPath": "components/busy-indicator.md"
@@ -225,7 +225,7 @@
       "description": "A confirmation dialog is a modal that presents a brief message or alert and asks the user to make a primary or secondary decision.",
       "status": "stable",
       "source": "core",
-      "category": "feedback",
+      "category": "extended",
       "storybookId": "components-confirmation-dialog--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/confirmation-dialog.md"
@@ -236,7 +236,7 @@
       "description": "A count card displays a count or key metric with an icon and label, for dashboards and summary views.",
       "status": "stable",
       "source": "core",
-      "category": "layout",
+      "category": "extended",
       "storybookId": "components-count-card--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/count-card.md"
@@ -335,7 +335,7 @@
       "description": "Footers display secondary links, legal text, and branding at the bottom of an app or page.",
       "status": "stable",
       "source": "core",
-      "category": "layout",
+      "category": "extended",
       "storybookId": "components-footer--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/footer.md"
@@ -346,7 +346,7 @@
       "description": "Icons render a registered SVG from the Tyler Forge icon library, or a custom source, to represent information or reinforce an action.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-icon--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/icon.md"
@@ -379,7 +379,7 @@
       "description": "Kbd displays a keyboard key combination, such as a shortcut in documentation or a hint within the UI.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-kbd--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/kbd.md"
@@ -390,7 +390,7 @@
       "description": "Keys label the meaning of colors or values in a chart or data visualization, such as which color in a grouped meter represents which series.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-key--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/key.md"
@@ -422,7 +422,7 @@
       "description": "Label values display a label and value pair in a compact format with the proper typography and spacing styles applied.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-label-value--demo",
       "hasAccessibilityDocs": false,
       "docsPath": "components/label-value.md"
@@ -444,7 +444,7 @@
       "description": "Lists present a vertical, scannable group of related items, from plain text rows to full navigation menus.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-list--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/list.md"
@@ -477,7 +477,7 @@
       "description": "Meters display a scalar value within a known range, using color to signal whether it's optimal, suboptimal, or least optimal.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-meter--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/meter.md"
@@ -532,7 +532,7 @@
       "description": "The quantity field pairs a numeric input with increment and decrement buttons so users can adjust a quantity with a click or by typing.",
       "status": "stable",
       "source": "core",
-      "category": "forms",
+      "category": "extended",
       "storybookId": "components-quantity-field--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/quantity-field.md"
@@ -554,7 +554,7 @@
       "description": "The responsive toolbar switches between two sets of end actions, such as inline buttons and an overflow menu, depending on whether its title leaves enough room.",
       "status": "stable",
       "source": "core",
-      "category": "layout",
+      "category": "extended",
       "storybookId": "components-responsive-toolbar--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/responsive-toolbar.md"
@@ -587,7 +587,7 @@
       "description": "Conceals sensitive content with a blur, mask, or noise effect, revealing it on user interaction.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-secret--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/secret.md"
@@ -686,7 +686,7 @@
       "description": "Structured cards provide a pre-configured card layout with dedicated slots for a title, header actions, body content, and footer actions.",
       "status": "beta",
       "source": "core",
-      "category": "layout",
+      "category": "extended",
       "storybookId": "components-structured-card--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/structured-card.md"
@@ -708,7 +708,7 @@
       "description": "Tables display sets of data in sortable, filterable, selectable rows and columns, configured through data and column definitions.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-table--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/table.md"
@@ -752,7 +752,7 @@
       "description": "Timelines display a list of events in chronological order, showing the sequence and relationship between events over time.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-timeline--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/timeline.md"
@@ -763,7 +763,7 @@
       "description": "Timestamps display a formatted, localized date, time, or duration value using the native time element.",
       "status": "stable",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-timestamp--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/timestamp.md"
@@ -807,7 +807,7 @@
       "description": "Trees are interactive lists that allow users to navigate through hierarchical data.",
       "status": "beta",
       "source": "core",
-      "category": "data-display",
+      "category": "data",
       "storybookId": "components-tree--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/tree.md"
@@ -818,7 +818,7 @@
       "description": "The user profile shows a sign-in button when signed out, or an avatar that opens a popover with the user's details, links, and sign-out action when signed in.",
       "status": "stable",
       "source": "core",
-      "category": "navigation",
+      "category": "extended",
       "storybookId": "components-user-profile--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/user-profile.md"

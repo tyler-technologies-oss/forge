@@ -26,6 +26,7 @@ declare global {
 
 /**
  * @tag forge-split-view
+ * @category layout
  *
  * @summary Split views create resizable panels that allow users to adjust the space between content areas.
  */

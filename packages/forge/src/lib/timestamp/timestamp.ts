@@ -15,6 +15,7 @@ export const TIMESTAMP_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-timestamp'
 
 /**
  * @tag forge-timestamp
+ * @category data
  *
  * @summary Timestamps display formatted dates and times.
  *

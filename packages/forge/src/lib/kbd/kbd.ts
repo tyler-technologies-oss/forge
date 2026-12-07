@@ -25,6 +25,7 @@ const KEY_GLYPHS: Record<string, string> = {
 
 /**
  * @tag forge-kbd
+ * @category data
  *
  * @summary Displays a keyboard key combination made up of modifier and alphanumeric keys.
  *

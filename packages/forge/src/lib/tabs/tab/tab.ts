@@ -40,6 +40,7 @@ export interface ITabComponent extends BaseLitElement {
 
 /**
  * @tag forge-tab
+ * @category navigation
  *
  * @summary Tab components represent a single tab inside a tab bar.
  *

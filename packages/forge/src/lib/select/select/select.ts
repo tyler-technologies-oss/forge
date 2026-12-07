@@ -60,6 +60,7 @@ declare global {
 
 /**
  * @tag forge-select
+ * @category forms
  *
  * @summary Select components are comboboxes that present a list of options to users for single or multi-selection.
  *

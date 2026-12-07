@@ -27,6 +27,7 @@ declare global {
 
 /**
  * @tag forge-radio-group
+ * @category forms
  *
  * @dependency forge-radio
  *

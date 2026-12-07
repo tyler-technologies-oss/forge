@@ -35,6 +35,7 @@ declare global {
 
 /**
  * @tag forge-radio
+ * @category forms
  *
  * @summary The Forge Radio component is used to create a form input where only one out of a set of values should be selected.
  *

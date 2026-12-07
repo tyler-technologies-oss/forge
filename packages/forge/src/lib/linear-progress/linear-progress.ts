@@ -24,6 +24,7 @@ declare global {
 
 /**
  * @tag forge-linear-progress
+ * @category feedback
  *
  * @summary Linear progress indicators display progress by animating along a linear track in a horizontal direction. They can be used to show determinate or indeterminate progress.
  *

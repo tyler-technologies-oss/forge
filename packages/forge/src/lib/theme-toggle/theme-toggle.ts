@@ -35,10 +35,9 @@ export const THEME_TOGGLE_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-theme-t
 
 /**
  * @tag forge-theme-toggle
+ * @category extended
  *
  * @summary A light/dark/system theme toggle that persists the user's choice to local storage and reflects it via the `data-forge-theme` attribute on the document element.
- *
- * @meta extended
  *
  * @dependency forge-button-toggle-group
  * @dependency forge-button-toggle

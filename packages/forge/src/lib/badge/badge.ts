@@ -26,6 +26,7 @@ export const BADGE_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-badge';
 
 /**
  * @tag forge-badge
+ * @category feedback
  *
  * @summary Badges display small amounts of non-interactive information like counts, status indicators, or notifications.
  *

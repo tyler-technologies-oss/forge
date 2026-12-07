@@ -17,6 +17,7 @@ declare global {
 
 /**
  * @tag forge-mini-drawer
+ * @category navigation
  *
  * @summary A compact navigation drawer component that displays as a narrow rail and optionally expands on hover to show full content.
  *

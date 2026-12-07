@@ -53,6 +53,7 @@ declare global {
 
 /**
  * @tag forge-field
+ * @category forms
  *
  * @description The field component is a building block component that handles the layout and theming of other form elements. Avoid using this component directly unless part of a larger component. Instead, use one of the specific field type components such as `<forge-text-field>` and `<forge-select>` for example.
  *

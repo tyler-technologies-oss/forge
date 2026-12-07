@@ -22,6 +22,7 @@ declare global {
 
 /**
  * @tag forge-state-layer
+ * @category utilities
  *
  * @summary State layers show the interaction status of an element. These layers are semi-transparent overlays that indicate hover, focus, press, and drag states. State layers are building blocks for components and should generally not be used directly, but part of other components that have interactive states.
  *

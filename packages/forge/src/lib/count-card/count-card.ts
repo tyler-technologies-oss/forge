@@ -28,10 +28,9 @@ export const COUNT_CARD_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-count-car
 
 /**
  * @tag forge-count-card
+ * @category extended
  *
  * @summary A card component for displaying a count or metric with an icon and label.
- *
- * @meta extended
  *
  * @dependency forge-card
  * @dependency forge-tooltip

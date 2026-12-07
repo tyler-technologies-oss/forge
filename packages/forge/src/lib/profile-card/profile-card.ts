@@ -37,6 +37,7 @@ declare global {
 
 /**
  * @tag forge-profile-card
+ * @category data
  *
  * @summary Profile cards display user information and actions in a structured card format. This component is deprecated prefer using the `<forge-user-profile>` component from the extended library instead.
  

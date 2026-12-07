@@ -13,6 +13,7 @@ export const METER_GROUP_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-meter-gr
 
 /**
  * @tag forge-meter-group
+ * @category data
  *
  * @summary Meter groups display several meters together on one track.
  *

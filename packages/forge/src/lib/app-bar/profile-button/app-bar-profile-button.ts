@@ -35,6 +35,7 @@ declare global {
 
 /**
  * @tag forge-app-bar-profile-button
+ * @category extended
  *
  * @summary A user profile button component that displays an avatar and opens a profile card popup with user information and action buttons when clicked.
  *

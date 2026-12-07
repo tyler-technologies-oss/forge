@@ -35,6 +35,7 @@ declare global {
  * @summary A date input component with integrated calendar popup for selecting date ranges with separate "from" and "to" date values.
  *
  * @tag forge-date-range-picker
+ * @category forms
  *
  * @property {Date | string | null | undefined} [from=null] - Gets/sets the "from" date range value.
  * @property {Date | string | null | undefined} [to=null] - Gets/sets the "to" date range value.

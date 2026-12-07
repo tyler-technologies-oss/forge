@@ -131,6 +131,7 @@ export interface IComponentNameComponent extends BaseLitElement {
 
 /**
  * @tag forge-component-name
+ * @category forms
  *
  * @summary Short description of the component.
  *
@@ -314,7 +315,7 @@ public get name(): string | undefined {
 **CRITICAL CONVENTIONS**:
 
 - JSDoc comments MUST precede the property, not in the component's JSDoc
-- The class-level JSDoc comment must NOT contain `@property` or `@attribute` tags — only `@tag`, `@summary`, `@cssproperty`, `@csspart`, `@cssclass`, `@state`, `@slot`, `@fires`, `@dependency`, etc.
+- The class-level JSDoc comment must NOT contain `@property` or `@attribute` tags — only `@tag`, `@category`, `@summary`, `@cssproperty`, `@csspart`, `@cssclass`, `@state`, `@slot`, `@fires`, `@dependency`, etc.
 - Private fields use `#field` notation (JavaScript private)
 - Exception: Decorated fields use `@state() private _field` (TypeScript + underscore)
 - Only reflect when the original component reflected
@@ -1285,7 +1286,7 @@ Study these completed migrations for patterns:
 
 **CRITICAL - Follow these conventions:**
 
-1. **JSDoc placement**: Property JSDoc MUST precede the property. Class JSDoc must NOT contain `@property` or `@attribute` tags — only `@tag`, `@summary`, `@cssproperty`, `@csspart`, `@cssclass`, `@state`, `@slot`, `@fires`, `@dependency`, etc.
+1. **JSDoc placement**: Property JSDoc MUST precede the property. Class JSDoc must NOT contain `@property` or `@attribute` tags — only `@tag`, `@category`, `@summary`, `@cssproperty`, `@csspart`, `@cssclass`, `@state`, `@slot`, `@fires`, `@dependency`, etc.
 2. **Interface**: The legacy `IComponentNameComponent` interface must be marked `@deprecated` and must extend `BaseLitElement` (not `IBaseComponent`). Keep it exported for backward compatibility.
 3. **`declare global`**: Always placed at the **bottom** of the file, after the class declaration.
 4. **Private fields**: Use `#field` notation (JavaScript private)

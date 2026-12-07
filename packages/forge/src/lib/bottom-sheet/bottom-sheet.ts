@@ -36,6 +36,7 @@ declare global {
 
 /**
  * @tag forge-bottom-sheet
+ * @category feedback
  *
  * @summary Bottom sheets slide up from the bottom of the screen to reveal more content and/or actions that the user can take.
  *

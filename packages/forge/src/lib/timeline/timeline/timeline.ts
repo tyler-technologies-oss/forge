@@ -9,6 +9,7 @@ export const TIMELINE_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-timeline';
 
 /**
  * @tag forge-timeline
+ * @category data
  *
  * @summary Timelines display a list of events in chronological order.
  *

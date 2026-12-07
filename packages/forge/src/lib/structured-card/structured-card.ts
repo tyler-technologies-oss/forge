@@ -28,10 +28,9 @@ export const STRUCTURED_CARD_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-stru
 
 /**
  * @tag forge-structured-card
+ * @category extended
  *
  * @summary A pre-configured card layout with designated areas for titles, header actions, body content, and footer buttons.
- *
- * @meta extended
  *
  * @dependency forge-card
  * @dependency forge-content-scaffold

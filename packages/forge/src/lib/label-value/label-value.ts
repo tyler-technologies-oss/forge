@@ -21,6 +21,7 @@ declare global {
 
 /**
  * @tag forge-label-value
+ * @category data
  *
  * @summary Label values are used to display a label and value pair in a compact format with the proper typography and spacing styles applied.
  *

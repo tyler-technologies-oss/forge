@@ -22,6 +22,7 @@ declare global {
 
 /**
  * @tag forge-backdrop
+ * @category utilities
  *
  * @summary Backdrops provide a semi-transparent overlay behind modal content like dialogs and drawers. These are building blocks for creating modal experiences, not intended to be used directly.
  *

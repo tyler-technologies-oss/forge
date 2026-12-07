@@ -19,6 +19,7 @@ export interface ISkeletonComponent extends BaseLitElement {
 
 /**
  * @tag forge-skeleton
+ * @category feedback
  *
  * @summary Skeletons are used to provide a placeholder for content that is loading. They have various styles to represent different types of content.
  *

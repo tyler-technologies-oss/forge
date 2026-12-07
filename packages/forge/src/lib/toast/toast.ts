@@ -53,6 +53,7 @@ declare global {
 
 /**
  * @tag forge-toast
+ * @category feedback
  *
  * @summary Toasts are non-modal notifications that appear in response to user interactions. Use toasts to provide brief messages about app processes at the bottom or top of the screen. They automatically disappear after a timeout, but can also include an action button and a dismiss button.
  *

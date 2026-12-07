@@ -16,6 +16,7 @@ export const TOOLBAR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-toolbar';
 
 /**
  * @tag forge-toolbar
+ * @category layout
  *
  * @summary Toolbars allow you to place titles and actions within a container and align them to the start, center, or end of the toolbar.
  * This component is useful as headers and footers within pages, dialogs, sections... etc. to ensure consistent layout and alignment.

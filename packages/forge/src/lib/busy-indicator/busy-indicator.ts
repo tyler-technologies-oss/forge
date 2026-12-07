@@ -49,10 +49,9 @@ export const BUSY_INDICATOR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-busy-
 
 /**
  * @tag forge-busy-indicator
+ * @category extended
  *
  * @summary Busy indicators communicate to the user that an operation is in progress and blocks interaction with the page or a specific region of it.
- *
- * @meta extended
  *
  * @slot title - The title text to display.
  * @slot message - The message to display.

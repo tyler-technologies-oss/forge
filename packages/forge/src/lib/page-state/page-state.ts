@@ -16,6 +16,7 @@ declare global {
 
 /**
  * @tag forge-page-state
+ * @category feedback
  *
  * @summary Page states display full-height messages for empty states, errors, or other general information. They can be used as full page content, or within smaller containers and will adapt accordingly.
  *

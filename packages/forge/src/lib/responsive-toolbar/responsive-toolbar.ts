@@ -37,10 +37,9 @@ export const RESPONSIVE_TOOLBAR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-r
 
 /**
  * @tag forge-responsive-toolbar
+ * @category extended
  *
  * @summary A toolbar that switches between two end-slot layouts based on whether its title is overlapping its actions.
- *
- * @meta extended
  *
  * @dependency forge-toolbar
  *

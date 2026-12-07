@@ -24,6 +24,7 @@ declare global {
 
 /**
  * @tag forge-app-bar-help-button
+ * @category extended
  *
  * @summary A help button component with a predefined help icon that displays a dropdown menu when clicked, designed for use in an app bar's end slot.
  *

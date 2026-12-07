@@ -29,6 +29,7 @@ export interface IListboxDropData {
 
 /**
  * @tag forge-listbox
+ * @category forms
  *
  * @summary Listboxes allow users to select one or more options from a list.
  *

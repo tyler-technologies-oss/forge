@@ -15,10 +15,9 @@ export const FOOTER_ITEM_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-footer-i
 
 /**
  * @tag forge-footer-item
+ * @category extended
  *
  * @summary A footer item component for displaying individual items within a footer, such as links, text, or copyright information.
- *
- * @meta extended
  *
  * @slot - Slot for footer item content (e.g., text, links, or icons).
  *

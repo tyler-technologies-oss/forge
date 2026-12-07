@@ -24,6 +24,7 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
 
 /**
  * @tag forge-tree-item
+ * @category data
  *
  * @dependency forge-circular-progress
  * @dependency forge-icon

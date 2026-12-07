@@ -20,6 +20,7 @@ export interface IOpenIconComponent extends IBaseComponent {
 
 /**
  * @tag forge-open-icon
+ * @category utilities
  *
  * @summary Open icons are icons used to indicate whether a section is open or closed. They provide an animated transition between the two states to enhance the user experience.
  *

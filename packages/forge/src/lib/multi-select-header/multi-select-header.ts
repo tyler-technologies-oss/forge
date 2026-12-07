@@ -30,10 +30,9 @@ export const MULTI_SELECT_HEADER_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-
 
 /**
  * @tag forge-multi-select-header
+ * @category extended
  *
  * @summary A toolbar for displaying selection state and actions when multiple items are selected in a data table, list, or grid.
- *
- * @meta extended
  *
  * @dependency forge-button
  * @dependency forge-toolbar

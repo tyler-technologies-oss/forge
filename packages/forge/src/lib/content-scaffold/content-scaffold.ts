@@ -17,10 +17,9 @@ export const CONTENT_SCAFFOLD_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-con
 
 /**
  * @tag forge-content-scaffold
+ * @category extended
  *
  * @summary A layout primitive that organizes content into a header, body, and footer, where the header and footer size to their content and the body expands to fill the remaining space.
- *
- * @meta extended
  *
  * @slot header - Full-width header content. When used, the multi-slot header layout (header-start, header-end, before-header-start) will be hidden.
  * @slot before-header-start - Content displayed before the header start slot. Only shown when the `header` slot is empty.

@@ -8,6 +8,7 @@
 
 import forgeCem from "@tylertech/forge/custom-elements.json";
 import richTextEditorCem from "@tylertech/forge-rich-text-editor/custom-elements.json";
+import { categoryIds, isCategory, type Category } from "./component-categories";
 
 // ============================================================================
 // Public API Types (used by documentation components)
@@ -76,6 +77,8 @@ export interface ComponentMethod {
 export interface ComponentApi {
   tagName: string;
   summary?: string;
+  /** From the `@category` tag in the component's class JSDoc. */
+  category?: Category;
   /**
    * The module specifier that side-effect-imports the component, rendered as
    * the API tab's import snippet: `@tylertech/forge/button`, or
@@ -118,6 +121,7 @@ interface CemDeclaration {
   name: string;
   tagName?: string;
   summary?: string;
+  category?: { name: string };
   members?: CemMember[];
   events?: Array<{ name: string; type?: { text: string }; description?: string }>;
   attributes?: Array<{
@@ -276,6 +280,19 @@ const CEM_SOURCES: CemSource[] = [
   },
 ];
 
+function parseCategory(declaration: CemDeclaration): Category | undefined {
+  const name = declaration.category?.name.trim();
+  if (!name) {
+    return undefined;
+  }
+  if (!isCategory(name)) {
+    throw new Error(
+      `<${declaration.tagName}> has an unknown @category "${name}". Use one of: ${categoryIds.join(", ")}`
+    );
+  }
+  return name;
+}
+
 /** Transforms a CEM declaration into our ComponentApi format */
 function transformCemToApi(
   declaration: CemDeclaration,
@@ -284,6 +301,7 @@ function transformCemToApi(
   const api: ComponentApi = {
     tagName: declaration.tagName!,
     summary: declaration.summary,
+    category: parseCategory(declaration),
     importPath,
   };
 
@@ -398,6 +416,20 @@ export function getComponentApi(slug: string): ComponentApi | undefined {
   return componentApis[slug];
 }
 
+/**
+ * The category a component is listed under, from its `@category` JSDoc tag. A page
+ * with no element of the same name falls back to its `category` frontmatter.
+ */
+export function getComponentCategory(slug: string, fallback?: Category): Category {
+  const category = componentApis[slug]?.category ?? fallback;
+  if (!category) {
+    throw new Error(
+      `"${slug}" has no category. Add \`@category <name>\` to its class JSDoc, or set \`category\` in its usage.mdx frontmatter.`
+    );
+  }
+  return category;
+}
+
 export function getAllComponentApis(): Record<string, ComponentApi> {
   return componentApis;
 }
@@ -410,7 +442,7 @@ export function getComponentTagNames(): string[] {
 // Display Labels
 // ============================================================================
 
-export { categories, type Category } from "./component-categories";
+export { categories, categoryIds, type Category } from "./component-categories";
 
 export const sourceLabels = {
   core: "Core",

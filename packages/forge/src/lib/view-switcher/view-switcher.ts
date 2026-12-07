@@ -27,6 +27,7 @@ declare global {
  * @summary A container component that manages switching between multiple child `<forge-view>` elements with configurable animations and programmatic navigation controls.
  *
  * @tag forge-view-switcher
+ * @category navigation
  *
  * @dependency forge-view
  *

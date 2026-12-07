@@ -26,6 +26,7 @@ export interface IAppBarNotificationButtonComponent extends IBaseComponent {
 }
 /**
  * @tag forge-app-bar-notification-button
+ * @category extended
  *
  * @summary A notification button component with a predefined notification bell icon that can display a badge with count or dot indicator, designed for use in app bars.
  *

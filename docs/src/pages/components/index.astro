@@ -4,7 +4,7 @@ import PageScaffold from "../../components/PageScaffold.astro";
 import ContentHeader from "../../components/ContentHeader.astro";
 import type { AstroComponentFactory } from "astro/runtime/server/index.js";
 import { getCollection } from "astro:content";
-import { categories, categoryIds } from "../../data/component-categories";
+import { categories, categoryIds, getComponentCategory } from "../../data/components";
 import { DEFAULT_COMPONENT_TAB } from "../../config/component-tabs";
 
 const headers = import.meta.glob<AstroComponentFactory>(
@@ -17,10 +17,11 @@ const components = (await getCollection("components"))
   .map(({ id, data }) => ({
     id,
     data,
+    category: getComponentCategory(id, data.category),
     Header: headers[`../../content/components/${id}/header.astro`],
   }));
 const categoryOptions = categoryIds
-  .filter((id) => components.some(({ data }) => data.category === id))
+  .filter((id) => components.some(({ category }) => category === id))
   .map((id) => ({ id, label: categories[id] }));
 const baseUrl = import.meta.env.BASE_URL;
 ---
@@ -65,10 +66,10 @@ const baseUrl = import.meta.env.BASE_URL;
         data-view="card"
         class="group grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] data-[view=list]:grid-cols-1 gap-medium list-none m-0 p-0">
         {
-          components.map(({ id, data, Header }) => (
+          components.map(({ id, data, category, Header }) => (
             <li
               class="m-0"
-              data-category={data.category}
+              data-category={category}
               data-filter-text={`${data.title} ${data.description}`.toLowerCase()}>
               <forge-card class="p-0 h-full">
                 <forge-button-area class="h-full">

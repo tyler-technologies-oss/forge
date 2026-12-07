@@ -18,6 +18,7 @@ const TOOLTIP_CONTENT = 'More breadcrumbs';
 
 /**
  * @tag forge-breadcrumb-overflow-menu
+ * @category navigation
  *
  * @summary Collapses breadcrumb items into a popover menu that is opened by an ellipsis button.
  *

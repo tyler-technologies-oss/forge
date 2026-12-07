@@ -47,6 +47,7 @@ declare global {
 
 /**
  * @tag forge-popover
+ * @category utilities
  *
  * @summary Popovers are used to show content in an element that is rendered above all other content on the page. Use popovers to display additional information or actions related to a specific element. Popovers are typically triggered by user interaction, such as clicking a button or hovering over an element.
  *

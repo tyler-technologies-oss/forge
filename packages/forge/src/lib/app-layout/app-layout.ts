@@ -53,6 +53,7 @@ export const APP_LAYOUT_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-app-layou
 
 /**
  * @tag forge-app-layout
+ * @category extended
  *
  * @summary A responsive application layout component that provides an app bar with a navigation drawer. On small
  * screens, the navigation appears in a modal dialog. On large screens, it appears in a side drawer.
@@ -61,8 +62,6 @@ export const APP_LAYOUT_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-app-layou
  * The navigation drawer on small screens can be automatically closed when a user clicks on a navigation item by
  * adding the `data-forge-app-layout-close` attribute to any clickable element within the navigation slot.
  * Alternatively, the `closeDrawer()` method can be called programmatically.
- *
- * @meta extended
  *
  * @dependency forge-scaffold
  * @dependency forge-app-bar

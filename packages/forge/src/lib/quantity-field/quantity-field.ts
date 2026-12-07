@@ -31,10 +31,9 @@ export const QUANTITY_FIELD_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-quant
 
 /**
  * @tag forge-quantity-field
+ * @category extended
  *
  * @summary A numeric input field with increment and decrement buttons for adjusting a quantity value.
- *
- * @meta extended
  *
  * @dependency forge-icon-button
  * @dependency forge-icon

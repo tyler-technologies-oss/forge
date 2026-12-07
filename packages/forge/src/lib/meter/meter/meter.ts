@@ -28,6 +28,7 @@ const VALUE_STATE_MAP = new Map<MeterStatus, string>([
 
 /**
  * @tag forge-meter
+ * @category data
  *
  * @summary Meters display a scalar value within a defined range.
  *

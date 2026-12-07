@@ -28,6 +28,7 @@ declare global {
 
 /**
  * @tag forge-app-bar-search
+ * @category extended
  *
  * @summary A search input component with integrated search icon and styling optimized for use within app bars, supporting keyboard interaction and customizable actions.
  *

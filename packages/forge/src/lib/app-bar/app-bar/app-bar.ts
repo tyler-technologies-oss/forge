@@ -22,6 +22,7 @@ export interface IAppBarComponent extends IBaseComponent {
 
 /**
  * @tag forge-app-bar
+ * @category extended
  *
  * @summary App bars are headers used to display branding, navigation, and actions at the top of an application. They typically contain a logo, title, and various action items.
  *

@@ -35,6 +35,7 @@ export const AVATAR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-avatar';
 
 /**
  * @tag forge-avatar
+ * @category data
  *
  * @summary Avatars represent an entity via text or image. Use avatars to visually represent users, objects, or identifiers in your application.
  *

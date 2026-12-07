@@ -37,6 +37,7 @@ export const FOCUS_INDICATOR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-focu
 
 /**
  * @tag forge-focus-indicator
+ * @category utilities
  *
  * @summary Focus indicators show a "focus ring" around an attached element that matches `:focus-visible`. These are building block components used by other components to show focus state, and are not typically used directly.
  *

@@ -20,6 +20,7 @@ export const CARD_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-card';
 
 /**
  * @tag forge-card
+ * @category layout
  *
  * @summary Cards group related content and actions together in a single container.
  *

@@ -26,6 +26,7 @@ export interface IIconButtonComponent extends IBaseButton {
 
 /**
  * @tag forge-icon-button
+ * @category actions
  *
  * @summary Icon buttons are buttons that contain **only** an icon, and are used to represent actions or commands. Always provide an accessible label when using icon buttons.
  *

@@ -76,6 +76,7 @@ export const TREE_CONTEXT = createContext<ITreeContext>('forge-tree');
 
 /**
  * @tag forge-tree
+ * @category data
  *
  * @summary Trees are interactive lists that allow users to navigate through hierarchical data.
  *

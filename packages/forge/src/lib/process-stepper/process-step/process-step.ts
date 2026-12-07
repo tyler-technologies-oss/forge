@@ -27,6 +27,7 @@ import styles from './process-step.scss';
 
 /**
  * @tag forge-process-step
+ * @category navigation
  *
  * @summary Process steps represent a single stage of a process. A step renders a button, or a link
  * when `href` is set, so it can be activated to navigate or to perform an action. In a read-only

@@ -27,6 +27,7 @@ export interface IFloatingActionButtonComponent extends BaseLitElement {
 
 /**
  * @tag forge-fab
+ * @category actions
  *
  * @summary Floating action buttons are used to represent the most important action on a page. They are typically used in mobile applications, and are positioned above other content in a way that draws attention to them.
  *

@@ -39,6 +39,7 @@ declare global {
 
 /**
  * @tag forge-step
+ * @category navigation
  *
  * @summary Individual steps within a stepper component that represent progress in a multi-step process.
  *

@@ -18,6 +18,7 @@ type BreadcrumbScrollDirection = 'backward' | 'forward';
 
 /**
  * @tag forge-breadcrumb
+ * @category navigation
  *
  * @summary Breadcrumbs show the user's location within a hierarchy and provide links back to parent
  * pages.

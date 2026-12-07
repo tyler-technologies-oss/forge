@@ -28,6 +28,7 @@ export interface IIconComponent extends IIconProperties, IBaseComponent {
 
 /**
  * @tag forge-icon
+ * @category data
  *
  * @summary Icons are used to represent information visually. The icon component is a wrapper around SVG icons that are registered in the icon registry.
  *

@@ -20,6 +20,7 @@ export const RICH_TEXT_EDITOR_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-ric
 
 /**
  * @tag forge-rich-text-editor
+ * @category forms
  *
  * @summary
  * A rich text editor component powered by TipTap that provides a flexible, component-based

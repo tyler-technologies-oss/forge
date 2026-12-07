@@ -14,6 +14,7 @@ export interface IOptionGroupComponent extends IOptionGroupConfigComponent {}
 
 /**
  * @tag forge-option-group
+ * @category forms
  *
  * @summary Groups related options together with a label within select components.
  *

@@ -15,6 +15,7 @@ export const TIMELINE_ITEM_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-timeli
 
 /**
  * @tag forge-timeline-item
+ * @category data
  *
  * @summary Timeline items represent an event or milestone in a timeline.
  *

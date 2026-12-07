@@ -20,6 +20,7 @@ declare global {
 
 /**
  * @tag forge-drawer
+ * @category navigation
  *
  * @summary A persistent side navigation drawer component that provides the ability to dismiss and open the drawer with smooth animations. Use for navigation or to display additional content alongside the main application content.
  *

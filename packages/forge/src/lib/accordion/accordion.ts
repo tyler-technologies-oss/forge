@@ -14,6 +14,7 @@ export const ACCORDION_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-accordion'
 
 /**
  * @tag forge-accordion
+ * @category layout
  *
  * @summary Accordions wrap a collection of expansion panels to ensure that only one panel is expanded at a time.
  *

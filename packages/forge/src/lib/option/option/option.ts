@@ -27,6 +27,7 @@ export type OptionUpdateReason = 'added' | 'selected' | 'deselected' | 'value-ch
 
 /**
  * @tag forge-option
+ * @category forms
  *
  * @summary Options represent individual selectable items within a `<forge-select>`, `<forge-menu>`,
  * or `<forge-listbox>` component.

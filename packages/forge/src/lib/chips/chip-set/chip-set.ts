@@ -24,6 +24,7 @@ declare global {
 
 /**
  * @tag forge-chip-set
+ * @category actions
  *
  * @summary Chip sets are used to group multiple chips together and orchestrate their behavior.
  *

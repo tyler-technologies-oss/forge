@@ -55,10 +55,9 @@ export const USER_PROFILE_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-user-pr
 
 /**
  * @tag forge-user-profile
+ * @category extended
  *
  * @summary Displays user authentication state within an application, showing a sign-in button when signed out, or an avatar button that opens a popover with the user's info, links, and sign-out action when signed in.
- *
- * @meta extended
  *
  * @dependency forge-avatar
  * @dependency forge-button

@@ -20,10 +20,9 @@ export const APP_LAUNCHER_LINK_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-ap
 
 /**
  * @tag forge-app-launcher-link
+ * @category extended
  *
  * @summary A utility component for displaying custom links within the `forge-app-launcher` component.
- *
- * @meta extended
  *
  * @dependency forge-list-item
  * @dependency forge-icon

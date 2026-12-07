@@ -25,6 +25,7 @@ declare global {
 
 /**
  * @tag forge-circular-progress
+ * @category feedback
  *
  * @summary Circular progress indicators display progress by animating along a circular track in a clockwise direction. They can be used to represent both determinate and indeterminate progress.
  *

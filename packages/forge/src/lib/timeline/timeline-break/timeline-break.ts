@@ -9,6 +9,7 @@ export const TIMELINE_BREAK_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-timel
 
 /**
  * @tag forge-timeline-break
+ * @category data
  *
  * @summary Timeline breaks display a line to indicate a gap or separation in a timeline.
  *

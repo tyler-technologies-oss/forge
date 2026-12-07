@@ -56,11 +56,10 @@ export const APP_LAUNCHER_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-app-lau
 
 /**
  * @tag forge-app-launcher
+ * @category extended
  *
  * @summary A navigation component that enables users to switch between applications and contexts, presenting as a
  * popover on desktop devices and a full-screen dialog on mobile devices.
- *
- * @meta extended
  *
  * @dependency forge-avatar
  * @dependency forge-button

@@ -21,6 +21,7 @@ import styles from './process-stepper.scss';
 
 /**
  * @tag forge-process-stepper
+ * @category navigation
  *
  * @summary Process steppers display progress through a multi-step process, and allow actions to be
  * completed from within each step.

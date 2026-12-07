@@ -43,6 +43,7 @@ declare global {
  * @summary A compact, interactive element that represents an entity, action, or attribute with support for selection, removal, and various styling options.
  *
  * @tag forge-chip
+ * @category actions
  *
  * @property {ChipType} type - The type of chip.
  * @property {unknown} value - The value of the chip.

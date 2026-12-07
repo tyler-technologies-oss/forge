@@ -92,6 +92,7 @@ declare global {
  * @summary Tables are used to display sets of data. They organize information into rows and columns, making it easier to read, compare, and analyze. The Forge table provides a configuration-based approach to building data tables with means for sorting, filtering, selecting, and customizing the display of tabular data.
  *
  * @tag forge-table
+ * @category data
  *
  * @dependency forge-expansion-panel
  * @dependency forge-icon

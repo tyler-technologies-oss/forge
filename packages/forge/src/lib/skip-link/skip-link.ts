@@ -22,6 +22,7 @@ export interface ISkipLinkComponent extends BaseLitElement {
 
 /**
  * @tag forge-skip-link
+ * @category navigation
  *
  * @summary The Forge Skip Link component is used to provide an accessible way for users to skip repetitive content and navigate directly to a section of the page. This is used for screen reader and keyboard users to improve the overall accessibility of web applications.
  *

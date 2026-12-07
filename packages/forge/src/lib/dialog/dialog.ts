@@ -66,6 +66,7 @@ export interface IDialogComponent extends IDialogProperties, BaseLitElement, IDi
 
 /**
  * @tag forge-dialog
+ * @category feedback
  *
  * @summary Dialogs are temporary UI elements that are used to display information, ask for input, or confirm actions. Dialogs can be modal or non-modal.
  *

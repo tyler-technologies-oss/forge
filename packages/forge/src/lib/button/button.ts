@@ -21,6 +21,7 @@ export interface IButtonComponent extends IBaseButton {
 
 /**
  * @tag forge-button
+ * @category actions
  *
  * @summary Buttons are used when a user needs to take an action. They can be used to trigger an action, navigate to a new location, and can be styled with a variety of themes and variants.
  *

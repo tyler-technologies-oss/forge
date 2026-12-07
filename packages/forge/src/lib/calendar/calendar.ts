@@ -72,6 +72,7 @@ declare global {
  * @summary A flexible calendar component for date selection with support for single dates, ranges, multiple selections, and extensive customization options.
  *
  * @tag forge-calendar
+ * @category forms
  *
  * @property {Date} activeDate - The currently active date in the calendar.
  * @property {boolean} [allowSingleDateRange=true] - Whether to allow a single date range to be selected.

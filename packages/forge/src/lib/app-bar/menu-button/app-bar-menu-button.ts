@@ -24,6 +24,7 @@ declare global {
 
 /**
  * @tag forge-app-bar-menu-button
+ * @category extended
  *
  * @summary A menu toggle button component with a predefined hamburger menu icon, typically used in an app bar's start slot to open navigation menus.
  *

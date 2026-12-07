@@ -25,6 +25,7 @@ export const SECRET_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-secret';
 
 /**
  * @tag forge-secret
+ * @category data
  *
  * @summary A component that conceals content with a blur or dot mask, revealing it on user interaction.
  *

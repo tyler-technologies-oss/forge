@@ -32,6 +32,7 @@ declare global {
  * @summary A date input component with an integrated calendar popup for selecting single dates.
  *
  * @tag forge-date-picker
+ * @category forms
  *
  * @attribute {string} [value] - The value of the date picker.
  *

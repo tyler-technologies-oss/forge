@@ -26,6 +26,7 @@ declare global {
 
 /**
  * @tag forge-deprecated-icon-button
+ * @category actions
  *
  * @deprecated Use the `<forge-icon-button>` element instead.
  */

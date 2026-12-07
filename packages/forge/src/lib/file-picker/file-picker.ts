@@ -30,6 +30,7 @@ declare global {
 
 /**
  * @tag forge-file-picker
+ * @category forms
  *
  * @summary The file picker component allows for a user to upload files of their own to the system. The component provides a slot for a
  * button, as well as drag-and-drop functionality to launch the system file chooser dialog. There are visual cues to let the

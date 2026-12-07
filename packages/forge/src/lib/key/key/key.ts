@@ -9,6 +9,7 @@ export const KEY_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-key';
 
 /**
  * @tag forge-key
+ * @category data
  *
  * @summary Keys present key items to label a chart or data visualization.
  *

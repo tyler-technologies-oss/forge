@@ -33,6 +33,7 @@ declare global {
 
 /**
  * @tag forge-banner
+ * @category feedback
  *
  * @summary Banners are used to inform users of important information, such as errors, warnings, or success messages. Use banners for non-critical messages that require user attention but do not interrupt workflow.
  *

@@ -32,6 +32,7 @@ declare global {
 
 /**
  * @tag forge-button-toggle
+ * @category forms
  *
  * @summary Button toggles allow users to select from a group of choices with single or multiple selection.
  *

@@ -17,10 +17,9 @@ export const PROFILE_LINK_TAG_NAME: keyof HTMLElementTagNameMap = 'forge-profile
 
 /**
  * @tag forge-profile-link
+ * @category extended
  *
  * @summary A utility component for rendering an accessible, visually consistent link within the `forge-user-profile` popover.
- *
- * @meta extended
  *
  * @dependency forge-list-item
  *

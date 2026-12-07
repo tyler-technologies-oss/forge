@@ -14,6 +14,7 @@ export interface IDividerComponent extends BaseLitElement {
 
 /**
  * @tag forge-divider
+ * @category layout
  *
  * @summary Dividers are used to separate elements with a thin line, either vertically or horizontally.
  *

@@ -57,6 +57,7 @@ export default {
         meta: {
           isArray: true
         },
+        category: {},
         command: {
           mappedName: 'commands',
           isArray: true

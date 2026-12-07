@@ -17,6 +17,7 @@ export type TabPanelFocusStrategy = 'auto' | 'off';
 
 /**
  * @tag forge-tab-panel
+ * @category navigation
  *
  * @summary A component that displays content associated with a specific tab.
  *

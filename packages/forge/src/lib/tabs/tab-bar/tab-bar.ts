@@ -53,6 +53,7 @@ type TabBarScrollDirection = 'backward' | 'forward';
 
 /**
  * @tag forge-tab-bar
+ * @category navigation
  *
  * @summary Tab bars organize a set of tabs, holding active state and enabling navigation between different views or sections of content.
  *
