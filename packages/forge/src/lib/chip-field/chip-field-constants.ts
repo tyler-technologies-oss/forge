@@ -14,6 +14,7 @@ const selectors = {
   CONTAINER: '.container',
   INPUT: 'input',
   MEMBER_SLOT: 'slot[name=member]',
+  LABEL_SLOT: 'slot[name=label]',
   MEMBER: '[slot=member]'
 };
 

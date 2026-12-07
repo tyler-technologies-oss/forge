@@ -1,20 +1,13 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
-import { getCEMLoader } from '../../services/cem-loader.js';
+import { getComponentSource, ManifestSourceContext } from '../../services/component-source.js';
 import { getApiValidationService, ComponentApiValidationInput, ComponentValidationResults } from '../../services/api-validation-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';
-import { PackageManifestSource } from '../../services/package-discovery.js';
 
 export interface ComponentApiValidationToolInput extends ToolInput {
   component: string;
   apis?: ComponentApiValidationInput;
-}
-
-interface ManifestSourceContext {
-  packageName: string;
   version?: string;
-  source: PackageManifestSource;
-  isInstalled: boolean;
 }
 
 /**
@@ -27,20 +20,20 @@ interface ManifestSourceContext {
  * Call this tool after generating code to ensure all component APIs are valid.
  */
 export class ValidateComponentApiTool extends BaseToolHandler<ComponentApiValidationToolInput> {
-  private _cemLoader = getCEMLoader();
   private _validationService = getApiValidationService();
   private _templateEngine = getTemplateEngine();
 
   constructor() {
     super(
       'validate_component_api',
-      'Validate Tyler Forge component-specific API usage after code generation. Supports all components in @tylertech/forge. DO NOT use this tool to validate standard HTML attributes (id, class, style, etc.), ARIA attributes (aria-*), or data attributes (data-*) - these are valid on all elements. Only validate component-specific properties, attributes, events, methods, slots, CSS properties, parts, and classes.'
+      'Validate Tyler Forge component-specific API usage for ONE component, for targeted lookups. To check a whole markup fragment at once, call validate_markup instead. Supports all components in @tylertech/forge. DO NOT use this tool to validate standard HTML attributes (id, class, style, etc.), ARIA attributes (aria-*), or data attributes (data-*) - these are valid on all elements. Only validate component-specific properties, attributes, events, methods, slots, CSS properties, parts, and classes.'
     );
   }
 
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Validate component API',
       description: this.description,
       inputSchema: {
         type: 'object',
@@ -48,6 +41,11 @@ export class ValidateComponentApiTool extends BaseToolHandler<ComponentApiValida
           component: {
             type: 'string',
             description: 'Component tag name - e.g., "forge-button", "forge-card", "forge-user-profile", "forge-app-launcher"'
+          },
+          version: {
+            type: 'string',
+            description:
+              'Exact @tylertech/forge version to validate against (e.g. "3.24.0"). Defaults to the version installed in the project, then the latest release.'
           },
           apis: {
             type: 'object',
@@ -102,44 +100,26 @@ export class ValidateComponentApiTool extends BaseToolHandler<ComponentApiValida
   }
 
   public async execute(args: ComponentApiValidationToolInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
-    const { component, apis = {} } = args;
+    const { component, apis = {}, version } = args;
 
     this._validateRequired(args, ['component']);
 
-    // Ensure CEM data is loaded
-    if (!this._cemLoader.isLoaded()) {
-      await this._cemLoader.loadCEM();
-    }
+    const source = await getComponentSource(version);
 
-    // Get component data
-    const componentData = this._cemLoader.getComponent(component);
+    const componentData = source.getComponent(component);
     if (!componentData) {
-      throw new Error(`Component not found: ${component}. Available components: ${this._cemLoader.getComponentTagNames().join(', ')}`);
+      throw new Error(`Component not found: ${component}. Available components: ${source.getTagNames().join(', ')}`);
     }
 
-    // Check if there are any APIs to validate
     const hasApis = Object.values(apis).some(apiArray => apiArray && apiArray.length > 0);
     if (!hasApis) {
       return this._createTextResponse('No APIs provided for validation. Component usage is correct.');
     }
 
-    // Perform validation
     const validationResults = this._validationService.validateComponentApis(componentData, apis);
-    const manifestSource = this._getManifestSource(component);
+    const responseText = await this._generateValidationResponse(validationResults, source.getManifestSource(component));
 
-    // Generate response using template
-    const responseText = await this._generateValidationResponse(validationResults, manifestSource);
-
-    return this._createTextResponse(responseText);
-  }
-
-  private _getManifestSource(component: string): ManifestSourceContext | undefined {
-    const pkg = this._cemLoader.getComponentPackage(component);
-    if (!pkg) {
-      return undefined;
-    }
-    const { packageName, version, source } = pkg;
-    return { packageName, version, source, isInstalled: source === 'installed' };
+    return this._createTextResponse(responseText.trimEnd());
   }
 
   /**
