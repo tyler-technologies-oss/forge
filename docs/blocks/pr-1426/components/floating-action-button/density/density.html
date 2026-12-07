@@ -1,0 +1,46 @@
+<!--
+  @block Floating Action Button — Density
+  @type component
+  @description Density usage example for the forge-floating-action-button component.
+  @tags floating-action-button, density, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Floating Action Button — Density</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="flex flex-wrap items-center gap-medium">
+  <forge-fab density="small" aria-label="Favorite">
+    <forge-icon name="favorite"></forge-icon>
+  </forge-fab>
+  <forge-fab density="medium" aria-label="Favorite">
+    <forge-icon name="favorite"></forge-icon>
+  </forge-fab>
+  <forge-fab density="large" aria-label="Favorite">
+    <forge-icon name="favorite"></forge-icon>
+  </forge-fab>
+</div>
+<script type="module" src="/blocks/pr-1426/components/floating-action-button/density/density.js"></script>
+  </body>
+</html>

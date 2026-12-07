@@ -1,0 +1,48 @@
+<!--
+  @block Data Table — Appearance
+  @type component
+  @description Data table with switches that toggle striped rows, hover highlighting, dense rows, borders, a sticky header and footer, the busy skeleton state and the empty state
+  @tags data-table, appearance, striped, hover, dense, bordered, sticky-header, sticky-footer, busy, empty-state, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Data Table — Appearance</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="flex flex-col gap-medium p-medium">
+  <div class="flex flex-wrap gap-medium">
+    <forge-switch id="striped-switch">Striped</forge-switch>
+    <forge-switch id="hover-switch">Hover</forge-switch>
+    <forge-switch id="dense-switch">Dense</forge-switch>
+    <forge-switch id="bordered-switch">Bordered</forge-switch>
+    <forge-switch id="sticky-header-switch" checked>Sticky header</forge-switch>
+    <forge-switch id="sticky-footer-switch" checked>Sticky footer</forge-switch>
+    <forge-switch id="busy-switch">Busy</forge-switch>
+    <forge-switch id="empty-switch">No rows</forge-switch>
+  </div>
+  <forge-data-table id="appearance-table" class="flex flex-col h-[320px]" sticky-header sticky-footer></forge-data-table>
+</div>
+<script type="module" src="/blocks/pr-1426/data-table/appearance/appearance.js"></script>
+  </body>
+</html>

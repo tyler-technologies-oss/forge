@@ -1,0 +1,48 @@
+<!--
+  @block Data Table — Row Selection
+  @type component
+  @description Data table with a checkbox selection column, row click selection and a live summary of the selected rows, with a select to switch between multiple and single selection
+  @tags data-table, row-selection, selection, checkbox, allow-row-click, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Data Table — Row Selection</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="flex flex-col gap-medium p-medium">
+  <div class="flex flex-wrap items-center justify-between gap-medium">
+    <forge-select id="selection-mode" label="Selection mode" class="w-[200px]">
+      <forge-option value="multiple">Multiple</forge-option>
+      <forge-option value="single">Single</forge-option>
+    </forge-select>
+    <div class="flex items-center gap-small">
+      <span id="selection-summary" aria-live="polite">No tickets selected</span>
+      <forge-button id="clear-selection" variant="outlined" disabled>Clear selection</forge-button>
+    </div>
+  </div>
+  <forge-data-table id="selection-table" row-selection="multiple" allow-row-click></forge-data-table>
+</div>
+<script type="module" src="/blocks/pr-1426/data-table/row-selection/row-selection.js"></script>
+  </body>
+</html>

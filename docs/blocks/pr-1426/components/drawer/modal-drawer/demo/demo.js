@@ -1,0 +1,1 @@
+import{An as e,Er as t,Vt as n,Yn as r,i}from"../../../../chunks/icon-DMr7FYPa.js";i.define([n,e,r,t]);var a=document.getElementById(`menu-button`),o=document.getElementById(`modal-drawer`);a?.addEventListener(`click`,()=>{o.open=!o.open});

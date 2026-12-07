@@ -1,0 +1,42 @@
+<!--
+  @block Rich Text Editor — Links
+  @type component
+  @description A rich text editor with the opt-in link tool, which validates URLs and adds https:// when the protocol is missing.
+  @tags rich-text-editor, links, hyperlink, url, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Rich Text Editor — Links</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-rich-text-editor
+  content='<p>Select some text, then use the link button. Enter <code>example.com</code> to see the protocol added, or visit the <a href="https://tylerforge.design">Forge docs</a>.</p>'>
+  <forge-rte-standard-tools></forge-rte-standard-tools>
+  <forge-rte-divider></forge-rte-divider>
+  <forge-rte-code></forge-rte-code>
+  <forge-rte-link auto-protocol></forge-rte-link>
+</forge-rich-text-editor>
+<script type="module" src="/blocks/pr-1426/components/rich-text-editor/links/links.js"></script>
+  </body>
+</html>

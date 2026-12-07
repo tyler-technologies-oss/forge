@@ -1,0 +1,69 @@
+<!--
+  @block Icon Button — Themed
+  @type component
+  @description Themed usage example for the forge-icon-button component.
+  @tags icon-button, themed, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Icon Button — Themed</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="flex flex-wrap items-center gap-medium">
+  <forge-icon-button aria-label="Default theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="primary" aria-label="Primary theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="secondary" aria-label="Secondary theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="tertiary" aria-label="Tertiary theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="success" aria-label="Success theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="warning" aria-label="Warning theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="error" aria-label="Error theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+  <forge-icon-button theme="info" aria-label="Info theme icon button" variant="icon">
+    <forge-icon name="forge_logo">
+    </forge-icon>
+  </forge-icon-button>
+</div>
+<script type="module" src="/blocks/pr-1426/components/icon-button/themed/themed.js"></script>
+  </body>
+</html>

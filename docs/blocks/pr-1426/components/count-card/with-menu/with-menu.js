@@ -1,0 +1,1 @@
+import{i as e,tr as t,tt as n}from"../../../chunks/icon-DMr7FYPa.js";e.define([n,t]);var r=document.querySelector(`forge-menu`);r&&(r.options=[{label:`View details`,value:`details`},{label:`Export data`,value:`export`},{label:`Remove card`,value:`remove`}]);
