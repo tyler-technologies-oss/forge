@@ -30,26 +30,26 @@ const setStatus = (member: TeamMember, status: string): void => {
 
 const columns: ColumnDef<TeamMember>[] = [
   { header: 'Name', accessor: 'name', headerColumn: true },
-  { header: 'Email', accessor: 'email', width: 260, template: linkCell({ type: 'email' }) },
+  { header: 'Email', accessor: 'email', width: 260, cell: linkCell({ type: 'email' }) },
   {
     header: 'Status',
     accessor: 'status',
-    template: badgeCell({ badges: ({ cell }) => ({ text: String(cell.getValue()), theme: STATUS_THEMES[String(cell.getValue())] }) })
+    cell: badgeCell({ badges: ({ cell }) => ({ text: String(cell.getValue()), theme: STATUS_THEMES[String(cell.getValue())] }) })
   },
-  { header: 'Rating', accessor: 'rating', template: ratingCell({ min: 0, max: 5 }) },
+  { header: 'Rating', accessor: 'rating', cell: ratingCell({ min: 0, max: 5 }) },
   {
     header: 'Utilization',
     accessor: 'utilization',
-    template: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
+    cell: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
   },
-  { header: 'Hourly rate', accessor: 'hourlyRate', dataType: 'number', align: 'end', format: row => `$${row.hourlyRate.toFixed(2)}` },
+  { header: 'Hourly rate', accessor: 'hourlyRate', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.hourlyRate.toFixed(2)}` },
   { header: 'Notes', accessor: 'notes', width: 220, editable: true },
   {
     id: 'actions',
     header: 'Actions',
     align: 'end',
     stopRowClickPropagation: true,
-    template: actionCell([
+    cell: actionCell([
       {
         text: 'Delete',
         icon: 'delete',

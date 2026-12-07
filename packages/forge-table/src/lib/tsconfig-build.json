@@ -2,7 +2,8 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "module": "NodeNext",
-    "moduleResolution": "NodeNext"
+    "moduleResolution": "NodeNext",
+    "stripInternal": true
   },
   "include": ["./**/*.ts"],
   "exclude": ["./**/*.test.ts", "./**/*.spec.ts"]

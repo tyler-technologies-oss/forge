@@ -27,6 +27,14 @@
       "types": "./esm/index.d.ts",
       "default": "./esm/index.js"
     },
+    "./features/aggregation": null,
+    "./features/cell-selection": null,
+    "./features/cell-spanning": null,
+    "./features/expanding": null,
+    "./features/grouping": null,
+    "./features/ordering": null,
+    "./features/resizing": null,
+    "./tool-panel": null,
     "./*": {
       "types": "./esm/*/index.d.ts",
       "default": "./esm/*/index.js"

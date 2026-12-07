@@ -54,7 +54,7 @@ const columns: ColumnDef<Employee>[] = [
       { header: 'Phone', accessor: 'phone', width: 160 }
     ]
   },
-  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` }
 ];
 
 table.columns = columns;
@@ -66,9 +66,9 @@ table.data = employees;
 | Field          | Type                                                               | Description                                                                                                                     |
 | -------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
 | `id`           | `string`                                                           | Unique column id. Defaults to a string `accessor` (with `.` replaced by `_`), then to the header text in lowercase with dashes. |
-| `header`       | `string`                                                           | Header text.                                                                                                                    |
+| `header`       | `string \| ColumnHeaderFn`                                         | Header content: a string, or a function of the TanStack header context.                                                         |
 | `accessor`     | `string \| ColumnAccessorFn`                                       | Where the value comes from: a path into the row, or a function that reads it. See Accessors.                                    |
-| `footer`       | `string \| FooterCallback`                                         | Footer content. Without a string, a column with `aggregate` shows its aggregate.                                                |
+| `footer`       | `string \| Formatter \| ColumnHeaderFn`                            | Footer content. Without one, a column with `aggregate` shows its aggregate.                                                     |
 | `columns`      | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested.                           |
 | `hidden`       | `boolean`                                                          | Initially hidden.                                                                                                               |
 | `hideable`     | `boolean`                                                          | Whether the column menu offers to hide it. `false` keeps it always visible.                                                     |
@@ -84,7 +84,7 @@ table.data = employees;
 
 ## Accessors
 
-A column's `accessor` says where its value comes from. It is either a string or a function.
+A column's `accessor` says where its value comes from. It is a string or a function.
 
 A string is a path into the row, so it works as an object key, a deep key or an array index:
 
@@ -104,9 +104,9 @@ A function receives the row and its index and returns the value, which is how yo
 columns = [{ id: 'full-name', header: 'Name', accessor: row => `${row.firstName} ${row.lastName}` }];
 ```
 
-A string names the column when there is no `id`, with `.` replaced by `_` (`'address.city'` is `address_city`). A function can't name the column, so give it an `id` or a `header`. Sorting, filtering, grouping, aggregation, facets and export all read the value the accessor gives, and `format` runs on top of it.
+A string names the column when there is no `id`, with `.` replaced by `_` (`'address.city'` is `address_city`). A function can't name the column, so give it an `id` or a `header`. Sorting, filtering, grouping, aggregation, facets and export all read the value the accessor gives, and a `Formatter` set as `format` runs on top of it.
 
-Cell content options (`format`, `template`, `useTemplateSlot`, `editable`) are covered in <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>. Sorting, filtering, aggregation, grouping and spanning options each have their own page.
+Cell content options (`cell`, `aggregatedCell`, `useTemplateSlot`, `editable`) are covered in <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>. Sorting, filtering, aggregation, grouping and spanning options each have their own page.
 
 ## Column groups
 
@@ -184,7 +184,7 @@ table.addEventListener('forge-data-table-column-rename', ({ detail }) => {
 
 ## Columns the table adds
 
-The table adds a few columns of its own when a feature needs one: a row selection column, an expander column, and a Groups column when `singleGroupColumn` is on. They have no column menu and can't be hidden or reordered by users. See <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>Row selection</a>, <a href={`${import.meta.env.BASE_URL}data-table/row-expansion/`}>Row expansion</a> and <a href={`${import.meta.env.BASE_URL}data-table/grouping/`}>Grouping</a>.
+The table adds a few columns of its own when a feature needs one: a row selection column, an expander column, and a Groups column when `singleGroupColumn` is on. They have no column menu and can't be hidden or reordered by users. See <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>Row selection</a>, Row expansion and Grouping.
 
 ## Properties
 

@@ -38,7 +38,7 @@ Both methods use the same columns and rows:
 
 - **Columns**: the visible data columns in display order, so the output follows column order, visibility, renames and pinning. Columns without a value to read, such as the selection, expander and action columns, are skipped.
 - **Rows**: the sorted and filtered data rows, without group rows. A grouped table exports and prints every row of every group, including collapsed ones, and the grouped column comes first.
-- **Values**: columns with a `format` export formatted text. Cell templates are ignored.
+- **Values**: columns with a `format` (or a `Formatter` `cell`) export formatted text. `cell` functions are ignored.
 - **Pinned rows**: rows pinned to the top are listed first and rows pinned to the bottom last.
 - **Pagination and virtualization**: both ignore the page, and a virtualized table prints in full because the printout is a static table of every row rather than a copy of the rendered rows. Cells are aligned by `ColumnDef.align`.
 
@@ -61,4 +61,4 @@ Print renders a standard HTML table in a hidden frame, so it keeps the table's h
 ## Limitations
 
 - Export and print only cover loaded rows.
-- Cell templates are not exported or printed. Use `format` to control the text of a value.
+- `cell` functions are not exported or printed. Use a `format`, or a function `accessor`, to control the text of a value.

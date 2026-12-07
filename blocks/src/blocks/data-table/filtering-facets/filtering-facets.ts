@@ -29,7 +29,7 @@ const columns: ColumnDef<Employee>[] = [
     accessor: 'salary',
     dataType: 'number',
     align: 'end',
-    format: row => `$${row.salary.toLocaleString()}`,
+    cell: ({ row }) => `$${row.original.salary.toLocaleString()}`,
     getUniqueValues: getSalaryBucket,
     facet: true,
     facetSort: 'name'

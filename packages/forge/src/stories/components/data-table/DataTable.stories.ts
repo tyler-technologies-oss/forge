@@ -350,13 +350,13 @@ export const BadgeCell: Story = exampleStory({
   args: {
     columns: [
       employeeColumn('name', 'Name'),
-      employeeColumn('department', 'Department', { template: badgeCell() }),
+      employeeColumn('department', 'Department', { cell: badgeCell() }),
       employeeColumn('status', 'Status', {
-        template: badgeCell({ badges: ({ cell }) => STATUS_BADGES[cell.getValue() as EmployeeStatus] })
+        cell: badgeCell({ badges: ({ cell }) => STATUS_BADGES[cell.getValue() as EmployeeStatus] })
       }),
       employeeColumn('rating', 'Highlights', {
         id: 'highlights',
-        template: badgeCell({
+        cell: badgeCell({
           badges: ({ cell }) => {
             const { rating, utilization } = cell.row.original as EmployeeData;
             return [
@@ -371,11 +371,11 @@ export const BadgeCell: Story = exampleStory({
   code: `import { badgeCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Department', accessor: 'department', template: badgeCell() },
+  { header: 'Department', accessor: 'department', cell: badgeCell() },
   {
     header: 'Status',
     accessor: 'status',
-    template: badgeCell({
+    cell: badgeCell({
       badges: ({ cell }) => {
         switch (cell.getValue()) {
           case 'Active':
@@ -391,7 +391,7 @@ const columns: ColumnDef<Employee>[] = [
   {
     header: 'Highlights',
     accessor: 'rating',
-    template: badgeCell({
+    cell: badgeCell({
       // Return an array to render several badges in one cell
       badges: ({ cell }) => {
         const { rating, utilization } = cell.row.original;
@@ -411,23 +411,23 @@ export const LinkCell: Story = exampleStory({
   args: {
     columns: [
       employeeColumn('name', 'Name'),
-      employeeColumn('email', 'Email', { width: 256, template: linkCell({ type: 'email' }) }),
-      employeeColumn('phone', 'Phone', { template: linkCell({ type: 'phone' }) }),
+      employeeColumn('email', 'Email', { width: 256, cell: linkCell({ type: 'email' }) }),
+      employeeColumn('phone', 'Phone', { cell: linkCell({ type: 'phone' }) }),
       employeeColumn('website', 'Website', {
         width: 256,
-        template: linkCell({ text: value => value.replace(/^https?:\/\//, ''), target: '_blank', rel: 'noopener noreferrer' })
+        cell: linkCell({ text: value => value.replace(/^https?:\/\//, ''), target: '_blank', rel: 'noopener noreferrer' })
       })
     ]
   },
   code: `import { linkCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) },
+  { header: 'Email', accessor: 'email', cell: linkCell({ type: 'email' }) },
+  { header: 'Phone', accessor: 'phone', cell: linkCell({ type: 'phone' }) },
   {
     header: 'Website',
     accessor: 'website',
-    template: linkCell({
+    cell: linkCell({
       text: value => value.replace(/^https?:\\/\\//, ''),
       target: '_blank',
       rel: 'noopener noreferrer'
@@ -444,9 +444,9 @@ export const MeterCell: Story = exampleStory({
       employeeColumn('name', 'Name'),
       employeeColumn('utilization', 'Utilization', {
         width: 160,
-        template: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
+        cell: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
       }),
-      employeeColumn('salary', 'Salary', { width: 160, template: meterCell({ min: 0, max: 160000 }) })
+      employeeColumn('salary', 'Salary', { width: 160, cell: meterCell({ min: 0, max: 160000 }) })
     ]
   },
   code: `import { meterCell } from '@tylertech/forge-table';
@@ -455,9 +455,9 @@ const columns: ColumnDef<Employee>[] = [
   {
     header: 'Utilization',
     accessor: 'utilization',
-    template: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
+    cell: meterCell({ min: 0, max: 100, low: 40, high: 75, optimum: 100, valueMode: 'percentage' })
   },
-  { header: 'Salary', accessor: 'salary', template: meterCell({ min: 0, max: 160000 }) }
+  { header: 'Salary', accessor: 'salary', cell: meterCell({ min: 0, max: 160000 }) }
 ];`
 });
 
@@ -467,15 +467,15 @@ export const RatingCell: Story = exampleStory({
   args: {
     columns: [
       employeeColumn('name', 'Name'),
-      employeeColumn('rating', 'Rating', { template: ratingCell({ min: 0, max: 5, steps: 5 }) }),
-      employeeColumn('utilization', 'Utilization', { template: ratingCell({ min: 0, max: 100, steps: 10 }) })
+      employeeColumn('rating', 'Rating', { cell: ratingCell({ min: 0, max: 5, steps: 5 }) }),
+      employeeColumn('utilization', 'Utilization', { cell: ratingCell({ min: 0, max: 100, steps: 10 }) })
     ]
   },
   code: `import { ratingCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Employee>[] = [
-  { header: 'Rating', accessor: 'rating', template: ratingCell({ min: 0, max: 5, steps: 5 }) },
-  { header: 'Utilization', accessor: 'utilization', template: ratingCell({ min: 0, max: 100, steps: 10 }) }
+  { header: 'Rating', accessor: 'rating', cell: ratingCell({ min: 0, max: 5, steps: 5 }) },
+  { header: 'Utilization', accessor: 'utilization', cell: ratingCell({ min: 0, max: 100, steps: 10 }) }
 ];`
 });
 
@@ -491,7 +491,7 @@ export const ActionCell: Story = exampleStory({
         header: 'Actions',
         width: 200,
         align: 'end',
-        template: actionCell([
+        cell: actionCell([
           { text: row => `View ${row.original.name}`, icon: 'visibility', onClick: ({ row }) => actionCellClickAction('view', row.original) },
           { text: row => `Email ${row.original.name}`, icon: 'email', onClick: ({ row }) => actionCellClickAction('email', row.original) },
           { text: 'Edit', icon: 'edit', type: 'button', onClick: ({ row }) => actionCellClickAction('edit', row.original) }
@@ -506,7 +506,7 @@ const columns: ColumnDef<Employee>[] = [
     id: 'actions',
     header: 'Actions',
     align: 'end',
-    template: actionCell([
+    cell: actionCell([
       // Icon buttons use \`text\` as their tooltip and accessible label
       { text: row => \`View \${row.original.name}\`, icon: 'visibility', onClick: ({ row }) => view(row.original) },
       { text: row => \`Email \${row.original.name}\`, icon: 'email', onClick: ({ row }) => email(row.original) },
@@ -530,7 +530,7 @@ export const ActionCellDefaultAction: Story = exampleStory({
         header: 'Actions',
         width: 120,
         align: 'end',
-        template: actionCell([
+        cell: actionCell([
           { text: row => `Edit ${row.original.name}`, icon: 'edit', defaultAction: true, onClick: ({ row }) => actionCellClickAction('edit', row.original) },
           { text: row => `Delete ${row.original.name}`, icon: 'delete', onClick: ({ row }) => actionCellClickAction('delete', row.original) }
         ])
@@ -544,7 +544,7 @@ const columns: ColumnDef<Employee>[] = [
     id: 'actions',
     header: 'Actions',
     align: 'end',
-    template: actionCell([
+    cell: actionCell([
       // Clicking the row clicks this button. Only the first button with \`defaultAction\` is used
       { text: row => \`Edit \${row.original.name}\`, icon: 'edit', defaultAction: true, onClick: ({ row }) => edit(row.original) },
       { text: row => \`Delete \${row.original.name}\`, icon: 'delete', onClick: ({ row }) => remove(row.original) }
@@ -569,28 +569,28 @@ export const EditableCell: Story = exampleStory({
 
 export const CustomTemplate: Story = exampleStory({
   description:
-    'A `template` is a function that receives `row`, `column` and `cell` and returns a string or an element. Set `useTemplateSlot` to render the result in the light DOM of the table instead of its shadow DOM, which lets document styles reach it.',
+    'A `cell` function receives the TanStack cell context (`table`, `column`, `row`, `cell`, `getValue()` and `renderValue()`) and returns a string, an element or a Lit template. Set `useTemplateSlot` to render the result in the light DOM of the table instead of its shadow DOM, which lets document styles reach it.',
   args: {
     columns: [
       employeeColumn('name', 'Name', {
-        template: ({ cell }) => {
+        cell: ({ getValue }) => {
           const strong = document.createElement('strong');
-          strong.textContent = String(cell.getValue());
+          strong.textContent = String(getValue());
           return strong;
         }
       }),
       employeeColumn('salary', 'Salary tier', {
         id: 'tier',
-        template: ({ cell }) => ((cell.getValue() as number) >= 120000 ? 'Senior' : 'Standard')
+        cell: ({ getValue }) => ((getValue() as number) >= 120000 ? 'Senior' : 'Standard')
       }),
       employeeColumn('department', 'Department', {
         useTemplateSlot: true,
         stopRowClickPropagation: true,
-        template: ({ cell }) => {
+        cell: ({ getValue }) => {
           const button = document.createElement('forge-button');
           button.variant = 'outlined';
-          button.textContent = String(cell.getValue());
-          button.addEventListener('click', () => actionCellClickAction('department', cell.getValue()));
+          button.textContent = String(getValue());
+          button.addEventListener('click', () => actionCellClickAction('department', getValue()));
           return button;
         }
       })
@@ -600,9 +600,9 @@ export const CustomTemplate: Story = exampleStory({
   {
     header: 'Name',
     accessor: 'name',
-    template: ({ cell }) => {
+    cell: ({ getValue }) => {
       const strong = document.createElement('strong');
-      strong.textContent = String(cell.getValue());
+      strong.textContent = String(getValue());
       return strong;
     }
   },
@@ -610,7 +610,7 @@ export const CustomTemplate: Story = exampleStory({
     id: 'tier',
     header: 'Salary tier',
     accessor: 'salary',
-    template: ({ cell }) => (cell.getValue() >= 120000 ? 'Senior' : 'Standard')
+    cell: ({ getValue }) => (getValue() >= 120000 ? 'Senior' : 'Standard')
   },
   {
     // Rendered into the light DOM of the table
@@ -618,10 +618,10 @@ export const CustomTemplate: Story = exampleStory({
     accessor: 'department',
     useTemplateSlot: true,
     stopRowClickPropagation: true,
-    template: ({ cell }) => {
+    cell: ({ getValue }) => {
       const button = document.createElement('forge-button');
       button.variant = 'outlined';
-      button.textContent = String(cell.getValue());
+      button.textContent = String(getValue());
       return button;
     }
   }
@@ -632,10 +632,10 @@ export const CustomTemplate: Story = exampleStory({
 
 export const Formatters: Story = exampleStory({
   description:
-    'Set `format` to a `NumberFormatter`, `CurrencyFormatter` or `DateFormatter` from `@tylertech/forge-core`, or to a function of the row. Columns that use a number or currency formatter are right-aligned unless `align` is set, and the formatted text is what the CSV export and print use.',
+    'Set `format` to a `NumberFormatter`, `CurrencyFormatter` or `DateFormatter` from `@tylertech/forge-core`. Sorting and filtering use the formatted text. To build a value from the whole row, give the column a function `accessor`. Columns that use a number or currency formatter are right-aligned unless `align` is set, and the formatted text is what the CSV export and print use.',
   args: {
     columns: [
-      employeeColumn('name', 'Name', { format: row => `${row.name} (${row.department})`, width: 256 }),
+      employeeColumn('name', 'Name', { accessor: row => `${row.name} (${row.department})`, id: 'name', width: 256 }),
       employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() }),
       employeeColumn('salary', 'Salary (EUR)', { id: 'salary-eur', format: new CurrencyFormatter({ locale: 'de-DE', currency: 'EUR' }) }),
       employeeColumn('salary', 'Salary (compact)', { id: 'salary-compact', format: new NumberFormatter({ notation: 'compact', maximumFractionDigits: 1 }) }),
@@ -646,8 +646,8 @@ export const Formatters: Story = exampleStory({
   code: `import { CurrencyFormatter, DateFormatter, NumberFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Employee>[] = [
-  // A function receives the whole row
-  { header: 'Name', accessor: 'name', format: row => \`\${row.name} (\${row.department})\` },
+  // A function accessor receives the whole row
+  { id: 'name', header: 'Name', accessor: row => \`\${row.name} (\${row.department})\` },
   { header: 'Salary', accessor: 'salary', format: new CurrencyFormatter() },
   {
     id: 'salary-eur',

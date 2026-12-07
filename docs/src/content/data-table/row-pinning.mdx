@@ -52,7 +52,7 @@ const columns: ColumnDef<Order>[] = [
   {
     id: 'pin',
     header: 'Pin',
-    template: actionCell([
+    cell: actionCell([
       { text: 'Pin to top', icon: 'vertical_align_top', onClick: ({ row }) => table.pinRow(row.id, 'top') },
       { text: 'Pin to bottom', icon: 'vertical_align_bottom', onClick: ({ row }) => table.pinRow(row.id, 'bottom') }
     ])

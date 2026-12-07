@@ -41,13 +41,13 @@ const COLUMNS: ColumnDef<Item>[] = [
     id: 'name',
     header: 'Name',
     accessor: 'name',
-    template: ({ row }) => html`<div class="content" style="height: ${row.original.height}px">${row.original.name}</div>`
+    cell: ({ row }) => html`<div class="content" style="height: ${row.original.height}px">${row.original.name}</div>`
   }
 ];
 
 const WRAPPING_COLUMNS: ColumnDef<Item>[] = [
   { id: 'id', header: 'ID', accessor: 'id', resizable: true },
-  { id: 'name', header: 'Name', accessor: 'name', resizable: true, template: () => html`<div class="content" style="white-space: normal">${LONG_TEXT}</div>` }
+  { id: 'name', header: 'Name', accessor: 'name', resizable: true, cell: () => html`<div class="content" style="white-space: normal">${LONG_TEXT}</div>` }
 ];
 
 interface FixtureOptions {

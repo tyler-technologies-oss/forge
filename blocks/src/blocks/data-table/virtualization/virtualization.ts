@@ -37,7 +37,14 @@ const columns: ColumnDef<Order>[] = [
   { header: 'Customer', accessor: 'customer', width: CUSTOMER_COLUMN_WIDTH },
   { header: 'Region', accessor: 'region', width: DEFAULT_COLUMN_WIDTH },
   { header: 'Status', accessor: 'status', width: DEFAULT_COLUMN_WIDTH },
-  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: DEFAULT_COLUMN_WIDTH, format: row => `$${row.total.toLocaleString()}` }
+  {
+    header: 'Total',
+    accessor: 'total',
+    dataType: 'number',
+    align: 'end',
+    width: DEFAULT_COLUMN_WIDTH,
+    cell: ({ row }) => `$${row.original.total.toLocaleString()}`
+  }
 ];
 
 const table = document.querySelector<DataTableElement<Order>>('#virtualization-table')!;

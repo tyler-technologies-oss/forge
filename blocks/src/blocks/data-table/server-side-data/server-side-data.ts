@@ -84,7 +84,7 @@ const columns: ColumnDef<Ticket>[] = [
   { id: 'title', header: 'Title', accessor: 'title' },
   { id: 'assignee', header: 'Assignee', accessor: 'assignee' },
   { id: 'priority', header: 'Priority', accessor: 'priority' },
-  { id: 'opened', header: 'Opened', accessor: 'opened', format: row => new Date(row.opened).toLocaleDateString() }
+  { id: 'opened', header: 'Opened', accessor: 'opened', cell: ({ row }) => new Date(row.original.opened).toLocaleDateString() }
 ];
 
 const table = document.querySelector<DataTableElement<Ticket>>('#server-table')!;

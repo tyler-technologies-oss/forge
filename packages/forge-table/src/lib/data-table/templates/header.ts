@@ -78,7 +78,8 @@ function renderHeaderCell<TData extends Row>(
   const { column } = header;
   const isGroupHeader = headerGroup.depth < headerGroups.length - 1;
   const isGroupStart = groupStartColumnIds.has(header.getLeafHeaders()[0].column.id);
-  const hasHeader = !!column.columnDef.header?.length;
+  const { header: headerDef } = column.columnDef;
+  const hasHeader = typeof headerDef === 'function' || !!headerDef?.length;
   const isParent = (column.columns?.length ?? 0) > 0;
   const isLeadingColumn = [SELECT_COLUMN_ID, EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID].includes(column.columnDef.id ?? '');
   const canAcceptDrop = host.reorderable && !isLeadingColumn && ((isParent && !header.isPlaceholder) || hasHeader);

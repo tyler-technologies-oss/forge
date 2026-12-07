@@ -20,6 +20,7 @@ type ExpandableHost<TData extends Row> = Pick<
 /**
  * Requests an update of the host when content is added to, removed from or moved between the `expanded:row-<id>` slots, because a row with
  * slotted content can expand and rows that are not expanded have no `<slot>` to report it through `slotchange`.
+ * @internal
  */
 export class ExpandedSlotController implements ReactiveController {
   readonly #host: ReactiveControllerHost & HTMLElement;

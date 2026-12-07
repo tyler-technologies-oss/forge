@@ -648,7 +648,7 @@ describe('ToolPanelElement', () => {
       { id: 'id', header: 'ID', accessor: 'id' },
       { id: 'name', header: 'Name', accessor: 'name' },
       { id: 'city', header: 'City', accessor: 'city' },
-      { id: 'actions', header: 'Actions', template: () => '' }
+      { id: 'actions', header: 'Actions', cell: () => '' }
     ];
 
     async function createSortFixture(options: Parameters<typeof createFixture>[0] = {}): Promise<Fixture> {

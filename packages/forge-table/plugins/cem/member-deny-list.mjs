@@ -34,12 +34,25 @@ export default function forgeMemberDenyListPlugin() {
     'willUpdate'
   ];
 
+  const HIDDEN_EVENT_NAMES = [
+    'forge-data-table-grouping',
+    'forge-data-table-column-order',
+    'forge-data-table-column-rename',
+    'EXPAND_EVENT',
+    'COLUMN_ORDER_EVENT'
+  ];
+
   return {
     name: 'FORGE - MEMBER-DENYLIST',
     moduleLinkPhase({ moduleDoc }) {
       // All classes
       const classes = moduleDoc?.declarations?.filter(declaration => declaration.kind === 'class' || declaration.kind === 'mixin');
       classes?.forEach(klass => (klass.members = klass?.members?.filter(deny(GENERAL_MEMBER_DENY_LIST))));
+      classes?.forEach(klass => {
+        if (klass.events) {
+          klass.events = klass.events.filter(event => !HIDDEN_EVENT_NAMES.includes(event.name));
+        }
+      });
 
       // LitElement classes
       const litElementClasses = classes?.filter(klass => klass.superclass?.name === 'LitElement' || klass.superclass?.name === 'BaseLitElement');

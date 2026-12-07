@@ -346,7 +346,7 @@ describe('Virtualized columns', () => {
 
   describe('slotted cells', () => {
     const slotted = (): Record<string, Partial<ColumnDef<Item>>> =>
-      Object.fromEntries(Array.from({ length: COLUMN_COUNT }, (_, index) => [`c${index}`, { useTemplateSlot: true, template: () => `slotted` }]));
+      Object.fromEntries(Array.from({ length: COLUMN_COUNT }, (_, index) => [`c${index}`, { useTemplateSlot: true, cell: () => `slotted` }]));
 
     it('should keep the light DOM cells of the columns that scrolled out of view out of the host', async () => {
       const element = await createFixture({ columns: createColumns(slotted()) });

@@ -1,6 +1,6 @@
-import type { Cell } from '@tanstack/lit-table';
+import { flexRender, type Cell } from '@tanstack/lit-table';
 import type { DataTableFeatures } from '../table-features.js';
-import { noChange } from 'lit';
+import { noChange, nothing, render } from 'lit';
 import { AsyncDirective } from 'lit/async-directive.js';
 import { directive } from 'lit/directive.js';
 import { getCellSlotName, getTemplateSlotElement } from '../features/cell-slot.js';
@@ -18,30 +18,20 @@ class LightDomRenderDirective extends AsyncDirective {
     container.slot = slotName;
     container.setAttribute('data-custom-cell', '');
 
-    const comp = cell.column.columnDef.cell;
-    let template;
-    if (typeof comp === 'function') {
-      template = comp(cell.getContext());
-    } else {
-      template = cell.renderValue();
-    }
-
-    if (!template) {
+    const content = this.#getContent(cell);
+    if (content === undefined) {
       container.remove();
       return noChange;
     }
 
-    if (template === container.firstChild) {
+    if (content === container.firstChild) {
       return noChange;
     }
 
-    if (template instanceof HTMLElement) {
-      if (container.childNodes.length) {
-        container.childNodes.forEach(node => node.remove());
-      }
-      container.appendChild(template);
+    if (typeof content === 'string') {
+      container.innerHTML = content;
     } else {
-      container.innerHTML = template;
+      container.replaceChildren(content);
     }
 
     if (!container.isConnected) {
@@ -49,6 +39,24 @@ class LightDomRenderDirective extends AsyncDirective {
     }
 
     return noChange;
+  }
+
+  #getContent(cell: Cell<DataTableFeatures, any>): string | Node | undefined {
+    const { cell: cellDef } = cell.column.columnDef;
+    const result = cellDef === undefined ? cell.renderValue() : flexRender(cellDef, cell.getContext());
+    if (result === null || result === undefined || result === false || result === '' || result === nothing) {
+      return undefined;
+    }
+    if (typeof result === 'string' || result instanceof Node) {
+      return result;
+    }
+    if (typeof result === 'number' || typeof result === 'bigint' || typeof result === 'boolean') {
+      return String(result);
+    }
+
+    const fragment = document.createDocumentFragment();
+    render(result as Parameters<typeof render>[0], fragment);
+    return fragment;
   }
 
   /**

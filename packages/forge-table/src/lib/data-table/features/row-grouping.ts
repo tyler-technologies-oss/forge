@@ -1,4 +1,4 @@
-import type { Cell, Row as TanstackRow, Table } from '@tanstack/lit-table';
+import { flexRender, type Cell, type Row as TanstackRow, type Table } from '@tanstack/lit-table';
 import { IconRegistry } from '@tylertech/forge';
 import { tylIconChevronDown, tylIconChevronRight } from '@tylertech/tyler-icons';
 import { html, nothing, type TemplateResult } from 'lit';
@@ -159,11 +159,17 @@ export function getGroupLabelCell<TData extends Row>(row: GroupingRow<TData>): C
  * Renders the content of a cell in a group row, other than the row selection cell.
  *
  * The group cell (see `getGroupLabelCell`) shows the expand toggle, the group label and the number of data rows. Cells of columns with
- * `ColumnDef.aggregate` show the aggregate of the group's rows. Every other cell is empty, because its column's cell template expects the values of a data row.
+ * `ColumnDef.aggregate` show the aggregate of the group's rows (through the column's `aggregatedCell` when it has one), as do cells of columns with an `aggregatedCell`.
+ * Every other cell is empty, because its column's `cell` expects the values of a data row.
  */
-export function renderGroupRowCell<TData extends Row>(cell: Cell<DataTableFeatures, TData>): TemplateResult | string | typeof nothing {
+export function renderGroupRowCell<TData extends Row>(cell: Cell<DataTableFeatures, TData>): unknown {
   if (getGroupLabelCell(cell.row)?.id === cell.id) {
     return renderGroupCell(cell.row, cell.column.id === GROUPS_COLUMN_ID);
+  }
+
+  const { aggregatedCell } = cell.column.columnDef;
+  if (aggregatedCell !== undefined && !cell.column.getIsGrouped()) {
+    return flexRender(aggregatedCell, cell.getContext());
   }
 
   const { aggregate, aggregateFormatter } = cell.column.columnDef.meta ?? {};

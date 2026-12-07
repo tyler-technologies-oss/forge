@@ -46,7 +46,7 @@ interface ColumnOption {
 /**
  * A toolbar for a `forge-data-table`.
  *
- * Shows how many rows are selected, offers a menu to show and hide the table's columns, a button that shows and hides the table's tool panel, and provides slots for a title and extra actions.
+ * Shows how many rows are selected, offers a menu to show and hide the table's columns, and provides slots for a title and extra actions.
  * Connect a data table by setting `table` to its id, or by assigning the element to `tableElement`.
  *
  * @tag forge-data-table-toolbar
@@ -242,7 +242,7 @@ export class ToolbarElement extends LitElement {
       .filter(({ column }) => column.hideable !== false)
       .map(({ column, indexPath }) => {
         const id = resolveColumnId(column, indexPath);
-        return { id, label: column.header || id, visible: visibility[id] !== false };
+        return { id, label: typeof column.header === 'string' && column.header ? column.header : id, visible: visibility[id] !== false };
       });
   }
 

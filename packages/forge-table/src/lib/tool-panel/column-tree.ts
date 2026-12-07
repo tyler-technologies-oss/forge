@@ -1,3 +1,4 @@
+import { Formatter } from '@tylertech/forge-core';
 import { hasChildColumns, resolveColumnId } from '../data-table/columns/column-utils.js';
 import type { ColumnDef, Row } from '../data-table/types.js';
 
@@ -23,7 +24,7 @@ export function buildColumnTree<TData extends Row>(
     if (children.length && !hasHeader) {
       return children;
     }
-    const sortable = !hasChildColumns(column) && !!(column.accessor || column.format);
+    const sortable = !hasChildColumns(column) && !!(column.accessor || column.cell instanceof Formatter);
     return [{ id, label: hasHeader ? (column.header as string) : id, hideable: column.hideable !== false, sortable, children }];
   });
 

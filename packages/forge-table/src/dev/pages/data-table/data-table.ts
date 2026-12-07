@@ -1,7 +1,7 @@
 /* eslint-disable camelcase -- TanStack exports its built-in filter functions with underscores */
 import '$src/shared';
 import '@tylertech/forge-table';
-import '@tylertech/forge-table/features';
+import '@tylertech/forge-table/features/all';
 import '@tylertech/forge-table/data-table/features/filter';
 import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
 import './data-table.scss';
@@ -81,7 +81,7 @@ const actionsColumn: ColumnDef<RowData> = {
   align: 'end',
   resizable: false,
   stopRowClickPropagation: true,
-  template: actionCell([
+  cell: actionCell([
     { text: 'Edit', icon: 'edit', defaultAction: true, onClick: ({ row }) => console.log('edit', row.original) },
     { text: 'Delete', icon: 'delete', onClick: ({ row }) => console.log('delete', row.original) },
     {
@@ -164,11 +164,11 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
   { header: 'Id', accessor: 'id', headerColumn: true, dataType: 'number', filter: numberFilterFns },
   { header: 'First Name', accessor: 'firstName', renamable: true, filter: textFilterFns, facet: true },
   { header: 'Last Name', accessor: 'lastName', renamable: true, filter: fuzzyFilter, sortFn: fuzzySort, facet: true },
-  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) },
+  { header: 'Email', accessor: 'email', cell: linkCell({ type: 'email' }) },
+  { header: 'Phone', accessor: 'phone', cell: linkCell({ type: 'phone' }) },
   { header: 'Department', accessor: 'department', renamable: true, facet: true },
   { header: 'Position', accessor: 'position', renamable: true, facet: true },
-  { header: 'Tags', id: 'tags', template: tagsBadges },
+  { header: 'Tags', id: 'tags', cell: tagsBadges },
   {
     header: 'Salary',
     accessor: 'salary',
@@ -185,7 +185,7 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
     filter: numberFilterFns,
     facet: true,
     getUniqueValues: getPerformanceBucket,
-    template: ratingCell({ min: 0, max: 5 })
+    cell: ratingCell({ min: 0, max: 5 })
   },
   {
     header: 'Performance',
@@ -195,7 +195,7 @@ const flatColumns: ColumnDef<RowData>[] = makeGroupable([
     filter: numberFilterFns,
     facet: true,
     getUniqueValues: getPerformanceBucket,
-    template: performanceMeter
+    cell: performanceMeter
   },
   {
     header: 'Bonus rate',
@@ -226,8 +226,8 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
     columns: [
       { header: 'First Name', accessor: 'firstName', renamable: true, facet: true },
       { header: 'Last Name', accessor: 'lastName', renamable: true, facet: true },
-      { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
-      { header: 'Phone', accessor: 'phone', template: linkCell({ type: 'phone' }) }
+      { header: 'Email', accessor: 'email', cell: linkCell({ type: 'email' }) },
+      { header: 'Phone', accessor: 'phone', cell: linkCell({ type: 'phone' }) }
     ]
   },
   {
@@ -235,7 +235,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
     columns: [
       { header: 'Department', accessor: 'department', renamable: true, facet: true },
       { header: 'Position', accessor: 'position', renamable: true, facet: true },
-      { header: 'Tags', id: 'tags', template: tagsBadges },
+      { header: 'Tags', id: 'tags', cell: tagsBadges },
       {
         header: 'Salary',
         accessor: 'salary',
@@ -250,7 +250,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
         dataType: 'number',
         filter: numberFilterFns,
         facet: true,
-        template: ratingCell({ min: 0, max: 5 })
+        cell: ratingCell({ min: 0, max: 5 })
       },
       {
         header: 'Performance',
@@ -259,7 +259,7 @@ const groupedColumns: ColumnDef<RowData>[] = makeGroupable([
         dataType: 'number',
         filter: numberFilterFns,
         facet: true,
-        template: performanceMeter
+        cell: performanceMeter
       },
       {
         header: 'Bonus rate',
@@ -616,17 +616,17 @@ customCellTemplateToggle.addEventListener('forge-switch-change', ({ detail: sele
   }
 
   if (selected) {
-    emailColumn.template = ({ cell }) => {
+    emailColumn.cell = ({ getValue }) => {
       const div = document.createElement('div');
       div.setAttribute('part', 'cell');
-      div.textContent = `Custom: ${cell.getValue()}`;
+      div.textContent = `Custom: ${getValue()}`;
       div.style.color = 'red';
       return div;
     };
     emailColumn.useTemplateSlot = true;
     emailColumn.stopRowClickPropagation = true;
   } else {
-    delete emailColumn.template;
+    delete emailColumn.cell;
     delete emailColumn.useTemplateSlot;
     delete emailColumn.stopRowClickPropagation;
   }
@@ -656,13 +656,14 @@ showFooterToggle.addEventListener('forge-switch-change', ({ detail: selected }) 
         updateColumnFooters(column.columns);
       } else if (column.accessor === 'id') {
         if (selected) {
-          column.footer = ({ data }) => `Count: ${data.length}`;
+          column.footer = ({ table }) => `Count: ${table.getFilteredRowModel().rows.length}`;
         } else {
           delete column.footer;
         }
       } else if (column.accessor === 'salary') {
         if (selected) {
-          column.footer = ({ data }) => {
+          column.footer = ({ table }) => {
+            const data = table.getFilteredRowModel().rows.map(row => row.original);
             const total = data.reduce((acc, row) => acc + row.salary, 0);
             const avg = total / data.length;
             return `Avg: $${Math.round(avg).toLocaleString()} | Total: $${total.toLocaleString()}`;

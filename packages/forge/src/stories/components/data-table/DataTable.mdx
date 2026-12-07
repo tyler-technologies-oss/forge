@@ -24,7 +24,7 @@ It supports features such as sorting, filtering, column resizing and reordering,
 - **Aggregation**: Show sums, averages, counts, ranges, or custom results in a footer
 - **Row Grouping**: Group rows by one or more columns, with group totals and a checkbox that selects a whole group
 - **Column Renaming**: Let users rename column headers
-- **Formatters**: Format numbers, currency, and dates, or transform values with a function
+- **Formatters**: Format numbers, currency, and dates, or transform values with a function accessor
 - **Styling Options**: Apply various styling options like striped rows, hover effects, and more
 - **Virtualization**: Efficiently handle large datasets with row virtualization for improved performance
 - **Fixed Headers**: Keep column headers visible while scrolling through large datasets
@@ -84,7 +84,7 @@ Clickable rows show a Forge state layer, which is CSS only, when hovered or pres
 ### Default action
 
 Add a `forge-default-action` attribute to the element in a row that should run when the row is clicked, such as a link to the record or an edit button.
-It can be in a cell template or in content slotted into a cell with `useTemplateSlot`. If a row has more than one, the first one is used.
+It can be in a `cell` function's content or in content slotted into a cell with `useTemplateSlot`. If a row has more than one, the first one is used.
 It takes precedence over selecting and expanding the row.
 
 ```ts
@@ -92,7 +92,7 @@ const columns: ColumnDef<Employee>[] = [
   {
     header: 'Name',
     accessor: 'name',
-    template: ({ row }) => html`<a href=${`/employees/${row.original.id}`} forge-default-action>${row.original.name}</a>`
+    cell: ({ row }) => html`<a href=${`/employees/${row.original.id}`} forge-default-action>${row.original.name}</a>`
   }
 ];
 ```
@@ -170,7 +170,7 @@ To write the content of a cell as markup, put an element in the `col-<id>:row-<i
 </forge-data-table>
 ```
 
-A cell with slotted content shows it instead of its value, and shows its value again when the content is removed. Slotted content also takes precedence over what the column renders, including columns that set `useTemplateSlot` or a `template`. Group rows do not show slotted cells.
+A cell with slotted content shows it instead of its value, and shows its value again when the content is removed. Slotted content also takes precedence over what the column renders, including columns that set `useTemplateSlot` or a `cell` function. Group rows do not show slotted cells.
 
 ## Virtualized Table
 
@@ -192,8 +192,8 @@ Set `sticky-footer` to keep the footer row visible while scrolling. It only appl
 
 ## Cell Templates
 
-By default a cell shows its value as text. Set a column's `template` to change how the cell renders. The package exports helpers
-that create common templates, and you can write your own. Each example below shows its column definitions under **Show code**.
+By default a cell shows its value as text. Set a column's `cell` to change how the cell renders. The package exports helpers
+that create common cell functions, and you can write your own. Each example below shows its column definitions under **Show code**.
 
 ### Badge
 
@@ -237,7 +237,7 @@ With `defaultAction`, a click on the row runs the same `onClick` as a click on t
 
 ## Formatters
 
-Set a column's `format` to transform the value that is displayed, exported and printed, without changing the underlying data.
+Set a column's `format` to a Forge `Formatter` to transform the value that is displayed, sorted, filtered, exported and printed, without changing the underlying data. To build a value from the whole row, use a function `accessor`.
 
 <Canvas of={DataTableStories.Formatters} />
 

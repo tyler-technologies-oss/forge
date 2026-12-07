@@ -19,9 +19,9 @@ interface Order {
 const columns: ColumnDef<Order>[] = [
   { header: 'Order', accessor: 'id' },
   { header: 'Customer', accessor: 'customer' },
-  { header: 'Placed', accessor: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() },
+  { header: 'Placed', accessor: 'placed', dataType: 'date', cell: ({ row }) => row.original.placed.toLocaleDateString() },
   { header: 'Status', accessor: 'status' },
-  { header: 'Items', id: 'items', align: 'end', format: row => String(row.items.length) }
+  { header: 'Items', id: 'items', align: 'end', accessor: row => row.items.length }
 ];
 
 const data: Order[] = [

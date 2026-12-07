@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { globSync } from 'glob';
+import { UNRELEASED_BLOCK_IGNORE } from './unreleased.js';
 import type { Category } from './types.js';
 
 export interface BlockScript {
@@ -24,7 +25,7 @@ export function discoverBlockScripts(blocksPath: string): BlockScript[] {
     return [];
   }
 
-  const scriptFiles = globSync('**/*.ts', { cwd: blocksPath, nodir: true });
+  const scriptFiles = globSync('**/*.ts', { cwd: blocksPath, nodir: true, ignore: UNRELEASED_BLOCK_IGNORE });
 
   const results: BlockScript[] = [];
   for (const relative of scriptFiles) {

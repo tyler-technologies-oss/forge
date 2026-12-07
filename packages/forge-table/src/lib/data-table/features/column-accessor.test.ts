@@ -1,6 +1,6 @@
 /* eslint-disable camelcase -- TanStack exports its built-in filter functions with underscores */
 import { filterFn_equals } from '@tanstack/lit-table';
-import { CurrencyFormatter } from '@tylertech/forge-core';
+import { CurrencyFormatter, Formatter } from '@tylertech/forge-core';
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
@@ -27,6 +27,22 @@ const TUPLES: Tuple[] = [
   ['second', 1],
   ['third', 2]
 ];
+
+class ReverseFormatter extends Formatter<string, Record<string, never>, string> {
+  protected _defaultOptions = {};
+
+  public format(value: string): string {
+    return [...value].reverse().join('');
+  }
+}
+
+class UpperCaseFormatter extends Formatter<string, Record<string, never>, string> {
+  protected _defaultOptions = {};
+
+  public format(value: string): string {
+    return value.toUpperCase();
+  }
+}
 
 async function settle(element: DataTableElement<any>): Promise<void> {
   await element.updateComplete;
@@ -170,16 +186,107 @@ describe('ColumnDef accessor', () => {
   });
 
   describe('format', () => {
+    it('should format the value of the accessor', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter() }]);
+
+      expect(getColumnTexts(element, 0)).toEqual(['ecilA', 'boB', 'loraC']);
+    });
+
+    it('should sort by the formatted text', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter() }], { sortable: true });
+
+      element.setSorting([{ id: 'name', desc: false }]);
+      await settle(element);
+
+      expect(getColumnTexts(element, 0)).toEqual(['boB', 'ecilA', 'loraC']);
+    });
+
+    it('should filter by the formatted text', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter() }], { filterable: true });
+
+      const input = getFilterInputs(element)[0];
+      input.value = 'ecil';
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      await settle(element);
+
+      expect(getColumnTexts(element, 0)).toEqual(['ecilA']);
+    });
+
+    it('should format the value of a function accessor', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'city', header: 'City', accessor: row => row.address.city, format: new ReverseFormatter() }]);
+
+      expect(getColumnTexts(element, 0)).toEqual(['siraP', 'nitsuA', 'nilreB']);
+    });
+
+    it('should give a cell function the formatted value as getValue() and the unformatted one as getRawValue()', async () => {
+      const cell = ({ getValue, getRawValue }: { getValue: () => unknown; getRawValue: () => unknown }): string => `${getRawValue()}>${getValue()}`;
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter(), cell }]);
+
+      expect(getColumnTexts(element, 0)).toEqual(['Alice>ecilA', 'Bob>boB', 'Carol>loraC']);
+    });
+
+    it('should give getRawValue() the value of a deep key', async () => {
+      const cell = ({ getRawValue }: { getRawValue: () => unknown }): string => `raw ${getRawValue()}`;
+      const element = await createFixture(PEOPLE, [{ id: 'salary', header: 'Salary', accessor: 'pay.salary', format: new CurrencyFormatter(), cell }]);
+
+      expect(getColumnTexts(element, 0)).toEqual(['raw 1000', 'raw 2500', 'raw 500']);
+    });
+
+    it('should give getRawValue() to onCellRender', async () => {
+      const onCellRender = vi.fn();
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter() }]);
+
+      element.onCellRender = onCellRender;
+      element.requestUpdate();
+      await settle(element);
+
+      expect(onCellRender.mock.calls.map(([props]) => props.getRawValue())).toEqual(['Alice', 'Bob', 'Carol']);
+    });
+
+    it('should format the raw value for display with a Formatter cell and keep sorting by the format', async () => {
+      const columns: ColumnDef<Person>[] = [{ id: 'name', header: 'Name', accessor: 'name', format: new ReverseFormatter(), cell: new UpperCaseFormatter() }];
+      const element = await createFixture(PEOPLE, columns, { sortable: true });
+
+      element.setSorting([{ id: 'name', desc: false }]);
+      await settle(element);
+
+      expect(getColumnTexts(element, 0)).toEqual(['BOB', 'ALICE', 'CAROL']);
+    });
+
+    it('should aggregate the raw value and format the result with the format', async () => {
+      const element = await createFixture(PEOPLE, [{ header: 'Salary', accessor: 'pay.salary', aggregate: 'sum', format: new CurrencyFormatter() }]);
+
+      expect(getFooterTexts(element)).toEqual(['$4,000.00']);
+    });
+  });
+
+  describe('Formatter cell', () => {
+    it('should sort by the formatted text', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', cell: new UpperCaseFormatter() }], { sortable: true });
+
+      element.setSorting([{ id: 'name', desc: true }]);
+      await settle(element);
+
+      expect(getColumnTexts(element, 0)).toEqual(['CAROL', 'BOB', 'ALICE']);
+    });
+
+    it('should filter by the formatted text', async () => {
+      const element = await createFixture(PEOPLE, [{ id: 'name', header: 'Name', accessor: 'name', cell: new UpperCaseFormatter() }], { filterable: true });
+
+      const input = getFilterInputs(element)[0];
+      input.value = 'BO';
+      input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      await settle(element);
+
+      expect(getColumnTexts(element, 0)).toEqual(['BOB']);
+    });
+  });
+
+  describe('cell', () => {
     it('should format the value of a deep key with a Formatter', async () => {
       const element = await createFixture(PEOPLE, [{ header: 'Salary', accessor: 'pay.salary', format: new CurrencyFormatter() }]);
 
       expect(getColumnTexts(element, 0)).toEqual(['$1,000.00', '$2,500.00', '$500.00']);
-    });
-
-    it('should build the value from the row when format is a function, whatever the accessor is', async () => {
-      const element = await createFixture(PEOPLE, [{ header: 'Name', accessor: 'name', format: row => row.name.toUpperCase() }]);
-
-      expect(getColumnTexts(element, 0)).toEqual(['ALICE', 'BOB', 'CAROL']);
     });
   });
 
@@ -200,18 +307,18 @@ describe('ColumnDef accessor', () => {
   });
 
   describe('footer', () => {
-    it('should pass the column id to the footer callback', async () => {
+    it('should give the footer function the column', async () => {
       const footer = vi.fn(() => 'footer');
       await createFixture(PEOPLE, [{ header: 'City', accessor: 'address.city', footer }]);
 
-      expect(footer).toHaveBeenCalledWith(expect.objectContaining({ columnId: 'address_city' }));
+      expect(footer).toHaveBeenCalledWith(expect.objectContaining({ column: expect.objectContaining({ id: 'address_city' }) }));
     });
 
-    it('should pass the column id to the footer callback when the accessor is a function', async () => {
+    it('should give the footer function the column when the accessor is a function', async () => {
       const footer = vi.fn(() => 'footer');
       await createFixture(PEOPLE, [{ id: 'city', header: 'City', accessor: row => row.address.city, footer }]);
 
-      expect(footer).toHaveBeenCalledWith(expect.objectContaining({ columnId: 'city' }));
+      expect(footer).toHaveBeenCalledWith(expect.objectContaining({ column: expect.objectContaining({ id: 'city' }) }));
     });
   });
 

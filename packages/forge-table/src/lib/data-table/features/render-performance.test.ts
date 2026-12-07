@@ -26,7 +26,7 @@ describe('Render performance', () => {
           id: 'name',
           header: 'Name',
           accessor: 'name',
-          template: ({ cell }) => {
+          cell: ({ cell }) => {
             const person = cell.row.original as Person;
             renders.set(person.id, (renders.get(person.id) ?? 0) + 1);
             return person.name;

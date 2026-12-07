@@ -1,6 +1,6 @@
 import '@tylertech/forge/icon';
 import type { BadgeTheme } from '@tylertech/forge/badge';
-import type { TemplateFn } from '../types.js';
+import type { ColumnCellContext, ColumnCellFn } from '../types.js';
 
 export interface BadgeCellConfig {
   text: string;
@@ -9,7 +9,7 @@ export interface BadgeCellConfig {
   strong?: boolean;
 }
 
-export type BadgeCellFn = (props: Parameters<TemplateFn>[0]) => BadgeCellConfig | BadgeCellConfig[];
+export type BadgeCellFn = (props: ColumnCellContext<any>) => BadgeCellConfig | BadgeCellConfig[];
 
 export interface BadgeCellOptions {
   badges?: BadgeCellFn;
@@ -40,21 +40,21 @@ const createBadge = ({ text, icon, theme = DEFAULT_THEME, strong }: BadgeCellCon
 };
 
 /**
- * Creates a column `template` that renders one or more CSS-only `forge-badge` elements.
+ * Creates a column `cell` that renders one or more CSS-only `forge-badge` elements.
  *
  * Without `badges`, a single default badge containing the cell value is rendered. With `badges`, the callback receives the same
- * props as a `TemplateFn` and returns a badge config or an array of them.
+ * context as a `ColumnCellFn` and returns a badge config or an array of them.
  *
  * @example
  * ```ts
  * {
  *   header: 'Status',
  *   accessor: 'status',
- *   template: badgeCell({ badges: ({ cell }) => ({ text: cell.getValue(), theme: 'success', icon: 'check', strong: true }) })
+ *   cell: badgeCell({ badges: ({ cell }) => ({ text: cell.getValue(), theme: 'success', icon: 'check', strong: true }) })
  * }
  * ```
  */
-export function badgeCell(options: BadgeCellOptions = {}): TemplateFn {
+export function badgeCell(options: BadgeCellOptions = {}): ColumnCellFn<any> {
   const { badges } = options;
 
   return props => {

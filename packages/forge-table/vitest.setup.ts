@@ -3,7 +3,7 @@ import { cleanup } from 'vitest-browser-lit';
 import { page, userEvent } from 'vitest/browser';
 import axe from 'axe-core';
 import { DismissibleStack } from '@tylertech/forge';
-import './src/lib/features/index.js';
+import './src/lib/features/all.js';
 
 afterEach(async () => {
   cleanup();

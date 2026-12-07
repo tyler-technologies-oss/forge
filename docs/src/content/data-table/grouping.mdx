@@ -96,7 +96,7 @@ The same function feeds facets in the filter menu. See <a href={`${import.meta.e
 
 ## Aggregates in group rows
 
-Group rows show the aggregate of their rows in each column that sets `aggregate`, with the same function that backs the footer. Cells of other columns are empty. See <a href={`${import.meta.env.BASE_URL}data-table/aggregation/`}>Aggregation</a>.
+Group rows show the aggregate of their rows in each column that sets `aggregate`, with the same function that backs the footer. Cells of other columns are empty, unless they set `aggregatedCell`, which controls what a group row's cell shows. See <a href={`${import.meta.env.BASE_URL}data-table/aggregation/`}>Aggregation</a>.
 
 ## Properties
 
@@ -111,6 +111,7 @@ Group rows show the aggregate of their rows in each column that sets `aggregate`
 | `groupable`       | `boolean`                                      | Offers or hides "Group" in this column's menu.         |
 | `getUniqueValues` | `(row, index) => unknown[]`                    | Values a row counts for. Rows group by the first one.  |
 | `aggregate`       | built-in name or TanStack aggregation function | What group rows (and the footer) show for this column. |
+| `aggregatedCell`  | `string \| Formatter \| ColumnCellFn`          | What a group row's cell shows for this column.         |
 
 ## Events
 

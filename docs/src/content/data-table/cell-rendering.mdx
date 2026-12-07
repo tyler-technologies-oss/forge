@@ -1,6 +1,6 @@
 ---
 title: Cell Rendering
-description: Control what each body cell shows with formatters, templates, built-in cell helpers, slotted content and editable inputs.
+description: Control what each cell shows with formatters, cell functions, built-in cell helpers, slotted content and editable inputs, and customize headers and footers.
 ---
 
 import Example from '../../components/Example.astro';
@@ -9,13 +9,12 @@ By default a body cell shows the value of its column's `accessor`. Several colum
 
 1. Content slotted into the cell by the app
 2. `useTemplateSlot`
-3. `template`
-4. `format`
-5. The raw value
+3. `cell`, as a string or a function
+4. The value, which is the `accessor`'s value formatted by `format` (or by a `Formatter` `cell`)
 
 ## Basic usage
 
-This table uses the built-in cell helpers for a link, a badge, a rating, a meter and row actions, formats the hourly rate with `format`, and makes the Notes column editable. The Delete action removes the row, and the menu in the Actions column changes the member's status.
+This table uses the built-in cell helpers for a link, a badge, a rating, a meter and row actions, formats the hourly rate with a `cell` function, and makes the Notes column editable. The Delete action removes the row, and the menu in the Actions column changes the member's status.
 
 <Example
   title="Cell helpers"
@@ -23,47 +22,88 @@ This table uses the built-in cell helpers for a link, a badge, a rating, a meter
   blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/cell-rendering/cell-rendering.html"
 />
 
-## Formatting values
+## The cell option
 
-`format` turns a value into the text a cell shows. It takes a Forge `Formatter`, or a function of the whole row.
+`cell` sets what a column's body cells show, like TanStack's `cell`. It takes a function or a string, or a Forge `Formatter` (see below). `format` formats the value itself.
 
 ```ts
 import { CurrencyFormatter, DateFormatter } from '@tylertech/forge-core';
+import { html } from 'lit';
 
 const columns: ColumnDef<Invoice>[] = [
   { header: 'Amount', accessor: 'amount', dataType: 'number', format: new CurrencyFormatter() },
   { header: 'Due', accessor: 'due', dataType: 'date', format: new DateFormatter() },
-  { header: 'Customer', accessor: 'customer', format: (row, index) => `${index + 1}. ${row.customer}` }
+  { header: 'Customer', accessor: 'customer', cell: ({ row, getValue }) => html`<strong>${row.index + 1}.</strong> ${getValue()}` },
+  { header: 'Currency', accessor: 'currency', cell: 'USD' }
 ];
 ```
 
-- A function receives `(row, index)` and returns the value to show.
-- A column formatted with a `NumberFormatter`, `CurrencyFormatter` or `DateFormatter` gets a `data-number-format`, `data-currency-format` or `data-date-format` attribute on its cells so it can be styled, and number and currency cells are right aligned.
-- With a `Formatter`, aggregation works on the raw value and then formats the result. See <a href={`${import.meta.env.BASE_URL}data-table/aggregation/`}>Aggregation</a>.
+### Formatting the value
 
-## Templates
+`format` takes a Forge `Formatter` such as `NumberFormatter`, `CurrencyFormatter` or `DateFormatter`. It formats the `accessor`'s value, and what it returns is the column's value: sorting, filtering, faceting and grouping all use the formatted text, and the cell shows it when there is no `cell`.
 
-`template` sets custom cell content. It takes a string of markup or a function that returns a string or an element. The function receives the TanStack cell context, so `cell.getValue()` is the column's value and `cell.row.original` is the row's data.
+- A column with one of these formatters gets a `data-number-format`, `data-currency-format` or `data-date-format` attribute on its cells so it can be styled, and number and currency cells are right aligned.
+- Aggregation works on the raw value and then formats the result. See Aggregation.
+- A `Formatter` as `cell` alone does the same as `format`, so `cell: new CurrencyFormatter()` and `format: new CurrencyFormatter()` give the same column.
+- When a column has both, `format` decides what is sorted and filtered, and the `Formatter` `cell` formats the raw value for display only. Use it when the text that should be shown is not the text that should be sorted and filtered on.
+
+```ts
+const columns: ColumnDef<Invoice>[] = [
+  {
+    header: 'Due',
+    accessor: 'due',
+    dataType: 'date',
+    format: new DateFormatter({ pattern: 'yyyy-MM-dd' }),
+    cell: new DateFormatter({ pattern: 'MMM d, yyyy' })
+  }
+];
+```
+
+### The raw value
+
+A `cell` function, an `aggregatedCell` function and `onCellRender` get `getRawValue()` next to `getValue()`. `getValue()` is the value that is sorted and filtered, formatted by `format`, and `getRawValue()` is the `accessor`'s value as it is. In a group row both are the aggregate.
+
+```ts
+{
+  header: 'Amount',
+  accessor: 'amount',
+  format: new CurrencyFormatter(),
+  cell: ({ getValue, getRawValue }) => html`<span class=${Number(getRawValue()) < 0 ? 'negative' : ''}>${getValue()}</span>`
+}
+```
+
+### Functions
+
+A function receives the TanStack cell context, `{ table, column, row, cell, getValue(), renderValue() }`, and returns the content to show. `getValue()` is the column's value, and `row.original` is the row's data. The content can be a string, an element or anything Lit renders, such as an `html` template.
 
 ```ts
 const columns: ColumnDef<Ticket>[] = [
   {
     header: 'Priority',
     accessor: 'priority',
-    template: ({ cell }) => {
+    cell: ({ getValue }) => {
       const element = document.createElement('strong');
-      element.textContent = String(cell.getValue()).toUpperCase();
+      element.textContent = String(getValue()).toUpperCase();
       return element;
     }
+  },
+  {
+    header: 'Assignee',
+    accessor: 'assignee',
+    cell: ({ row }) => html`<a href=${`/people/${row.original.assigneeId}`}>${row.original.assignee}</a>`
   }
 ];
 ```
 
-The table renders the returned element inside the cell's shadow DOM. Use `useTemplateSlot` when the content needs to be styled or queried from outside it.
+The table renders the returned content inside the cell's shadow DOM. Use `useTemplateSlot` when the content needs to be styled or queried from outside it. To show a value built from the row, without a function `cell`, give the column a function `accessor` instead. It receives `(row, index)`, and sorting and filtering then use the value it returns. A function `cell` only changes what the cell shows, so sorting and filtering keep using the column's value, which is the formatted one when the column has a `format`.
+
+### Strings
+
+A string is shown as static text in every cell of the column. With `useTemplateSlot` it is markup.
 
 ### Built-in cell helpers
 
-The package exports helpers that build common templates. Pass the result as `template`.
+The package exports helpers that build common cell functions. Pass the result as `cell`.
 
 | Helper                 | Renders                                                                                                                                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,13 +117,13 @@ The package exports helpers that build common templates. Pass the result as `tem
 import { actionCell, badgeCell, linkCell, meterCell, ratingCell } from '@tylertech/forge-table';
 
 const columns: ColumnDef<Member>[] = [
-  { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) },
-  { header: 'Rating', accessor: 'rating', template: ratingCell({ min: 0, max: 5 }) },
-  { header: 'Usage', accessor: 'usage', template: meterCell({ min: 0, max: 100, valueMode: 'percentage' }) },
+  { header: 'Email', accessor: 'email', cell: linkCell({ type: 'email' }) },
+  { header: 'Rating', accessor: 'rating', cell: ratingCell({ min: 0, max: 5 }) },
+  { header: 'Usage', accessor: 'usage', cell: meterCell({ min: 0, max: 100, valueMode: 'percentage' }) },
   {
     header: 'Status',
     accessor: 'status',
-    template: badgeCell({
+    cell: badgeCell({
       badges: ({ cell }) => ({ text: String(cell.getValue()), theme: cell.getValue() === 'Active' ? 'success' : 'warning' })
     })
   }
@@ -105,7 +145,7 @@ const actions: ColumnDef<Member> = {
   header: 'Actions',
   align: 'end',
   stopRowClickPropagation: true,
-  template: actionCell([
+  cell: actionCell([
     { text: 'Edit', icon: 'edit', defaultAction: true, onClick: ({ row }) => edit(row.original) },
     { text: 'Delete', icon: 'delete', onClick: ({ row }) => remove(row.original) },
     { text: 'More', icon: 'more_vert', items: [{ text: 'Duplicate', onClick: ({ row }) => duplicate(row.original) }, 'divider'] }
@@ -117,7 +157,7 @@ The element marked `defaultAction` is the one a row click triggers when `allowRo
 
 ## Slotted cell content
 
-To render your own elements in a cell, slot them into the table with a name of `col-<columnId>:row-<rowId>`. The row id comes from `getRowId`, or is the row's index when `getRowId` isn't set. Slotted content wins over `useTemplateSlot`, `template` and the value. Group rows ignore it.
+To render your own elements in a cell, slot them into the table with a name of `col-<columnId>:row-<rowId>`. The row id comes from `getRowId`, or is the row's index when `getRowId` isn't set. Slotted content wins over `useTemplateSlot`, `cell` and the value. Group rows ignore it.
 
 ```html
 <forge-data-table id="tickets-table">
@@ -125,9 +165,9 @@ To render your own elements in a cell, slot them into the table with a name of `
 </forge-data-table>
 ```
 
-## Templates in the light DOM
+## Cells in the light DOM
 
-Set `useTemplateSlot` to render a column's `template` in the light DOM and project it through a named slot. The generated elements have `data-custom-cell`, and the slot names follow the same `col-<columnId>:row-<rowId>` pattern, so the content can be styled and queried from outside the table's shadow root.
+Set `useTemplateSlot` to render a column's `cell` function in the light DOM and project it through a named slot. The generated elements have `data-custom-cell`, and the slot names follow the same `col-<columnId>:row-<rowId>` pattern, so the content can be styled and queried from outside the table's shadow root.
 
 ```ts
 const columns: ColumnDef<Ticket>[] = [
@@ -135,25 +175,20 @@ const columns: ColumnDef<Ticket>[] = [
     header: 'Owner',
     accessor: 'owner',
     useTemplateSlot: true,
-    template: ({ cell }) => {
-      const link = document.createElement('a');
-      link.href = `/people/${cell.getValue()}`;
-      link.textContent = String(cell.getValue());
-      return link;
-    }
+    cell: ({ getValue }) => html`<a href=${`/people/${getValue()}`}>${getValue()}</a>`
   }
 ];
 ```
 
-Cells of a `useTemplateSlot` column are not labelled through `aria-labelledby`, because that attribute can't cross shadow roots.
+Lit templates, elements and strings all work here. Cells of a `useTemplateSlot` column are not labelled through `aria-labelledby`, because that attribute can't cross shadow roots.
 
 ## Adjusting cells after they render
 
-`onCellRender` is called after each body cell renders, with the template props plus the cell's `<td>` as `element`, so it can change the DOM in place. Set it on the table for every column, or on a column, where it takes precedence.
+`onCellRender` is called after each body cell renders, with the cell context plus the cell's `<td>` as `element`, so it can change the DOM in place. Set it on the table for every column, or on a column, where it takes precedence.
 
 ```ts
-table.onCellRender = ({ cell, element }) => {
-  element.toggleAttribute('data-negative', Number(cell.getValue()) < 0);
+table.onCellRender = ({ getValue, element }) => {
+  element.toggleAttribute('data-negative', Number(getValue()) < 0);
 };
 ```
 
@@ -170,7 +205,23 @@ const columns: ColumnDef<Member>[] = [
 ];
 ```
 
-Rows where the function returns `false` show their plain value, or the column's `template` when it has one. The input is labelled with the column header and the row's name. Editable cells aren't selectable for cell selection unless the column sets `enableCellSelection`, and the table doesn't write what a user types back into `data`.
+Rows where the function returns `false` show their plain value, or the column's `cell` when it has one. The input is labelled with the column header and the row's name. Editable cells aren't selectable for cell selection unless the column sets `enableCellSelection`, and the table doesn't write what a user types back into `data`.
+
+## Headers and footers
+
+`header` and `footer` follow the same pattern as `cell`, with the TanStack header context, `{ table, header, column }`, in place of the cell context.
+
+```ts
+const columns: ColumnDef<Ticket>[] = [
+  { header: ({ column }) => html`<em>${column.id}</em>`, accessor: 'priority' },
+  { header: 'Hours', accessor: 'hours', aggregate: 'sum', footer: new NumberFormatter() },
+  { header: 'Title', accessor: 'title', footer: ({ table }) => `${table.getFilteredRowModel().rows.length} tickets` }
+];
+```
+
+- `header` is a string or a function. Only a string header can be renamed, and only a string names the column in the column menus, the tool panel and exports. A column with a function header is named by its id there.
+- `footer` is a string, a function or a `Formatter` that formats the column's aggregate. Inside a function, `column.getAggregationValue()` is the aggregate. See Aggregation.
+- `aggregatedCell` sets what a group row's cell shows for a column. See Aggregation and Grouping.
 
 ## Aligning content
 
@@ -178,18 +229,20 @@ Rows where the function returns `false` show their plain value, or the column's 
 
 ## Properties
 
-| Property / field          | Where       | Type                           | Description                                                          |
-| ------------------------- | ----------- | ------------------------------ | -------------------------------------------------------------------- |
-| `format`                  | `ColumnDef` | `Formatter \| CustomFormatter` | Turns the value into what the cell shows.                            |
-| `template`                | `ColumnDef` | `string \| TemplateFn`         | Custom cell content.                                                 |
-| `useTemplateSlot`         | `ColumnDef` | `boolean`                      | Renders `template` in the light DOM, projected through a named slot. |
-| `editable`                | `ColumnDef` | `boolean \| (row) => boolean`  | Renders an input in the cells, optionally per row.                   |
-| `stopRowClickPropagation` | `ColumnDef` | `boolean`                      | Keeps clicks on the cells from triggering row click.                 |
-| `onCellRender`            | both        | `CellRenderFn`                 | Post-render hook for body cells. The column's wins over the table's. |
-| `getRowName`              | table       | `(row, index) => string`       | Accessible name of a row. Defaults to `Row N`.                       |
+| Property / field          | Where       | Type                                    | Description                                                          |
+| ------------------------- | ----------- | --------------------------------------- | -------------------------------------------------------------------- |
+| `cell`                    | `ColumnDef` | `string \| Formatter \| ColumnCellFn`   | What the body cells show: text, a formatted value or a function.     |
+| `aggregatedCell`          | `ColumnDef` | `string \| Formatter \| ColumnCellFn`   | What a group row's cell shows for the column.                        |
+| `header`                  | `ColumnDef` | `string \| ColumnHeaderFn`              | The header's content.                                                |
+| `footer`                  | `ColumnDef` | `string \| Formatter \| ColumnHeaderFn` | The footer's content.                                                |
+| `useTemplateSlot`         | `ColumnDef` | `boolean`                               | Renders the `cell` function in the light DOM, through a named slot.  |
+| `editable`                | `ColumnDef` | `boolean \| (row) => boolean`           | Renders an input in the cells, optionally per row.                   |
+| `stopRowClickPropagation` | `ColumnDef` | `boolean`                               | Keeps clicks on the cells from triggering row click.                 |
+| `onCellRender`            | both        | `CellRenderFn`                          | Post-render hook for body cells. The column's wins over the table's. |
+| `getRowName`              | table       | `(row, index) => string`                | Accessible name of a row. Defaults to `Row N`.                       |
 
 ## Accessibility
 
 - Each row has an `aria-label` from `getRowName` and an id, so the controls in a cell (rating, meter, inputs, the select checkbox, the expander and action buttons) are labelled with the row name and column header. Set `getRowName` to something meaningful, such as the row's title, so these labels make sense when read out of context.
 - Icon buttons in `actionCell` get an `aria-label` and a tooltip from `text`.
-- Templates that return interactive content should set `stopRowClickPropagation` on the column so clicks don't also trigger `allowRowClick`.
+- Cell functions that return interactive content should set `stopRowClickPropagation` on the column so clicks don't also trigger `allowRowClick`.

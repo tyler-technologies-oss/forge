@@ -1,6 +1,6 @@
 import '@tylertech/forge-table';
 import '@tylertech/forge-table/features/filtering';
-import '@tylertech/forge-table/features/ordering';
+// import '@tylertech/forge-table/features/ordering';
 import '@tylertech/forge-table/features/pinning';
 import '@tylertech/forge-table/features/row-selection';
 import '@tylertech/forge-table/features/sorting';
@@ -18,7 +18,7 @@ const columns: ColumnDef<Employee>[] = [
   { header: 'Name', accessor: 'name', hideable: false },
   { header: 'Department', accessor: 'department' },
   { header: 'Location', accessor: 'location' },
-  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` }
 ];
 
 const data: Employee[] = [

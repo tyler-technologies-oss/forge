@@ -31,8 +31,8 @@ const columns: ColumnDef<Order>[] = [
   { header: 'Customer', accessor: 'customer', width: 220 },
   { header: 'Item', accessor: 'item', width: 200 },
   { header: 'Quantity', accessor: 'quantity', dataType: 'number', align: 'end' },
-  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', format: row => `$${row.total.toLocaleString()}` },
-  { header: 'Placed', accessor: 'placed', dataType: 'date', format: row => row.placed.toLocaleDateString() }
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.total.toLocaleString()}` },
+  { header: 'Placed', accessor: 'placed', dataType: 'date', cell: ({ row }) => row.original.placed.toLocaleDateString() }
 ];
 
 const table = document.querySelector<DataTableElement<Order>>('#appearance-table')!;

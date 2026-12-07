@@ -1,9 +1,9 @@
-import type { Cell, CellContext } from '@tanstack/lit-table';
+import type { Cell, CellContext, LitRenderable } from '@tanstack/lit-table';
 import { html, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { getCellLabelledBy } from '../features/row-meta.js';
 import type { DataTableFeatures } from '../table-features.js';
-import type { ColumnDef, Row, TemplateFn } from '../types.js';
+import type { ColumnDef, Row } from '../types.js';
 
 type AnyCell = Cell<DataTableFeatures, any, unknown>;
 
@@ -37,13 +37,13 @@ export function isCellEditable(cell: AnyCell): boolean {
  * { header: 'Name', accessor: 'name', cell: inputCell() }
  * ```
  */
-export function inputCell(fallback?: TemplateFn) {
-  return (props: CellContext<DataTableFeatures, any, unknown>): string | HTMLElement | TemplateResult => {
+export function inputCell(fallback?: (context: CellContext<DataTableFeatures, any, unknown>) => unknown) {
+  return (props: CellContext<DataTableFeatures, any, unknown>): LitRenderable => {
     const { cell } = props;
     if (isCellEditable(cell)) {
       return renderInput(cell);
     }
-    return fallback ? fallback(props as unknown as Parameters<TemplateFn>[0]) : String(cell.renderValue() ?? '');
+    return fallback ? (fallback(props) as LitRenderable) : String(cell.renderValue() ?? '');
   };
 }
 

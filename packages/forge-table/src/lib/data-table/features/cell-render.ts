@@ -1,5 +1,6 @@
 import type { Cell } from '@tanstack/lit-table';
 import type { ReactiveController } from 'lit';
+import { withRawValue } from '../columns/cell-context.js';
 import { EXPANDER_COLUMN_ID, GROUPS_COLUMN_ID, SELECT_COLUMN_ID } from '../constants.js';
 import type { DataTableElement } from '../data-table.js';
 import { isGroupRow } from './capabilities.js';
@@ -39,7 +40,7 @@ export class CellRenderController<TData extends Row> implements ReactiveControll
     this.#pending.clear();
     pending.forEach(([element, cell]) => {
       try {
-        this.#resolve(cell)?.({ ...cell.getContext(), element } as unknown as Parameters<CellRenderFn<any, any>>[0]);
+        this.#resolve(cell)?.({ ...withRawValue(cell.getContext()), element } as unknown as Parameters<CellRenderFn<any, any>>[0]);
       } catch (error) {
         reportError(error);
       }

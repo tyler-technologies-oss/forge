@@ -27,7 +27,7 @@ import type { ColumnDef, DataTableElement } from '@tylertech/forge-table';
 const table = document.querySelector<DataTableElement<Person>>('forge-data-table')!;
 const columns: ColumnDef<Person>[] = [
   { header: 'Name', accessor: 'name' },
-  { header: 'Salary', accessor: 'salary', dataType: 'number', format: row => `$${row.salary.toLocaleString()}` }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` }
 ];
 
 table.columns = columns;

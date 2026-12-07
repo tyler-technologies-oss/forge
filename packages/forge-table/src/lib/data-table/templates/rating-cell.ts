@@ -1,7 +1,7 @@
 import '@tylertech/forge/tooltip';
 import type { TooltipComponent } from '@tylertech/forge/tooltip';
 import { getCellLabelledBy } from '../features/row-meta.js';
-import type { TemplateFn } from '../types.js';
+import type { ColumnCellFn } from '../types.js';
 
 export interface RatingOptions {
   min?: number;
@@ -15,17 +15,17 @@ const DEFAULT_STEPS = 5;
 const DEFAULT_LABEL = 'Rating';
 
 /**
- * Creates a column `template` that renders the cell value as a row of stars.
+ * Creates a column `cell` that renders the cell value as a row of stars.
  *
  * The value is mapped from the `min`/`max` range onto `steps` stars, with partially filled stars for in-between values.
  * The stars are exposed as an ARIA `meter` and a tooltip shows the value on hover.
  *
  * @example
  * ```ts
- * { header: 'Score', accessor: 'score', template: ratingCell({ min: 0, max: 10, steps: 5 }) }
+ * { header: 'Score', accessor: 'score', cell: ratingCell({ min: 0, max: 10, steps: 5 }) }
  * ```
  */
-export function ratingCell(options: RatingOptions = {}): TemplateFn {
+export function ratingCell(options: RatingOptions = {}): ColumnCellFn<any> {
   const { min = DEFAULT_MIN, max = DEFAULT_MAX, steps = DEFAULT_STEPS } = options;
   const starCount = Math.max(1, Math.round(steps));
   const range = max - min;

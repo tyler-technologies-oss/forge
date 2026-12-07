@@ -85,7 +85,7 @@ By default, virtualized rows have the fixed height of a normal or dense row, so 
 - The height of the body is an estimate, using the height of a normal or dense row, for rows that haven't been rendered yet.
 - Cells of a virtualized row size to their content, so content only wraps in a column that has a width. A `resizable` or pinned column has one.
 
-See <a href={`${import.meta.env.BASE_URL}data-table/row-expansion/`}>Row expansion</a> for detail rows.
+See Row expansion for detail rows.
 
 ## Virtualized columns
 
@@ -118,11 +118,11 @@ table.columns = [
 
 ## Working with virtualized tables
 
-- **Cell selection** scrolls the target row into view, and keyboard navigation scrolls to a column that isn't rendered. A selected range can cover columns that aren't rendered. See <a href={`${import.meta.env.BASE_URL}data-table/cell-selection/`}>Cell selection</a>.
+- **Cell selection** scrolls the target row into view, and keyboard navigation scrolls to a column that isn't rendered. A selected range can cover columns that aren't rendered. See Cell selection.
 - **Export and print** use every row and column, so a virtualized table prints in full. `exportToCsv()`, `print()`, `getVisibleLeafColumns()` and the column tool panel also use every column.
 - **Fit content** measures only the cells that are rendered.
 - **Slotted and templated cells**: cells of a `useTemplateSlot` column that scroll out of view remove their light DOM content, and it is created again when they come back.
-- **Cell spanning**: `spanRows` is ignored while `virtualized` is on, and the table logs one error naming each column. `spanColumns` works, with `aria-colspan`. See <a href={`${import.meta.env.BASE_URL}data-table/cell-spanning/`}>Cell spanning</a>.
+- **Cell spanning**: `spanRows` is ignored while `virtualized` is on, and the table logs one error naming each column. `spanColumns` works, with `aria-colspan`. See Cell spanning.
 - **Server data**: a virtualized table only covers the rows that are loaded. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
 
 ## Accessibility

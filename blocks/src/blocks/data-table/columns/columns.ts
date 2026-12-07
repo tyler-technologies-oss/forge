@@ -1,7 +1,7 @@
 import '@tylertech/forge-table';
-import '@tylertech/forge-table/features/ordering';
+// import '@tylertech/forge-table/features/ordering';
 import '@tylertech/forge-table/features/pinning';
-import '@tylertech/forge-table/features/resizing';
+// import '@tylertech/forge-table/features/resizing';
 import '@tylertech/forge-table/features/sorting';
 import '@tylertech/forge-table/features/visibility';
 import type { ColumnDef, DataTableElement } from '@tylertech/forge-table';
@@ -31,8 +31,8 @@ const columns: ColumnDef<Employee>[] = [
   { header: 'Department', accessor: 'department', width: 160 },
   { header: 'Title', accessor: 'title', width: 200 },
   { header: 'Location', accessor: 'location', width: 160 },
-  { header: 'Salary', accessor: 'salary', width: 130, dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
-  { header: 'Start date', accessor: 'startDate', width: 150, dataType: 'date', format: row => row.startDate.toLocaleDateString() }
+  { header: 'Salary', accessor: 'salary', width: 130, dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` },
+  { header: 'Start date', accessor: 'startDate', width: 150, dataType: 'date', cell: ({ row }) => row.original.startDate.toLocaleDateString() }
 ];
 
 const data: Employee[] = [

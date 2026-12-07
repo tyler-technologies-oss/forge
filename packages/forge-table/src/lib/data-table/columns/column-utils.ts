@@ -1,4 +1,4 @@
-import type { Column, ColumnDef as TanstackColumnDef, Table } from '@tanstack/lit-table';
+import type { CellContext, Column, ColumnDef as TanstackColumnDef, Table } from '@tanstack/lit-table';
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import {
@@ -10,7 +10,8 @@ import {
   SELECT_COLUMN_ID,
   SELECT_COLUMN_WIDTH
 } from '../constants.js';
-import type { ColumnAccessorFn, ColumnDef, CustomFormatter, Row, RowSelectionType } from '../types.js';
+import type { ColumnAccessorFn, ColumnCellFn, ColumnDef, Row, RowSelectionType } from '../types.js';
+import { withRawValue } from './cell-context.js';
 import { Formatter } from '@tylertech/forge-core';
 import { getFormatterAttribute } from './formatter-attributes.js';
 import type { DataTableFeatures } from '../table-features.js';
@@ -48,11 +49,6 @@ export function hasChildColumns<TData extends Row>(column: ColumnDef<TData> | un
   return Array.isArray(column?.columns) && column.columns.length > 0;
 }
 
-interface FooterContext<TData extends Row> {
-  column: Column<DataTableFeatures, TData>;
-  table: Table<DataTableFeatures, TData>;
-}
-
 function readPath(row: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((value, key) => (value as Record<string, unknown> | null | undefined)?.[key], row);
 }
@@ -61,8 +57,19 @@ function getRawValueReader<TData extends Row>({ accessor }: ColumnDef<TData>): C
   return typeof accessor === 'string' ? row => readPath(row, accessor) : accessor;
 }
 
+function getCellFormatter<TData extends Row>({ cell }: ColumnDef<TData>): Formatter<unknown, unknown> | undefined {
+  return cell instanceof Formatter ? cell : undefined;
+}
+
+/**
+ * The formatter that turns the column's raw value into the value used for sorting, filtering, faceting and grouping: its `format`, else a `Formatter` `cell`.
+ */
+function getValueFormatter<TData extends Row>(column: ColumnDef<TData>): Formatter<unknown, unknown> | undefined {
+  return column.format ?? getCellFormatter(column);
+}
+
 function getFormattedValueReader<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> | undefined {
-  return column.format instanceof Formatter ? getRawValueReader(column) : undefined;
+  return getValueFormatter(column) ? getRawValueReader(column) : undefined;
 }
 
 function getSuppliedAggregate<TData extends Row>({
@@ -78,31 +85,64 @@ function getSuppliedAggregate<TData extends Row>({
 
 function mapFooter<TData extends Row>(column: ColumnDef<TData>): TanstackColumnDef<DataTableFeatures, TData>['footer'] {
   const { footer, aggregate } = column;
-  if (typeof footer === 'string' || (typeof footer !== 'function' && !aggregate)) {
+  if (typeof footer === 'string' || typeof footer === 'function') {
     return footer;
   }
+  if (!aggregate) {
+    return undefined;
+  }
 
-  return ({ column: tableColumn, table }: FooterContext<TData>) => {
-    const value = aggregate ? tableColumn.getAggregationValue() : undefined;
-    if (typeof footer !== 'function') {
-      return formatAggregationValue(value, aggregate, column.format instanceof Formatter ? column.format : undefined);
-    }
-
-    const data = table.getFilteredRowModel().rows.map(row => row.original);
-    return footer({ columnId: tableColumn.id, data, aggregate: value });
-  };
+  const formatter = footer ?? getValueFormatter(column);
+  return ({ column: tableColumn }) => formatAggregationValue(tableColumn.getAggregationValue(), aggregate, formatter);
 }
 
 function getAccessorFn<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> | undefined {
-  const { format, accessor } = column;
-  if (format instanceof Formatter) {
+  const formatter = getValueFormatter(column);
+  if (formatter) {
     const readValue = getRawValueReader(column);
-    return (row, index) => format.format(readValue?.(row, index));
+    return (row, index) => formatter.format(readValue?.(row, index));
   }
-  if (format) {
-    return (row, index = 0) => (format as CustomFormatter<TData>)(row, index);
+  return typeof column.accessor === 'function' ? column.accessor : undefined;
+}
+
+type CellTemplate<TData extends Row> = (context: CellContext<DataTableFeatures, TData, unknown>) => unknown;
+
+function withRawValueContext<TData extends Row>(template: ColumnCellFn<TData>): CellTemplate<TData> {
+  return context => template(withRawValue(context));
+}
+
+/**
+ * The function that renders what a column's `cell` shows, or `undefined` when the cell shows the column's value. A `Formatter` `cell` only has one when the
+ * column also has a `format`, because it then formats the raw value instead of the value the `format` made. Without a `format` the `cell` formatter is what makes
+ * the value, which the cell then shows as it is.
+ */
+function getCellFn<TData extends Row>(column: ColumnDef<TData>): CellTemplate<TData> | undefined {
+  const { cell, format } = column;
+  if (typeof cell === 'string') {
+    return () => cell;
   }
-  return typeof accessor === 'function' ? accessor : undefined;
+  if (typeof cell === 'function') {
+    return withRawValueContext(cell);
+  }
+  return cell && format ? context => cell.format(withRawValue(context).getRawValue()) : undefined;
+}
+
+function getTemplateCell<TData extends Row>(column: ColumnDef<TData>): Pick<TanstackColumnDef<DataTableFeatures, TData>, 'cell'> | undefined {
+  const cell = getCellFn(column);
+  if (column.editable) {
+    return { cell: inputCell(cell) };
+  }
+  return cell ? { cell: cell as TanstackColumnDef<DataTableFeatures, TData>['cell'] } : undefined;
+}
+
+function mapAggregatedCell<TData extends Row>({ aggregatedCell }: ColumnDef<TData>): TanstackColumnDef<DataTableFeatures, TData>['aggregatedCell'] {
+  if (aggregatedCell === undefined || aggregatedCell instanceof Formatter) {
+    return undefined;
+  }
+  return (typeof aggregatedCell === 'string' ? aggregatedCell : withRawValueContext(aggregatedCell)) as TanstackColumnDef<
+    DataTableFeatures,
+    TData
+  >['aggregatedCell'];
 }
 
 function getValueReader<TData extends Row>(column: ColumnDef<TData>): ColumnAccessorFn<TData> {
@@ -122,13 +162,14 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
     const columnId = resolveColumnId(column, indexPath);
     const isParent = hasChildColumns(column);
     const facet = isParent ? undefined : resolveColumnFacet(column.facet);
-    const filters = resolveColumnFilters(column.filter);
+    const filters = resolveColumnFilters(typeof column.filter === 'boolean' ? undefined : column.filter);
     const getUniqueValues = column.getUniqueValues ?? (facet ? createDefaultUniqueValuesFn(getValueReader(column)) : undefined);
 
     const baseColumn = {
       id: columnId,
       header: column.header,
       footer: mapFooter(column),
+      aggregatedCell: mapAggregatedCell(column),
       enableHiding: column.hideable ?? true,
       enableGlobalFilter: column.canGlobalFilter,
       enableCellSelection: getStaticCellSelection(column),
@@ -148,10 +189,10 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         resizable: column.resizable,
         headerColumn: column.headerColumn,
         align: column.align,
-        formatAttribute: getFormatterAttribute(column.format),
+        formatAttribute: getFormatterAttribute(column.format ?? column.cell),
         aggregated: !!column.aggregate && typeof column.footer !== 'string',
         aggregate: column.aggregate,
-        aggregateFormatter: column.format instanceof Formatter ? column.format : undefined,
+        aggregateFormatter: column.aggregatedCell instanceof Formatter ? column.aggregatedCell : getValueFormatter(column),
         getRawValue: getRawValueReader(column),
         canEdit: createCellEditablePredicate(column),
         enableCellSelection: column.enableCellSelection,
@@ -178,6 +219,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.getUniqueValues && { getGroupingValue: (row: TData, rowIndex: number) => column.getUniqueValues?.(row, rowIndex)[0] }),
         enableResizing: column.resizable ?? true,
         ...(filters.length > 0 && { filterFn: filters[0].filterFn }),
+        ...(column.filter === false && { enableColumnFilter: false }),
         ...(column.sortFn && { sortFn: column.sortFn }),
         ...(column.invertSorting !== undefined && { invertSorting: column.invertSorting }),
         ...(column.sortUndefined !== undefined && { sortUndefined: column.sortUndefined }),
@@ -186,9 +228,7 @@ export function mapColumns<TData extends Row>(columns: ColumnDef<TData>[], paren
         ...(column.spanColumns !== undefined && { spanColumns: column.spanColumns }),
         ...(column.enableCellSpanning !== undefined && { enableCellSpanning: column.enableCellSpanning }),
         ...(aggregationFn && { aggregationFn, getAggregationValue: getSuppliedAggregate }),
-        ...(column.editable
-          ? { cell: inputCell(typeof column.template === 'function' ? column.template : undefined) }
-          : typeof column.template === 'function' && { cell: column.template })
+        ...getTemplateCell(column)
       };
 
       return leafColumn as TanstackColumnDef<DataTableFeatures, TData>;

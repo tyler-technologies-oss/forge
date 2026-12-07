@@ -14,8 +14,8 @@ interface Employee {
 const columns: ColumnDef<Employee>[] = [
   { header: 'Name', accessor: 'name' },
   { header: 'Department', accessor: 'department' },
-  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', format: row => `$${row.salary.toLocaleString()}` },
-  { header: 'Start date', accessor: 'startDate', dataType: 'date', format: row => row.startDate.toLocaleDateString() }
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` },
+  { header: 'Start date', accessor: 'startDate', dataType: 'date', cell: ({ row }) => row.original.startDate.toLocaleDateString() }
 ];
 
 const data: Employee[] = [

@@ -997,12 +997,12 @@ describe('DataTable', () => {
       harness.headerCells.concat(harness.bodyCells).forEach(cell => expect(getComputedStyle(cell).borderInlineStartStyle).toBe('none'));
     });
 
-    it('should handle column with format function', async () => {
+    it('should handle column with accessor function', async () => {
       const columns: ColumnDef<TestData>[] = [
         {
           id: 'transformed',
           header: 'Upper Name',
-          format: row => (row.name as string).toUpperCase()
+          accessor: row => (row.name as string).toUpperCase()
         }
       ];
       const harness = await createFixture({ columns });
@@ -1085,7 +1085,7 @@ describe('DataTable', () => {
       });
 
       it('should prefer slotted content over a template slot column', async () => {
-        const harness = await createFixture({ columns: [columns[0], { ...columns[1], useTemplateSlot: true, template: () => 'Generated' }] });
+        const harness = await createFixture({ columns: [columns[0], { ...columns[1], useTemplateSlot: true, cell: () => 'Generated' }] });
         const content = await appendSlotted(harness, 'col-name:row-0');
 
         expect(content.textContent).toBe('Slotted');
@@ -1106,7 +1106,7 @@ describe('DataTable', () => {
 
     describe('Badge Cell', () => {
       it('should render a badge with the cell value when no options callback is provided', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', template: badgeCell() }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', cell: badgeCell() }];
         const harness = await createFixture({ columns });
 
         const badges = harness.getBodyCellByRowAndColumn(0, 0)?.querySelectorAll('.forge-badge');
@@ -1115,8 +1115,8 @@ describe('DataTable', () => {
       });
 
       it('should render a badge with the theme, strong and icon from a single config', async () => {
-        const template = badgeCell({ badges: ({ cell }) => ({ text: `${cell.getValue()}!`, theme: 'success', strong: true, icon: 'check' }) });
-        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', template }];
+        const badgeTemplate = badgeCell({ badges: ({ cell }) => ({ text: `${cell.getValue()}!`, theme: 'success', strong: true, icon: 'check' }) });
+        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', cell: badgeTemplate }];
         const harness = await createFixture({ columns });
 
         const badge = harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('.forge-badge');
@@ -1127,8 +1127,8 @@ describe('DataTable', () => {
       });
 
       it('should render one badge per config when an array is returned', async () => {
-        const template = badgeCell({ badges: ({ row }) => [{ text: row.original.name }, { text: `${row.original.age}`, theme: 'warning' }] });
-        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', template }];
+        const badgeTemplate = badgeCell({ badges: ({ row }) => [{ text: row.original.name }, { text: `${row.original.age}`, theme: 'warning' }] });
+        const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', cell: badgeTemplate }];
         const harness = await createFixture({ columns });
 
         const badges = harness.getBodyCellByRowAndColumn(0, 0)?.querySelectorAll('.forge-badge');
@@ -1139,7 +1139,7 @@ describe('DataTable', () => {
 
     describe('Meter Cell', () => {
       it('should render a tooltip anchored to the meter that contains the value', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: meterCell({ min: 0, max: 50 }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: meterCell({ min: 0, max: 50 }) }];
         const harness = await createFixture({ columns });
 
         const cell = harness.getBodyCellByRowAndColumn(0, 0);
@@ -1149,14 +1149,14 @@ describe('DataTable', () => {
       });
 
       it('should show the percentage in the tooltip when the value mode is percentage', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: meterCell({ min: 0, max: 40, valueMode: 'percentage' }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: meterCell({ min: 0, max: 40, valueMode: 'percentage' }) }];
         const harness = await createFixture({ columns });
 
         expect(harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('forge-tooltip')?.textContent).toBe('75%');
       });
 
       it('should label the meter with the column header', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: meterCell({ min: 0, max: 50 }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: meterCell({ min: 0, max: 50 }) }];
         const harness = await createFixture({ columns });
 
         expect(harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('forge-meter')?.getAttribute('aria-label')).toBe('Age');
@@ -1165,7 +1165,7 @@ describe('DataTable', () => {
 
     describe('Rating Cell', () => {
       it('should expose the value as a meter with ARIA value attributes', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: ratingCell({ min: 0, max: 50 }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: ratingCell({ min: 0, max: 50 }) }];
         const harness = await createFixture({ columns });
 
         const meter = harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('[role="meter"]');
@@ -1177,7 +1177,7 @@ describe('DataTable', () => {
       });
 
       it('should clamp aria-valuenow to the range when the value is out of bounds', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: ratingCell({ min: 0, max: 20 }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: ratingCell({ min: 0, max: 20 }) }];
         const harness = await createFixture({ columns });
 
         const meter = harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('[role="meter"]');
@@ -1185,7 +1185,7 @@ describe('DataTable', () => {
       });
 
       it('should render a tooltip anchored to the meter that contains the value', async () => {
-        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: ratingCell({ min: 0, max: 50 }) }];
+        const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: ratingCell({ min: 0, max: 50 }) }];
         const harness = await createFixture({ columns });
 
         const cell = harness.getBodyCellByRowAndColumn(0, 0);
@@ -1279,7 +1279,7 @@ describe('DataTable', () => {
       ['end', 'flex-end']
     ] as const)('should justify cell content to %s when align is set', async (align, justifyContent) => {
       const columns: ColumnDef<TestData>[] = [
-        { header: 'Actions', id: 'actions', align, template: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
+        { header: 'Actions', id: 'actions', align, cell: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
       ];
       const harness = await createFixture({ columns });
 
@@ -1292,7 +1292,7 @@ describe('DataTable', () => {
       ['forge-button', 'Archive', 'button']
     ] as const)('should render %s dense in an actions cell when dense is true', async (tag, text, type) => {
       const columns: ColumnDef<TestData>[] = [
-        { header: 'Actions', id: 'actions', template: actionCell([{ text, icon: type ? undefined : 'edit', type, onClick: () => undefined }]) }
+        { header: 'Actions', id: 'actions', cell: actionCell([{ text, icon: type ? undefined : 'edit', type, onClick: () => undefined }]) }
       ];
       const regular = await createFixture({ columns });
       const regularHeight = regular.bodyCells[0].querySelector(tag)?.getBoundingClientRect().height ?? 0;
@@ -1310,7 +1310,7 @@ describe('DataTable', () => {
         {
           header: 'Actions',
           id: 'actions',
-          template: actionCell([
+          cell: actionCell([
             {
               text: 'More',
               icon: 'more_vert',
@@ -1354,7 +1354,7 @@ describe('DataTable', () => {
         {
           header: 'Actions',
           id: 'actions',
-          template: actionCell([
+          cell: actionCell([
             {
               text: 'More',
               icon: 'more_vert',
@@ -1381,7 +1381,7 @@ describe('DataTable', () => {
         {
           header: 'Actions',
           id: 'actions',
-          template: actionCell([
+          cell: actionCell([
             {
               text: 'More',
               icon: 'more_vert',
@@ -1407,7 +1407,7 @@ describe('DataTable', () => {
 
     it('should render icon button icons smaller in an actions cell when dense is true', async () => {
       const columns: ColumnDef<TestData>[] = [
-        { header: 'Actions', id: 'actions', template: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
+        { header: 'Actions', id: 'actions', cell: actionCell([{ text: 'Edit', icon: 'edit', onClick: () => undefined }]) }
       ];
       const regular = await createFixture({ columns });
       const regularWidth = regular.bodyCells[0].querySelector('forge-icon')?.getBoundingClientRect().width ?? 0;
@@ -1468,8 +1468,8 @@ describe('DataTable', () => {
       expect(getComputedStyle(harness.bodyCells[0]).textAlign).toBe('start');
     });
 
-    it('should not align body cell text for a custom format function', async () => {
-      const columns: ColumnDef<TestData>[] = [{ header: 'ID', accessor: 'id', format: row => `#${row.id}` }];
+    it('should not align body cell text for an accessor function', async () => {
+      const columns: ColumnDef<TestData>[] = [{ header: 'ID', accessor: row => `#${row.id}` }];
       const harness = await createFixture({ columns });
 
       expect(getComputedStyle(harness.bodyCells[0]).textAlign).toBe('start');
@@ -3079,6 +3079,18 @@ describe('DataTable', () => {
 
     const optionLabels = (harness: DataTableHarness): (string | undefined)[] =>
       Array.from(harness.shadowRoot.querySelectorAll('.filter-container forge-option')).map(option => option.textContent?.trim());
+
+    it('should render the default filter field when the filter is true', async () => {
+      const harness = await fieldFixture({ id: 'id', header: 'Id', accessor: 'id', filter: true });
+
+      expect(harness.filterInputs).toHaveLength(1);
+    });
+
+    it('should not render a filter field when the filter is false', async () => {
+      const harness = await fieldFixture({ id: 'id', header: 'Id', accessor: 'id', filter: false });
+
+      expect(harness.filterInputs).toHaveLength(0);
+    });
 
     it('should render a text field when the filter function has no field configuration', async () => {
       const harness = await fieldFixture({ id: 'id', header: 'Id', accessor: 'id', filter: filterFn_equals });
@@ -5218,7 +5230,7 @@ describe('DataTable', () => {
           id: 'name',
           header: 'Name',
           accessor: 'name',
-          template: ({ row }) => html`<span forge-default-action tabindex="0" @click=${onClick}>${row.original.name}</span>`
+          cell: ({ row }) => html`<span forge-default-action tabindex="0" @click=${onClick}>${row.original.name}</span>`
         }
       ];
 
@@ -5296,7 +5308,7 @@ describe('DataTable', () => {
             header: 'Name',
             accessor: 'name',
             useTemplateSlot: true,
-            template: () => {
+            cell: () => {
               const link = document.createElement('span');
               link.setAttribute('forge-default-action', '');
               link.addEventListener('click', onClick);
@@ -5336,7 +5348,7 @@ describe('DataTable', () => {
       it('should apply the clickable styles to a row with a default action', async () => {
         const columns: ColumnDef<TestData>[] = [
           { id: 'id', header: 'ID', accessor: 'id' },
-          { id: 'name', header: 'Name', accessor: 'name', template: () => html`<a href="#" forge-default-action>Open</a>` }
+          { id: 'name', header: 'Name', accessor: 'name', cell: () => html`<a href="#" forge-default-action>Open</a>` }
         ];
         const harness = await createFixture({ columns, allowRowClick: true });
         const row = harness.getBodyRowByIndex(0);
@@ -6002,6 +6014,62 @@ describe('DataTable', () => {
       expect(getCellText(harness, 0, AGE_CELL)).toBe(new CurrencyFormatter().format(50));
     });
 
+    it('should show the aggregatedCell of a column in a group row instead of the aggregate', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name' },
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', aggregatedCell: ({ getValue }) => `Total ${getValue()}` },
+        { id: 'email', header: 'Team', accessor: 'email' }
+      ];
+      const harness = await createGroupedFixture({ columns });
+
+      expect(getCellText(harness, 0, AGE_CELL)).toBe('Total 50');
+    });
+
+    it('should show a string aggregatedCell in a group row', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name' },
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', aggregatedCell: 'Sum' },
+        { id: 'email', header: 'Team', accessor: 'email' }
+      ];
+      const harness = await createGroupedFixture({ columns });
+
+      expect(getCellText(harness, 0, AGE_CELL)).toBe('Sum');
+    });
+
+    it('should format the aggregate of a group with a Formatter aggregatedCell', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name' },
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', format: new NumberFormatter(), aggregatedCell: new CurrencyFormatter() },
+        { id: 'email', header: 'Team', accessor: 'email' }
+      ];
+      const harness = await createGroupedFixture({ columns });
+
+      expect(getCellText(harness, 0, AGE_CELL)).toBe(new CurrencyFormatter().format(50));
+    });
+
+    it('should not use the aggregatedCell in the rows of a group', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name' },
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', aggregatedCell: 'Sum' },
+        { id: 'email', header: 'Team', accessor: 'email' }
+      ];
+      const harness = await createGroupedFixture({ columns });
+
+      await toggleGroup(harness, 0);
+
+      expect(getCellText(harness, 1, AGE_CELL)).toBe('30');
+    });
+
+    it('should show an aggregatedCell function in a group row without an aggregate', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name', aggregatedCell: ({ row }) => `${row.subRows.length} people` },
+        { id: 'email', header: 'Team', accessor: 'email' }
+      ];
+      const harness = await createGroupedFixture({ columns });
+
+      expect(getCellText(harness, 0, NAME_CELL)).toBe('2 people');
+    });
+
     it('should use a custom aggregation function for a group', async () => {
       const longestName = constructAggregationFn<any, TestData>({
         aggregate: ({ rows, getValue }) => Math.max(...rows.map(row => String(getValue(row)).length))
@@ -6594,6 +6662,71 @@ describe('DataTable', () => {
     });
   });
 
+  describe('Column content', () => {
+    it('should render a header function', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'name', header: ({ column }) => html`<em>Header ${column.id}</em>`, accessor: 'name' }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.getHeaderCellById('name')?.querySelector('em')?.textContent).toBe('Header name');
+    });
+
+    it('should render a string cell as static text', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', accessor: 'name', cell: 'Static' }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.bodyCells.map(cell => cell.textContent?.trim())).toEqual(['Static', 'Static', 'Static']);
+    });
+
+    it('should render a cell function that returns a template', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', accessor: 'name', cell: ({ getValue }) => html`<b>${getValue()}</b>` }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.bodyCells.map(cell => cell.querySelector('b')?.textContent)).toEqual(['Alice', 'Bob', 'Charlie']);
+    });
+
+    it('should give a cell function the TanStack cell context', async () => {
+      const cell = vi.fn(({ row }: { row: { original: TestData } }) => row.original.name);
+      const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', accessor: 'age', cell }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.bodyCells.map(bodyCell => bodyCell.textContent?.trim())).toEqual(['Alice', 'Bob', 'Charlie']);
+      expect(cell.mock.calls[0][0]).toEqual(expect.objectContaining({ table: expect.anything(), column: expect.anything(), cell: expect.anything() }));
+    });
+
+    it('should show the formatted value for a Formatter cell', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'age', header: 'Age', accessor: 'age', format: new CurrencyFormatter() }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.bodyCells[0].textContent?.trim()).toBe(new CurrencyFormatter().format(30));
+    });
+
+    it('should render the cell function of a template slot column in the light DOM', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name', useTemplateSlot: true, cell: ({ getValue }) => `<i>${getValue()}</i>` }
+      ];
+      const harness = await createFixture({ columns });
+
+      expect(Array.from(harness.element.querySelectorAll('[data-custom-cell] i')).map(el => el.textContent)).toEqual(['Alice', 'Bob', 'Charlie']);
+    });
+
+    it('should render a cell function that returns a Lit template in the light DOM of a template slot column', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'name', header: 'Name', accessor: 'name', useTemplateSlot: true, cell: ({ getValue }) => html`<span class="lit">${getValue()}</span>` }
+      ];
+      const harness = await createFixture({ columns });
+
+      expect(Array.from(harness.element.querySelectorAll('[data-custom-cell] .lit')).map(el => el.textContent)).toEqual(['Alice', 'Bob', 'Charlie']);
+    });
+
+    it('should render an editable column with a string cell for the rows that are not editable', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'name', header: 'Name', accessor: 'name', cell: 'Locked', editable: row => row.id === 1 }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.bodyCells[0].querySelector('input')).not.toBeNull();
+      expect(harness.bodyCells[1].textContent?.trim()).toBe('Locked');
+    });
+  });
+
   describe('Footer', () => {
     it('should not render footer when no columns have footer', async () => {
       const harness = await createFixture();
@@ -6623,9 +6756,9 @@ describe('DataTable', () => {
       expect(footerCell.textContent?.trim()).toBe('Total Rows');
     });
 
-    it('should render dynamic footer from callback', async () => {
+    it('should render dynamic footer from a function', async () => {
       const columns: ColumnDef<TestData>[] = [
-        { id: 'id', header: 'ID', accessor: 'id', footer: ({ data }) => `Count: ${data.length}` },
+        { id: 'id', header: 'ID', accessor: 'id', footer: ({ table }) => `Count: ${table.getFilteredRowModel().rows.length}` },
         { id: 'name', header: 'Name', accessor: 'name' }
       ];
       const harness = await createFixture({ columns });
@@ -6634,10 +6767,18 @@ describe('DataTable', () => {
       expect(footerCell.textContent?.trim()).toBe('Count: 3');
     });
 
-    it('should pass filtered data to footer callback', async () => {
+    it('should read the filtered rows in a footer function', async () => {
       const columns: ColumnDef<TestData>[] = [
         { id: 'name', header: 'Name', accessor: 'name' },
-        { id: 'age', header: 'Age', accessor: 'age', footer: ({ data }) => `Avg: ${(data.reduce((sum, d) => sum + d.age, 0) / data.length).toFixed(0)}` }
+        {
+          id: 'age',
+          header: 'Age',
+          accessor: 'age',
+          footer: ({ table }) => {
+            const rows = table.getFilteredRowModel().rows;
+            return `Avg: ${(rows.reduce((sum, row) => sum + row.original.age, 0) / rows.length).toFixed(0)}`;
+          }
+        }
       ];
       const harness = await createFixture({ columns, filterable: true, manual: false });
 
@@ -6648,7 +6789,9 @@ describe('DataTable', () => {
     });
 
     it('should update footer when data changes', async () => {
-      const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', accessor: 'id', footer: ({ data }) => `Total: ${data.length}` }];
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'id', header: 'ID', accessor: 'id', footer: ({ table }) => `Total: ${table.getFilteredRowModel().rows.length}` }
+      ];
       const harness = await createFixture({ columns });
 
       expect(harness.footerCells[0].textContent?.trim()).toBe('Total: 3');
@@ -6761,13 +6904,43 @@ describe('DataTable', () => {
       expect(harness.footerCells[0].textContent?.trim()).toBe('Total');
     });
 
-    it('should pass the aggregated value to the footer callback', async () => {
+    it('should read the aggregated value in a footer function', async () => {
       const columns: ColumnDef<TestData>[] = [
-        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', footer: ({ aggregate }) => `Total: ${aggregate}` }
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', footer: ({ column }) => `Total: ${column.getAggregationValue()}` }
       ];
       const harness = await createFixture({ columns });
 
       expect(harness.footerCells[0].textContent?.trim()).toBe('Total: 90');
+    });
+
+    it('should format the aggregated value with a Formatter footer', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', footer: new CurrencyFormatter() }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.footerCells[0].textContent?.trim()).toBe(new CurrencyFormatter().format(90));
+    });
+
+    it('should prefer a Formatter footer over the Formatter of the cell', async () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'age', header: 'Age', accessor: 'age', aggregate: 'sum', format: new NumberFormatter(), footer: new CurrencyFormatter() }
+      ];
+      const harness = await createFixture({ columns });
+
+      expect(harness.footerCells[0].textContent?.trim()).toBe(new CurrencyFormatter().format(90));
+    });
+
+    it('should not render a footer for a Formatter footer without an aggregate', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'age', header: 'Age', accessor: 'age', footer: new CurrencyFormatter() }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.tfootElement).toBeNull();
+    });
+
+    it('should render a footer function that returns a template', async () => {
+      const columns: ColumnDef<TestData>[] = [{ id: 'id', header: 'ID', accessor: 'id', footer: ({ column }) => html`<strong>${column.id}</strong>` }];
+      const harness = await createFixture({ columns });
+
+      expect(harness.footerCells[0].querySelector('strong')?.textContent).toBe('id');
     });
 
     it('should apply correct colspan to footer cells', async () => {
@@ -7687,7 +7860,7 @@ describe('DataTable', () => {
     });
 
     it('should label the meter cell with the row name and column header', async () => {
-      const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: meterCell({ min: 0, max: 50 }) }];
+      const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: meterCell({ min: 0, max: 50 }) }];
       const harness = await createFixture({ columns });
       harness.element.getRowName = row => row.name;
       await settle(harness.element);
@@ -7697,7 +7870,7 @@ describe('DataTable', () => {
     });
 
     it('should label the rating cell with the row name and column header', async () => {
-      const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', template: ratingCell({ min: 0, max: 50 }) }];
+      const columns: ColumnDef<TestData>[] = [{ header: 'Age', accessor: 'age', cell: ratingCell({ min: 0, max: 50 }) }];
       const harness = await createFixture({ columns });
       harness.element.getRowName = row => row.name;
       await settle(harness.element);
@@ -7740,7 +7913,7 @@ describe('DataTable', () => {
         {
           id: 'actions',
           header: 'Actions',
-          template: actionCell([
+          cell: actionCell([
             { text: 'Edit', icon: 'edit', onClick: () => undefined },
             { text: 'Archive', type: 'button', onClick: () => undefined }
           ])
@@ -7756,7 +7929,7 @@ describe('DataTable', () => {
     });
 
     it('should reference the column header text when the header is renamed', async () => {
-      const columns: ColumnDef<TestData>[] = [{ id: 'age', header: 'Age', accessor: 'age', template: meterCell({ min: 0, max: 50 }) }];
+      const columns: ColumnDef<TestData>[] = [{ id: 'age', header: 'Age', accessor: 'age', cell: meterCell({ min: 0, max: 50 }) }];
       const harness = await createFixture({ columns });
 
       const headerTextId = harness.getBodyCellByRowAndColumn(0, 0)?.querySelector('forge-meter')?.getAttribute('aria-labelledby')?.split(' ')[1];

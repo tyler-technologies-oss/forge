@@ -52,6 +52,7 @@ import styles from './tool-panel.scss';
  * Connect a data table by setting `table` to its id, or by assigning the element to `tableElement`.
  *
  * @tag forge-data-table-tool-panel
+ * @internal
  */
 @customElement(TOOL_PANEL_TAG_NAME)
 export class ToolPanelElement extends LitElement {
@@ -378,6 +379,7 @@ export class ToolPanelElement extends LitElement {
 
 declare global {
   interface HTMLElementTagNameMap {
+    /** @internal */
     [TOOL_PANEL_TAG_NAME]: ToolPanelElement;
   }
 }

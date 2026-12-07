@@ -35,14 +35,14 @@ const columns: ColumnDef<Employee>[] = [
     accessor: 'salary',
     dataType: 'number',
     align: 'end',
-    format: row => `$${row.salary.toLocaleString()}`,
+    cell: ({ row }) => `$${row.original.salary.toLocaleString()}`,
     filter: [filterFn_inNumberRange, filterFn_greaterThan, filterFn_lessThan]
   },
   {
     header: 'Start date',
     accessor: 'startDate',
     dataType: 'date',
-    format: row => row.startDate.toLocaleDateString(),
+    cell: ({ row }) => row.original.startDate.toLocaleDateString(),
     filter: filterFn_inDateRange
   }
 ];

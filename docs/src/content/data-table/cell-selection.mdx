@@ -78,7 +78,7 @@ table.selectCellRange({ anchorRowId: 'South', anchorColumnId: 'q1', focusRowId: 
 
 ## Reading the selection
 
-`getSelectedCellRangesData()` returns the accessor values of the selected cells as a `[region][row][column]` grid, in display order. For a column with a `format`, the value is the formatted text.
+`getSelectedCellRangesData()` returns the accessor values of the selected cells as a `[region][row][column]` grid, in display order. For a column with a `format` (or a `Formatter` `cell`), the value is the formatted text.
 
 ```ts
 table.addEventListener('forge-data-table-cell-select', () => {
@@ -117,4 +117,4 @@ Nothing happens, and the key isn't prevented, when no cells are selected. Cells 
 
 - The selection clears when the rows change, including when you assign new `data`.
 - Cells in <a href={`${import.meta.env.BASE_URL}data-table/row-pinning/`}>pinned rows</a> can't be selected.
-- Merged cells select as one cell. See <a href={`${import.meta.env.BASE_URL}data-table/cell-spanning/`}>Cell spanning</a>.
+- Merged cells select as one cell. See Cell spanning.

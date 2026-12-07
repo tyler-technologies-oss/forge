@@ -114,7 +114,7 @@ export function getRequiredFeatures(demand: FeatureDemand): Set<FeatureName> {
     demand.hasGlobalFilterFns ||
     demand.hasFacetSource ||
     demand.columnFilters.length > 0 ||
-    hasColumn(column => column.filter !== undefined || !!column.facet || !!column.getUniqueValues)
+    hasColumn(column => !!column.filter || !!column.facet || !!column.getUniqueValues)
   ) {
     add('filtering');
   }

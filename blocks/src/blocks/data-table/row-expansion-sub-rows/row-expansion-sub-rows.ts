@@ -15,7 +15,7 @@ const columns: ColumnDef<Task>[] = [
   { header: 'Task', accessor: 'name' },
   { header: 'Owner', accessor: 'owner' },
   { header: 'Status', accessor: 'status' },
-  { header: 'Due', accessor: 'due', dataType: 'date', format: row => row.due.toLocaleDateString() }
+  { header: 'Due', accessor: 'due', dataType: 'date', cell: ({ row }) => row.original.due.toLocaleDateString() }
 ];
 
 const data: Task[] = [

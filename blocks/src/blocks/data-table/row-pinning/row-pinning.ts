@@ -63,13 +63,13 @@ const columns: ColumnDef<Order>[] = [
   { header: 'Customer', accessor: 'customer', width: 200 },
   { header: 'Product', accessor: 'product', width: 160 },
   { header: 'Qty', accessor: 'quantity', dataType: 'number', align: 'end', width: 80 },
-  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: 110, format: row => `$${row.total.toLocaleString()}` },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: 110, cell: ({ row }) => `$${row.original.total.toLocaleString()}` },
   {
     id: 'pin',
     header: 'Pin',
     align: 'end',
     width: 110,
-    template: actionCell([
+    cell: actionCell([
       { text: row => getPinLabel(row.id, 'top'), icon: 'vertical_align_top', onClick: ({ row }) => togglePin(row.id, 'top') },
       { text: row => getPinLabel(row.id, 'bottom'), icon: 'vertical_align_bottom', onClick: ({ row }) => togglePin(row.id, 'bottom') }
     ])

@@ -3,7 +3,7 @@ import type { MeterComponent } from '@tylertech/forge/meter';
 import '@tylertech/forge/tooltip';
 import type { TooltipComponent } from '@tylertech/forge/tooltip';
 import { getCellLabelledBy } from '../features/row-meta.js';
-import type { TemplateFn } from '../types.js';
+import type { ColumnCellFn } from '../types.js';
 
 export type MeterCellOptions = Partial<
   Pick<MeterComponent, 'min' | 'max' | 'low' | 'high' | 'optimum' | 'tickmarks' | 'valueMode' | 'direction' | 'shape' | 'innerShape' | 'theme' | 'muted'>
@@ -22,14 +22,14 @@ function getTooltipText({ value, min, max, valueMode }: MeterComponent): string 
 }
 
 /**
- * Creates a column `template` that renders the cell value as a small `forge-meter` with a tooltip that shows the value.
+ * Creates a column `cell` that renders the cell value as a small `forge-meter` with a tooltip that shows the value.
  *
  * @example
  * ```ts
- * { header: 'Usage', accessor: 'usage', template: meterCell({ min: 0, max: 100, low: 30, high: 70, optimum: 100, valueMode: 'percentage' }) }
+ * { header: 'Usage', accessor: 'usage', cell: meterCell({ min: 0, max: 100, low: 30, high: 70, optimum: 100, valueMode: 'percentage' }) }
  * ```
  */
-export function meterCell(options: MeterCellOptions = {}): TemplateFn {
+export function meterCell(options: MeterCellOptions = {}): ColumnCellFn<any> {
   const { low, high, optimum, ...rest } = options;
 
   return ({ cell, column }) => {

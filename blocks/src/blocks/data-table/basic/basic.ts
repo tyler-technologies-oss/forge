@@ -12,7 +12,7 @@ const columns: ColumnDef<Project>[] = [
   { header: 'Project', accessor: 'name' },
   { header: 'Owner', accessor: 'owner' },
   { header: 'Status', accessor: 'status' },
-  { header: 'Budget', accessor: 'budget', dataType: 'number', align: 'end', format: row => `$${row.budget.toLocaleString()}` }
+  { header: 'Budget', accessor: 'budget', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.budget.toLocaleString()}` }
 ];
 
 const data: Project[] = [

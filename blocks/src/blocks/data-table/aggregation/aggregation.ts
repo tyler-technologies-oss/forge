@@ -15,7 +15,7 @@ const formatCurrency = (value: unknown): string => `$${Number(value).toFixed(2)}
 
 const columns: ColumnDef<LineItem>[] = [
   { header: 'Description', accessor: 'description', footer: 'Totals' },
-  { header: 'Category', accessor: 'category', aggregate: 'uniqueCount', footer: ({ aggregate }) => `${aggregate} categories` },
+  { header: 'Category', accessor: 'category', aggregate: 'uniqueCount', footer: ({ column }) => `${column.getAggregationValue()} categories` },
   { header: 'Quantity', accessor: 'quantity', dataType: 'number', align: 'end', aggregate: 'sum' },
   {
     header: 'Unit price',
@@ -23,8 +23,8 @@ const columns: ColumnDef<LineItem>[] = [
     dataType: 'number',
     align: 'end',
     aggregate: 'mean',
-    template: ({ row }) => formatCurrency(row.original.unitPrice),
-    footer: ({ aggregate }) => `${formatCurrency(aggregate)} avg`
+    cell: ({ row }) => formatCurrency(row.original.unitPrice),
+    footer: ({ column }) => `${formatCurrency(column.getAggregationValue())} avg`
   },
   {
     header: 'Line total',
@@ -32,8 +32,8 @@ const columns: ColumnDef<LineItem>[] = [
     dataType: 'number',
     align: 'end',
     aggregate: 'sum',
-    template: ({ row }) => formatCurrency(row.original.total),
-    footer: ({ aggregate }) => formatCurrency(aggregate)
+    cell: ({ row }) => formatCurrency(row.original.total),
+    footer: ({ column }) => formatCurrency(column.getAggregationValue())
   }
 ];
 

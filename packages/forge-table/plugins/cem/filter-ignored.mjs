@@ -12,7 +12,8 @@ const IGNORED = [
   '**/*.test.ts',
   '**/*.spec.ts',
   '**/*-constants.ts',
-  '**/*-utils.ts'
+  '**/*-utils.ts',
+  '**/tool-panel/**/*'
 ];
 
 /**

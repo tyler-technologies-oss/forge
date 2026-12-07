@@ -144,36 +144,43 @@ export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOption
 export { meterCell, type MeterCellOptions } from './templates/meter-cell.js';
 export type { RowPinningState } from '@tanstack/lit-table';
 export type { RowPinPosition } from './features/row-pinning.js';
+/** @internal */
 export type { CellSelectionRange, CellSelectionState, SelectCellRangeOptions } from '@tanstack/lit-table';
+/** @internal */
 export type { ColumnFacet, ColumnFacetOption, ColumnFacets, FacetSort, FacetSource, FacetValue } from './features/faceting.js';
+/** @internal */
 export type {
   CellRenderFn,
   ColumnAggregation,
-  ColumnDef,
-  DataTableDef,
-  EnableCellSelectionFn,
   ColumnFilter,
-  ColumnFilterFn,
   ColumnFilterOption,
+  EnableCellSelectionFn,
+  FilterFieldConfig,
+  FilterFieldOption,
+  FilterFieldType,
+  FilterFnChangeEventDetail,
+  GlobalFilterFnChangeEventDetail,
+  MultiSortKey
+} from './types.js';
+export type {
+  ColumnCellContext,
+  ColumnCellFn,
+  ColumnDef,
+  ColumnHeaderContext,
+  ColumnHeaderFn,
+  DataTableDef,
+  ColumnFilterFn,
   DataTableColumn,
   DataTableHeader,
   DataTableHeaderGroup,
   DataTableRow,
   DataTableRowModel,
   DataType,
-  FilterFieldConfig,
-  FilterFieldOption,
-  FilterFieldType,
-  FilterFnChangeEventDetail,
-  FooterCallback,
-  GlobalFilterFnChangeEventDetail,
   LoadDataFn,
   LoadDataQuery,
   LoadDataResult,
-  MultiSortKey,
   Row,
-  RowSelectionType,
-  TemplateFn
+  RowSelectionType
 } from './types.js';
 
 const DEFAULT_COLUMN = { size: DEFAULT_COLUMN_WIDTH };
@@ -249,9 +256,8 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Requesting data, ignoring stale responses and toggling `busy` are up to the app. The table returns to the first page when sorting or filters change, so
    * the app can coalesce the events of one change (for example in a microtask or a debounce) before it fetches.
    *
-   * Only the loaded rows are covered by grouping (a group is made from the page), the header select all checkbox, Ctrl/Cmd+A cell selection, virtualization,
-   * `exportToCsv()` and `print()`. The cell selection is cleared whenever `data` changes. Facets, aggregates and the options of a select filter field come from
-   * `facetSource`, `aggregates` and the field's `options`, because the loaded rows are not the whole table. `fuzzyFilter` and `fuzzySort` only work in client mode.
+   * Only the loaded rows are covered by the header select all checkbox, virtualization and `exportToCsv()`. The options of a select filter field come from the field's `options`, because the loaded rows are not the whole table.
+   * `fuzzyFilter` and `fuzzySort` only work in client mode.
    */
   @property({ attribute: false })
   public data: TData[] = [];
@@ -261,7 +267,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * It is called when the table first has it and whenever the sorting, column filters, global filter or page change (changes made in the same task, such as a sort
    * and the return to the first page that follows it, are one call), and by `reload()`. It receives the `LoadDataQuery` and returns, or resolves with, a
-   * `LoadDataResult`: the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table sets `busy` while it waits, ignores the result of a
+   * `LoadDataResult`: the rows as `data`, and optionally `rowCount`. The table sets `busy` while it waits, ignores the result of a
    * call that a newer one replaced (and aborts its `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it throws or rejects.
    *
    * Setting it makes the table manual, as if `manual` were on, so the table never processes the rows
@@ -284,12 +290,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * The current order of the columns.
+   * @internal
    */
   @property({ type: Array })
   public columnOrder: ColumnOrderState = [];
 
   /**
    * Whether the columns in the table can be resized. A column's own `resizable` takes precedence.
+   * @internal
    */
   @property({ type: Boolean })
   public resizable = false;
@@ -297,7 +305,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Whether the column menu offers to hide a column. A column's own `hideable` takes precedence, and `hideable: false` on a column keeps it always visible.
    *
-   * The table only supports hiding columns while something offers it: this, a column's `hideable: true`, a hidden column, or a connected toolbar or tool panel.
+   * The table only supports hiding columns while something offers it: this, a column's `hideable: true`, a hidden column, or a connected toolbar.
    */
   @property({ type: Boolean })
   public hideable = false;
@@ -310,12 +318,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Whether the column menu offers to group by a column. A column's own `groupable` takes precedence. Setting `grouping` groups the rows either way.
+   * @internal
    */
   @property({ type: Boolean })
   public groupable = false;
 
   /**
    * Whether the header of a column can be renamed, from its menu or by double clicking it (the header needs to be a string). A column's own `renamable` takes precedence.
+   * @internal
    */
   @property({ type: Boolean })
   public renamable = false;
@@ -328,18 +338,21 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Enable multi-column sorting. When enabled, users can hold Shift while clicking column headers to sort by multiple columns.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'multi-sort' })
   public multiSort = true;
 
   /**
    * Maximum number of columns that can be sorted simultaneously. Set to undefined for no limit.
+   * @internal
    */
   @property({ type: Number, attribute: 'max-multi-sort-col-count' })
   public maxMultiSortColCount: number | undefined = undefined;
 
   /**
    * Allow removing columns from multi-sort by clicking through the sort cycle.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'multi-sort-remove' })
   public multiSortRemove = true;
@@ -355,6 +368,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Modifier key required to trigger multi-column sorting.
+   * @internal
    */
   @property({ attribute: 'multi-sort-key' })
   public multiSortKey: MultiSortKey = 'shift';
@@ -368,12 +382,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Filters hierarchical rows (`getSubRows`) by their leaf rows: a parent stays when any of its sub rows passes, and the sub rows that pass are kept
    * even when their parent does not. By default a parent is filtered on its own, and its sub rows are only kept when it passes.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'filter-from-leaf-rows' })
   public filterFromLeafRows = false;
 
   /**
    * How many levels of sub rows `filterFromLeafRows` looks at. Defaults to every level.
+   * @internal
    */
   @property({ type: Number, attribute: 'max-leaf-row-filter-depth' })
   public maxLeafRowFilterDepth: number | undefined = undefined;
@@ -388,6 +404,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * The built-in functions and `fuzzyFilter` (from `@tylertech/forge-table/data-table/features/fuzzy`) work as they do for a column; each runs against every
    * column the global filter searches, and a row is kept when one of them passes.
+   * @internal
    */
   @property({ attribute: false })
   public filter: ColumnFilterOption<TData> | ColumnFilterOption<TData>[] | undefined;
@@ -397,6 +414,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * `uniqueValues(columnId)` returns the values with their counts, or `undefined` to leave that column to the table. It is read whenever facets
    * are, so it can return the latest response. The id of the global facets is `__global__`.
+   * @internal
    */
   @property({ attribute: false })
   public facetSource: FacetSource | undefined;
@@ -405,10 +423,6 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Controls whether the table manages its data manually (server-side) or automatically. When manual, the table does not sort, filter or paginate the rows:
    * `data` holds the already processed page, `rowCount` the total, and the app processes the data in response to `forge-data-table-sort`,
    * `forge-data-table-filter`, `forge-data-table-global-filter` and `forge-data-table-pagination`. It is manual while `loadData` is set.
-   *
-   * A faceted column lists only what `facetSource` supplies. `forge-data-table-filter` carries the column filters, with the facet values chosen for a
-   * column as an entry whose `id` is `__facet__:` and the column's id and whose `value` is the list of chosen values. `forge-data-table-filter-fn-change`
-   * tells which of a column's filter functions is chosen (the first is the default), and it comes before the filter event.
    */
   @property({ type: Boolean })
   public manual = false;
@@ -419,6 +433,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * It is what the footer shows for those columns (raw values, formatted like the aggregate the table computes). Without a value for a column the table
    * computes it from the loaded rows, unless `manual` is on, where the footer is then empty. Group rows always aggregate
    * their loaded rows.
+   * @internal
    */
   @property({ attribute: false })
   public aggregates: Readonly<Record<string, unknown>> | undefined;
@@ -432,7 +447,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   public rowCount: number | undefined;
 
   /**
-   * Returns the id of a row. The ids key the row selection, the expanded rows, the cell selection and the names of the cell slots.
+   * Returns the id of a row. The ids key the row selection, the expanded rows and the names of the cell slots.
    *
    * Without it the id is the row's index in `data`, so the ids change when the rows do. Set it when the table is manual (server-side) so selection and
    * expansion survive a new `data`.
@@ -442,6 +457,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Use alternate row styling.
+   * @internal
    */
   @property({ type: Boolean })
   public striped = false;
@@ -475,6 +491,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Whether selecting a row that has sub rows (`getSubRows`, or the rows of a group) selects its sub rows too, and the header checkbox counts them.
    * Set it to `false` to select each row on its own.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'sub-row-selection' })
   public subRowSelection = true;
@@ -486,6 +503,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * The arrow keys move the selection, Shift+arrow keys extend it, Ctrl/Cmd+A selects every cell, and Escape clears it.
    * Cells in the row selection column and in columns that are editable or set `stopRowClickPropagation` cannot be selected,
    * unless the column sets its own `enableCellSelection`.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'cell-selection' })
   public cellSelection = false;
@@ -495,6 +513,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * that receives each cell and returns whether it can be selected.
    *
    * A column's `enableCellSelection` takes precedence over this value for that column's cells.
+   * @internal
    */
   @property({ attribute: false })
   public enableCellSelection: boolean | EnableCellSelectionFn<any, any> = true;
@@ -503,12 +522,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Merge the cells of columns that set `spanRows` or `spanColumns`. Set it to `false` to show every cell on its own.
    *
    * A column's `enableCellSpanning` takes precedence for that column.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'enable-cell-spanning' })
   public enableCellSpanning = true;
 
   /**
    * Allow columns to be reordered.
+   * @internal
    */
   @property({ type: Boolean })
   public reorderable = false;
@@ -528,6 +549,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * A row can be expanded when `getSubRows` returns sub rows for it, `getRowHasDetail` returns true for it, or it has content in its
    * `expanded:row-<id>` slot. The expander column is only shown while at least one loaded row can be expanded, unless this is set.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'always-show-expander-column' })
   public alwaysShowExpanderColumn = false;
@@ -540,6 +562,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * the column menu of a column that is `groupable`, which dispatches `forge-data-table-grouping`.
    *
    * Grouping is a client feature: it groups the loaded rows, so with `manual` the groups only cover the current page.
+   * @internal
    */
   @property({ type: Array })
   public grouping: string[] = [];
@@ -549,6 +572,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * The grouped columns are removed from the table while the rows are grouped, and each group row shows its label, row count and
    * expand toggle in the "Groups" column, indented by its depth. The column is not shown while nothing is grouped.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'single-group-column' })
   public singleGroupColumn = false;
@@ -586,12 +610,12 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Leave the rows that did not change alone when the table renders again, instead of rendering every row.
    *
    * It speeds up large tables that are not virtualized: selecting a row, expanding it or sorting renders the rows involved and keeps the others. A row is kept
-   * while the row itself (its data), its name, its selection and expansion, its position when the table is paginated, the cell selection and the layout of the
+   * while the row itself (its data), its name, its selection and expansion, its position when the table is paginated and the layout of the
    * columns are the same, and every row is rendered again when anything else about the table changes (a property, the columns, a companion element) or
    * `requestUpdate()` is called.
    *
-   * It assumes that what a cell shows is a function of its row, so leave it off, or call `requestUpdate()` when it changes, if a cell `template`, `onCellRender`
-   * or a formatter reads other state. Group rows are always rendered, and so are the rows of a virtualized table.
+   * It assumes that what a cell shows is a function of its row, so leave it off, or call `requestUpdate()` when it changes, if a cell
+   * template or a formatter reads other state. Group rows are always rendered, and so are the rows of a virtualized table.
    */
   @property({ type: Boolean, attribute: 'memoize-rows' })
   public memoizeRows = false;
@@ -610,6 +634,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Whether expanded sub rows count toward the page size. When `false`, a page is made of the top level rows and the sub rows of the ones that are expanded
    * follow them, so the page grows when a row is expanded. It has no effect with `manual`, where the app decides what is on the page.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'paginate-expanded-rows' })
   public paginateExpandedRows = true;
@@ -645,6 +670,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Returns the child rows of a given row, or `undefined` when it has none.
    *
    * The table builds its row hierarchy from the result, which TanStack exposes as each row's `subRows`. A row with sub rows can be expanded.
+   * @internal
    */
   @property({ attribute: false })
   public getSubRows: ((row: TData, index: number) => ReadonlyArray<TData> | undefined) | undefined;
@@ -653,6 +679,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Returns whether a given row has a detail row, which also makes the row expandable.
    *
    * A row with content in its `expanded:row-<id>` slot has one regardless.
+   * @internal
    */
   @property({ attribute: false })
   public getRowHasDetail: ((row: TData, index: number) => boolean) | undefined;
@@ -663,6 +690,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * It adds to what makes a row expandable (sub rows, `getRowHasDetail`, slotted content). Expanding the row dispatches `forge-data-table-expand`, and the
    * app then supplies the children through a new `data` that `getSubRows` reads, or the detail. Expanded rows are kept across a new `data` by their id, so set
    * `getRowId` for them to stay expanded.
+   * @internal
    */
   @property({ attribute: false })
   public getRowCanExpand: ((row: TData, index: number) => boolean) | undefined;
@@ -688,6 +716,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Returns the detail element for a given row.
    *
    * When not set, the detail of a row that has one (see `getRowHasDetail`) is the content in its `expanded:row-<id>` slot.
+   * @internal
    */
   @property({ attribute: false })
   public getRowDetail: ((row: TData, index: number) => HTMLElement) | undefined;
@@ -697,6 +726,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Receives the same grids as `getSelectedCellRangesData()` (`[region][row][column]`) and returns the clipboard text. The default writes
    * the cells as CSV, with the rows of each region one after another.
+   * @internal
    */
   @property({ attribute: false })
   public getSelectionClipboardValue: (data: unknown[][][]) => string = buildSelectionCsv;
@@ -707,6 +737,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Receives the same props as a column `template` plus `element`, the cell's `<td>`, and returns nothing. It runs after every render of the table, so
    * it must be idempotent. It is not called for group rows or the selection, expander and groups columns. A column's own `onCellRender` takes
    * precedence over this one for that column's cells.
+   * @internal
    */
   @property({ attribute: false })
   public onCellRender: CellRenderFn<TData> | undefined;
@@ -1460,6 +1491,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Works whether or not `reorderable` is on. Setting `columns` resets the order.
    * @param {string[]} columnOrder - The IDs of the columns, in display order.
+   * @internal
    */
   public setColumnOrder(columnOrder: ColumnOrderState): void {
     this.#onColumnOrderChange(columnOrder);
@@ -1517,13 +1549,14 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * The rows that are expanded, by row id (see `getRowId`), or `true` when every row is. Group rows are included.
+   * @internal
    */
   public get expanded(): ExpandedState {
     return this._expanded;
   }
 
   /**
-   * The column filters, in the order they were applied, including the facet values chosen for a column (see `manual`).
+   * The column filters, in the order they were applied (see `manual`).
    */
   public get columnFilters(): ColumnFiltersState {
     return this._columnFilters;
@@ -1564,6 +1597,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * rows change, so call this after the rows have loaded.
    * @param {CellSelectionRange} range - The corners of the range: `anchorRowId`, `anchorColumnId`, `focusRowId` and `focusColumnId`.
    * @param {SelectCellRangeOptions} options - How the range combines with the current selection.
+   * @internal
    */
   public selectCellRange(range: CellSelectionRange, options?: SelectCellRangeOptions): void {
     if (!this.#table || !this.cellSelection) {
@@ -1581,6 +1615,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    *
    * Reflects the latest selection even when called straight after it changes, such as from a `forge-data-table-cell-select` listener.
    * Returns an empty array when nothing is selected, `cellSelection` is off or the table has not rendered.
+   * @internal
    */
   public getSelectedCellRangesData(): unknown[][][] {
     // The table only sees the new selection after a render, so finish a pending one first
@@ -1612,6 +1647,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * the column order, hidden columns, column renames, sorting and filtering. It only covers the loaded rows, so with `manual`
    * it holds just the rows the app has supplied, such as the current page.
    * @param {string} title - An optional heading printed above the table, also used as the document title.
+   * @internal
    */
   public print(title = ''): void {
     if (!this.#table) {
@@ -1628,6 +1664,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Returns `undefined` before the first render, for a column that does not exist, and while the table has nothing that filters (it is not `filterable`, has no `filter`, `facetSource`
    * or global filter text, and no column sets `filter`, `facet` or `getUniqueValues`), because the table then has no faceting.
    * @param {string} columnId - The id of the column.
+   * @internal
    */
   public getColumnFacets(columnId: string): ColumnFacets<TData> | undefined {
     if (!this.#featureSet.has('filtering')) {
@@ -1641,6 +1678,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * The facets across every column that takes part in global filtering, with the column filters applied and the global filter left out.
    *
    * Returns `undefined` before the first render and while the table has nothing that filters (see `getColumnFacets()`).
+   * @internal
    */
   public getGlobalFacets(): ColumnFacets<TData> | undefined {
     return this.#table && this.#featureSet.has('filtering') ? getGlobalFacets(this.#table) : undefined;
@@ -1759,6 +1797,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * The index, in `filter`, of the function the global filter matches with. `0` when `filter` has no functions.
+   * @internal
    */
   public get globalFilterFnIndex(): number {
     return this.#globalFiltering.activeIndex;
@@ -1768,6 +1807,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Chooses which of the functions in `filter` the global filter matches with, and filters the rows again with it. Does nothing when `filter` has
    * no function at `index`. Emits `forge-data-table-global-filter-fn-change`.
    * @param {number} index - The position of the function in `filter`.
+   * @internal
    */
   public setGlobalFilterFn(index: number): void {
     this.#globalFiltering.select(index);
@@ -1796,17 +1836,23 @@ declare global {
     'forge-data-table-sort-config-change': CustomEvent<void>;
     'forge-data-table-filter': CustomEvent<ColumnFiltersState>;
     'forge-data-table-pagination': CustomEvent<PaginationState>;
+    /** @internal */
     'forge-data-table-expand': CustomEvent<ExpandedState>;
     'forge-data-table-row-pinning': CustomEvent<RowPinningState>;
     'forge-data-table-load-error': CustomEvent<unknown>;
     'forge-data-table-global-filter': CustomEvent<string>;
+    /** @internal */
     'forge-data-table-global-filter-fn-change': CustomEvent<GlobalFilterFnChangeEventDetail<any>>;
+    /** @internal */
     'forge-data-table-filter-fn-change': CustomEvent<FilterFnChangeEventDetail<any>>;
     'forge-data-table-row-select': CustomEvent<RowSelectionState>;
+    /** @internal */
     'forge-data-table-cell-select': CustomEvent<CellSelectionState>;
     'forge-data-table-column-visibility': CustomEvent<ColumnVisibilityState>;
+    /** @internal */
     'forge-data-table-column-order': CustomEvent<ColumnOrderState>;
     'forge-data-table-columns-change': CustomEvent<void>;
+    /** @internal */
     'forge-data-table-column-rename': CustomEvent<{ columnId: string; header: string }>;
     'forge-data-table-row-click': CustomEvent<{ data: unknown; index: number }>;
   }

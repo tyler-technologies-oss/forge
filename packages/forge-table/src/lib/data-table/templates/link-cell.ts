@@ -1,4 +1,4 @@
-import type { TemplateFn } from '../types.js';
+import type { ColumnCellFn } from '../types.js';
 
 export type LinkCellType = 'url' | 'email' | 'phone' | 'data' | 'blob';
 
@@ -53,14 +53,14 @@ const createSafeUrl = (url: string): string => {
 };
 
 /**
- * Creates a column `template` that renders the cell value as an anchor element.
+ * Creates a column `cell` that renders the cell value as an anchor element.
  *
  * @example
  * ```ts
- * { header: 'Email', accessor: 'email', template: linkCell({ type: 'email' }) }
+ * { header: 'Email', accessor: 'email', cell: linkCell({ type: 'email' }) }
  * ```
  */
-export function linkCell(options: LinkCellOptions = {}): TemplateFn {
+export function linkCell(options: LinkCellOptions = {}): ColumnCellFn<any> {
   const { text, type = 'url', target, rel, referrerPolicy, download } = options;
 
   return ({ cell }) => {
