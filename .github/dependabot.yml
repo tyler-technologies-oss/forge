@@ -86,3 +86,8 @@ updates:
       github-actions:
         patterns:
           - '*'
+    ignore:
+      - dependency-name: pnpm/action-setup
+        update-types: ['version-update:semver-major']
+      - dependency-name: changesets/action
+        update-types: ['version-update:semver-major']
