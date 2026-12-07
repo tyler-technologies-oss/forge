@@ -888,6 +888,13 @@
       "docsPath": "development/accessibility.md"
     },
     {
+      "name": "claude-code-plugin",
+      "title": "Claude Code Plugin",
+      "description": "Make Claude Code follow the Forge workflow with the forge-design skill and enforcement hooks.",
+      "status": "stable",
+      "docsPath": "development/claude-code-plugin.md"
+    },
+    {
       "name": "css-only-components",
       "title": "CSS-Only Components",
       "description": "An experimental, framework-agnostic alternative to Forge's Web Components using only CSS classes.",
