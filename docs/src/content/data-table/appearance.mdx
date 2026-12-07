@@ -43,11 +43,11 @@ A sticky header or footer stays in view while the rows scroll inside the table, 
 
 A <a href={`${import.meta.env.BASE_URL}data-table/virtualization/`}>virtualized</a> table already fills the height of its parent, so it only needs a parent with a height.
 
-The footer shows the column footers set with `footer`, or the aggregates of columns that set `aggregate`. See Aggregation.
+The footer shows the column footers set with `footer`.
 
 ## Loading state
 
-Set `busy` while rows load. The rows are replaced by 10 skeleton rows, with the header, footer, column widths and pinned columns left as they are. The selection and expander columns stay empty in the skeleton rows.
+Set `busy` while rows load. The rows are replaced by 10 skeleton rows, with the header, footer, column widths and pinned columns left as they are. The selection column stays empty in the skeleton rows.
 
 ```ts
 table.busy = true;
@@ -66,7 +66,7 @@ While busy, the table sets `aria-busy` on its inner table and hides the empty st
 A table with no rows shows an empty state instead of a blank body. Which message it shows depends on why there are no rows:
 
 - **No data**: "There are no rows to display".
-- **Filtered out**: "No rows match your filter", with a **Clear filters** button that clears the column filters, facet selections and global filter.
+- **Filtered out**: "No rows match your filter", with a **Clear filters** button that clears the column filters and global filter.
 
 ## Styling
 
@@ -87,14 +87,10 @@ forge-data-table {
 | Rows              | `hover-background`, `striped-background`, `striped-hover-background`, `selected-background`, `selected-color`, `selected-hover-background`                                 |
 | Pinned            | `pinned-background`, `pinned-row-background`                                                                                                                               |
 | Dense             | `dense-row-height`, `dense-padding-inline`                                                                                                                                 |
-| Special columns   | `select-column-width`, `expander-column-width`                                                                                                                             |
+| Special columns   | `select-column-width`                                                                                                                                                      |
 | Paginator         | `paginator-background`, `paginator-padding-inline`                                                                                                                         |
 | Sorting           | `sort-icon-size`, `sort-icon-color`, `sort-icon-margin-inline-start`, `sort-index-background`, `sort-index-color`, `sort-index-hover-background`, `sort-index-hover-color` |
-| Resizing          | `resizer-color`, `resizer-active-color`, `resizer-width`                                                                                                                   |
-| Reordering        | `drop-indicator-color`, `drop-indicator-shadow`                                                                                                                            |
 | Renaming          | `rename-input-height`                                                                                                                                                      |
-| Cell selection    | `cell-selection-color`, `cell-selection-border-width`, `cell-selection-background`                                                                                         |
-| Group rows        | `group-row-background`, `group-row-color`, `group-count-color`                                                                                                             |
 | Empty state       | `empty-state-color`, `empty-state-gap`, `empty-state-padding`                                                                                                              |
 | Cell types        | `action-icon-color`, `rating-size`, `rating-color`, `rating-empty-color`                                                                                                   |
 
@@ -111,8 +107,6 @@ Style elements the tokens don't reach with `::part()`.
 | `body-tr`, `body-cell`, `body-cell-content`                        | Body rows and cells.                                                                      |
 | `tr`, `cell`, `cell-content`                                       | Every row and cell, in the header, body and footer.                                       |
 | `tfoot-tr`, `tfoot-cell`, `footer-cell-content`                    | Footer rows and cells.                                                                    |
-| `group-tr`, `group-toggle`                                         | Group rows and their toggle.                                                              |
-| `detail-tr`                                                        | The detail row of an expanded row.                                                        |
 | `empty-state`, `empty-state-tr`, `empty-state-cell`                | The empty state.                                                                          |
 | `skeleton`, `skeleton-tr`, `skeleton-cell`                         | The busy skeleton.                                                                        |
 | `paginator`, `page-filler`                                         | The paginator area and the blank row that keeps a short last page the same height.        |
@@ -128,7 +122,7 @@ Rows that are pinned to the top or bottom also expose a `pinned-tbody` part, and
 
 ### Slots
 
-The table has four kinds of slots: `paginator` for a direct child `forge-paginator`, `col-<columnId>:row-<rowId>` for custom cell content, `col-<columnId>` for a `<template>` that is cloned into every cell of a column, and `expanded:row-<rowId>` for row detail content. See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>, <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> and Row expansion.
+The table has three kinds of slots: `paginator` for a direct child `forge-paginator`, `col-<columnId>:row-<rowId>` for custom cell content, `col-<columnId>` and `col-<columnId>` for a `<template>` that is cloned into every cell of a column. See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>, and <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>.
 
 ## Accessibility
 

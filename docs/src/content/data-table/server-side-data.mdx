@@ -5,7 +5,7 @@ description: Let a server sort, filter, search and paginate large data sets whil
 
 import Example from '../../components/Example.astro';
 
-The table has two modes. In **client mode**, the default, you pass every row and the table sorts, filters, groups and paginates them itself. In **server mode**, your app passes only the page of rows to display, and the server owns sorting, filtering and pagination. Use server mode when the data set is too large to load at once.
+The table has two modes. In **client mode**, the default, you pass every row and the table sorts, filters and paginates them itself. In **server mode**, your app passes only the page of rows to display, and the server owns sorting, filtering and pagination. Use server mode when the data set is too large to load at once.
 
 The table never fetches data itself. Rows only ever come from the `data` property, either assigned by your app or returned from a `loadData` callback.
 
@@ -63,19 +63,17 @@ The **query** has everything the user chose:
 | Field           | Type                      | Description                                                                                                  |
 | --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `sorting`       | `SortingState`            | The columns the table is sorted by, in priority order.                                                       |
-| `columnFilters` | `ColumnFiltersState`      | The column filters, including facet selections as entries with the id `__facet__:<columnId>`.                |
+| `columnFilters` | `ColumnFiltersState`      | The column filters.                                                                                          |
 | `globalFilter`  | `string`                  | The global filter text, `''` when there is none.                                                             |
 | `pagination`    | `{ pageIndex, pageSize }` | The page the table is on and how many rows a page holds.                                                     |
 | `signal`        | `AbortSignal`             | Aborted when a newer request replaces this one, `loadData` is replaced or removed, or the table disconnects. |
 
 The **result** has the rows and, optionally, the values that only the server knows:
 
-| Field         | Description                                                                                 |
-| ------------- | ------------------------------------------------------------------------------------------- |
-| `data`        | The rows to display. Required.                                                              |
-| `rowCount`    | The total number of rows across every page, for the paginator.                              |
-| `aggregates`  | Footer values by column id. See [Aggregates](#aggregates).                                  |
-| `facetSource` | The facets the server counted. See [Facets and select options](#facets-and-select-options). |
+| Field      | Description                                                    |
+| ---------- | -------------------------------------------------------------- |
+| `data`     | The rows to display. Required.                                 |
+| `rowCount` | The total number of rows across every page, for the paginator. |
 
 An optional key that isn't in the result keeps its value. A key that is in the result, even with the value `undefined`, overwrites it.
 
@@ -99,7 +97,7 @@ Setting `loadData` makes the table manual, and removing it aborts a pending requ
 
 ## Handling events yourself
 
-If you'd rather fetch yourself, set `manual` instead of `loadData` and listen to the events. `manual` bypasses every client stage: sorting, filtering, pagination and aggregation. Nothing requests data for you, so your app fetches, discards stale responses, toggles `busy` and assigns `data`.
+If you'd rather fetch yourself, set `manual` instead of `loadData` and listen to the events. `manual` bypasses every client stage: sorting, filtering and pagination. Nothing requests data for you, so your app fetches, discards stale responses, toggles `busy` and assigns `data`.
 
 ```ts
 table.manual = true;
@@ -150,14 +148,12 @@ table.addEventListener('forge-data-table-pagination', requestLoad);
 
 The events from one change are dispatched synchronously (sort, then pagination), so coalesce them in a microtask or a debounce, as above. You can also read the current state from the `sorting`, `columnFilters` and `pagination` getters.
 
-| Property      | Attribute    | Description                                                                       |
-| ------------- | ------------ | --------------------------------------------------------------------------------- |
-| `manual`      | `manual`     | Bypasses the client sort, filter and pagination. It's on while `loadData` is set. |
-| `rowCount`    | `row-count`  | The total rows across every page, for the paginator and `aria-rowcount`.          |
-| `getRowId`    | no attribute | Returns a row's id, so selection and expansion survive new data.                  |
-| `aggregates`  | no attribute | Footer values from the server, by column id.                                      |
-| `facetSource` | no attribute | Facets and `select` filter options from the server.                               |
-| `busy`        | `busy`       | Shows skeleton rows while loading.                                                |
+| Property   | Attribute    | Description                                                                       |
+| ---------- | ------------ | --------------------------------------------------------------------------------- |
+| `manual`   | `manual`     | Bypasses the client sort, filter and pagination. It's on while `loadData` is set. |
+| `rowCount` | `row-count`  | The total rows across every page, for the paginator and `aria-rowcount`.          |
+| `getRowId` | no attribute | Returns a row's id, so selection survives new data.                               |
+| `busy`     | `busy`       | Shows skeleton rows while loading.                                                |
 
 ## Pagination
 
@@ -169,58 +165,13 @@ See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>
 
 ## Row ids
 
-Set `getRowId` so selection and expansion are keyed by something stable. Without it, ids are row indexes, so a selection sticks to the position in the page instead of the row.
+Set `getRowId` so selection is keyed by something stable. Without it, ids are row indexes, so a selection sticks to the position in the page instead of the row.
 
 ```ts
 table.getRowId = row => row.id;
 ```
 
 - Row selection is by id, so ids from other pages stay in the selection state. The header checkbox selects the rows that are loaded.
-- Expanded rows stay expanded across a new `data`, because the table doesn't reset them in server mode. In client mode they reset when the rows change.
-- Cell selection still resets when the rows change.
-
-## Aggregates
-
-A column's footer is computed from the loaded rows, which in server mode is only one page. Supply the totals the table can't compute with `aggregates`, keyed by column id, or return them from `loadData`.
-
-```ts
-table.columns = [
-  { id: 'name', header: 'Name', accessor: 'name' },
-  { id: 'total', header: 'Total', accessor: 'total', dataType: 'number', aggregate: 'sum' }
-];
-
-table.loadData = async query => {
-  const { rows, total, totals } = await fetchOrders(query);
-  return { data: rows, rowCount: total, aggregates: { total: totals.sum } };
-};
-```
-
-Values are raw and unformatted, and go through the same formatter as a computed one. In manual mode, a column with `aggregate` but no supplied value has an empty footer instead of a total of the loaded rows. Group rows always aggregate their loaded rows. See Aggregation.
-
-## Facets and select options
-
-A faceted column, or a `select` filter field with no `options`, normally lists the distinct values of the loaded rows. In server mode that's only one page, so the table lists only what `facetSource` supplies for a column, and logs one warning for a column it supplies nothing for.
-
-```ts
-table.facetSource = {
-  uniqueValues: columnId =>
-    columnId === 'priority'
-      ? [
-          ['Low', 120],
-          ['Medium', 80],
-          ['High', 40]
-        ]
-      : undefined,
-  minMax: columnId => (columnId === 'opened' ? [startTime, endTime] : undefined)
-};
-```
-
-- `uniqueValues(columnId)` returns `[value, count]` pairs, or `undefined` to leave a column to the table. The global facets use the column id `__global__`.
-- `minMax(columnId)` returns `[min, max]` for range filters, with dates as their time. In server mode it's `undefined` unless the source supplies it.
-- The table reads the source on every facet read. Assign a new object to refresh it, since changing the one you gave doesn't request an update.
-- A facet selection is an entry in `columnFilters` with the id `__facet__:<columnId>`, so it reaches your server through the query or the filter event.
-
-See <a href={`${import.meta.env.BASE_URL}data-table/filtering/`}>Filtering</a> for facets and filter fields.
 
 ## Searching
 
@@ -241,6 +192,5 @@ While `busy` is on, the table replaces its rows with skeleton rows and sets `ari
 
 ## Known limitations
 
-- Grouping, select all, Ctrl/Cmd+A, virtualization, `exportToCsv()` and `print()` only cover the rows that are loaded.
-- Server-side grouping is out of scope.
+- Select all, Ctrl/Cmd+A, virtualization, and `exportToCsv()` only cover the rows that are loaded.
 - `fuzzyFilter` and `fuzzySort` only work in client mode.

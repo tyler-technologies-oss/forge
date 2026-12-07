@@ -32,19 +32,11 @@ The paginator must be a direct child of the table with `slot="paginator"`. Event
 
 ## How pages are made
 
-- Pages are cut from the sorted, filtered, grouped and expanded rows, so group rows and expanded rows count toward the page size.
+- Pages are cut from the sorted and filtered rows.
 - The table returns to the first page when the rows, filters or sort change.
 - A short last page is padded with a blank row so the table height stays constant between pages. There is no padding for an empty table, a full page or a virtualized table. The padding is an estimate from the standard row heights, so rows taller than that make page heights differ.
 - The row selection header checkbox selects every filtered row, not only the current page.
-- CSV export, print and aggregates ignore pagination.
-
-### Expanded rows
-
-By default, expanded sub rows count toward the page size, so expanding a row can push later rows onto the next page. Set `paginate-expanded-rows` to `false` through the property to page by top level rows only. The sub rows of the expanded ones follow them, and the page grows. It has no effect with `manual`.
-
-```ts
-table.paginateExpandedRows = false;
-```
+- CSV export ignores pagination.
 
 ## Reading and reacting to the page
 
@@ -70,12 +62,11 @@ table.getRowId = row => row.id;
 
 ## Properties
 
-| Property               | Attribute                | Type                      | Default      | Description                                                                         |
-| ---------------------- | ------------------------ | ------------------------- | ------------ | ----------------------------------------------------------------------------------- |
-| `paginate`             | `paginate`               | `boolean`                 | `false`      | Shows rows one page at a time.                                                      |
-| `paginateExpandedRows` | `paginate-expanded-rows` | `boolean`                 | `true`       | `false`: expanded sub rows don't count toward the page size. Ignored with `manual`. |
-| `rowCount`             | `row-count`              | `number`                  | loaded rows  | Total rows across all pages (manual mode).                                          |
-| `pagination`           | getter                   | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                                 |
+| Property     | Attribute   | Type                      | Default      | Description                                |
+| ------------ | ----------- | ------------------------- | ------------ | ------------------------------------------ |
+| `paginate`   | `paginate`  | `boolean`                 | `false`      | Shows rows one page at a time.             |
+| `rowCount`   | `row-count` | `number`                  | loaded rows  | Total rows across all pages (manual mode). |
+| `pagination` | getter      | `{ pageIndex, pageSize }` | page size 25 | Current page state.                        |
 
 ## Events
 
@@ -85,6 +76,6 @@ table.getRowId = row => row.id;
 
 ## Accessibility
 
-When `paginate` is on, the table sets `aria-rowcount` and `aria-rowindex` so each row's position reflects the whole table, not just the page. Group rows are included in the count.
+When `paginate` is on, the table sets `aria-rowcount` and `aria-rowindex` so each row's position reflects the whole table, not just the page.
 
 For the paginator's own keyboard and screen reader behavior, see the <a href={`${import.meta.env.BASE_URL}components/paginator/usage/`}>paginator</a> component.

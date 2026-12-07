@@ -19,17 +19,12 @@ const DATA_TABLE_FEATURE_PAGES = [
   { slug: "search", label: "Search" },
   { slug: "row-selection", label: "Row Selection" },
   { slug: "row-pinning", label: "Row Pinning" },
-  // { slug: "cell-selection", label: "Cell Selection" },
-  // { slug: "cell-spanning", label: "Cell Spanning" },
-  // { slug: "row-expansion", label: "Row Expansion" },
-  // { slug: "grouping", label: "Grouping" },
-  // { slug: "aggregation", label: "Aggregation" },
   { slug: "pagination", label: "Pagination" },
   { slug: "virtualization", label: "Virtualization" },
   { slug: "server-side-data", label: "Server-Side Data" },
   { slug: "toolbar-and-tools", label: "Toolbar and Tools" },
   { slug: "appearance", label: "Appearance" },
-  { slug: "export-and-print", label: "Export and Print" },
+  { slug: "export-and-print", label: "Export" },
 ];
 
 export function buildNavigation(): NavSection[] {

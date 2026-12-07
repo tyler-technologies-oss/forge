@@ -41,10 +41,9 @@ const columns: ColumnDef<Invoice>[] = [
 
 ### Formatting the value
 
-`format` takes a Forge `Formatter` such as `NumberFormatter`, `CurrencyFormatter` or `DateFormatter`. It formats the `accessor`'s value, and what it returns is the column's value: sorting, filtering, faceting and grouping all use the formatted text, and the cell shows it when there is no `cell`.
+`format` takes a Forge `Formatter` such as `NumberFormatter`, `CurrencyFormatter` or `DateFormatter`. It formats the `accessor`'s value, and what it returns is the column's value: sorting and filtering use the formatted text, and the cell shows it when there is no `cell`.
 
 - A column with one of these formatters gets a `data-number-format`, `data-currency-format` or `data-date-format` attribute on its cells so it can be styled, and number and currency cells are right aligned.
-- Aggregation works on the raw value and then formats the result. See Aggregation.
 - A `Formatter` as `cell` alone does the same as `format`, so `cell: new CurrencyFormatter()` and `format: new CurrencyFormatter()` give the same column.
 - When a column has both, `format` decides what is sorted and filtered, and the `Formatter` `cell` formats the raw value for display only. Use it when the text that should be shown is not the text that should be sorted and filtered on.
 
@@ -62,7 +61,7 @@ const columns: ColumnDef<Invoice>[] = [
 
 ### The raw value
 
-A `cell` function, an `aggregatedCell` function and `onCellRender` get `getRawValue()` next to `getValue()`. `getValue()` is the value that is sorted and filtered, formatted by `format`, and `getRawValue()` is the `accessor`'s value as it is. In a group row both are the aggregate.
+A `cell` function and `onCellRender` get `getRawValue()` next to `getValue()`. `getValue()` is the value that is sorted and filtered, formatted by `format`, and `getRawValue()` is the `accessor`'s value as it is.
 
 ```ts
 {
@@ -158,7 +157,7 @@ The element marked `defaultAction` is the one a row click triggers when `allowRo
 
 ## Slotted cell content
 
-To render your own elements in a cell, slot them into the table with a name of `col-<columnId>:row-<rowId>`. The row id comes from `getRowId`, or is the row's index when `getRowId` isn't set. Slotted content wins over `useTemplateSlot`, `cell` and the value. Group rows ignore it.
+To render your own elements in a cell, slot them into the table with a name of `col-<columnId>:row-<rowId>`. The row id comes from `getRowId`, or is the row's index when `getRowId` isn't set. Slotted content wins over `useTemplateSlot`, `cell` and the value.
 
 ```html
 <forge-data-table id="tickets-table">
@@ -249,7 +248,7 @@ table.onCellRender = ({ getValue, element }) => {
 };
 ```
 
-The callback runs after every render of the table, so it must be idempotent. It is skipped for group rows and for the selection, expander and groups columns. An error in a callback is reported without stopping the other callbacks.
+The callback runs after every render of the table, so it must be idempotent. It is skipped for the selection column. An error in a callback is reported without stopping the other callbacks.
 
 ## Editable cells
 
@@ -262,7 +261,7 @@ const columns: ColumnDef<Member>[] = [
 ];
 ```
 
-Rows where the function returns `false` show their plain value, or the column's `cell` when it has one. The input is labelled with the column header and the row's name. Editable cells aren't selectable for cell selection unless the column sets `enableCellSelection`, and the table doesn't write what a user types back into `data`.
+Rows where the function returns `false` show their plain value, or the column's `cell` when it has one. The input is labelled with the column header and the row's name. The table doesn't write what a user types back into `data`.
 
 ## Headers and footers
 
@@ -271,35 +270,33 @@ Rows where the function returns `false` show their plain value, or the column's 
 ```ts
 const columns: ColumnDef<Ticket>[] = [
   { header: ({ column }) => html`<em>${column.id}</em>`, accessor: 'priority' },
-  { header: 'Hours', accessor: 'hours', aggregate: 'sum', footer: new NumberFormatter() },
+  { header: 'Hours', accessor: 'hours', footer: 'Total hours' },
   { header: 'Title', accessor: 'title', footer: ({ table }) => `${table.getFilteredRowModel().rows.length} tickets` }
 ];
 ```
 
 - `header` is a string or a function. Only a string header can be renamed, and only a string names the column in the column menus, the tool panel and exports. A column with a function header is named by its id there.
-- `footer` is a string, a function or a `Formatter` that formats the column's aggregate. Inside a function, `column.getAggregationValue()` is the aggregate. See Aggregation.
-- `aggregatedCell` sets what a group row's cell shows for a column. See Aggregation and Grouping.
+- `footer` is a string or a function.
 
 ## Aligning content
 
-`align` aligns the content of a column's body cells to the `start`, `center` or `end`. Footer cells that show an aggregate follow it too, and other footer cells are never aligned. Columns formatted with a `NumberFormatter` or `CurrencyFormatter` are already aligned to the end.
+`align` aligns the content of a column's body cells to the `start`, `center` or `end`. Footer cells are never aligned. Columns formatted with a `NumberFormatter` or `CurrencyFormatter` are already aligned to the end.
 
 ## Properties
 
-| Property / field          | Where       | Type                                    | Description                                                          |
-| ------------------------- | ----------- | --------------------------------------- | -------------------------------------------------------------------- |
-| `cell`                    | `ColumnDef` | `string \| Formatter \| ColumnCellFn`   | What the body cells show: text, a formatted value or a function.     |
-| `aggregatedCell`          | `ColumnDef` | `string \| Formatter \| ColumnCellFn`   | What a group row's cell shows for the column.                        |
-| `header`                  | `ColumnDef` | `string \| ColumnHeaderFn`              | The header's content.                                                |
-| `footer`                  | `ColumnDef` | `string \| Formatter \| ColumnHeaderFn` | The footer's content.                                                |
-| `useTemplateSlot`         | `ColumnDef` | `boolean`                               | Renders the `cell` function in the light DOM, through a named slot.  |
-| `editable`                | `ColumnDef` | `boolean \| (row) => boolean`           | Renders an input in the cells, optionally per row.                   |
-| `stopRowClickPropagation` | `ColumnDef` | `boolean`                               | Keeps clicks on the cells from triggering row click.                 |
-| `onCellRender`            | both        | `CellRenderFn`                          | Post-render hook for body cells. The column's wins over the table's. |
-| `getRowName`              | table       | `(row, index) => string`                | Accessible name of a row. Defaults to `Row N`.                       |
+| Property / field          | Where       | Type                                  | Description                                                          |
+| ------------------------- | ----------- | ------------------------------------- | -------------------------------------------------------------------- |
+| `cell`                    | `ColumnDef` | `string \| Formatter \| ColumnCellFn` | What the body cells show: text, a formatted value or a function.     |
+| `header`                  | `ColumnDef` | `string \| ColumnHeaderFn`            | The header's content.                                                |
+| `footer`                  | `ColumnDef` | `string \| ColumnHeaderFn`            | The footer's content.                                                |
+| `useTemplateSlot`         | `ColumnDef` | `boolean`                             | Renders the `cell` function in the light DOM, through a named slot.  |
+| `editable`                | `ColumnDef` | `boolean \| (row) => boolean`         | Renders an input in the cells, optionally per row.                   |
+| `stopRowClickPropagation` | `ColumnDef` | `boolean`                             | Keeps clicks on the cells from triggering row click.                 |
+| `onCellRender`            | both        | `CellRenderFn`                        | Post-render hook for body cells. The column's wins over the table's. |
+| `getRowName`              | table       | `(row, index) => string`              | Accessible name of a row. Defaults to `Row N`.                       |
 
 ## Accessibility
 
-- Each row has an `aria-label` from `getRowName` and an id, so the controls in a cell (rating, meter, inputs, the select checkbox, the expander and action buttons) are labelled with the row name and column header. Set `getRowName` to something meaningful, such as the row's title, so these labels make sense when read out of context.
+- Each row has an `aria-label` from `getRowName` and an id, so the controls in a cell (rating, meter, inputs, the select checkbox and action buttons) are labelled with the row name and column header. Set `getRowName` to something meaningful, such as the row's title, so these labels make sense when read out of context.
 - Icon buttons in `actionCell` get an `aria-label` and a tooltip from `text`.
 - Cell functions that return interactive content should set `stopRowClickPropagation` on the column so clicks don't also trigger `allowRowClick`.

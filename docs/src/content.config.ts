@@ -44,7 +44,7 @@ const installationCollection = defineCollection({
 
 const pagesCollection = defineCollection({
   loader: glob({
-    pattern: ['**/*.mdx', '!components/**', '!data-table/{aggregation,cell-selection,cell-spanning,grouping,row-expansion}.mdx'],
+    pattern: ['**/*.mdx', '!components/**'],
     base: './src/content',
     generateId: ({ entry }) => entry.replace(/(\/index)?\.mdx$/, ''),
   }),

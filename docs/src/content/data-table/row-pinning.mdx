@@ -64,14 +64,14 @@ Register the icons you use with `IconRegistry.define()`.
 
 ## API
 
-| Property / method               | Attribute          | Type                                  | Default | Description                                                                                                    |
-| ------------------------------- | ------------------ | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
-| `rowPinning`                    | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows, in the order they were pinned.                                                     |
-| `pinRow(id, 'top' \| 'bottom')` |                    |                                       |         | Pins a row, or moves it between regions. Ignored for unknown rows, group rows and rows `getRowCanPin` rejects. |
-| `unpinRow(id)`                  |                    |                                       |         | Unpins a row.                                                                                                  |
-| `setRowPinning(state)`          |                    |                                       |         | Sets both lists. Ids are not validated; an id in both lists is pinned to the top.                              |
-| `getRowCanPin`                  | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts. Group rows can never be pinned.                                                 |
-| `keepPinnedRows`                | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. Set `false` through the property.                |
+| Property / method               | Attribute          | Type                                  | Default | Description                                                                                        |
+| ------------------------------- | ------------------ | ------------------------------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| `rowPinning`                    | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows, in the order they were pinned.                                         |
+| `pinRow(id, 'top' \| 'bottom')` |                    |                                       |         | Pins a row, or moves it between regions. Ignored for unknown rows and rows `getRowCanPin` rejects. |
+| `unpinRow(id)`                  |                    |                                       |         | Unpins a row.                                                                                      |
+| `setRowPinning(state)`          |                    |                                       |         | Sets both lists. Ids are not validated; an id in both lists is pinned to the top.                  |
+| `getRowCanPin`                  | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts.                                                                     |
+| `keepPinnedRows`                | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. Set `false` through the property.    |
 
 ```ts
 table.getRowCanPin = order => order.status !== 'cancelled';
@@ -80,12 +80,12 @@ table.setRowPinning({ top: ['ORD-1001'], bottom: [] });
 
 ## Behavior
 
-- Pinned rows are outside sorting, grouping and the page. Sorting leaves them in the order they were pinned.
+- Pinned rows are outside sorting and the page. Sorting leaves them in the order they were pinned.
 - With `sticky-header` or `sticky-footer`, pinned rows stick below the header and above the footer.
 - With `keepPinnedRows`, a row that is filtered out or on another page stays pinned. Without it, a pinned row shows only while it is in the current page.
 - Pinned ids are kept when you assign new `data`, like row selection. With `manual`, a pinned row shows only while it is in the loaded `data`.
-- Pinned rows select, click and expand like other rows, but they have no detail row and their cells can't be part of a cell selection. Their sub rows stay among the other rows.
-- CSV export and print list the rows pinned to the top first and the rows pinned to the bottom last.
+- Pinned rows select and click like other rows.
+- CSV export lists the rows pinned to the top first and the rows pinned to the bottom last.
 
 ## Styling
 

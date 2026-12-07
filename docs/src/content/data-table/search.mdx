@@ -17,11 +17,11 @@ The global filter doesn't depend on `filterable`, so you can search without show
 
 ## Basic usage
 
-Connect the search field to a table by setting `table` to the table's id. Type to filter, or open the menu at the end of the field to choose how the text is matched.
+Connect the search field to a table by setting `table` to the table's id. Type to filter.
 
 <Example
   title="Search field"
-  description="A search field that filters every column, with a menu to switch between contains and starts with."
+  description="A search field that filters every column."
   blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/search/search.html"
   height="360px"
 />
@@ -47,41 +47,12 @@ const search = document.querySelector('forge-data-table-search');
 search.tableElement = table;
 ```
 
-## Choosing how text is matched
-
-By default the global filter is a case-insensitive `includesString`. Set the table's `filter` to change that. It takes the same forms as `ColumnDef.filter` (a filter function, a registered name, a `ColumnFilter` or an array of these), and the `field` of a `ColumnFilter` is ignored. The first entry is the default. With more than one, the search field shows a menu at its end to choose between them.
-
-```ts
-import { filterFn_includesString, filterFn_startsWith } from '@tylertech/forge-table';
-
-table.filter = [filterFn_includesString, { filterFn: filterFn_startsWith, label: 'Starts with' }];
-```
-
-Choose a function from code with `setGlobalFilterFn(index)` and read the choice from `globalFilterFnIndex`. Setting `filter` resets the choice to the first function. Fuzzy filtering also works as a global function; see <a href={`${import.meta.env.BASE_URL}data-table/filtering/`}>Filtering</a>.
-
-## Which columns are searched
-
-By default a column takes part when its first non-empty value is a string or a number, so array and boolean columns are skipped. Set `canGlobalFilter` on a column to override that.
-
-```ts
-const columns: ColumnDef<Employee>[] = [
-  { header: 'Name', accessor: 'name' },
-  { header: 'Employee id', accessor: 'id', canGlobalFilter: false },
-  { header: 'Active', accessor: 'active', canGlobalFilter: true }
-];
-```
-
 ## Global filter API
 
-| API                                        | Description                                                                                        |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| `globalFilter(value)`                      | Filters rows by text across searchable columns. Pass `''` to clear. Works before the first render. |
-| `filter`                                   | Global filter functions. The first is the default.                                                 |
-| `setGlobalFilterFn(index)`                 | Chooses a function from `filter`.                                                                  |
-| `globalFilterFnIndex`                      | Getter for the index of the chosen function.                                                       |
-| `ColumnDef.canGlobalFilter`                | `false` excludes a column. `true` includes one with non-text values.                               |
-| `forge-data-table-global-filter`           | Event. The detail is the text, `''` when cleared.                                                  |
-| `forge-data-table-global-filter-fn-change` | Event. The detail is `{ filterFn, index }`. Fires when a function is chosen or `filter` is set.    |
+| API                              | Description                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `globalFilter(value)`            | Filters rows by text across searchable columns. Pass `''` to clear. Works before the first render. |
+| `forge-data-table-global-filter` | Event. The detail is the text, `''` when cleared.                                                  |
 
 ```ts
 table.globalFilter('austin');

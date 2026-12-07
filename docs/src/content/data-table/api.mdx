@@ -13,14 +13,14 @@ Property names are camelCase. Where an attribute exists it's the kebab-case name
 
 ## Elements
 
-| Element                        | Class              | Purpose                                                                    |
-| ------------------------------ | ------------------ | -------------------------------------------------------------------------- |
-| `forge-data-table`             | `DataTableElement` | The table.                                                                 |
-| `forge-data-table-toolbar`     |                    | Icon buttons for export, print, reload, select, filter, columns and tools. |
-| `forge-data-table-search`      |                    | Text field that drives the table's global filter.                          |
-| `forge-data-table-caption`     |                    | Caption or note that becomes the table's accessible description.           |
-| `forge-data-table-tool-panel`  |                    | Side panel with a column tree and a sorting list.                          |
-| `forge-data-table-column-menu` |                    | Per-column action menu, also the header context menu.                      |
+| Element                        | Class              | Purpose                                                             |
+| ------------------------------ | ------------------ | ------------------------------------------------------------------- |
+| `forge-data-table`             | `DataTableElement` | The table.                                                          |
+| `forge-data-table-toolbar`     |                    | Icon buttons for export, reload, select, filter, columns and tools. |
+| `forge-data-table-search`      |                    | Text field that drives the table's global filter.                   |
+| `forge-data-table-caption`     |                    | Caption or note that becomes the table's accessible description.    |
+| `forge-data-table-tool-panel`  |                    | Side panel with a column tree and a sorting list.                   |
+| `forge-data-table-column-menu` |                    | Per-column action menu, also the header context menu.               |
 
 ## `forge-data-table`
 
@@ -31,7 +31,7 @@ Property names are camelCase. Where an attribute exists it's the kebab-case name
 | `data`       | no attribute | `TData[]`                         | `[]`      | The rows. Assign a new array to change them. Changing the array in place isn't detected.                                                                                                    |
 | `columns`    | no attribute | `ColumnDef[]`                     | `[]`      | Column definitions. See [Columns](#column-definition).                                                                                                                                      |
 | `config`     | no attribute | `DataTableDef`                    |           | Reads or sets every configuration property as one object. The setter merges only the fields present and ignores `undefined`, except for `data` and `maxMultiSortColCount`, which it clears. |
-| `getRowId`   | no attribute | `(row, index, parent?) => string` | row index | Id of a row. Keys selection, expansion, cell selection, cell slot names and `data-row-id`.                                                                                                  |
+| `getRowId`   | no attribute | `(row, index, parent?) => string` | row index | Id of a row. Keys selection, cell slot names and `data-row-id`.                                                                                                                             |
 | `getRowName` | no attribute | `(row, index) => string`          | `Row N`   | Accessible name of a row.                                                                                                                                                                   |
 
 ### Columns
@@ -39,12 +39,8 @@ Property names are camelCase. Where an attribute exists it's the kebab-case name
 | Property             | Attribute             | Type                      | Default | Description                                                                 |
 | -------------------- | --------------------- | ------------------------- | ------- | --------------------------------------------------------------------------- |
 | `columnVisibility`   | no attribute          | `Record<string, boolean>` | `{}`    | Visibility by column id.                                                    |
-| `columnOrder`        | no attribute          | `string[]`                | `[]`    | Display order by column id.                                                 |
-| `resizable`          | `resizable`           | `boolean`                 | `false` | Whether columns can be resized.                                             |
-| `reorderable`        | `reorderable`         | `boolean`                 | `false` | Whether columns can be reordered by drag and drop.                          |
 | `hideable`           | `hideable`            | `boolean`                 | `false` | Offers hide actions for every column. A column's `hideable` wins.           |
 | `pinnable`           | `pinnable`            | `boolean`                 | `false` | Offers pin actions for every column. A column's `pinnable` wins.            |
-| `groupable`          | `groupable`           | `boolean`                 | `false` | Offers a "Group" action for every column. A column's `groupable` wins.      |
 | `renamable`          | `renamable`           | `boolean`                 | `false` | Lets users rename string headers. A column's `renamable` wins.              |
 | `virtualizedColumns` | `virtualized-columns` | `boolean`                 | `false` | Renders only the columns in view. See [Virtualization](../virtualization/). |
 
@@ -64,72 +60,53 @@ See [Sorting](../sorting/).
 
 ### Filtering
 
-| Property                | Attribute                   | Type                                         | Default     | Description                                                |
-| ----------------------- | --------------------------- | -------------------------------------------- | ----------- | ---------------------------------------------------------- |
-| `filterable`            | `filterable`                | `boolean`                                    | `false`     | Shows filter fields in the column headers.                 |
-| `filter`                | no attribute                | `ColumnFilterOption \| ColumnFilterOption[]` |             | Global filter functions. The first is the default.         |
-| `filterFromLeafRows`    | `filter-from-leaf-rows`     | `boolean`                                    | `false`     | Filters hierarchical rows by their leaf rows.              |
-| `maxLeafRowFilterDepth` | `max-leaf-row-filter-depth` | `number`                                     | every level | How many levels of sub rows `filterFromLeafRows` looks at. |
-| `facetSource`           | no attribute                | `FacetSource`                                |             | Server-computed facets and `select` filter options.        |
-| `columnFilters`         | getter                      | `ColumnFiltersState`                         |             | Current column filters, including facet selections.        |
-| `globalFilterFnIndex`   | getter                      | `number`                                     |             | Index of the chosen global filter function.                |
+| Property        | Attribute    | Type                 | Default | Description                                |
+| --------------- | ------------ | -------------------- | ------- | ------------------------------------------ |
+| `filterable`    | `filterable` | `boolean`            | `false` | Shows filter fields in the column headers. |
+| `columnFilters` | getter       | `ColumnFiltersState` |         | Current column filters.                    |
 
 See [Filtering](../filtering/) and [Search](../search/).
 
 ### Selection and interaction
 
-| Property                     | Attribute              | Type                              | Default | Description                                                                       |
-| ---------------------------- | ---------------------- | --------------------------------- | ------- | --------------------------------------------------------------------------------- |
-| `rowSelection`               | `row-selection`        | `'off' \| 'single' \| 'multiple'` | `'off'` | Selection mode.                                                                   |
-| `subRowSelection`            | `sub-row-selection`    | `boolean`                         | `true`  | Whether selecting a row also selects its sub rows.                                |
-| `allowRowClick`              | `allow-row-click`      | `boolean`                         | `false` | Enables clicking rows that have a default action, or can be selected or expanded. |
-| `cellSelection`              | `cell-selection`       | `boolean`                         | `false` | Enables cell selection, independent of row selection.                             |
-| `enableCellSelection`        | no attribute           | `boolean \| (cell) => boolean`    | `true`  | Which cells can be selected. A column's value wins.                               |
-| `enableCellSpanning`         | `enable-cell-spanning` | `boolean`                         | `true`  | `false` shows every cell on its own.                                              |
-| `getSelectionClipboardValue` | no attribute           | `(data: unknown[][][]) => string` | CSV     | Converts selected cells to clipboard text.                                        |
+| Property                     | Attribute         | Type                              | Default | Description                                                           |
+| ---------------------------- | ----------------- | --------------------------------- | ------- | --------------------------------------------------------------------- |
+| `rowSelection`               | `row-selection`   | `'off' \| 'single' \| 'multiple'` | `'off'` | Selection mode.                                                       |
+| `allowRowClick`              | `allow-row-click` | `boolean`                         | `false` | Enables clicking rows that have a default action, or can be selected. |
+| `getSelectionClipboardValue` | no attribute      | `(data: unknown[][][]) => string` | CSV     | Converts selected cells to clipboard text.                            |
 
-See [Row selection](../row-selection/), Cell selection and Cell spanning.
+See [Row selection](../row-selection/).
 
-### Rows: expansion, grouping and pinning
+### Row pinning
 
-| Property                   | Attribute                     | Type                                   | Default | Description                                                           |
-| -------------------------- | ----------------------------- | -------------------------------------- | ------- | --------------------------------------------------------------------- |
-| `getSubRows`               | no attribute                  | `(row, index) => TData[] \| undefined` |         | Child rows, shown as ordinary rows when expanded.                     |
-| `getRowHasDetail`          | no attribute                  | `(row, index) => boolean`              |         | The row has a detail row.                                             |
-| `getRowDetail`             | no attribute                  | `(row, index) => HTMLElement`          |         | The detail element.                                                   |
-| `getRowCanExpand`          | no attribute                  | `(row, index) => boolean`              |         | The row can expand although its children or detail aren't loaded yet. |
-| `alwaysShowExpanderColumn` | `always-show-expander-column` | `boolean`                              | `false` | Keeps the expander column when no loaded row can expand.              |
-| `expanded`                 | getter                        | `ExpandedState`                        |         | Row ids to `true`, group rows included.                               |
-| `grouping`                 | no attribute                  | `string[]`                             | `[]`    | Column ids to group by, outermost first.                              |
-| `singleGroupColumn`        | `single-group-column`         | `boolean`                              | `false` | Shows grouped columns as one "Groups" column.                         |
-| `getRowCanPin`             | no attribute                  | `(row, index) => boolean`              |         | Which rows `pinRow()` accepts.                                        |
-| `keepPinnedRows`           | `keep-pinned-rows`            | `boolean`                              | `true`  | Keeps a pinned row when the filters or the page leave it out.         |
-| `rowPinning`               | getter                        | `{ top: string[]; bottom: string[] }`  |         | The ids of the pinned rows.                                           |
+| Property         | Attribute          | Type                                  | Default | Description                                                   |
+| ---------------- | ------------------ | ------------------------------------- | ------- | ------------------------------------------------------------- |
+| `getRowCanPin`   | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts.                                |
+| `keepPinnedRows` | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. |
+| `rowPinning`     | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows.                                   |
 
-See Row expansion, Grouping and [Row pinning](../row-pinning/).
+See [Row pinning](../row-pinning/).
 
 ### Pagination and virtualization
 
-| Property               | Attribute                | Type                      | Default      | Description                                                        |
-| ---------------------- | ------------------------ | ------------------------- | ------------ | ------------------------------------------------------------------ |
-| `paginate`             | `paginate`               | `boolean`                 | `false`      | Shows rows one page at a time.                                     |
-| `paginateExpandedRows` | `paginate-expanded-rows` | `boolean`                 | `true`       | `false`: expanded sub rows don't count toward the page size.       |
-| `rowCount`             | `row-count`              | `number`                  | loaded rows  | Total rows across all pages in manual mode.                        |
-| `pagination`           | getter                   | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                |
-| `virtualized`          | `virtualized`            | `boolean`                 | `false`      | Renders only the rows in view.                                     |
-| `variableRowHeight`    | `variable-row-height`    | `boolean`                 | `false`      | Measures rows so they can have different heights.                  |
-| `memoizeRows`          | `memoize-rows`           | `boolean`                 | `false`      | Keeps rows that didn't change instead of re-rendering all of them. |
+| Property            | Attribute             | Type                      | Default      | Description                                                        |
+| ------------------- | --------------------- | ------------------------- | ------------ | ------------------------------------------------------------------ |
+| `paginate`          | `paginate`            | `boolean`                 | `false`      | Shows rows one page at a time.                                     |
+| `rowCount`          | `row-count`           | `number`                  | loaded rows  | Total rows across all pages in manual mode.                        |
+| `pagination`        | getter                | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                |
+| `virtualized`       | `virtualized`         | `boolean`                 | `false`      | Renders only the rows in view.                                     |
+| `variableRowHeight` | `variable-row-height` | `boolean`                 | `false`      | Measures rows so they can have different heights.                  |
+| `memoizeRows`       | `memoize-rows`        | `boolean`                 | `false`      | Keeps rows that didn't change instead of re-rendering all of them. |
 
 See [Pagination](../pagination/) and [Virtualization](../virtualization/).
 
 ### Server-side data
 
-| Property     | Attribute    | Type                                                                  | Description                                                         |
-| ------------ | ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `manual`     | `manual`     | `boolean`                                                             | Bypasses the client sort, filter and pagination.                    |
-| `loadData`   | no attribute | `(query: LoadDataQuery) => LoadDataResult \| Promise<LoadDataResult>` | Callback that supplies the rows. Setting it makes the table manual. |
-| `aggregates` | no attribute | `Record<string, unknown>`                                             | Server-computed footer values by column id.                         |
-| `busy`       | `busy`       | `boolean`                                                             | Replaces rows with skeleton rows while loading.                     |
+| Property   | Attribute    | Type                                                                  | Description                                                         |
+| ---------- | ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `manual`   | `manual`     | `boolean`                                                             | Bypasses the client sort, filter and pagination.                    |
+| `loadData` | no attribute | `(query: LoadDataQuery) => LoadDataResult \| Promise<LoadDataResult>` | Callback that supplies the rows. Setting it makes the table manual. |
+| `busy`     | `busy`       | `boolean`                                                             | Replaces rows with skeleton rows while loading.                     |
 
 See [Server-side data](../server-side-data/).
 
@@ -156,77 +133,57 @@ See [Appearance](../appearance/) and [Cell rendering](../cell-rendering/).
 | `id`                                                        | `string`                                                           | Unique column id.                                                                                                                                                                                  |
 | `header`                                                    | `string \| ColumnHeaderFn`                                         | Header content: a string, or a function of the TanStack header context. Only a string can be renamed or names the column in menus and exports.                                                     |
 | `accessor`                                                  | `string \| ColumnAccessorFn`                                       | Where the value comes from: a path into the row (an object key, a deep key such as `address.city`, or an array index such as `tags.0`) or a function `(row, index) => value`.                      |
-| `footer`                                                    | `string \| Formatter \| ColumnHeaderFn`                            | Footer content: a string, a `Formatter` for the aggregate, or a function of the TanStack header context. Without one, a column with `aggregate` shows its aggregate.                               |
+| `footer`                                                    | `string \| ColumnHeaderFn`                                         | Footer content: a string, or a function of the TanStack header context.                                                                                                                            |
 | `columns`                                                   | `ColumnDef[]`                                                      | Makes the column a column group over its children. Groups can be nested.                                                                                                                           |
 | `hidden`                                                    | `boolean`                                                          | Initially hidden.                                                                                                                                                                                  |
 | `hideable`                                                  | `boolean`                                                          | Whether users can hide it. `false` keeps it always visible.                                                                                                                                        |
-| `resizable`                                                 | `boolean`                                                          | Whether the user can resize it.                                                                                                                                                                    |
-| `reorderable`                                               | `boolean`                                                          | Whether the user can reorder it.                                                                                                                                                                   |
 | `renamable`                                                 | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                                                                                                                  |
 | `width`                                                     | `number`                                                           | Initial width in pixels.                                                                                                                                                                           |
 | `align`                                                     | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                                                                                                                 |
 | `pin`                                                       | `'start' \| 'end'`                                                 | Pins the column. On a group it applies to its children.                                                                                                                                            |
 | `headerColumn`                                              | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                                                                                                                          |
 | `dataType`                                                  | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                                                                                                                      |
-| `format`                                                    | `Formatter`                                                        | Formats the `accessor`'s value. The result is what is sorted, filtered, faceted and grouped, and what the cell shows without a `cell`.                                                             |
+| `format`                                                    | `Formatter`                                                        | Formats the `accessor`'s value. The result is what is sorted and filtered, and what the cell shows without a `cell`.                                                                               |
 | `cell`                                                      | `string \| Formatter \| ColumnCellFn`                              | What the body cells show: static text, a function of the TanStack cell context, or a `Formatter` (it formats the value like `format`, and with a `format` formats the raw value for display only). |
-| `aggregatedCell`                                            | `string \| Formatter \| ColumnCellFn`                              | What a group row's cell shows for the column.                                                                                                                                                      |
 | `useTemplateSlot`                                           | `boolean`                                                          | Renders the `cell` function in the light DOM, projected through a named slot.                                                                                                                      |
 | `editable`                                                  | `boolean \| (row) => boolean`                                      | Renders an input in the cells, optionally per row.                                                                                                                                                 |
 | `stopRowClickPropagation`                                   | `boolean`                                                          | Keeps clicks on the cells from triggering row click.                                                                                                                                               |
 | `onCellRender`                                              | `CellRenderFn`                                                     | Post-render hook for the column's cells.                                                                                                                                                           |
-| `enableCellSelection`                                       | `boolean \| (cell) => boolean`                                     | Per-column cell selection control.                                                                                                                                                                 |
 | `sortFn`, `invertSorting`, `sortUndefined`, `sortDescFirst` |                                                                    | See [Sorting](../sorting/).                                                                                                                                                                        |
-| `filter`, `canGlobalFilter`                                 |                                                                    | See [Filtering](../filtering/) and [Search](../search/).                                                                                                                                           |
-| `facet`, `facetSort`, `getUniqueValues`                     |                                                                    | See [Filtering](../filtering/).                                                                                                                                                                    |
-| `aggregate`                                                 |                                                                    | See Aggregation.                                                                                                                                                                                   |
-| `groupable`                                                 | `boolean`                                                          | Offers "Group" in the column menu. See Grouping.                                                                                                                                                   |
-| `spanRows`, `spanColumns`, `enableCellSpanning`             |                                                                    | See Cell spanning.                                                                                                                                                                                 |
+| `filter`                                                    |                                                                    | See [Filtering](../filtering/) and [Search](../search/).                                                                                                                                           |
 
 ## Methods
 
-| Method                                                           | Description                                                |
-| ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility.                                  |
-| `setColumnOrder(ids)`                                            | Set the column order (works whether or not `reorderable`). |
-| `setSorting(sorting)`                                            | Set the sort.                                              |
-| `pinRow(id, position)`, `unpinRow(id)`, `setRowPinning(state)`   | Pin rows to the top or bottom of the table.                |
-| `globalFilter(text)`                                             | Set the global filter text.                                |
-| `setGlobalFilterFn(index)`                                       | Choose a global filter function.                           |
-| `selectCellRange(range, options?)`                               | Select cells programmatically.                             |
-| `getSelectedCellRangesData()`                                    | Values of the selected cells.                              |
-| `getColumnFacets(columnId)`, `getGlobalFacets()`                 | Facet rows and values.                                     |
-| `exportToCsv(filename?)`                                         | Download CSV.                                              |
-| `print(title?)`                                                  | Open the print dialog.                                     |
-| `reload()`                                                       | Re-run `loadData`.                                         |
+| Method                                                           | Description                                 |
+| ---------------------------------------------------------------- | ------------------------------------------- |
+| `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility.                   |
+| `setSorting(sorting)`                                            | Set the sort.                               |
+| `pinRow(id, position)`, `unpinRow(id)`, `setRowPinning(state)`   | Pin rows to the top or bottom of the table. |
+| `globalFilter(text)`                                             | Set the global filter text.                 |
+| `exportToCsv(filename?)`                                         | Download CSV.                               |
+| `reload()`                                                       | Re-run `loadData`.                          |
 
-Read-only getters: `sorting`, `columnFilters`, `pagination`, `expanded`, `rowPinning`, `globalFilterFnIndex`.
+Read-only getters: `sorting`, `columnFilters`, `pagination`, `rowPinning`.
 
 ## Events
 
 All events bubble and are composed.
 
-| Event                                      | Detail                          | Fires when                                                     |
-| ------------------------------------------ | ------------------------------- | -------------------------------------------------------------- |
-| `forge-data-table-sort`                    | `SortingState`                  | Sort changes (header, menu, tool panel, `setSorting`).         |
-| `forge-data-table-sort-config-change`      | none                            | `sortable`, `multiSort` or `maxMultiSortColCount` change.      |
-| `forge-data-table-filter`                  | `ColumnFiltersState`            | Column filters or facets change (`manual` only reports).       |
-| `forge-data-table-filter-fn-change`        | `{ columnId, filterFn, index }` | A column's filter function is chosen. Before the filter event. |
-| `forge-data-table-global-filter`           | `string`                        | The global filter text changes.                                |
-| `forge-data-table-global-filter-fn-change` | `{ filterFn, index }`           | Global filter function chosen or `filter` set.                 |
-| `forge-data-table-pagination`              | `{ pageIndex, pageSize }`       | The page or page size really changes.                          |
-| `forge-data-table-expand`                  | `ExpandedState`                 | Expanded rows change.                                          |
-| `forge-data-table-row-pinning`             | `{ top, bottom }`               | The pinned rows change.                                        |
-| `forge-data-table-grouping`                | `string[]`                      | Grouping changes through the column menu.                      |
-| `forge-data-table-row-select`              | `RowSelectionState`             | Row selection changes.                                         |
-| `forge-data-table-row-click`               | `{ data, index }`               | A clickable row is clicked (`allowRowClick`).                  |
-| `forge-data-table-cell-select`             | `CellSelectionState`            | Cell selection changes (not when it stays empty).              |
-| `forge-data-table-column-visibility`       | `ColumnVisibilityState`         | Visibility changes.                                            |
-| `forge-data-table-column-order`            | `string[]`                      | Order changes.                                                 |
-| `forge-data-table-columns-change`          | none                            | `columns` changed (signals the tool panel).                    |
-| `forge-data-table-column-rename`           | `{ columnId, header }`          | A header rename is committed.                                  |
-| `forge-data-table-load-error`              | the error                       | `loadData` throws or rejects.                                  |
-| `forge-data-table-column-menu-action`      | `{ columnId, action }`          | A column menu action is chosen.                                |
+| Event                                 | Detail                    | Fires when                                                |
+| ------------------------------------- | ------------------------- | --------------------------------------------------------- |
+| `forge-data-table-sort`               | `SortingState`            | Sort changes (header, menu, tool panel, `setSorting`).    |
+| `forge-data-table-sort-config-change` | none                      | `sortable`, `multiSort` or `maxMultiSortColCount` change. |
+| `forge-data-table-filter`             | `ColumnFiltersState`      | Column filters change (`manual` only reports).            |
+| `forge-data-table-global-filter`      | `string`                  | The global filter text changes.                           |
+| `forge-data-table-pagination`         | `{ pageIndex, pageSize }` | The page or page size really changes.                     |
+| `forge-data-table-row-pinning`        | `{ top, bottom }`         | The pinned rows change.                                   |
+| `forge-data-table-row-select`         | `RowSelectionState`       | Row selection changes.                                    |
+| `forge-data-table-row-click`          | `{ data, index }`         | A clickable row is clicked (`allowRowClick`).             |
+| `forge-data-table-column-visibility`  | `ColumnVisibilityState`   | Visibility changes.                                       |
+| `forge-data-table-columns-change`     | none                      | `columns` changed (signals the tool panel).               |
+| `forge-data-table-column-rename`      | `{ columnId, header }`    | A header rename is committed.                             |
+| `forge-data-table-load-error`         | the error                 | `loadData` throws or rejects.                             |
+| `forge-data-table-column-menu-action` | `{ columnId, action }`    | A column menu action is chosen.                           |
 
 `forge-paginator-change` also bubbles out of the table. The table has already applied it, so canceling it doesn't stop the page change.
 
@@ -239,11 +196,10 @@ All events bubble and are composed.
 | `paginator`                  | A direct child `forge-paginator`.                                                                             |
 | `col-<columnId>:row-<rowId>` | Custom cell content. See [Cell rendering](../cell-rendering/).                                                |
 | `col-<columnId>`             | A `<template>` cloned into every cell of a column. See [Cell rendering](../cell-rendering/#column-templates). |
-| `expanded:row-<rowId>`       | Row detail content. See Row expansion.                                                                        |
 
 **Shadow parts**
 
-`head-tr`, `head-cell`, `head-cell-container`, `head-cell-content`, `sort-index`, `body-tr`, `body-cell`, `body-cell-content`, `tfoot-tr`, `tfoot-cell`, `footer-cell-content`, `tr`, `cell`, `cell-content`, `group-tr`, `group-toggle`, `detail-tr`, `empty-state`, `empty-state-tr`, `empty-state-cell`, `paginator`, `page-filler`, `skeleton`, `skeleton-tr`, `skeleton-cell`, and `pinned-tbody` and `pinned-tr` for pinned rows.
+`head-tr`, `head-cell`, `head-cell-container`, `head-cell-content`, `sort-index`, `body-tr`, `body-cell`, `body-cell-content`, `tfoot-tr`, `tfoot-cell`, `footer-cell-content`, `tr`, `cell`, `cell-content`, `empty-state`, `empty-state-tr`, `empty-state-cell`, `paginator`, `page-filler`, `skeleton`, `skeleton-tr`, `skeleton-cell`, and `pinned-tbody` and `pinned-tr` for pinned rows.
 
 **Tokens**
 
@@ -253,11 +209,11 @@ The table's tokens are named `--forge-data-table-*`. The toolbar, caption, searc
 
 ### `forge-data-table-toolbar`
 
-| Property       | Attribute    | Description                                                                                             |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `table`        | `table`      | Id of the data table in the same root.                                                                  |
-| `tableElement` | no attribute | The table element.                                                                                      |
-| `features`     | `features`   | Comma-separated buttons: `columns`, `export`, `filter`, `print`, `reload`, `search`, `select`, `tools`. |
+| Property       | Attribute    | Description                                                                                    |
+| -------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| `table`        | `table`      | Id of the data table in the same root.                                                         |
+| `tableElement` | no attribute | The table element.                                                                             |
+| `features`     | `features`   | Comma-separated buttons: `columns`, `export`, `filter`, `reload`, `search`, `select`, `tools`. |
 
 Slot: `title`, which labels the table. See [Toolbar and tools](../toolbar-and-tools/).
 
@@ -279,7 +235,7 @@ A card with a vertical icon tab bar. Connected with `table` or `tableElement`. T
 
 ### `forge-data-table-column-menu`
 
-An icon button and dropdown menu for one column, taking `column` and `table` properties. Right-clicking a header opens it as a context menu. Its `forge-data-table-column-menu-action` event has a `{ columnId, action }` detail, where `action` is one of `move-left`, `move-right`, `sort-ascending`, `sort-descending`, `hide`, `pin`, `unpin`, `fit-content` or `rename`.
+An icon button and dropdown menu for one column, taking `column` and `table` properties. Right-clicking a header opens it as a context menu. Its `forge-data-table-column-menu-action` event has a `{ columnId, action }` detail, where `action` is one of `sort-ascending`, `sort-descending`, `hide`, `pin`, `unpin`, `fit-content` or `rename`.
 
 ## Helpers
 
@@ -289,12 +245,6 @@ Filter helpers: `registerFilterFns`, `constructFilterFn` and the `filterFn_*` fu
 
 ## Known limitations
 
-- Roving header keyboard navigation in grid mode (`cellSelection`) isn't built.
-- No tree indentation for sub rows.
-- No range (min/max) faceting.
-- Server-side grouping is out of scope.
 - The tool panel's `filters` tab and the toolbar's `search` feature have no behavior yet.
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
-- Detail rows aren't rendered when `virtualized`, unless `variableRowHeight` is on, and they aren't counted by `aria-rowcount`.
-- `spanRows` is ignored when `virtualized`.
 - `virtualizedColumns` needs a fixed width for every column.

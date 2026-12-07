@@ -30,12 +30,11 @@ Click a checkbox, or click anywhere in a row, to select it. Use the select to sw
 
 ## Configuring selection
 
-| Property          | Attribute           | Type                              | Default   | Description                                                                                         |
-| ----------------- | ------------------- | --------------------------------- | --------- | --------------------------------------------------------------------------------------------------- |
-| `rowSelection`    | `row-selection`     | `'off' \| 'single' \| 'multiple'` | `'off'`   | Selection mode.                                                                                     |
-| `subRowSelection` | `sub-row-selection` | `boolean`                         | `true`    | Whether selecting a row also selects its sub rows (`getSubRows`). Set `false` through the property. |
-| `allowRowClick`   | `allow-row-click`   | `boolean`                         | `false`   | Lets a click on a row select it, and enables the other row click behavior below.                    |
-| `getRowId`        | no attribute        | `(row, index, parent?) => string` | row index | Id of a row. Selection is keyed by it.                                                              |
+| Property        | Attribute         | Type                              | Default   | Description                                                                      |
+| --------------- | ----------------- | --------------------------------- | --------- | -------------------------------------------------------------------------------- |
+| `rowSelection`  | `row-selection`   | `'off' \| 'single' \| 'multiple'` | `'off'`   | Selection mode.                                                                  |
+| `allowRowClick` | `allow-row-click` | `boolean`                         | `false`   | Lets a click on a row select it, and enables the other row click behavior below. |
+| `getRowId`      | no attribute      | `(row, index, parent?) => string` | row index | Id of a row. Selection is keyed by it.                                           |
 
 Switching from `multiple` to `single` keeps only the first selected row.
 
@@ -66,7 +65,7 @@ selectedIds.forEach(id => table.getRow(id)?.toggleSelected(false));
 
 ## Selecting by clicking a row
 
-With `allow-row-click`, clicking a row dispatches `forge-data-table-row-click` and then, in order, clicks the row's element marked `forge-default-action`, or toggles its selection, or toggles its expansion. A click on a button, checkbox or other interactive content is ignored, and so is a click in a column with `stopRowClickPropagation`.
+With `allow-row-click`, clicking a row dispatches `forge-data-table-row-click` and then, in order, clicks the row's element marked `forge-default-action`, or toggles its selection. A click on a button, checkbox or other interactive content is ignored, and so is a click in a column with `stopRowClickPropagation`.
 
 ```ts
 table.addEventListener('forge-data-table-row-click', ({ detail }) => {
@@ -75,11 +74,6 @@ table.addEventListener('forge-data-table-row-click', ({ detail }) => {
 ```
 
 Clickable rows get a pointer cursor and a Forge state layer.
-
-## Sub rows and groups
-
-- With `subRowSelection`, selecting a row that has sub rows (`getSubRows`) selects them too.
-- In `multiple` mode, a group row gets a checkbox with three states over its data rows, including those in nested groups. See Grouping.
 
 ## Server-side data
 

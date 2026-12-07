@@ -7,12 +7,12 @@ import Example from '../../components/Example.astro';
 
 The package ships companion elements that connect to a `forge-data-table` and add controls around it:
 
-| Element                        | Purpose                                                                                             |
-| ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `forge-data-table-toolbar`     | Icon buttons for export, print, reload, select, filter, columns and tools, with a slot for a title. |
-| `forge-data-table-tool-panel`  | A side panel with a column tree and a sorting list.                                                 |
-| `forge-data-table-column-menu` | A per-column action menu, which is also the header's context menu.                                  |
-| `forge-data-table-caption`     | A note that becomes the table's accessible description.                                             |
+| Element                        | Purpose                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `forge-data-table-toolbar`     | Icon buttons for export, reload, select, filter, columns and tools, with a slot for a title. |
+| `forge-data-table-tool-panel`  | A side panel with a column tree and a sorting list.                                          |
+| `forge-data-table-column-menu` | A per-column action menu, which is also the header's context menu.                           |
+| `forge-data-table-caption`     | A note that becomes the table's accessible description.                                      |
 
 Each element connects to the table by its id with the `table` attribute, or by assigning the table element to `tableElement`. The table has to be in the DOM when the companion first updates for the id lookup to find it. Importing `@tylertech/forge-table` registers all of them.
 
@@ -29,38 +29,37 @@ import '@tylertech/forge-table/features/filtering';
 
 ## Basic usage
 
-Choose **Tools** in the toolbar to show the tool panel, then use the column menu in a header to sort, move, hide or pin a column.
+Choose **Tools** in the toolbar to show the tool panel, then use the column menu in a header to sort, hide or pin a column.
 
 <Example
   title="Toolbar, tool panel and column menus"
-  description="A toolbar with columns, export, filter, print, select and tools buttons, a column tool panel and a caption."
+  description="A toolbar with columns, export, filter, select and tools buttons, a column tool panel and a caption."
   blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/toolbar-and-tools/toolbar-and-tools.html"
   height="420px"
 />
 
 ```html
-<forge-data-table-toolbar table="employees" features="columns,export,filter,print,select,tools">
+<forge-data-table-toolbar table="employees" features="columns,export,filter,select,tools">
   <span slot="title" class="text-heading3">Employees</span>
 </forge-data-table-toolbar>
 <div class="flex items-start gap-xsmall">
   <forge-data-table id="employees" class="min-w-0 flex-1"></forge-data-table>
   <forge-data-table-tool-panel table="employees" hidden></forge-data-table-tool-panel>
 </div>
-<forge-data-table-caption table="employees">Use the column menu in each header to sort, move, hide or pin a column.</forge-data-table-caption>
+<forge-data-table-caption table="employees">Use the column menu in each header to sort, hide or pin a column.</forge-data-table-caption>
 ```
 
 ## Toolbar
 
-| Property       | Attribute    | Description                                                                                             |
-| -------------- | ------------ | ------------------------------------------------------------------------------------------------------- |
-| `table`        | `table`      | Id of the data table.                                                                                   |
-| `tableElement` | no attribute | The table element.                                                                                      |
-| `features`     | `features`   | Comma-separated buttons: `columns`, `export`, `filter`, `print`, `reload`, `search`, `select`, `tools`. |
+| Property       | Attribute    | Description                                                                                    |
+| -------------- | ------------ | ---------------------------------------------------------------------------------------------- |
+| `table`        | `table`      | Id of the data table.                                                                          |
+| `tableElement` | no attribute | The table element.                                                                             |
+| `features`     | `features`   | Comma-separated buttons: `columns`, `export`, `filter`, `reload`, `search`, `select`, `tools`. |
 
 | Feature   | Behavior                                                                                                                                  |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `export`  | Calls `exportToCsv()`. See <a href={`${import.meta.env.BASE_URL}data-table/export-and-print/`}>Export and print</a>.                      |
-| `print`   | Calls `print()`.                                                                                                                          |
+| `export`  | Calls `exportToCsv()`. See <a href={`${import.meta.env.BASE_URL}data-table/export-and-print/`}>Export</a>.                                |
 | `reload`  | Calls `reload()`, which asks `loadData` for the rows again and does nothing without it.                                                   |
 | `select`  | A toggle that switches the table's `rowSelection` between `multiple` and `off`.                                                           |
 | `filter`  | A toggle that switches the table's `filterable`.                                                                                          |
@@ -79,31 +78,26 @@ The **Columns** tool has:
 - A search field that filters the column tree by label. It never changes visibility.
 - A **Select all** checkbox, checked or indeterminate over the hideable leaf columns.
 - A tree of the columns with checkboxes bound to visibility. Groups cascade to their columns, and `hideable: false` columns stay visible.
-- Drag-and-drop or keyboard reordering inside a group. Reordering is off while searching, and a column can't leave its group.
 - A sorting section, while the table is `sortable` and a column can sort. It lists the sorted columns in priority order with direction toggles and clear buttons, and an **Add column** menu limited by `maxMultiSortColCount` (or one column when `multiSort` is off).
 
-The tree and the sorting list update as columns, visibility, order and sorting change from anywhere. The **Filters** tab exists but has no panel yet.
+The tree and the sorting list update as columns, visibility and sorting change from anywhere. The **Filters** tab exists but has no panel yet.
 
 ## Column menu
 
 `forge-data-table-column-menu` is an icon button and a dropdown menu for one column. The table renders one in each header that has items, and right-clicking a header opens it as a context menu. Every item is opt-in, and items the column or table doesn't allow are left out, so a default table has no column menus.
 
-| Item                                 | Offered when                                | Applies directly          | Event                                 |
-| ------------------------------------ | ------------------------------------------- | ------------------------- | ------------------------------------- |
-| Move left / right                    | `reorderable`                               | Yes                       |                                       |
-| Sort (ascending, descending, unsort) | `sortable`                                  | Yes                       |                                       |
-| Hide                                 | `hideable`                                  | Yes                       |                                       |
-| Pin (start, end) / Unpin             | `pinnable`                                  | Yes                       |                                       |
-| Group (checkbox)                     | `groupable`                                 | Yes                       | `forge-data-table-grouping`           |
-| Rename                               | `renamable` and a string `header`           | No                        | `forge-data-table-column-menu-action` |
-| Fit content                          | `resizable`                                 | Handled by the table      | `forge-data-table-column-menu-action` |
-| Filter function and facets           | `filterable` with several filters or facets | Menu button in the header |                                       |
+| Item                                 | Offered when                      | Applies directly          | Event                                 |
+| ------------------------------------ | --------------------------------- | ------------------------- | ------------------------------------- |
+| Sort (ascending, descending, unsort) | `sortable`                        | Yes                       |                                       |
+| Hide                                 | `hideable`                        | Yes                       |                                       |
+| Pin (start, end) / Unpin             | `pinnable`                        | Yes                       |                                       |
+| Rename                               | `renamable` and a string `header` | No                        | `forge-data-table-column-menu-action` |
+| Filter function                      | `filterable` with several filters | Menu button in the header |                                       |
 
-`hideable`, `pinnable`, `groupable`, `renamable` and `resizable` are properties of both the table and `ColumnDef`. The column's value wins, so `true` on a column offers the item there only and `false` keeps it out.
+`hideable`, `pinnable` and `renamable` are properties of both the table and `ColumnDef`. The column's value wins, so `true` on a column offers the item there only and `false` keeps it out.
 
 ```ts
 table.sortable = true;
-table.reorderable = true;
 table.hideable = true;
 
 const columns: ColumnDef<Employee>[] = [
@@ -112,7 +106,7 @@ const columns: ColumnDef<Employee>[] = [
 ];
 ```
 
-`forge-data-table-column-menu-action` fires when an item that doesn't apply directly is chosen. Its detail is `{ columnId, action }`, with `action` one of `move-left`, `move-right`, `sort-ascending`, `sort-descending`, `hide`, `pin`, `unpin`, `fit-content` or `rename`.
+`forge-data-table-column-menu-action` fires when an item that doesn't apply directly is chosen. Its detail is `{ columnId, action }`, with `action` one of `sort-ascending`, `sort-descending`, `hide`, `pin`, `unpin` or `rename`.
 
 ## Caption
 
@@ -122,7 +116,7 @@ const columns: ColumnDef<Employee>[] = [
 
 - The toolbar's buttons are icon buttons with tooltips that name them, and the title slot labels the table.
 - The caption describes the table for assistive technology.
-- The tool panel's column tree supports keyboard reordering, and each tab has an accessible label.
+- Each tab of the tool panel has an accessible label.
 - Sorting from the column menu or the tool panel is an alternative to the keyboard-accessible header buttons described in <a href={`${import.meta.env.BASE_URL}data-table/sorting/`}>Sorting</a>.
 
 ## Limitations
