@@ -1,5 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,o as n,t as r}from"./lit-html-SpIZ5SkX.js";import{l as i,m as a,s as o}from"./utils-4_k-XDoy.js";import{r as s,t as c}from"./style-map-C_WKUe4Y.js";import{t as l}from"./backdrop-DL8foG-6.js";var u,d,f,p;function m(){return(m=e((()=>{n(),c(),a(),l(),u=`forge-backdrop`,d={title:`Components/Backdrop`,render:e=>{let n=i(e),a=n?s(n):r;return t`
-      <div style="height: 256px; width: 320px; position: relative;">
-        <forge-backdrop .visible=${e.visible} .fixed=${e.fixed} style=${a}> </forge-backdrop>
-      </div>
-    `},component:u,parameters:{layout:`centered`,actions:{disable:!0}},argTypes:{...o({tagName:u})},args:{visible:!0,fixed:!1}},f={},f.parameters={...f.parameters,docs:{...f.parameters?.docs,source:{originalSource:`{}`,...f.parameters?.docs?.source}}},p=[`Demo`]})))()}m();export{f as Demo,p as __namedExportsOrder,d as default};
