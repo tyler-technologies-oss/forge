@@ -1,8 +1,10 @@
+@use '@tylertech/forge-tokens/sass/border';
 @use '@tylertech/forge-tokens/sass/color-palette';
 @use '@tylertech/forge-tokens/sass/elevation';
 @use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
+@use '../utils/variables-media';
 
 // These values come from the original landing page design and have no matching Forge spacing token.
 $content-width: 1040px;
@@ -10,6 +12,9 @@ $content-width-wide: 1280px;
 $footer-padding: 70px;
 $header-background-overlap: 75px;
 $header-background-min-height: 333px;
+
+// Keep in sync with `MOBILE_BREAKPOINT` in landing-page-layout-constants.ts.
+$mobile-breakpoint: 768px;
 
 /* stylelint-disable custom-property-pattern */
 
@@ -27,12 +32,18 @@ $header-background-min-height: 333px;
   --_landing-page-layout-header-gradient-end: var(--forge-landing-page-layout-header-gradient-end, #{color-palette.$indigo-900});
   --_landing-page-layout-header-overlay-start: var(--forge-landing-page-layout-header-overlay-start, #{rgba(color-palette.$black, 0.75)});
   --_landing-page-layout-header-overlay-end: var(--forge-landing-page-layout-header-overlay-end, #{rgba(color-palette.$black, 0.55)});
+  --_landing-page-layout-action-filled-background: var(--forge-landing-page-layout-action-filled-background, #{color-palette.$white});
+  --_landing-page-layout-action-filled-color: var(--forge-landing-page-layout-action-filled-color, #{color-palette.$black});
 
   display: block;
   box-sizing: border-box;
 }
 
 :host([hidden]) {
+  display: none;
+}
+
+.unassigned {
   display: none;
 }
 
@@ -146,8 +157,8 @@ $header-background-min-height: 333px;
   // Opt-in `on-image` class for slotted buttons: text/outlined render white, filled swaps to white with a dark label.
   ::slotted(.on-image) {
     --forge-button-primary-color: var(--_landing-page-layout-header-color);
-    --forge-button-filled-background: #{color-palette.$white};
-    --forge-button-filled-color: #{color-palette.$black};
+    --forge-button-filled-background: var(--_landing-page-layout-action-filled-background);
+    --forge-button-filled-color: var(--_landing-page-layout-action-filled-color);
   }
 }
 
@@ -308,7 +319,7 @@ $header-background-min-height: 333px;
 }
 
 // Tablet
-@media (max-width: 900px) {
+@media (max-width: #{variables-media.$tablet-landscape}) {
   .header-body {
     grid-template-columns: 1fr 1fr 1fr 1fr;
   }
@@ -389,7 +400,7 @@ $header-background-min-height: 333px;
 }
 
 // Mobile
-@media (max-width: 768px) {
+@media (max-width: #{$mobile-breakpoint}) {
   .header-background {
     height: calc(100% + #{$header-background-overlap} + #{spacing.variable(medium)});
   }
@@ -451,6 +462,26 @@ $header-background-min-height: 333px;
       grid-row: 2;
       grid-column: 1 / span 1;
     }
+  }
+}
+
+// Forced colors: drop the decorative image and overlay so header text sits on Canvas, and mark the header edge.
+@media (forced-colors: active) {
+  .header {
+    border-block-end: #{border.variable(thin)} solid CanvasText;
+  }
+
+  .header-background {
+    background: Canvas;
+
+    ::slotted([slot='image']),
+    .header-background-picture {
+      display: none;
+    }
+  }
+
+  :host(:state(has-image)) .header-background::after {
+    display: none;
   }
 }
 

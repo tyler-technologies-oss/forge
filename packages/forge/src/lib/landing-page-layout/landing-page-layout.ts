@@ -3,7 +3,7 @@ import { property, queryAssignedNodes } from 'lit/decorators.js';
 import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
 import { BaseLitElement } from '../core/base/base-lit-element.js';
 import { toggleState } from '../core/utils/utils.js';
-import { LandingPageLayoutAlignment, LandingPageLayoutMode, LandingPageLayoutSize } from './landing-page-layout-constants.js';
+import { LANDING_PAGE_LAYOUT_CONSTANTS, LandingPageLayoutAlignment, LandingPageLayoutMode, LandingPageLayoutSize } from './landing-page-layout-constants.js';
 
 import styles from './landing-page-layout.scss';
 
@@ -62,6 +62,8 @@ const SLOT_STATE_SLOTS = ['top', 'announcements', 'image'];
  * @cssproperty --forge-landing-page-layout-header-gradient-end - End color of the header background gradient. Defaults to Forge indigo-900.
  * @cssproperty --forge-landing-page-layout-header-overlay-start - Top color of the darkening overlay layered over the header background image. Defaults to Forge black at 75% opacity.
  * @cssproperty --forge-landing-page-layout-header-overlay-end - Bottom color of the darkening overlay layered over the header background image. Defaults to Forge black at 55% opacity.
+ * @cssproperty --forge-landing-page-layout-action-filled-background - Background color of a filled `on-image` action button. Defaults to white.
+ * @cssproperty --forge-landing-page-layout-action-filled-color - Label color of a filled `on-image` action button. Defaults to black.
  *
  * @state empty-announcements - The `announcements` slot has no content and the header content is centered across the full width.
  * @state body-only - No content is projected into the `top` slot, so the body area sits flush against the header.
@@ -204,6 +206,7 @@ export class LandingPageLayoutComponent extends BaseLitElement implements ILandi
         <div class="footer" part="footer">
           <slot name="footer"></slot>
         </div>
+        <slot class="unassigned" @slotchange=${this.#assignImageSlot}></slot>
       </div>
     `;
   }
@@ -214,8 +217,8 @@ export class LandingPageLayoutComponent extends BaseLitElement implements ILandi
     }
     return html`
       <picture class="header-background-picture" part="header-background-picture">
-        ${this.imageUrlSmall ? html`<source srcset=${this.imageUrlSmall} media="(max-width: 768px)" />` : nothing}
-        ${this.imageUrlLarge ? html`<source srcset=${this.imageUrlLarge} media="(min-width: 769px)" />` : nothing}
+        ${this.imageUrlSmall ? html`<source srcset=${this.imageUrlSmall} media=${LANDING_PAGE_LAYOUT_CONSTANTS.media.SMALL} />` : nothing}
+        ${this.imageUrlLarge ? html`<source srcset=${this.imageUrlLarge} media=${LANDING_PAGE_LAYOUT_CONSTANTS.media.LARGE} />` : nothing}
         <img src=${this.imageUrlLarge || this.imageUrlSmall} alt="" />
       </picture>
     `;
@@ -243,9 +246,9 @@ export class LandingPageLayoutComponent extends BaseLitElement implements ILandi
     toggleState(this.#internals, 'has-image', hasImage);
   }
 
-  #assignImageSlot(): void {
+  #assignImageSlot = (): void => {
     this.querySelector<HTMLImageElement>(':scope > img:not([slot])')?.setAttribute('slot', 'image');
-  }
+  };
 
   #handleSlotChange = (evt: Event): void => {
     const { name } = evt.target as HTMLSlotElement;

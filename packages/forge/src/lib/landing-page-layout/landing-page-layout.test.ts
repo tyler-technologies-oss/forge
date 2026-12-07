@@ -3,6 +3,7 @@ import { render } from 'vitest-browser-lit';
 import { html, nothing } from 'lit';
 import { getShadowElement } from '@tylertech/forge-core';
 import { frame } from '../core/utils/utils.js';
+import { LANDING_PAGE_LAYOUT_CONSTANTS } from './landing-page-layout-constants.js';
 import { LandingPageLayoutComponent, type ILandingPageLayoutComponent } from './landing-page-layout.js';
 
 import './landing-page-layout.js';
@@ -56,6 +57,18 @@ describe('Landing Page Layout', () => {
     for (const part of PART_NAMES) {
       expect(getShadowElement(el, `[part="${part}"]`), `part "${part}"`).toBeTruthy();
     }
+  });
+
+  it('should be accessible', async () => {
+    const el = await createFixture();
+
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible with a background image', async () => {
+    const el = await createFixture({ imageUrlLarge: LARGE_IMAGE_URL, imageUrlSmall: SMALL_IMAGE_URL });
+
+    await expect(el).toBeAccessible();
   });
 
   it('should hide the header background from assistive technology', async () => {
@@ -332,14 +345,14 @@ describe('Landing Page Layout', () => {
 
     it('should render a large screen source for imageUrlLarge', async () => {
       const el = await createFixture({ imageUrlLarge: LARGE_IMAGE_URL });
-      const source = getPicture(el)?.querySelector<HTMLSourceElement>('source[media="(min-width: 769px)"]');
+      const source = getPicture(el)?.querySelector<HTMLSourceElement>(`source[media="${LANDING_PAGE_LAYOUT_CONSTANTS.media.LARGE}"]`);
 
       expect(source?.srcset).toBe(LARGE_IMAGE_URL);
     });
 
     it('should render a small screen source for imageUrlSmall', async () => {
       const el = await createFixture({ imageUrlSmall: SMALL_IMAGE_URL });
-      const source = getPicture(el)?.querySelector<HTMLSourceElement>('source[media="(max-width: 768px)"]');
+      const source = getPicture(el)?.querySelector<HTMLSourceElement>(`source[media="${LANDING_PAGE_LAYOUT_CONSTANTS.media.SMALL}"]`);
 
       expect(source?.srcset).toBe(SMALL_IMAGE_URL);
     });
@@ -373,6 +386,19 @@ describe('Landing Page Layout', () => {
 
       expect(img?.getAttribute('slot')).toBe('image');
       expect(getSlot(el, 'image').assignedElements()).toContain(img);
+    });
+
+    it('should assign a direct child img added after render to the image slot', async () => {
+      const el = await createFixture();
+      const img = document.createElement('img');
+      img.alt = '';
+
+      el.appendChild(img);
+      await frame();
+
+      expect(img.getAttribute('slot')).toBe('image');
+      expect(getSlot(el, 'image').assignedElements()).toContain(img);
+      expect(el.matches(':state(has-image)')).toBe(true);
     });
   });
 });

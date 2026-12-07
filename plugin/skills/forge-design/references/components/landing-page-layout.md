@@ -95,6 +95,7 @@ The header defaults to white text on a blue-800 to indigo-900 gradient in every 
 - `--forge-landing-page-layout-header-gradient-start` and `--forge-landing-page-layout-header-gradient-end` set the gradient colors.
 - `--forge-landing-page-layout-header-color` sets the title text color.
 - `--forge-landing-page-layout-header-overlay-start` and `--forge-landing-page-layout-header-overlay-end` set the top and bottom of the overlay on a background image.
+- `--forge-landing-page-layout-action-filled-background` and `--forge-landing-page-layout-action-filled-color` set the background and label colors of filled `on-image` buttons.
 
 ```css
 forge-landing-page-layout {
@@ -139,3 +140,5 @@ The header background is hidden from assistive technology, and the image the lay
 ### Color and contrast
 
 The default header pairs white text with a dark gradient, and darkens background images with an overlay, so the title meets contrast requirements in every theme. When you change `--forge-landing-page-layout-header-gradient-start`, `--forge-landing-page-layout-header-gradient-end`, `--forge-landing-page-layout-header-color`, or the overlay colors, check that the header text and actions still meet a 4.5:1 contrast ratio. Add the `on-image` class to buttons in the `action` slot when the header has a background image, since the default button colors don't contrast with a photo.
+
+In forced colors mode, such as Windows High Contrast, the layout hides the background image and overlay, draws the header on the system background color, and adds a border under the header so the header text stays legible.
