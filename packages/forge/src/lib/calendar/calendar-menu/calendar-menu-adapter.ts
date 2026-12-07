@@ -1,5 +1,4 @@
-import { getShadowElement, playKeyframeAnimation, removeAllChildren, tryScrollIntoView } from '@tylertech/forge-core';
-import { playClassAnimation } from '../../core/utils/animation-utils.js';
+import { getShadowElement, playClassAnimation, playKeyframeAnimation, removeAllChildren, tryScrollIntoView } from '@tylertech/forge-core';
 
 import { BaseAdapter, IBaseAdapter } from '../../core/index.js';
 import { CalendarMenuAnimationType, CALENDAR_MENU_CONSTANTS, ICalendarMenuOption } from './calendar-menu-constants.js';

@@ -1,9 +1,14 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, getFirstFocusableElement, tryDefine } from '@tylertech/forge-core';
+import {
+  CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY,
+  CUSTOM_ELEMENT_NAME_PROPERTY,
+  getFirstFocusableElement,
+  playClassAnimation,
+  tryDefine
+} from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { BACKDROP_CONSTANTS, BackdropComponent, IBackdropComponent } from '../backdrop/index.js';
 import { BaseLitElement } from '../core/base/base-lit-element.js';
-import { playClassAnimation } from '../core/utils/animation-utils.js';
 import { GlobalConfiguration } from '../core/configuration/global-configuration.js';
 import { MoveController } from '../core/controllers/move-controller.js';
 import { DismissibleStack, IDismissible, IDismissibleStackState, tryDismiss } from '../core/utils/dismissible-stack.js';

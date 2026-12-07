@@ -1,5 +1,4 @@
-import { getShadowElement } from '@tylertech/forge-core';
-import { playClassTransition } from '../core/utils/animation-utils.js';
+import { getShadowElement, playClassTransition } from '@tylertech/forge-core';
 import { type ButtonComponent } from '../button/button.js';
 import { BaseAdapter, IBaseAdapter } from '../core/base/base-adapter.js';
 import { type IconButtonComponent } from '../icon-button/icon-button.js';

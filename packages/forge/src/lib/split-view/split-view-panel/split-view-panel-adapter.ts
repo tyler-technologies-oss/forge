@@ -1,5 +1,4 @@
-import { getShadowElement, toggleAttribute } from '@tylertech/forge-core';
-import { playClassAnimation } from '../../core/utils/animation-utils.js';
+import { getShadowElement, playClassAnimation, toggleAttribute } from '@tylertech/forge-core';
 
 import { BaseAdapter, IBaseAdapter } from '../../core/base/base-adapter.js';
 import { ISplitViewPanelComponent } from './split-view-panel.js';

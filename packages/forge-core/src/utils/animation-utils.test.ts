@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { playClassAnimation } from './animation-utils.js';
-import { frame } from './utils.js';
+import { tick } from './test-utils.js';
 
 const ANIMATION_DURATION = 100;
 const CLASS_NAME = 'animate';
@@ -53,7 +53,7 @@ describe('playClassAnimation', () => {
     setup();
 
     const result = playClassAnimation(element, CLASS_NAME);
-    await frame();
+    await tick();
     element.classList.remove(CLASS_NAME);
 
     expect(await result).toBe(false);

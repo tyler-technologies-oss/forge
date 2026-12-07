@@ -1,5 +1,4 @@
-import { getShadowElement } from '@tylertech/forge-core';
-import { playClassAnimation } from '../core/utils/animation-utils.js';
+import { getShadowElement, playClassAnimation } from '@tylertech/forge-core';
 import { VirtualElement } from '../core/utils/position-utils.js';
 import { checkVisibility, frame } from '../core/utils/utils.js';
 import { IOverlayComponent, OVERLAY_CONSTANTS } from '../overlay/index.js';
