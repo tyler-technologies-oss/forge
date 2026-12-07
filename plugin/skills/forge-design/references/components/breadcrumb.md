@@ -6,7 +6,7 @@ Breadcrumbs show the user's location within a hierarchy and provide links back t
 
 Breadcrumbs show where the user is within a hierarchy of pages and give them a quick way back to any parent level. They work as secondary navigation: they orient users who arrived deep in an app, such as from a search result or a shared link, and save them from retracing their steps.
 
-Breadcrumbs usually sit near the top of the page content, directly above the page title, and pair well with an app bar or page header.
+In an app layout, the breadcrumb goes at the top of the body, below the page title toolbar and above the first card, with `--forge-spacing-medium` below it. See the [detail page](../design/layout.md#detail-page) pattern.
 
 ## Usage
 
@@ -17,6 +17,7 @@ Breadcrumbs usually sit near the top of the page content, directly above the pag
 **Do**
 
 - Order items from the top of the hierarchy to the current page, with the current page last.
+- End the trail with the current page as a current item, even when the page title shows the same name.
 - Use short labels that match the titles of the pages they link to.
 - Collapse middle items into an overflow menu when there are more than five items or too many for one line.
 - Place the overflow menu after the first item and keep one or two items after it.
@@ -25,7 +26,8 @@ Breadcrumbs usually sit near the top of the page content, directly above the pag
 **Don't**
 
 - Don't use breadcrumbs as the only navigation in an app.
-- Don't include the current page unless the page has no visible title or its title is unclear.
+- Don't link the current page — mark it current so it renders as plain text.
+- Don't put the breadcrumb in the body header toolbar or inside a card.
 - Don't use breadcrumbs to show steps in a process — use a stepper instead.
 - Don't nest child items more than one level deep.
 

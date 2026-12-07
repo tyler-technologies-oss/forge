@@ -1,0 +1,298 @@
+@use '@tylertech/forge-tokens/sass/spacing' as forge-spacing;
+@use '@tylertech/forge-tokens/sass/shape' as forge-shape;
+@use '@tylertech/forge-tokens/sass/theme' as forge-theme;
+@use '@tylertech/forge-tokens/sass/typography' as forge-typography;
+@use '@tylertech/forge-tokens/sass/border' as forge-border;
+@use '@tylertech/forge-tokens/sass/color-emphasis' as forge-color-emphasis;
+@use '@tylertech/forge/dist/button/forge-button';
+@use '@tylertech/forge/dist/badge/forge-badge';
+@use '@tylertech/forge/dist/divider/forge-divider';
+@use '@tylertech/forge/dist/field/forge-field';
+@use '@tylertech/forge/dist/icon/forge-icon';
+@use '@tylertech/forge/sass/kbd/core' as forge-kbd;
+@use '@tylertech/forge/sass/stepper/step/core' as forge-step;
+@use '../mixins' as mixins;
+
+:host {
+  --_marker-background: var(
+    --forge-ai-clarification-stepper-marker-background,
+    color-mix(in srgb, #{forge-theme.variable(primary)} #{forge-color-emphasis.value(lowest)}, transparent)
+  );
+
+  display: block;
+  min-inline-size: 0;
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: #{forge-spacing.variable(small)};
+  padding: #{forge-spacing.variable(medium)};
+  background-color: #{forge-theme.variable(surface)};
+  border: #{forge-border.variable(thin)} solid #{forge-theme.variable(outline)};
+  border-radius: #{forge-shape.variable(large)};
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: #{forge-spacing.variable(small)};
+}
+
+.question {
+  @include forge-typography.style(body1);
+
+  flex: 1;
+  min-inline-size: 0;
+  margin: 0;
+  font-weight: 700;
+  color: #{forge-theme.variable(text-high)};
+}
+
+.counter,
+.summary {
+  @include forge-typography.style(label1);
+
+  margin: 0;
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.counter {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.choices,
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: #{forge-spacing.variable(xsmall)};
+}
+
+.option {
+  // The same tokens `forge-step` uses, so markers can be themed with `--forge-step-*` properties.
+  @include forge-step.tokens(
+    (
+      primary-color,
+      icon-fill,
+      icon-fill-active,
+      icon-text-color,
+      icon-text-color-active,
+      icon-content-size,
+      icon-size,
+      icon-transition-duration,
+      icon-transition-easing
+    )
+  );
+  @include forge-typography.style(body1);
+
+  --forge-step-icon-fill: var(--_marker-background);
+  --forge-step-icon-fill-active: #{forge-theme.variable(tertiary-container-high)};
+  --forge-step-icon-text-color-active: #{forge-theme.variable(on-tertiary-container-high)};
+
+  display: flex;
+  align-items: center;
+  gap: #{forge-spacing.variable(xsmall)};
+  padding-block: #{forge-spacing.variable(xsmall)};
+  padding-inline: #{forge-spacing.variable(small)};
+  border-radius: #{forge-shape.variable(medium)};
+  color: #{forge-theme.variable(text-high)};
+  cursor: pointer;
+
+  &:not(.option--custom):has(input:checked) {
+    background-color: #{forge-theme.variable(tertiary-container-low)};
+  }
+
+  // The primary color `forge-step` would use lacks contrast on this fill, so only the weight changes.
+  &:has(input:checked) .option-label {
+    font-weight: 500;
+  }
+}
+
+.option-marker {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+
+  // The native radio is invisible over the number, keeping radio semantics and pointer clicks.
+  input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+}
+
+.option-index {
+  @include forge-typography.style(label1);
+  @include forge-step.icon-content;
+
+  // `icon-content` reserves trailing space for a step label; the option's own gap does that here.
+  margin: 0;
+  border-radius: #{forge-shape.variable(medium)};
+
+  .forge-icon {
+    --forge-icon-font-size: #{forge-step.token(icon-size)};
+  }
+}
+
+input:focus-visible + .option-index {
+  outline: #{forge-border.variable(medium)} solid #{forge-theme.variable(primary)};
+  outline-offset: #{forge-border.variable(thin)};
+}
+
+input:checked + .option-index {
+  @include forge-step.icon-content-selected;
+}
+
+.option-label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.option-recommended {
+  @include forge-typography.style(label1);
+
+  flex-shrink: 0;
+  color: #{forge-theme.variable(text-medium)};
+}
+
+// The whole row is the field, so its focus indicator wraps the marker too. The selected border is drawn here because
+// the field drops its own outline whenever any input inside it, the radio included, has focus.
+.option--custom {
+  --forge-field-height: auto;
+  --forge-field-outline-width: 0;
+  --forge-field-placeholder-color: #{forge-theme.variable(text-high)};
+
+  cursor: text;
+
+  &:has(input:checked) {
+    box-shadow: inset 0 0 0 #{forge-border.variable(thin)} #{forge-theme.variable(outline-low)};
+  }
+
+  &:has(input:checked):hover:not(:has(input:disabled)) {
+    box-shadow: inset 0 0 0 #{forge-border.variable(thin)} #{forge-theme.variable(outline-high)};
+  }
+
+  // Only the text field gets the field's indicator; a focused radio shows the marker ring like every other option.
+  &:not(:has(.custom-input:focus))::after {
+    display: none;
+  }
+}
+
+.custom-input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.option--auto {
+  appearance: none;
+  inline-size: 100%;
+  margin: 0;
+  border: none;
+  background: none;
+  text-align: start;
+
+  &:hover:not(:disabled) {
+    background-color: #{forge-theme.variable(tertiary-container-low)};
+  }
+
+  &:focus-visible {
+    outline: #{forge-border.variable(medium)} solid #{forge-theme.variable(primary)};
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+// Some browsers dim placeholders on their own.
+.custom-input::placeholder {
+  opacity: 1;
+}
+
+.auto-badge {
+  --forge-badge-background: #{forge-theme.variable(surface-container-low)};
+  --forge-badge-color: #{forge-theme.variable(on-surface-container-low)};
+
+  flex-shrink: 0;
+}
+
+.option:has(input:disabled) {
+  cursor: default;
+}
+
+.record {
+  display: flex;
+  flex-direction: column;
+  gap: #{forge-spacing.variable(small)};
+  margin: 0;
+}
+
+.record-item {
+  display: flex;
+  flex-direction: column;
+  gap: #{forge-spacing.variable(xxxsmall)};
+}
+
+.record-question {
+  @include forge-typography.style(label1);
+
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.record-answer {
+  @include forge-typography.style(body1);
+
+  margin: 0;
+  font-weight: 500;
+  color: #{forge-theme.variable(text-high)};
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: #{forge-spacing.variable(small)};
+}
+
+.actions-end {
+  display: flex;
+  gap: #{forge-spacing.variable(xsmall)};
+  margin-inline-start: auto;
+}
+
+.key-hints {
+  @include forge-typography.style(label1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: #{forge-spacing.variable(small)};
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.key-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: #{forge-spacing.variable(xxsmall)};
+}
+
+.kbd {
+  @include forge-kbd.tokens;
+  @include forge-kbd.base;
+}
+
+.kbd-key {
+  @include forge-kbd.key;
+  @include forge-kbd.dense;
+}
+
+.sr-only {
+  @include mixins.sr-only;
+}

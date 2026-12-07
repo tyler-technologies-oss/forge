@@ -1,0 +1,73 @@
+import { Meta, Title, Canvas } from '@storybook/addon-docs/blocks';
+import CustomArgTypes from '../blocks/CustomArgTypes';
+import * as AiToolClarificationStepperStories from './AiToolClarificationStepper.stories';
+
+<Meta of={AiToolClarificationStepperStories} />
+
+<Title />
+
+A tool renderer that displays an `askClarification` tool call as a [`forge-ai-clarification-stepper`](?path=/docs/components-tools-reasoning-clarification-stepper--docs). It is exported from `@tylertech/forge-ai/tools`. Use it when you want the agent to have a person settle a few interpretive choices before it continues.
+
+<Canvas of={AiToolClarificationStepperStories.Demo} />
+
+The tool call's `args.questions` supplies the questions. Nothing is shown until the arguments have fully arrived, so the questions do not rebuild themselves while they stream in. Once the call completes, the stepper becomes a read-only record of the answers in `result.answers`.
+
+<Canvas of={AiToolClarificationStepperStories.Answered} />
+
+## Registering
+
+Define a tool named `askClarification` that takes a `questions` array, render it with this element, and set `renderOnStart` so the renderer shows while the call is `executing`. The renderer only displays the questions and reports the answers, so the tool's `handler` waits for them. When the person submits, the renderer fires `forge-ai-tool-clarification-stepper-submit` with the `toolCallId` and the `answers`. The event bubbles out of the chat, so the host can settle the handler from one listener.
+
+```ts
+import { sanitizeQuestions } from '@tylertech/forge-ai/tools';
+
+const pending = new Map();
+
+const askClarification = {
+  name: 'askClarification',
+  renderOnStart: true,
+  renderer: { elementTag: 'forge-ai-tool-clarification-stepper' },
+  handler: ({ toolCallId, args, signal }) => {
+    if (sanitizeQuestions(args.questions).length === 0) {
+      return { answers: [], dismissed: true };
+    }
+
+    return new Promise(resolve => {
+      pending.set(toolCallId, resolve);
+      signal?.addEventListener('abort', () => {
+        pending.delete(toolCallId);
+        resolve({ answers: [], dismissed: true });
+      });
+    });
+  }
+  // parameters: a `questions` array of { id, question, options: { label, value?, recommended? }[], allowCustom? }
+};
+
+chat.addEventListener('forge-ai-tool-clarification-stepper-submit', evt => {
+  const resolve = pending.get(evt.detail.toolCallId);
+  if (!resolve) {
+    evt.preventDefault();
+    return;
+  }
+
+  pending.delete(evt.detail.toolCallId);
+  resolve({ answers: evt.detail.answers });
+});
+```
+
+## Answers and results
+
+The tool result is shaped like the event, as `{ answers, dismissed? }`:
+
+- A typed answer has `custom: true`. It is an instruction rather than a value, so the tool description should tell the agent to interpret it.
+- After submitting, the stepper waits as `sending` until the call completes. When nothing is waiting for the answers, such as for a call restored from history while still unanswered, call `preventDefault()` on the event to keep the stepper editable.
+- When a question ends without an answer, for example when the run is stopped, resolve with `answers: []` and `dismissed: true` so the agent can tell it was not answered. A dismissed call shows no record.
+- A call that is `cancelled` or ends in an `error` shows nothing.
+
+## Untrusted arguments
+
+The arguments are written by the agent, so the renderer keeps only what the stepper can show. A question needs text and at least one labeled option, ids are made unique, and only the first option marked `recommended` keeps the mark.
+
+## API
+
+<CustomArgTypes />

@@ -17,7 +17,6 @@ import type {
   ComponentCssProperty,
   ComponentMethod,
 } from "../data/components";
-import { resolveTypeValues } from "../data/type-resolver";
 import { Code } from "astro:components";
 
 interface Props {
@@ -102,16 +101,14 @@ function splitUnion(typeText: string): string[] {
 }
 
 /**
- * Build a type cell, attaching resolved literal values when the CEM type name
- * matches a known Forge type alias. The badges render the union members; the
- * popover renders the values.
+ * Build a type cell. The badges render the union members; the popover renders
+ * the values the type allows, when the CEM lists them.
  */
-function typeCell(typeText: string): Cell {
+function typeCell(typeText: string, values?: string[]): Cell {
   const members = splitUnion(typeText);
   if (!members.length) {
     return EMPTY_CELL;
   }
-  const values = resolveTypeValues(typeText);
   return { kind: "type", type: typeText, members, values };
 }
 
@@ -176,7 +173,10 @@ const sections: ApiSection<
       },
       {
         header: "Type",
-        render: (i) => typeCell((i as ComponentPropAttr).type),
+        render: (i) => {
+          const { type, values } = i as ComponentPropAttr;
+          return typeCell(type, values);
+        },
       },
       {
         header: "Default",
