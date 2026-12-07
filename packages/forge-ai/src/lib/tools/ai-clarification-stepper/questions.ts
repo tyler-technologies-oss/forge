@@ -1,4 +1,4 @@
-import type { AiClarificationOption, AiClarificationQuestion } from '../../ai-clarification-stepper/index.js';
+import type { AiClarificationAnswer, AiClarificationOption, AiClarificationQuestion } from '../../ai-clarification-stepper/index.js';
 
 /**
  * What the agent sends. Every field is optional because the arguments are untrusted.
@@ -28,16 +28,40 @@ export function sanitizeQuestions(raw: unknown): AiClarificationQuestion[] {
       continue;
     }
 
-    let id = typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `question-${index + 1}`;
-    if (usedIds.has(id)) {
-      id = `${id}-${index + 1}`;
-    }
+    const id = uniqueId(typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `question-${index + 1}`, index, usedIds);
     usedIds.add(id);
 
     questions.push({ id, question: text, options, allowCustom: entry.allowCustom !== false });
   }
 
   return questions;
+}
+
+// Suffixes from the question's position, counting up past any id already taken, including an earlier suffixed one.
+function uniqueId(base: string, index: number, usedIds: Set<string>): string {
+  let id = base;
+  for (let suffix = index + 1; usedIds.has(id); suffix++) {
+    id = `${base}-${suffix}`;
+  }
+  return id;
+}
+
+/**
+ * Keeps only answers the stepper can show, such as those restored from history: entries with a question id and label.
+ */
+export function sanitizeAnswers(raw: unknown): AiClarificationAnswer[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+
+  return raw.flatMap(entry => {
+    if (typeof entry?.questionId !== 'string' || typeof entry.label !== 'string') {
+      return [];
+    }
+
+    const { questionId, label, value, custom } = entry;
+    return [{ questionId, label, value: typeof value === 'string' ? value : label, custom: custom === true }];
+  });
 }
 
 function sanitizeOptions(raw: unknown): AiClarificationOption[] {

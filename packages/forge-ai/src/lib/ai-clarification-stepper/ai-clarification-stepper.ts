@@ -35,7 +35,7 @@ export interface AiClarificationQuestion {
   id: string;
   /** The question the agent needs settled. */
   question: string;
-  /** The answers to choose from. Expected to be 2-4 options with exactly one recommended. */
+  /** The answers to choose from. Expected to be 2-4 options with exactly one recommended. A question with none is skipped. */
   options: AiClarificationOption[];
   /** Whether to offer a "Something else" option, an editable text field for a typed answer. Defaults to `true`. */
   allowCustom?: boolean;
@@ -60,11 +60,16 @@ export interface AiClarificationStepperSubmitEventData {
  */
 export type AiClarificationStatus = 'editing' | 'sending' | 'sent';
 
+function hasOptions(question: AiClarificationQuestion): boolean {
+  return (question.options?.length ?? 0) > 0;
+}
+
 /**
- * The recommended answer to each question, or its first option where none is marked.
+ * The recommended answer to each question, or its first option where none is marked. Questions with no options are
+ * skipped.
  */
 export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClarificationAnswer[] {
-  return questions.map(question => {
+  return questions.filter(hasOptions).map(question => {
     const option = question.options.find(candidate => candidate.recommended) ?? question.options[0];
     return { questionId: question.id, value: option.value, label: option.label, custom: false };
   });
@@ -82,6 +87,7 @@ export function recommendedAnswers(questions: AiClarificationQuestion[]): AiClar
  * tabbing through it does not. Typing while its radio has focus moves into the field. On the first step only, the "Choose recommended for all" button submits every
  * recommended answer at once. Enter on an option or in the text field moves to the next step but never submits.
  * The final step's forward action submits the full set of answers. Keyboard hints in the footer show these keys.
+ * A question with no options is skipped. Once sent, a polite status message announces that the answers were sent.
  *
  * This is content in the conversation rather than an overlay: it does not trap focus and does not respond
  * to Escape.
@@ -121,29 +127,35 @@ export class AiClarificationStepperComponent extends LitElement {
   private _customText: Record<string, string> = {};
 
   readonly #uid = generateUniqueId('clarification');
-  #pendingFocus: 'option' | 'custom' | null = null;
+  #steps: AiClarificationQuestion[] = [];
+  #focusChosenOption = false;
+  #wasEditable = false;
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
     if (changedProperties.has('questions')) {
+      this.#steps = this.questions.filter(hasOptions);
       this.#reset();
+    }
+
+    if (this.status !== 'sent') {
+      this.#wasEditable = true;
     }
   }
 
   public override updated(): void {
-    if (!this.#pendingFocus) {
+    if (!this.#focusChosenOption) {
       return;
     }
 
-    const selector = this.#pendingFocus === 'custom' ? '.custom-input' : '.options input[type="radio"]:checked';
-    this.#pendingFocus = null;
-    this.shadowRoot?.querySelector<HTMLElement>(selector)?.focus();
+    this.#focusChosenOption = false;
+    this.shadowRoot?.querySelector<HTMLElement>('.options input[type="radio"]:checked')?.focus();
   }
 
   #reset(): void {
     this._stepIndex = 0;
     this._customText = {};
     this._selections = Object.fromEntries(
-      this.questions.map(question => [
+      this.#steps.map(question => [
         question.id,
         Math.max(
           0,
@@ -158,7 +170,7 @@ export class AiClarificationStepperComponent extends LitElement {
   }
 
   get #currentQuestion(): AiClarificationQuestion | undefined {
-    return this.questions[this._stepIndex];
+    return this.#steps[this._stepIndex];
   }
 
   get #isFirstStep(): boolean {
@@ -166,7 +178,7 @@ export class AiClarificationStepperComponent extends LitElement {
   }
 
   get #isLastStep(): boolean {
-    return this._stepIndex === this.questions.length - 1;
+    return this._stepIndex === this.#steps.length - 1;
   }
 
   get #enterShortcut(): string | undefined {
@@ -174,7 +186,7 @@ export class AiClarificationStepperComponent extends LitElement {
   }
 
   get #hasRecommended(): boolean {
-    return this.questions.some(question => question.options.some(option => option.recommended));
+    return this.#steps.some(question => question.options.some(option => option.recommended));
   }
 
   // Selections are keyed by the original index, so display order never changes which option an answer refers to.
@@ -217,7 +229,7 @@ export class AiClarificationStepperComponent extends LitElement {
 
   // Focus lands on the step's chosen option, so arrows and Enter work at once; the group label announces the step.
   #goTo(index: number): void {
-    this.#pendingFocus = 'option';
+    this.#focusChosenOption = true;
     this._stepIndex = index;
   }
 
@@ -227,7 +239,7 @@ export class AiClarificationStepperComponent extends LitElement {
     }
 
     if (this.#isLastStep) {
-      this.#submit(this.questions.map(question => this.#pickedAnswerFor(question)));
+      this.#submit(this.#steps.map(question => this.#pickedAnswerFor(question)));
       return;
     }
 
@@ -247,13 +259,18 @@ export class AiClarificationStepperComponent extends LitElement {
       return;
     }
 
-    this.#submit(recommendedAnswers(this.questions));
+    this.#submit(recommendedAnswers(this.#steps));
   }
 
+  #focusCustomInput(): void {
+    this.shadowRoot?.querySelector<HTMLInputElement>('.custom-input')?.focus();
+  }
+
+  // Focus moves now rather than after the next render: clicking a radio that is already checked fires no `change`.
   // Keyboard selection reports a click with no detail; leave it alone so arrow navigation keeps working.
   #handleCustomRadioClick(evt: MouseEvent): void {
     if (evt.detail > 0) {
-      this.#pendingFocus = 'custom';
+      this.#focusCustomInput();
     }
   }
 
@@ -291,7 +308,7 @@ export class AiClarificationStepperComponent extends LitElement {
   #handleCustomRadioKeydown(question: AiClarificationQuestion, evt: KeyboardEvent): void {
     const isCharacter = evt.key.length === 1 && evt.key !== ' ';
     if (isCharacter && !evt.isComposing && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
-      this.shadowRoot?.querySelector<HTMLInputElement>('.custom-input')?.focus();
+      this.#focusCustomInput();
       return;
     }
 
@@ -390,7 +407,7 @@ export class AiClarificationStepperComponent extends LitElement {
 
   get #summary(): TemplateResult | typeof nothing {
     // A previous step always has an answer: "Next" is disabled while a typed answer is empty.
-    const labels = this.questions.slice(0, this._stepIndex).map(question => this.#pickedAnswerFor(question).label);
+    const labels = this.#steps.slice(0, this._stepIndex).map(question => this.#pickedAnswerFor(question).label);
 
     return labels.length > 0 ? html`<p class="summary">${labels.join(' • ')}</p>` : nothing;
   }
@@ -460,7 +477,21 @@ export class AiClarificationStepperComponent extends LitElement {
     `;
   }
 
-  public override render(): TemplateResult | typeof nothing {
+  // Only a stepper that was answered here announces; one restored as already sent stays quiet.
+  get #announcement(): string {
+    return this.status === 'sent' && this.#wasEditable && this.answers.length > 0 ? 'Answers sent' : '';
+  }
+
+  // Rendered in every state, so the message is a change to an existing live region and is announced.
+  get #statusRegion(): TemplateResult {
+    return html`<div class="sr-only" role="status">${this.#announcement}</div>`;
+  }
+
+  public override render(): TemplateResult {
+    return html`${this.#content}${this.#statusRegion}`;
+  }
+
+  get #content(): TemplateResult | typeof nothing {
     if (this.status === 'sent') {
       return this.#record;
     }
@@ -477,10 +508,10 @@ export class AiClarificationStepperComponent extends LitElement {
     const autoPosition = customPosition + (hasCustom ? 1 : 0);
 
     return html`
-      <div class="stepper">
+      <div class="stepper" aria-busy=${ifDefined(this.status === 'sending' ? 'true' : undefined)}>
         <div class="header">
           <h3 id=${questionId} class="question">${question.question}</h3>
-          <p id=${counterId} class="counter">Step ${this._stepIndex + 1} of ${this.questions.length}</p>
+          <p id=${counterId} class="counter">Step ${this._stepIndex + 1} of ${this.#steps.length}</p>
         </div>
         <div class="choices">
           <!-- Fresh radios per step: a reused, still-checked radio renamed into the next group would uncheck its answer. -->

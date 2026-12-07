@@ -431,6 +431,44 @@ describe('AiClarificationStepper', () => {
     expect(query<HTMLInputElement>(el, '.custom-input').value).toBe('');
   });
 
+  describe('after a pointer click on an already chosen "Something else" radio', () => {
+    async function clickCustomRadioTwice(el: AiClarificationStepperComponent): Promise<void> {
+      for (let count = 0; count < 2; count++) {
+        radios(el)[SOMETHING_ELSE].dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true, composed: true }));
+        await el.updateComplete;
+      }
+    }
+
+    it('should keep focus in the text field', async () => {
+      const el = await createStepper();
+
+      await clickCustomRadioTwice(el);
+
+      expect(active(el)).toBe(query(el, '.custom-input'));
+    });
+
+    it('should leave focus on another option when it is chosen next', async () => {
+      const el = await createStepper();
+      await clickCustomRadioTwice(el);
+
+      radios(el)[REPORT_DATE].focus();
+      await choose(el, REPORT_DATE);
+
+      expect(active(el)).toBe(radios(el)[REPORT_DATE]);
+    });
+
+    it('should leave focus on the radios when arrowing', async () => {
+      const el = await createStepper();
+      await clickCustomRadioTwice(el);
+
+      radios(el)[SOMETHING_ELSE].focus();
+      await userEvent.keyboard('{ArrowUp}');
+      await el.updateComplete;
+
+      expect(active(el)).toBe(radios(el)[REPORT_DATE]);
+    });
+  });
+
   it('should show no helper text beneath "Something else" while it is being edited', async () => {
     const el = await createStepper();
 
@@ -879,6 +917,45 @@ describe('AiClarificationStepper', () => {
     expect(detail.answers[0].value).toBe('a');
   });
 
+  describe('a question with no options', () => {
+    const withEmpty: AiClarificationQuestion[] = [questions[0], { id: 'empty', question: 'Nothing to pick?', options: [] }, questions[1]];
+
+    it('should be skipped in the steps', async () => {
+      const el = await createStepper(withEmpty);
+
+      expect(query(el, '.counter').textContent).toBe('Step 1 of 2');
+      await click(el, '.next-button');
+      expect(query(el, '.question').textContent).toBe('What does last quarter mean?');
+    });
+
+    it('should be left out of the submitted answers', async () => {
+      const el = await createStepper(withEmpty);
+      await click(el, '.next-button');
+
+      const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
+      query(el, '.next-button').click();
+      const { detail } = await submitted;
+
+      expect(detail.answers.map(answer => answer.questionId)).toEqual(['field', 'window']);
+    });
+
+    it('should be left out when choosing recommended for all', async () => {
+      const el = await createStepper(withEmpty);
+
+      const submitted = oneEvent(el, 'forge-ai-clarification-stepper-submit');
+      recommendedForAll(el).click();
+      const { detail } = await submitted;
+
+      expect(detail.answers.map(answer => answer.questionId)).toEqual(['field', 'window']);
+    });
+
+    it('should render nothing when no question has options', async () => {
+      const el = await createStepper([{ id: 'empty', question: 'Nothing to pick?', options: [] }]);
+
+      expect(query(el, '.stepper')).toBeNull();
+    });
+  });
+
   describe('status', () => {
     const submitted = [
       { questionId: 'field', value: 'status_date', label: 'Status date', custom: false },
@@ -967,6 +1044,48 @@ describe('AiClarificationStepper', () => {
 
       expect(query(el, '.record-answer').textContent).toBe('Orphaned answer');
       expect(query(el, '.record-question')).toBeNull();
+    });
+
+    it('should mark the stepper busy only while sending', async () => {
+      const el = await createStepper();
+      expect(query(el, '.stepper').hasAttribute('aria-busy')).toBe(false);
+
+      await setStatus(el, 'sending');
+      expect(query(el, '.stepper').getAttribute('aria-busy')).toBe('true');
+
+      await setStatus(el, 'editing');
+      expect(query(el, '.stepper').hasAttribute('aria-busy')).toBe(false);
+    });
+
+    it('should announce that the answers were sent once sending completes', async () => {
+      const el = await createStepper();
+      const region = query(el, '[role="status"]');
+      expect(region.textContent).toBe('');
+
+      await setStatus(el, 'sending');
+      el.answers = submitted;
+      await setStatus(el, 'sent');
+
+      expect(query(el, '[role="status"]')).toBe(region);
+      expect(region.textContent).toBe('Answers sent');
+    });
+
+    it('should not announce a stepper that is already sent when it first renders', async () => {
+      const el = await renderFixture<AiClarificationStepperComponent>(
+        html`<forge-ai-clarification-stepper .questions=${questions} .answers=${submitted} status="sent"></forge-ai-clarification-stepper>`,
+        'forge-ai-clarification-stepper'
+      );
+
+      expect(query(el, '.record-answer')).not.toBeNull();
+      expect(query(el, '[role="status"]').textContent).toBe('');
+    });
+
+    it('should not announce when it is sent with no answers', async () => {
+      const el = await createStepper();
+
+      await setStatus(el, 'sent');
+
+      expect(query(el, '[role="status"]').textContent).toBe('');
     });
 
     it('should render nothing once sent with no answers', async () => {

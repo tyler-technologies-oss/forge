@@ -11,6 +11,7 @@
 @use '@tylertech/forge/dist/icon/forge-icon';
 @use '@tylertech/forge/sass/kbd/core' as forge-kbd;
 @use '@tylertech/forge/sass/stepper/step/core' as forge-step;
+@use '../mixins' as mixins;
 
 :host {
   --_marker-background: var(
@@ -290,4 +291,8 @@ input:checked + .option-index {
 .kbd-key {
   @include forge-kbd.key;
   @include forge-kbd.dense;
+}
+
+.sr-only {
+  @include mixins.sr-only;
 }

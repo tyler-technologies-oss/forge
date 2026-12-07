@@ -7,7 +7,7 @@ import type {
   AiClarificationStatus,
   AiClarificationStepperSubmitEventData
 } from '../../ai-clarification-stepper/index.js';
-import { type ClarificationStepperData, sanitizeQuestions } from './questions.js';
+import { type ClarificationStepperData, sanitizeAnswers, sanitizeQuestions } from './questions.js';
 
 import '../../ai-clarification-stepper/ai-clarification-stepper.js';
 
@@ -101,7 +101,7 @@ export class ClarificationStepperToolElement extends LitElement implements ITool
       return [];
     }
 
-    return Array.isArray(result?.answers) ? result.answers : [];
+    return sanitizeAnswers(result?.answers);
   }
 
   get #status(): AiClarificationStatus {

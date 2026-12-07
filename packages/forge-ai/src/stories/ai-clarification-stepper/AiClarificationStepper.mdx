@@ -14,7 +14,7 @@ It is content in the conversation, not an overlay: it does not trap focus, does 
 
 ## Questions
 
-Each entry in `questions` is one step. A question has an `id`, the `question` text, and 2-4 `options`. Exactly one option should set `recommended`; it is always shown first, preselected, and labeled "· Recommended", so "Choose recommended for all" and the final action always have a defined outcome. The order of `options` otherwise decides the order of the rest.
+Each entry in `questions` is one step. A question has an `id`, the `question` text, and 2-4 `options`. Exactly one option should set `recommended`; it is always shown first, preselected, and labeled "· Recommended", so "Choose recommended for all" and the final action always have a defined outcome. The order of `options` otherwise decides the order of the rest. A question with no options is skipped.
 
 ```ts
 const questions = [
@@ -91,5 +91,6 @@ The component fills its container and wraps its actions, so it holds up in a cha
 - Before the last step, the options and the text field expose Enter with `aria-keyshortcuts`. The keyboard hints are visual only and hidden from assistive technology, since the radio group already announces arrow-key movement.
 - "Choose recommended for all" is a button outside the radio group. Arrow keys never reach it, so moving through the options can never submit. It is reached with Tab after the options.
 - The numbers are decorative and hidden from assistive technology. Selection and announcements ("radio, 2 of 4, selected") come from a native radio over each number. The chosen option is also shown by a filled marker and row, and a chosen "Something else" by its pencil, never by color alone. The dividers are hidden from assistive technology. Keyboard focus on an option is shown as a ring on its number.
+- While `sending`, the stepper is marked `aria-busy`. When it moves from `sending` (or `editing`) to `sent`, a polite status message announces "Answers sent". A record restored from history is not announced.
 - When the step changes, with Next, Enter, or Back, focus moves to the step's chosen option: the recommended one on a new step, or the earlier answer when going back. The radio group is labelled by the question and the "Step N of M" counter, so the change is announced, and arrows and Enter work straight away.
 - There is no focus trap and no Escape handling.

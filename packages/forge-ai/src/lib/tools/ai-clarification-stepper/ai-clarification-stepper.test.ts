@@ -193,6 +193,16 @@ describe('ClarificationStepperToolElement', () => {
       expect(result.map(question => question.id)).toEqual(['question-1', 'dup', 'dup-3']);
     });
 
+    it('should keep a suffixed id unique when it collides with an id the agent sent', async () => {
+      const result = await sanitized([
+        { id: 'x', question: 'First', options: [{ label: 'A' }] },
+        { id: 'x-3', question: 'Second', options: [{ label: 'A' }] },
+        { id: 'x', question: 'Third', options: [{ label: 'A' }] }
+      ]);
+
+      expect(result.map(question => question.id)).toEqual(['x', 'x-3', 'x-4']);
+    });
+
     it('should keep only the first recommended option', async () => {
       const [question] = await sanitized([
         {
@@ -333,7 +343,7 @@ describe('ClarificationStepperToolElement', () => {
       await stepper.updateComplete;
 
       expect(stepper.status).toBe('sent');
-      expect(stepper.answers).toBe(answers);
+      expect(stepper.answers).toEqual(answers);
       expect(Array.from(stepper.shadowRoot!.querySelectorAll('.record-answer')).map(node => node.textContent)).toEqual(['Report date', 'Calendar quarter']);
       expect(stepper.shadowRoot!.querySelectorAll('input, button')).toHaveLength(0);
     });
@@ -355,6 +365,16 @@ describe('ClarificationStepperToolElement', () => {
         expect(stepper.answers).toEqual([]);
         expect(stepper.shadowRoot!.querySelector('.stepper')).toBeNull();
       }
+    });
+
+    it('should skip malformed answers in a result from history', async () => {
+      const answers = [null, 'Calendar quarter', { questionId: 'window' }, { questionId: 'window', label: 'Trailing three months' }];
+      const { stepper } = await renderTool(
+        createToolCall({ args: { questions: singleQuestion }, status: 'complete', result: { answers } as unknown as ToolCall['result'] })
+      );
+
+      expect(stepper.answers).toEqual([{ questionId: 'window', value: 'Trailing three months', label: 'Trailing three months', custom: false }]);
+      expect(Array.from(stepper.shadowRoot!.querySelectorAll('.record-answer')).map(node => node.textContent)).toEqual(['Trailing three months']);
     });
 
     it('should record nothing for a call that was dismissed, even when the result holds answers', async () => {
