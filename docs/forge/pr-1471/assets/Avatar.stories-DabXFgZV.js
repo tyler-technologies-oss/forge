@@ -1,5 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,t as n}from"./lit-html-SpIZ5SkX.js";import{g as r}from"./iframe-gD9KWI4s.js";import{l as i,m as a,s as o}from"./utils-DZgG-jG2.js";import{r as s,t as c}from"./style-map-C_WKUe4Y.js";import{n as l,r as u}from"./avatar-CwEGtnXN.js";var d,f,p,m;function h(){return(h=e((()=>{r(),a(),c(),l(),d=`forge-avatar`,f={title:`Components/Avatar`,render:({text:e,letterCount:r,imageUrl:a,...o})=>{let c=i(o),l=c?s(c):n;return t`<forge-avatar
-      style=${l}
-      text=${e}
-      letter-count=${r===u.numbers.DEFAULT_LETTER_COUNT?n:r}
-      image-url=${a??n}></forge-avatar>`},component:d,parameters:{actions:{disable:!0}},argTypes:{...o({tagName:d})},args:{text:`Tyler Forge`,letterCount:2}},p={},p.parameters={...p.parameters,docs:{...p.parameters?.docs,source:{originalSource:`{}`,...p.parameters?.docs?.source}}},m=[`Demo`]})))()}h();export{p as Demo,m as __namedExportsOrder,f as default};
