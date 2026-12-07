@@ -44,8 +44,6 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
  * @cssproperty --forge-tree-item-drag-handle-color - The color of the drag handle icon.
  * @cssproperty --forge-tree-item-drop-indicator-color - The color of the line shown where a dragged item will be dropped.
  * @cssproperty --forge-tree-item-drop-indicator-size - The thickness of the drop indicator line.
- * @cssproperty --forge-tree-item-expand-duration - The duration of the children opening and closing, and of the default expand icon turning. Keyboard opening and closing doesn't animate.
- * @cssproperty --forge-tree-item-expand-easing - The easing of the children opening and closing.
  */
 export class TreeItemComponent extends LitElement {
   public static styles = unsafeCSS(styles);

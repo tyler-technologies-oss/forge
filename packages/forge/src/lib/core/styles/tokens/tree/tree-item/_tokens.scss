@@ -1,5 +1,4 @@
 @use 'sass:map';
-@use '@tylertech/forge-tokens/sass/animation';
 @use '@tylertech/forge-tokens/sass/border';
 @use '@tylertech/forge-tokens/sass/shape';
 @use '@tylertech/forge-tokens/sass/spacing';
@@ -31,9 +30,6 @@ $tokens: (
   indent-line-width: utils.module-val(tree-item, indent-line-width, border.variable(thin)),
   indent-line-color: utils.module-val(tree-item, indent-line-color, theme.variable(outline)),
   indent-line-offset: utils.module-val(tree-item, indent-line-offset, 11.5px),
-  // Expand and collapse
-  expand-duration: utils.module-val(tree-item, expand-duration, animation.variable(duration-short4)),
-  expand-easing: utils.module-val(tree-item, expand-easing, animation.variable(easing-move)),
   // Disabled
   disabled-opacity: utils.module-val(tree-item, disabled-opacity, theme.emphasis(medium-low))
 ) !default;

@@ -1,4 +1,5 @@
 @use './token-utils' as *;
+@use '@tylertech/forge-tokens/sass/animation';
 @use '@tylertech/forge-tokens/sass/typography';
 @use '../../icon';
 @use '../../open-icon';
@@ -163,13 +164,13 @@
 
 @mixin children-animating {
   transition-property: grid-template-rows, margin-block-start;
-  transition-duration: #{token(expand-duration)};
-  transition-timing-function: #{token(expand-easing)};
+  transition-duration: #{animation.variable(duration-short4)};
+  transition-timing-function: #{animation.variable(easing-move)};
 
   > .children-content {
     overflow: clip;
 
-    transition: opacity #{token(expand-duration)} #{token(expand-easing)};
+    transition: opacity #{animation.variable(duration-short4)} #{animation.variable(easing-move)};
   }
 }
 

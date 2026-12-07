@@ -1,3 +1,4 @@
+@use '@tylertech/forge-tokens/sass/animation';
 @use './core' as *;
 @use '../../circular-progress';
 @use '../../focus-indicator';
@@ -241,7 +242,7 @@ forge-focus-indicator {
 .default-expand-icon {
   @include open-icon.provide-theme(
     (
-      half-animation-duration: #{token(expand-duration)}
+      half-animation-duration: #{animation.variable(duration-short4)}
     )
   );
 }
