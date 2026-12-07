@@ -25,6 +25,7 @@ describe('AppLauncher', () => {
     it('should have default property values', async () => {
       const harness = await createFixture({ relatedApps: [], allApps: [] });
       expect(harness.element.open).toBe(false);
+      expect(harness.element.loaded).toBe(false);
       expect(harness.element.relatedApps).toEqual([]);
       expect(harness.element.allApps).toEqual([]);
       expect(harness.element.launcherAriaLabel).toBe('Open app launcher');
@@ -209,6 +210,107 @@ describe('AppLauncher', () => {
 
       expect(harness.viewAllAppsButton).toBeTruthy();
       expect(harness.viewAllAppsButton?.hasAttribute('disabled')).toBe(false);
+    });
+  });
+
+  describe('Loaded functionality', () => {
+    it('should show empty state instead of loading view when loaded with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+
+      expect(harness.loadingState).toBeFalsy();
+      expect(harness.emptyState).toBeTruthy();
+      expect(harness.emptyState?.textContent?.trim()).toContain('No applications found');
+    });
+
+    it('should show apps icon in empty state when loaded with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+      expect(harness.emptyStateIcon?.name).toBe('apps');
+    });
+
+    it('should hide search field when loaded with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+
+      expect(harness.searchField).toBeFalsy();
+      expect(harness.viewAllAppsButton).toBeFalsy();
+      expect(harness.backButton).toBeFalsy();
+    });
+
+    it('should show empty state when loaded is set via attribute', async () => {
+      const harness = await createFixture({ relatedApps: [], allApps: [] });
+      expect(harness.loadingState).toBeTruthy();
+
+      harness.element.setAttribute('loaded', '');
+      await harness.element.updateComplete;
+
+      expect(harness.element.loaded).toBe(true);
+      expect(harness.loadingState).toBeFalsy();
+      expect(harness.emptyState).toBeTruthy();
+    });
+
+    it('should show loading view when loaded is unset with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+      expect(harness.emptyState).toBeTruthy();
+
+      harness.element.loaded = false;
+      await harness.element.updateComplete;
+
+      expect(harness.loadingState).toBeTruthy();
+      expect(harness.emptyState).toBeFalsy();
+    });
+
+    it('should show apps when apps are provided after loaded with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+      expect(harness.emptyState).toBeTruthy();
+
+      harness.element.allApps = [{ label: 'All App', iconName: 'app', uri: 'http://app.com' }];
+      await harness.element.updateComplete;
+
+      expect(harness.emptyState).toBeFalsy();
+      expect(harness.searchField).toBeTruthy();
+      expect(harness.appLinks.length).toBe(1);
+    });
+
+    it('should show apps regardless of loaded when apps are provided', async () => {
+      const relatedApps: AppLauncherOption[] = [{ label: 'Test App', iconName: 'test', uri: 'http://test.com' }];
+      const loadedHarness = await createFixture({ loaded: true, relatedApps });
+      const unloadedHarness = await createFixture({ loaded: false, relatedApps });
+
+      expect(loadedHarness.appLinks.length).toBe(1);
+      expect(unloadedHarness.appLinks.length).toBe(1);
+      expect(loadedHarness.loadingState).toBeFalsy();
+      expect(unloadedHarness.loadingState).toBeFalsy();
+    });
+
+    it('should show custom links when loaded with no apps', async () => {
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+
+      const link = document.createElement('a');
+      link.slot = 'app-launcher-link';
+      link.textContent = 'Docs';
+      harness.element.appendChild(link);
+      await harness.element.updateComplete;
+
+      await vi.waitFor(() => expect(harness.appLauncherLinksCard).toBeTruthy());
+      expect(harness.emptyState).toBeTruthy();
+    });
+
+    it('should show empty state after closing when loaded with no apps', async () => {
+      const harness = await createFixture({ open: true, loaded: true, relatedApps: [], allApps: [] });
+
+      harness.closeButton?.click();
+      await harness.element.updateComplete;
+
+      expect(harness.loadingState).toBeFalsy();
+      expect(harness.emptyState).toBeTruthy();
+    });
+
+    it('should show empty state in the dialog when loaded with no apps on small screens', async () => {
+      stubMatchMedia(true);
+      const harness = await createFixture({ loaded: true, relatedApps: [], allApps: [] });
+
+      expect(harness.dialog).toBeTruthy();
+      expect(harness.loadingState).toBeFalsy();
+      expect(harness.emptyState).toBeTruthy();
     });
   });
 
@@ -662,6 +764,8 @@ describe('AppLauncher', () => {
 
       expect(harness.emptyState).toBeTruthy();
       expect(harness.emptyState?.textContent?.trim()).toContain('No applications found');
+      expect(harness.emptyStateIcon?.name).toBe('search');
+      expect(harness.searchField).toBeTruthy();
       expect(harness.appLinks.length).toBe(0);
     });
 
@@ -908,6 +1012,14 @@ class AppLauncherHarness extends TestHarness<IAppLauncherComponent> {
     return getShadowElement(this.element, '.empty-state') as HTMLElement | null;
   }
 
+  public get emptyStateIcon(): IIconComponent | null {
+    return getShadowElement(this.element, '.empty-state forge-icon') as IIconComponent | null;
+  }
+
+  public get appLauncherLinksCard(): HTMLElement | null {
+    return getShadowElement(this.element, '.app-launcher-links-card') as HTMLElement | null;
+  }
+
   public get appLinks(): HTMLElement[] {
     return Array.from(this.element.shadowRoot!.querySelectorAll('.app-list-item'));
   }
@@ -940,19 +1052,21 @@ class AppLauncherHarness extends TestHarness<IAppLauncherComponent> {
 
 interface AppLauncherFixtureConfig {
   open?: boolean;
+  loaded?: boolean;
   relatedApps?: AppLauncherOption[];
   allApps?: AppLauncherOption[];
 }
 
 async function createFixture({
   open = false,
+  loaded = false,
   relatedApps = [{ label: 'Test App', iconName: 'test', uri: 'http://test.com' }],
   allApps = [
     { label: 'All App 1', iconName: 'app1', uri: 'http://app1.com' },
     { label: 'All App 2', iconName: 'app2', uri: 'http://app2.com' }
   ]
 }: AppLauncherFixtureConfig = {}): Promise<AppLauncherHarness> {
-  const screen = render(html`<forge-app-launcher .open=${open} .relatedApps=${relatedApps} .allApps=${allApps}></forge-app-launcher>`);
+  const screen = render(html`<forge-app-launcher .open=${open} .loaded=${loaded} .relatedApps=${relatedApps} .allApps=${allApps}></forge-app-launcher>`);
   const element = screen.container.querySelector('forge-app-launcher') as IAppLauncherComponent;
   await element.updateComplete;
 

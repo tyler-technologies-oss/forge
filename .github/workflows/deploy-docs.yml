@@ -23,7 +23,33 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # Deploy Blocks rebuilds the docs once its new manifest is live, so a push that also changes
+  # blocks/ leaves the deploy to it. Otherwise docs can go live with examples of unpublished blocks.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      blocks: ${{ steps.diff.outputs.blocks }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check for block changes
+        id: diff
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git fetch --no-tags --depth=1 origin "$BEFORE" && ! git diff --quiet "$BEFORE" HEAD -- blocks/; then
+            echo "Blocks changed; Deploy Blocks will rebuild the docs after its deploy"
+            echo "blocks=true" >> "$GITHUB_OUTPUT"
+          fi
+
   deploy:
+    needs: changes
+    if: needs.changes.outputs.blocks != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -32,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v6
         with:

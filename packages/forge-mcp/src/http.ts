@@ -3,9 +3,15 @@
 import { getCEMLoader } from './services/cem-loader.js';
 import { getGuidanceRulesMd } from './services/guidance-service.js';
 import { parseAllowedOrigins } from './http-origin.js';
+import { parseRateLimit } from './http-rate-limit.js';
 import { createHttpServer } from './http-server.js';
 
-const httpServer = createHttpServer({ allowedOrigins: parseAllowedOrigins(process.env.FORGE_MCP_ALLOWED_ORIGINS) });
+const httpServer = createHttpServer({
+  allowedOrigins: parseAllowedOrigins(process.env.FORGE_MCP_ALLOWED_ORIGINS),
+  rateLimitPerMinute: parseRateLimit(process.env.FORGE_MCP_RATE_LIMIT),
+  // Heroku sets DYNO, and its router appends the client's address to X-Forwarded-For.
+  trustProxy: Boolean(process.env.DYNO) || process.env.FORGE_MCP_TRUST_PROXY === 'true'
+});
 
 async function primeCEMData(): Promise<void> {
   try {
