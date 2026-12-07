@@ -32,13 +32,22 @@ keep_both_sides() {
   mv "$1.resolved" "$1"
 }
 
+keep_our_side() {
+  local base ours theirs status=0
+  base="$(mktemp)" ours="$(mktemp)" theirs="$(mktemp)"
+  git show ":1:$1" > "$base" && git show ":2:$1" > "$ours" && git show ":3:$1" > "$theirs" \
+    && git merge-file --ours -p "$ours" "$base" "$theirs" > "$1" || status=1
+  rm -f "$base" "$ours" "$theirs"
+  return "$status"
+}
+
 resolve_known_conflicts() {
   local conflicts="$1" file regenerate_lockfile=false
 
   while IFS= read -r file; do
     if [[ "$file" =~ ^packages/[^/]+/package\.json$ ]]; then
       only_version_conflicts "$file" || return 1
-      git checkout --ours -- "$file"
+      keep_our_side "$file" || return 1
     elif [[ "$file" =~ ^packages/[^/]+/CHANGELOG\.md$ ]]; then
       keep_both_sides "$file"
     elif [ "$file" = "pnpm-lock.yaml" ]; then
