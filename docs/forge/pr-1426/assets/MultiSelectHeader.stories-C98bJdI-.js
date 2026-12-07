@@ -1,0 +1,24 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t}from"./lit-html-SpIZ5SkX.js";import{D as n,v as r}from"./iframe-D248Av3Q.js";import{M as i,N as a,j as o,t as s}from"./dist-CFa9tBi6.js";import{$ as c,F as l,Lt as u,Q as d,R as f,t as p}from"./tyler-icons-mvbLgpyE.js";import{a as m,p as h,r as g}from"./async-directive-CDibq2SV.js";import{n as _,t as v}from"./base-lit-element--UZsWXSF.js";import{i as y}from"./icon-qDSjxijf.js";import{p as b}from"./constants-DvoRZrQD.js";import{t as x}from"./decorate-2OK4V6AF.js";import{t as S}from"./icon-Dbw961xJ.js";import{t as C}from"./icon-button-CuII3607.js";import{t as w}from"./menu-Dced2ko9.js";import{n as T,t as E}from"./button-DSf6UItk.js";import{t as D}from"./button-XlJ9QE2Q.js";import{n as O,r as k,t as A}from"./toolbar-JhFGi9Qk.js";import{n as j}from"./when-Daf2bbVy.js";var M;function N(){return(N=e((()=>{M=`:host{display:block}:host forge-toolbar{--forge-toolbar-background:var(--forge-theme-primary-container-low,#e8eaf6)}.start-container{align-items:center;gap:var(--forge-spacing-medium,16px);display:flex}.selected-text{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;font-family:var(--forge-typography-body1-font-family,var(--forge-typography-font-family,"Roboto", sans-serif));font-size:var(--forge-typography-body1-font-size,calc(var(--forge-typography-font-size,1rem) * var(--forge-typography-body-font-size-scale,.875)));font-weight:var(--forge-typography-body1-font-weight,400);line-height:var(--forge-typography-body1-line-height,calc(var(--forge-typography-font-size,1rem) * var(--forge-typography-body-line-height-scale,1.125)));letter-spacing:var(--forge-typography-body1-letter-spacing,.0357143em);text-transform:var(--forge-typography-body1-text-transform,inherit);-webkit-text-decoration:var(--forge-typography-body1-text-decoration,inherit);text-decoration:var(--forge-typography-body1-text-decoration,inherit)}`})))()}var P,F;function I(){return(I=e((()=>{r(),g(),s(),_(),D(),A(),T(),k(),N(),P=`forge-multi-select-header`,F=class extends v{constructor(...e){super(...e),this.text=``,this.noBorder=!0,this.#e=t`<slot name="select-all-button-text"></slot>`}static{this[a]=P}static{this[i]=[E,O]}static{this.styles=n(M)}#e;get#t(){let e=this._slottedSelectAllNodes.length>0;return j(e,()=>t`<forge-button id="select-all-button" @click=${this.#r}>${this.#e}</forge-button>`,()=>t`${this.#e}`)}render(){return t`
+      <forge-toolbar ?no-divider=${this.noBorder} @slotchange=${this.#n}>
+        <div slot="start" class="start-container">
+          <span class="selected-text">${this.text}</span>
+          ${this.#t}
+        </div>
+        <slot name="actions" slot="end"></slot>
+      </forge-toolbar>
+    `}#n(e){let t=e.target.name;[`select-all-button-text`,`actions`].includes(t)&&this.requestUpdate()}#r(){let e=new CustomEvent(`forge-multi-select-header-select-all`,{bubbles:!0,composed:!0});this.dispatchEvent(e)}},x([h({type:String})],F.prototype,`text`,void 0),x([h({type:Boolean,attribute:`no-border`})],F.prototype,`noBorder`,void 0),x([m({slot:`select-all-button-text`,flatten:!0})],F.prototype,`_slottedSelectAllNodes`,void 0),o(P,F)})))()}function L(){return(L=e((()=>{b()})))()}function R(){return(R=e((()=>{s(),I(),L()})))()}var z,B,V,H;function U(){return(U=e((()=>{r(),S(),p(),R(),C(),w(),{action:z}=__STORYBOOK_MODULE_ACTIONS__,y.define([l,f,d,c,u]),B={title:`Components/Multi Select Header`,component:`forge-multi-select-header`,render:e=>{let n=z(`forge-multi-select-header-select-all`);return t`
+      <forge-multi-select-header .text=${e.text} .noBorder=${e.noBorder} @forge-multi-select-header-select-all=${n}>
+        ${e.selectAllText?t`<span slot="select-all-button-text">${e.selectAllText}</span>`:``}
+        <forge-icon-button slot="actions" aria-label="Select all items">
+          <forge-icon name="download"></forge-icon>
+        </forge-icon-button>
+        <forge-icon-button slot="actions" aria-label="Clear selection">
+          <forge-icon name="delete"></forge-icon>
+        </forge-icon-button>
+        <forge-menu slot="actions" .options=${[{label:`Export as a PDF`,value:`option-1`,icon:`file_pdf`,leadingIconType:`component`},{label:`Export to Excel`,value:`option-2`,icon:`file_excel`,leadingIconType:`component`}]}>
+          <forge-icon-button aria-label="More actions">
+            <forge-icon name="more_vert"></forge-icon>
+          </forge-icon-button>
+        </forge-menu>
+      </forge-multi-select-header>
+    `},argTypes:{text:{control:`text`},noBorder:{control:`boolean`},selectAllText:{control:`text`}},args:{text:`3 items selected`,noBorder:!1,selectAllText:`Select All`}},V={},V.parameters={...V.parameters,docs:{...V.parameters?.docs,source:{originalSource:`{}`,...V.parameters?.docs?.source}}},H=[`Demo`]})))()}U();export{V as Demo,H as __namedExportsOrder,B as default};
