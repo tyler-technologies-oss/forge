@@ -11,6 +11,8 @@ import "../styles/dark-theme.scss";
 
 interface Props {
   title: string;
+  /** Overrides the title shown in search results, when the page title carries extra context like a tab name. */
+  searchTitle?: string;
   description?: string;
   /**
    * Drops the 960px content cap for pages that need the full body width
@@ -31,25 +33,27 @@ interface Props {
 
 const {
   title,
+  searchTitle = title,
   description = "Forge Design System Documentation",
   wide = false,
   flush = false,
   searchable = true,
 } = Astro.props;
 
+const components = await getCollection("components");
+
 const SEARCH_SECTIONS: Record<string, string> = {
-  about: "About",
+  blocks: "Blocks",
+  changelog: "Changelog",
   components: "Components",
   designing: "Designing",
   developing: "Developing",
-  faq: "FAQ",
   icons: "Icons",
   tokens: "Tokens",
 };
 
 const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs";
 
-const components = await getCollection("components");
 ---
 
 <!doctype html>
@@ -334,7 +338,7 @@ const components = await getCollection("components");
                 data-scroll-body
                 data-flush={flush || undefined}
                 data-pagefind-body={searchable || undefined}
-                data-pagefind-meta={`title:${title}`}>
+                data-pagefind-meta={`title:${searchTitle}`}>
                 <slot />
               </div>
             </forge-scaffold>
@@ -392,8 +396,9 @@ const components = await getCollection("components");
       // `<a>` appears throughout slotted/child content (sidenav, MDX,
       // breadcrumbs) rather than this component's own template, so :global()
       // is required — same escape hatch Blockquote.astro uses for its
-      // slotted body content.
-      :global(a) {
+      // slotted body content. Anchors wrapped by `forge-button` are excluded
+      // so the button keeps its own text color and decoration.
+      :global(a:where(:not(forge-button > a))) {
         @include forge-typography.anchor-base;
 
         &:visited {

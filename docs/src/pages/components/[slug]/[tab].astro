@@ -2,39 +2,59 @@
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import ComponentPageLayout from "../../../components/ComponentPageLayout.astro";
 import ApiReference from "../../../components/ApiReference.astro";
+import ApiElementSummary from "../../../components/ApiElementSummary.astro";
 import StorybookEmbed from "../../../components/StorybookEmbed.astro";
 import ComingSoon from "../../../components/docs/ComingSoon.astro";
 import { mdxComponents } from "../../../components/docs/mdx-components";
 import TableOfContents from "../../../components/docs/TableOfContents.svelte";
 import { getComponentApi, statusLabels } from "../../../data/components";
+import {
+  DEFAULT_COMPONENT_TAB,
+  getComponentTab,
+  getComponentTabs,
+  isComponentTabIndexed,
+  type ComponentTabId,
+} from "../../../config/component-tabs";
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
-
-type TabId = "usage" | "api" | "playground" | "accessibility";
 
 export async function getStaticPaths() {
   const components = await getCollection("components");
+  const installationIds = new Set((await getCollection("installation")).map(({ id }) => id));
 
   return components.flatMap((component) => {
-    const tabs: TabId[] = component.data.storybookId
-      ? ["usage", "api", "playground", "accessibility"]
-      : ["usage", "api", "accessibility"];
+    const availableTabs = getComponentTabs({
+      hasInstallation: installationIds.has(component.id),
+      hasPlayground: Boolean(component.data.storybookId),
+    });
 
-    return tabs.map((tab) => ({
-      params: { slug: component.id, tab },
-      props: { component, currentTab: tab },
+    return availableTabs.map(({ id }) => ({
+      params: { slug: component.id, tab: id },
+      props: { component, currentTab: id },
     }));
   });
 }
 
 interface Props {
   component: CollectionEntry<"components">;
-  currentTab: TabId;
+  currentTab: ComponentTabId;
 }
 
 const { component, currentTab } = Astro.props;
-const { title, description, status, source, storybookId, playgroundHeight } = component.data;
+const { title, description, status, source, storybookId, playgroundHeight, apiElements = [], apiElementSummary } =
+  component.data;
 
 const api = getComponentApi(component.id);
+
+const requireApi = (slug: string) => {
+  const elementApi = getComponentApi(slug);
+  if (!elementApi) {
+    throw new Error(`${component.id}/usage.mdx lists "${slug}" for the API tab, but no package declares <forge-${slug}>`);
+  }
+  return elementApi;
+};
+const elementApis = api ? [api, ...apiElements.map(requireApi)] : [];
+const summaryApis = apiElementSummary?.elements.map(requireApi) ?? [];
+const hasMultipleElements = elementApis.length > 1 || summaryApis.length > 0;
 const { Content: MdxContent } = await render(component);
 
 const accessibilityEntry = await getEntry("accessibility", component.id);
@@ -42,26 +62,37 @@ const AccessibilityContent = accessibilityEntry
   ? (await render(accessibilityEntry)).Content
   : undefined;
 
-function formatTabLabel(tab: string): string {
-  return tab === "api" ? "API" : tab.charAt(0).toUpperCase() + tab.slice(1);
-}
+const installationEntry = await getEntry("installation", component.id);
+const InstallationContent = installationEntry
+  ? (await render(installationEntry)).Content
+  : undefined;
+
+const { label: currentTabLabel, wide } = getComponentTab(currentTab);
+const pagefindIgnore = (tab: ComponentTabId) => !isComponentTabIndexed(tab) || undefined;
 ---
 
 <BaseLayout
-  title={`${title} - ${formatTabLabel(currentTab)}`}
+  title={`${title} - ${currentTabLabel}`}
+  searchTitle={title}
   description={description}
-  wide={currentTab === "playground"}
-  searchable={currentTab !== "playground"}>
+  wide={wide}
+  searchable={currentTab === DEFAULT_COMPONENT_TAB}>
   <div slot="aside" class="tab-panel" data-tab="usage" class:list={[{ active: currentTab === "usage" }]}>
     <TableOfContents client:load contentSelector="[data-tab='usage'] .mdx-content" />
   </div>
+
+  {InstallationContent && (
+    <div slot="aside" class="tab-panel" data-tab="installation" class:list={[{ active: currentTab === "installation" }]}>
+      <TableOfContents client:load contentSelector="[data-tab='installation'] .mdx-content" />
+    </div>
+  )}
 
   <div slot="aside" class="tab-panel" data-tab="api" class:list={[{ active: currentTab === "api" }]}>
     <TableOfContents
       client:load
       contentSelector=".api-content"
-      selector="[slot='title']"
-      levels={[3]}
+      selector={hasMultipleElements ? "[data-api-element]" : "[slot='title']"}
+      levels={hasMultipleElements ? [2] : [3]}
     />
   </div>
 
@@ -77,25 +108,56 @@ function formatTabLabel(tab: string): string {
     badgeTheme={status === "deprecated" ? "error" : "warning"}
     currentTab={currentTab}
     slug={component.id}
-    storybookId={storybookId}>
+    storybookId={storybookId}
+    hasInstallation={Boolean(InstallationContent)}>
 
     <div slot="content" class="tab-panels relative">
       <div
         class="tab-panel"
         data-tab="usage"
         class:list={[{ active: currentTab === "usage" }]}
-        data-pagefind-ignore={currentTab !== "usage" || undefined}>
+        data-pagefind-ignore={pagefindIgnore("usage")}>
         <article class="mdx-content text-high">
           <MdxContent components={mdxComponents} />
         </article>
       </div>
 
+      {InstallationContent && (
+        <div
+          class="tab-panel"
+          data-tab="installation"
+          class:list={[{ active: currentTab === "installation" }]}
+          data-pagefind-ignore={pagefindIgnore("installation")}>
+          <article class="mdx-content text-high">
+            <InstallationContent components={mdxComponents} />
+          </article>
+        </div>
+      )}
+
       <div
         class="tab-panel"
         data-tab="api"
         class:list={[{ active: currentTab === "api" }]}
-        data-pagefind-ignore={currentTab !== "api" || undefined}>
-        {api ? (
+        data-pagefind-ignore={pagefindIgnore("api")}>
+        {api && hasMultipleElements ? (
+          <div class="flex flex-col gap-xlarge api-content">
+            {elementApis.map((elementApi) => (
+              <section class="flex flex-col gap-medium">
+                <h2 id={`api-${elementApi.tagName}`} data-api-element class="text-heading4 m-0">
+                  {elementApi.tagName}
+                </h2>
+                <ApiReference api={elementApi} source={source} idPrefix={elementApi.tagName} />
+              </section>
+            ))}
+            {apiElementSummary && (
+              <ApiElementSummary
+                title={apiElementSummary.title}
+                description={apiElementSummary.description}
+                apis={summaryApis}
+              />
+            )}
+          </div>
+        ) : api ? (
           <ApiReference api={api} source={source} />
         ) : (
           <ComingSoon icon="code" label="API" />
@@ -103,7 +165,7 @@ function formatTabLabel(tab: string): string {
       </div>
 
       {storybookId && (
-        <div class="tab-panel" data-tab="playground" class:list={[{ active: currentTab === "playground" }]} data-pagefind-ignore>
+        <div class="tab-panel" data-tab="playground" class:list={[{ active: currentTab === "playground" }]} data-pagefind-ignore={pagefindIgnore("playground")}>
           <StorybookEmbed
             storyId={storybookId}
             height={playgroundHeight}
@@ -116,7 +178,7 @@ function formatTabLabel(tab: string): string {
         class="tab-panel"
         data-tab="accessibility"
         class:list={[{ active: currentTab === "accessibility" }]}
-        data-pagefind-ignore={currentTab !== "accessibility" || undefined}>
+        data-pagefind-ignore={pagefindIgnore("accessibility")}>
         {AccessibilityContent ? (
           <article class="mdx-content text-high">
             <AccessibilityContent components={mdxComponents} />

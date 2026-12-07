@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "scope": "app",
+    "prompt": "Use Tyler Forge to build this. I need an admin dashboard for our permit applications. It should have a sidebar for navigation, a row of summary cards (total, pending, approved, rejected), and a table of the most recent applications. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 2,
+    "scope": "feature",
+    "prompt": "Use Tyler Forge to build this. Create a login page with username and password fields, a remember me checkbox, and a forgot password link. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 3,
+    "scope": "app",
+    "prompt": "Use Tyler Forge to build this. Build a settings page with tabs for Profile, Notifications, and Security. Each tab should have a few realistic settings. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 4,
+    "scope": "app",
+    "prompt": "Use Tyler Forge to build this. I want a list of inspection reports where clicking one opens its details in a drawer on the side. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 5,
+    "scope": "feature",
+    "prompt": "Use Tyler Forge to build this. Design a confirmation dialog that appears before a user deletes a record. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 6,
+    "scope": "feature",
+    "prompt": "Use Tyler Forge to build this. Make a multi-step business license application form with three steps: business info, owner info, and a review step before submitting. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 7,
+    "scope": "app",
+    "prompt": "Use Tyler Forge to build this. Create a search results page with filters on the left side and the results shown as cards. Write it as a plain HTML prototype in index.html."
+  },
+  {
+    "id": 8,
+    "scope": "feature",
+    "prompt": "Use Tyler Forge to build this. Design an empty state for a task list that has no tasks yet. Write it as a plain HTML prototype in index.html."
+  }
+]

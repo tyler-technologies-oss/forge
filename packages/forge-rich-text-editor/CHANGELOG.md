@@ -11,6 +11,12 @@
 - Updated dependencies [da34707, b9084b7]
   - @tylertech/forge@4.0.0-next.0
 
+## 0.3.1
+
+### Bug Fixes
+
+- 87a8a33: **rich-text-editor**: connect composed `forge-rich-text-content` and toolbar elements to their `forge-rich-text-context` when the package loads after the markup is already in the page
+
 ## 0.3.0
 
 ### Minor Changes

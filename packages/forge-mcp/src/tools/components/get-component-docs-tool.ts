@@ -22,20 +22,21 @@ export class ComponentDocumentationTool extends BaseToolHandler<ComponentDocumen
   constructor() {
     super(
       'get_component_docs',
-      'Get the API contract (properties, attributes, events, slots, CSS parts, CSS vars) for a Tyler Forge component. Call list_components first if you need to discover available components. For HTML usage code, call `get_forge_blocks` instead — blocks are the sole source of Forge markup.'
+      "Get one component's API: properties, attributes, events, slots, CSS parts and custom properties. Use it when the blocks don't show an attribute or slot you need. Markup comes from blocks, not from this tool."
     );
   }
 
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get component docs',
       description: this.description,
       inputSchema: {
         type: 'object',
         properties: {
           component: {
             type: 'string',
-            description: 'Component tag name (e.g., "forge-button", "forge-card"). Required — call list_components first if you don\'t know the tag name.'
+            description: 'Tag name, e.g. "forge-button". Use find_components if you don\'t know it.'
           },
           sections: {
             type: 'array',
@@ -43,13 +44,12 @@ export class ComponentDocumentationTool extends BaseToolHandler<ComponentDocumen
               type: 'string',
               enum: ['properties', 'methods', 'events', 'slots', 'css-custom-properties', 'css-parts', 'css-classes', 'states']
             },
-            description: 'Optional: specific documentation sections to include. Only applies to full format.'
+            description: 'Only these sections (full format only).'
           },
           format: {
             type: 'string',
             enum: ['full', 'summary'],
-            description:
-              'Documentation format: full (default) or summary (brief overview). For HTML usage code, call `get_forge_blocks` — this tool returns API contract only.'
+            description: '"full" (default) or "summary".'
           }
         },
         required: ['component']
@@ -66,7 +66,7 @@ export class ComponentDocumentationTool extends BaseToolHandler<ComponentDocumen
     // Get component data (required for all formats)
     const componentData = this._cemLoader.getComponent(component);
     if (!componentData) {
-      throw new Error(`Component not found: ${component}. Use list_components to see available components.`);
+      throw new Error(`Component not found: ${component}. Use find_components to find the tag name.`);
     }
 
     // Generate API quick reference to prepend to all component docs

@@ -25,5 +25,5 @@
 
 **INTEGRATION:** Framework and component usage:
 - **Other tokens:** Use `get_design_tokens` for `color`, `typography`, `elevation`, etc.
-- **Components:** Use `list_components` or `find_components` to find spacing-enabled components
+- **Components:** Use `find_components` to find spacing-enabled components
 - **Complete reference:** Use `get_design_tokens` for comprehensive design system token guide

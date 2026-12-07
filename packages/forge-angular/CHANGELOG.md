@@ -11,6 +11,13 @@
 - Updated dependencies [da34707, b9084b7]
   - @tylertech/forge@4.0.0-next.0
 
+## 9.5.0
+
+### Features
+
+- 024be8b: **app-launcher**: add `loaded` input to `AppLauncherComponent`
+- 8dcca2e: **tree**: add `dense` and `reorderable` inputs to `TreeComponent`
+
 ## 9.4.0
 
 ### Features

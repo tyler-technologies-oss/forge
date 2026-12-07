@@ -14,6 +14,7 @@ export class IconsGuideTool extends BaseToolHandler<IconsGuideInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Set up icons',
       description: this.description,
       inputSchema: {
         type: 'object',
