@@ -4,12 +4,14 @@ import { noChange, nothing, render } from 'lit';
 import { AsyncDirective } from 'lit/async-directive.js';
 import { directive } from 'lit/directive.js';
 import { getCellSlotName, getTemplateSlotElement } from '../features/cell-slot.js';
+import { applyColumnTemplateBindings, cloneColumnTemplate } from '../features/column-template.js';
 
 class LightDomRenderDirective extends AsyncDirective {
   #host?: HTMLElement;
   #container?: Element;
+  #clonedTemplate?: HTMLTemplateElement;
 
-  public render(host: HTMLElement, cell: Cell<DataTableFeatures, any>): typeof noChange {
+  public render(host: HTMLElement, cell: Cell<DataTableFeatures, any>, columnTemplate?: HTMLTemplateElement): typeof noChange {
     const slotName = getCellSlotName(cell.row.id, cell.column.id);
 
     const container = getTemplateSlotElement(host, cell.row.id, cell.column.id) ?? document.createElement('div');
@@ -18,6 +20,12 @@ class LightDomRenderDirective extends AsyncDirective {
     container.slot = slotName;
     container.setAttribute('data-custom-cell', '');
 
+    if (columnTemplate) {
+      this.#renderColumnTemplate(host, container, cell, columnTemplate);
+      return noChange;
+    }
+
+    this.#clonedTemplate = undefined;
     const content = this.#getContent(cell);
     if (content === undefined) {
       container.remove();
@@ -39,6 +47,19 @@ class LightDomRenderDirective extends AsyncDirective {
     }
 
     return noChange;
+  }
+
+  #renderColumnTemplate(host: HTMLElement, container: Element, cell: Cell<DataTableFeatures, any>, columnTemplate: HTMLTemplateElement): void {
+    if (this.#clonedTemplate !== columnTemplate || !container.firstChild) {
+      container.replaceChildren(cloneColumnTemplate(columnTemplate));
+      this.#clonedTemplate = columnTemplate;
+    }
+
+    applyColumnTemplateBindings(container, { original: cell.row.original, value: cell.getValue(), rowId: cell.row.id, index: cell.row.index });
+
+    if (!container.isConnected) {
+      host.appendChild(container);
+    }
   }
 
   #getContent(cell: Cell<DataTableFeatures, any>): string | Node | undefined {

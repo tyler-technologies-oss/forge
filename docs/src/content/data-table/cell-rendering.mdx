@@ -8,9 +8,10 @@ import Example from '../../components/Example.astro';
 By default a body cell shows the value of its column's `accessor`. Several column options change that. When more than one is set, the first match in this order wins:
 
 1. Content slotted into the cell by the app
-2. `useTemplateSlot`
-3. `cell`, as a string or a function
-4. The value, which is the `accessor`'s value formatted by `format` (or by a `Formatter` `cell`)
+2. A `<template>` slotted into the column by the app
+3. `useTemplateSlot`
+4. `cell`, as a string or a function
+5. The value, which is the `accessor`'s value formatted by `format` (or by a `Formatter` `cell`)
 
 ## Basic usage
 
@@ -164,6 +165,62 @@ To render your own elements in a cell, slot them into the table with a name of `
   <forge-button slot="col-assignee:row-1042" variant="outlined">Assign</forge-button>
 </forge-data-table>
 ```
+
+## Column templates
+
+To use the same markup in every cell of a column without any JavaScript, slot a `<template>` into the table with a name of `col-<columnId>`. The table clones it into each row's cell, in the light DOM, and fills it from the row's data with `data-bind` attributes.
+
+```html
+<forge-data-table id="tickets-table">
+  <template slot="col-owner">
+    <a data-bind="href:owner.profileUrl">
+      <forge-avatar data-bind=".text:owner.name"></forge-avatar>
+      <span data-bind="text:owner.name"></span>
+    </a>
+  </template>
+</forge-data-table>
+```
+
+A `data-bind` value is a list of `target:path` entries separated by `;`.
+
+| Target        | Sets                                                                            | Example                 |
+| ------------- | ------------------------------------------------------------------------------- | ----------------------- |
+| `text`        | The element's text content. `null` and `undefined` become empty text.           | `text:owner.name`       |
+| `<attribute>` | An attribute. `null`, `undefined` and `false` remove it, `true` makes it empty. | `href:owner.profileUrl` |
+| `.<property>` | A property of the element, such as one of a Forge component.                    | `.value:rating`         |
+
+A path walks the row's original data with dots (`owner.address.city`). Three special paths are available:
+
+| Path     | Is                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `$value` | The value of the cell, the same as `getValue()` in a `cell` function, so it follows the column's `accessor` and `format`. |
+| `$rowId` | The id of the row, from `getRowId`, or the row's index in `data` when `getRowId` isn't set.                               |
+| `$index` | The index of the row in the table's rows.                                                                                 |
+
+Put paths in `{{ }}` to build a string from them, such as an id or a name that is different in every row. A value with `{{ }}` in it always resolves to a string, and a path that has no value becomes empty text.
+
+```html
+<template slot="col-notes">
+  <label data-bind="for:note-{{$rowId}}; text:Notes for {{name}}"></label>
+  <input data-bind="id:note-{{$rowId}}; name:notes[{{$rowId}}]; .value:notes" />
+</template>
+```
+
+The `slot` attribute on the template names the column by its `id`. A column without an `id` gets one from its `accessor` (with `.` replaced by `_`), or from its lowercased `header` with dashes for spaces, so set an `id` to be sure. To change the markup, replace the template element. Editing the content of a template that is already in the table has no effect. A template that is added or removed takes effect right away. Content slotted into a single cell with `col-<columnId>:row-<rowId>` still wins over the template for that cell.
+
+### When bindings are applied
+
+Each row's clone is created once. A binding is applied when the clone is created, and again only when what it resolves to is different from what it last applied. Rendering the table again, such as for a sort or a filter, leaves the clone as it is, so what a user typed into an input stays. When the row's data changes, the binding applies the new value and replaces what the user typed. The table doesn't write what a user changes back into `data`; listen for `change` on the table, which bubbles out of the cells, and update `data` yourself.
+
+Bindings only set text, attributes and properties, never markup. Like `useTemplateSlot` cells, the cells aren't labelled through `aria-labelledby` from outside the cell, and a column with interactive content should set `stopRowClickPropagation`.
+
+### Forms
+
+The clones are in the light DOM of the table, so inputs in a template belong to a `<form>` that contains the table and are submitted with it. A few things differ from a hand-written form:
+
+- Every row has its own copy of the field. Give each a different `name` and `id` with `{{$rowId}}`, or the form submits the same name once per row. Use `for` and `aria-labelledby` inside the template only with ids that include the row.
+- Only the rows that are rendered are in the form. A page other than the current one, rows removed by a filter, and rows scrolled out of view in a `virtualized` table are not, and a value a user typed into a row is lost when its clone is removed.
+- Fields are in the form in the order the clones were created, which isn't the order they show in after sorting. Use `$rowId` in the name to tell them apart.
 
 ## Cells in the light DOM
 

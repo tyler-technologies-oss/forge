@@ -121,7 +121,7 @@ table.columns = [
 - **Cell selection** scrolls the target row into view, and keyboard navigation scrolls to a column that isn't rendered. A selected range can cover columns that aren't rendered. See Cell selection.
 - **Export and print** use every row and column, so a virtualized table prints in full. `exportToCsv()`, `print()`, `getVisibleLeafColumns()` and the column tool panel also use every column.
 - **Fit content** measures only the cells that are rendered.
-- **Slotted and templated cells**: cells of a `useTemplateSlot` column that scroll out of view remove their light DOM content, and it is created again when they come back.
+- **Slotted and templated cells**: cells of a `useTemplateSlot` column or a column with a template that scroll out of view remove their light DOM content, and it is created again when they come back.
 - **Cell spanning**: `spanRows` is ignored while `virtualized` is on, and the table logs one error naming each column. `spanColumns` works, with `aria-colspan`. See Cell spanning.
 - **Server data**: a virtualized table only covers the rows that are loaded. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
 

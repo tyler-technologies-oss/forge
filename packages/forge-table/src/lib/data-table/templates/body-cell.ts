@@ -262,9 +262,14 @@ function renderCellContent<TData extends Row>(context: BodyCellContext<TData>, c
     return html`<slot name=${slotName}></slot>`;
   }
 
-  return cell.column.columnDef.meta?.cellSlot
-    ? guard([cell.column], () => html`<slot ${lightDomRender(context.host, cell as Cell<DataTableFeatures, any>)} name=${slotName}></slot>`)
-    : FlexRender({ cell });
+  const columnTemplate = context.cellSlot.getColumnTemplate(cell.column.id);
+  if (!columnTemplate && !cell.column.columnDef.meta?.cellSlot) {
+    return FlexRender({ cell });
+  }
+
+  const renderSlot = (): TemplateResult =>
+    html`<slot ${lightDomRender(context.host, cell as Cell<DataTableFeatures, any>, columnTemplate)} name=${slotName}></slot>`;
+  return columnTemplate ? renderSlot() : guard([cell.column], renderSlot);
 }
 
 function renderGroupRowCellContent<TData extends Row>({ host, table }: BodyCellContext<TData>, cell: Cell<DataTableFeatures, TData>): unknown {

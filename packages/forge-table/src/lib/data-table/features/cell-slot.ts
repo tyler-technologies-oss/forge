@@ -2,6 +2,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 const CELL_SLOT_NAME_PATTERN = /^col-.+:row-.+$/;
 const GENERATED_CELL_ATTRIBUTE = 'data-custom-cell';
+const COLUMN_TEMPLATE_SLOT_PREFIX = 'col-';
 
 /**
  * Returns the name of the slot that holds the content of a body cell: `col-<id>:row-<id>`.
@@ -29,13 +30,27 @@ function isConsumerCellContent(element: Element): boolean {
   return !element.hasAttribute(GENERATED_CELL_ATTRIBUTE) && CELL_SLOT_NAME_PATTERN.test(element.getAttribute('slot') ?? '');
 }
 
+function getColumnTemplateSlotName(columnId: string): string {
+  return `${COLUMN_TEMPLATE_SLOT_PREFIX}${columnId}`;
+}
+
+function isColumnTemplateSlotName(name: string | null): boolean {
+  return !!name && name.startsWith(COLUMN_TEMPLATE_SLOT_PREFIX) && !CELL_SLOT_NAME_PATTERN.test(name);
+}
+
+function isColumnTemplate(node: Node): node is HTMLTemplateElement {
+  return node instanceof HTMLTemplateElement && isColumnTemplateSlotName(node.getAttribute('slot'));
+}
+
 /**
- * Tracks which cells have content slotted into them by the consumer, and requests an update of the host when it is added, removed or moved,
+ * Tracks which cells have content slotted into them by the consumer, and which columns have a `<template slot="col-<id>">` that is cloned for each of
+ * their cells, and requests an update of the host when it is added, removed or moved,
  * because a cell without slotted content renders its own value and has no `<slot>` to report it through `slotchange`.
  */
 export class CellSlotController implements ReactiveController {
   readonly #host: ReactiveControllerHost & HTMLElement;
   #slotNames = new Set<string>();
+  #columnTemplates = new Map<string, HTMLTemplateElement>();
   readonly #observer = new MutationObserver(mutations => {
     if (mutations.some(mutation => this.#affectsCellSlot(mutation))) {
       this.#sync();
@@ -64,7 +79,19 @@ export class CellSlotController implements ReactiveController {
     return this.#slotNames.size > 0 && this.#slotNames.has(getCellSlotName(rowId, columnId));
   }
 
+  /**
+   * Returns the `<template slot="col-<id>">` that the consumer provided for the cells of a column.
+   */
+  public getColumnTemplate(columnId: string): HTMLTemplateElement | undefined {
+    return this.#columnTemplates.get(getColumnTemplateSlotName(columnId));
+  }
+
   #sync(): void {
+    this.#columnTemplates = new Map(
+      Array.from(this.#host.children)
+        .filter(isColumnTemplate)
+        .map(template => [template.getAttribute('slot') as string, template])
+    );
     this.#slotNames = new Set(
       Array.from(this.#host.children)
         .filter(isConsumerCellContent)
@@ -78,11 +105,14 @@ export class CellSlotController implements ReactiveController {
       return (
         target.parentElement === this.#host &&
         !target.hasAttribute(GENERATED_CELL_ATTRIBUTE) &&
-        [mutation.oldValue, target.getAttribute('slot')].some(name => CELL_SLOT_NAME_PATTERN.test(name ?? ''))
+        [mutation.oldValue, target.getAttribute('slot')].some(
+          name => CELL_SLOT_NAME_PATTERN.test(name ?? '') || (target instanceof HTMLTemplateElement && isColumnTemplateSlotName(name))
+        )
       );
     }
     return (
-      mutation.target === this.#host && [...mutation.addedNodes, ...mutation.removedNodes].some(node => node instanceof Element && isConsumerCellContent(node))
+      mutation.target === this.#host &&
+      [...mutation.addedNodes, ...mutation.removedNodes].some(node => node instanceof Element && (isConsumerCellContent(node) || isColumnTemplate(node)))
     );
   }
 }

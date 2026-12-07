@@ -128,7 +128,7 @@ Rows that are pinned to the top or bottom also expose a `pinned-tbody` part, and
 
 ### Slots
 
-The table has three kinds of slots: `paginator` for a direct child `forge-paginator`, `col-<columnId>:row-<rowId>` for custom cell content, and `expanded:row-<rowId>` for row detail content. See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>, <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> and Row expansion.
+The table has four kinds of slots: `paginator` for a direct child `forge-paginator`, `col-<columnId>:row-<rowId>` for custom cell content, `col-<columnId>` for a `<template>` that is cloned into every cell of a column, and `expanded:row-<rowId>` for row detail content. See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>, <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a> and Row expansion.
 
 ## Accessibility
 

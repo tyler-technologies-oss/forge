@@ -179,9 +179,9 @@ See [Appearance](../appearance/) and [Cell rendering](../cell-rendering/).
 | `sortFn`, `invertSorting`, `sortUndefined`, `sortDescFirst` |                                                                    | See [Sorting](../sorting/).                                                                                                                                                                        |
 | `filter`, `canGlobalFilter`                                 |                                                                    | See [Filtering](../filtering/) and [Search](../search/).                                                                                                                                           |
 | `facet`, `facetSort`, `getUniqueValues`                     |                                                                    | See [Filtering](../filtering/).                                                                                                                                                                    |
-| `aggregate`                                                 |                                                                    | See Aggregation.                                                                                                                                                                |
-| `groupable`                                                 | `boolean`                                                          | Offers "Group" in the column menu. See Grouping.                                                                                                                                   |
-| `spanRows`, `spanColumns`, `enableCellSpanning`             |                                                                    | See Cell spanning.                                                                                                                                                            |
+| `aggregate`                                                 |                                                                    | See Aggregation.                                                                                                                                                                                   |
+| `groupable`                                                 | `boolean`                                                          | Offers "Group" in the column menu. See Grouping.                                                                                                                                                   |
+| `spanRows`, `spanColumns`, `enableCellSpanning`             |                                                                    | See Cell spanning.                                                                                                                                                                                 |
 
 ## Methods
 
@@ -234,11 +234,12 @@ All events bubble and are composed.
 
 **Slots**
 
-| Slot                         | Description                                                    |
-| ---------------------------- | -------------------------------------------------------------- |
-| `paginator`                  | A direct child `forge-paginator`.                              |
-| `col-<columnId>:row-<rowId>` | Custom cell content. See [Cell rendering](../cell-rendering/). |
-| `expanded:row-<rowId>`       | Row detail content. See Row expansion.    |
+| Slot                         | Description                                                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `paginator`                  | A direct child `forge-paginator`.                                                                             |
+| `col-<columnId>:row-<rowId>` | Custom cell content. See [Cell rendering](../cell-rendering/).                                                |
+| `col-<columnId>`             | A `<template>` cloned into every cell of a column. See [Cell rendering](../cell-rendering/#column-templates). |
+| `expanded:row-<rowId>`       | Row detail content. See Row expansion.                                                                        |
 
 **Shadow parts**
 

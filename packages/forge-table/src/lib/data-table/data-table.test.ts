@@ -1104,6 +1104,179 @@ describe('DataTable', () => {
       });
     });
 
+    describe('column templates', () => {
+      const columns: ColumnDef<TestData>[] = [
+        { id: 'id', header: 'ID', accessor: 'id' },
+        { id: 'name', header: 'Name', accessor: 'name' }
+      ];
+      const appendTemplate = async (harness: DataTableHarness, markup: string, slot = 'col-name'): Promise<HTMLTemplateElement> => {
+        const template = document.createElement('template');
+        template.slot = slot;
+        template.innerHTML = markup;
+        harness.element.append(template);
+        await settle(harness.element);
+        return template;
+      };
+      const getGenerated = (harness: DataTableHarness, selector: string): Element[] =>
+        Array.from(harness.element.querySelectorAll(`[data-custom-cell] ${selector}`));
+
+      it('should render the template once for each row of the column', async () => {
+        const harness = await createFixture({ columns });
+
+        await appendTemplate(harness, '<span data-bind="text:name"></span>');
+
+        expect(getGenerated(harness, 'span').map(el => el.textContent)).toEqual(['Alice', 'Bob', 'Charlie']);
+      });
+
+      it('should project each clone into the cell of its row', async () => {
+        const harness = await createFixture({ columns });
+
+        await appendTemplate(harness, '<span data-bind="text:name"></span>');
+
+        const slot = harness.getBodyCellByRowAndColumn(1, 1)?.querySelector('slot');
+        expect(slot?.assignedElements().map(el => el.textContent)).toEqual(['Bob']);
+        expect(harness.getBodyCellByRowAndColumn(1, 0)?.querySelector('slot')).toBeNull();
+      });
+
+      it('should set attributes, properties and nested paths from the row data', async () => {
+        const harness = await createFixture({
+          columns,
+          data: [{ id: 1, name: 'Alice', age: 30, email: 'a@example.com', profile: { city: 'Austin' } } as TestData]
+        });
+
+        await appendTemplate(harness, '<a data-bind="href:email; .title:profile.city; hidden:missing; data-flag:profile">link</a>');
+
+        const [anchor] = getGenerated(harness, 'a') as HTMLAnchorElement[];
+        expect(anchor.getAttribute('href')).toBe('a@example.com');
+        expect(anchor.title).toBe('Austin');
+        expect(anchor.hasAttribute('hidden')).toBe(false);
+        expect(anchor.hasAttribute('data-flag')).toBe(true);
+      });
+
+      it('should bind the value of the cell with $value', async () => {
+        const harness = await createFixture({ columns: [columns[0], { ...columns[1], accessor: row => `${row.name}!` }] });
+
+        await appendTemplate(harness, '<b data-bind="text:$value"></b>');
+
+        expect(getGenerated(harness, 'b').map(el => el.textContent)).toEqual(['Alice!', 'Bob!', 'Charlie!']);
+      });
+
+      it('should bind the id and the index of the row', async () => {
+        const harness = await createFixture({ columns });
+        harness.element.getRowId = row => `r${row.id}`;
+        await settle(harness.element);
+
+        await appendTemplate(harness, '<b data-bind="text:$index; data-id:$rowId"></b>');
+
+        expect(getGenerated(harness, 'b').map(el => `${el.textContent}:${el.getAttribute('data-id')}`)).toEqual(['0:r1', '1:r2', '2:r3']);
+      });
+
+      it('should fill the paths in {{ }} into a string', async () => {
+        const harness = await createFixture({ columns });
+
+        await appendTemplate(
+          harness,
+          '<label data-bind="for:note-{{$rowId}}; text:{{name}} ({{age}})"></label><input data-bind="id:note-{{$rowId}}; name:notes[{{$rowId}}]">'
+        );
+
+        const [label] = getGenerated(harness, 'label');
+        const [input] = getGenerated(harness, 'input');
+        expect(label.textContent).toBe('Alice (30)');
+        expect(label.getAttribute('for')).toBe(input.id);
+        expect(input.getAttribute('name')).toMatch(/^notes\[.+\]$/);
+        expect(new Set(getGenerated(harness, 'input').map(el => el.id)).size).toBe(TEST_DATA.length);
+      });
+
+      it('should submit the cloned inputs with a form around the table', async () => {
+        const form = document.createElement('form');
+        document.body.append(form);
+        const harness = await createFixture({ columns });
+        form.append(harness.element);
+        await settle(harness.element);
+
+        await appendTemplate(harness, '<input data-bind=".value:name; name:name-{{$rowId}}">');
+
+        const entries = [...new FormData(form).entries()].map(([, value]) => value);
+        expect(entries).toEqual(['Alice', 'Bob', 'Charlie']);
+        form.remove();
+      });
+
+      it('should keep what the user typed when the table renders again', async () => {
+        const harness = await createFixture({ columns });
+        await appendTemplate(harness, '<input data-bind=".value:name">');
+        const [input] = getGenerated(harness, 'input') as HTMLInputElement[];
+
+        input.value = 'typed';
+        harness.element.setSorting([{ id: 'name', desc: true }]);
+        await settle(harness.element);
+
+        expect(input.value).toBe('typed');
+      });
+
+      it('should replace what the user typed when the data of the row changes', async () => {
+        const harness = await createFixture({ columns });
+        await appendTemplate(harness, '<input data-bind=".value:name">');
+        const [input] = getGenerated(harness, 'input') as HTMLInputElement[];
+
+        input.value = 'typed';
+        harness.element.data = TEST_DATA.map(row => (row.id === 1 ? { ...row, name: 'Alicia' } : row));
+        await settle(harness.element);
+
+        expect(input.value).toBe('Alicia');
+      });
+
+      it('should update the clones when the data changes', async () => {
+        const harness = await createFixture({ columns });
+        await appendTemplate(harness, '<span data-bind="text:name"></span>');
+
+        harness.element.data = [{ id: 1, name: 'Zed', age: 1, email: 'z@example.com' }];
+        await settle(harness.element);
+
+        expect(getGenerated(harness, 'span').map(el => el.textContent)).toEqual(['Zed']);
+      });
+
+      it('should prefer a template over a template slot column', async () => {
+        const harness = await createFixture({ columns: [columns[0], { ...columns[1], useTemplateSlot: true, cell: () => 'Generated' }] });
+
+        await appendTemplate(harness, '<span data-bind="text:name"></span>');
+
+        expect(getGenerated(harness, 'span').map(el => el.textContent)).toEqual(['Alice', 'Bob', 'Charlie']);
+        expect(harness.element.querySelector('[data-custom-cell]')?.textContent).toBe('Alice');
+      });
+
+      it('should prefer content slotted into a cell over the template', async () => {
+        const harness = await createFixture({ columns });
+        await appendTemplate(harness, '<span data-bind="text:name"></span>');
+        const content = document.createElement('em');
+        content.slot = 'col-name:row-0';
+        content.textContent = 'Mine';
+        harness.element.append(content);
+        await settle(harness.element);
+
+        expect(harness.getBodyCellByRowAndColumn(0, 1)?.querySelector('slot')?.assignedElements()).toEqual([content]);
+        expect(getGenerated(harness, 'span').map(el => el.textContent)).toEqual(['Bob', 'Charlie']);
+      });
+
+      it('should show the cell value again when the template is removed', async () => {
+        const harness = await createFixture({ columns });
+        const template = await appendTemplate(harness, '<span data-bind="text:name"></span>');
+
+        template.remove();
+        await settle(harness.element);
+
+        expect(harness.element.querySelector('[data-custom-cell]')).toBeNull();
+        expect(harness.getBodyCellByRowAndColumn(0, 1)?.textContent?.trim()).toBe(TEST_DATA[0].name);
+      });
+
+      it('should not apply a template to other columns', async () => {
+        const harness = await createFixture({ columns });
+
+        await appendTemplate(harness, '<span data-bind="text:name"></span>', 'col-other');
+
+        expect(harness.element.querySelector('[data-custom-cell]')).toBeNull();
+      });
+    });
+
     describe('Badge Cell', () => {
       it('should render a badge with the cell value when no options callback is provided', async () => {
         const columns: ColumnDef<TestData>[] = [{ header: 'Name', accessor: 'name', cell: badgeCell() }];
