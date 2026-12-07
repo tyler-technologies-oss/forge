@@ -60,6 +60,7 @@ DO NOT add comments unless code is complex. Defer to configs.
 
 - Conventional commits REQUIRED (commitlint enforced)
 - Changesets for versioning - run `pnpm changeset` for changes
+- Dependabot PRs for dev dependencies and lockfile-only updates need no changeset. Add a patch changeset when a published package's `dependencies` change, since Dependabot does not add one.
 
 ## Packages
 

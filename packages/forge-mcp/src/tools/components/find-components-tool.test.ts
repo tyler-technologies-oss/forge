@@ -149,7 +149,7 @@ describe('SearchComponentsTool', () => {
       const toolDef = tool.getTool();
 
       expect(toolDef.name).toBe('find_components');
-      expect(toolDef.description).toContain('Search Tyler Forge components');
+      expect(toolDef.description).toContain('Find Forge components');
       expect(toolDef.inputSchema.properties).toHaveProperty('query');
       expect(toolDef.inputSchema.properties).toHaveProperty('searchIn');
       expect(toolDef.inputSchema.properties).toHaveProperty('limit');

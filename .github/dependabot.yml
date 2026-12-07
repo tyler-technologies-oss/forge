@@ -1,0 +1,93 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /blocks
+      - /docs
+      - /plugin
+      - /packages/*
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Chicago
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - angular-eslint
+          - ng-packagr
+          - zone.js
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
+      storybook:
+        patterns:
+          - storybook
+          - '@storybook/*'
+          - '@vueless/storybook-dark-mode'
+          - eslint-plugin-storybook
+          - storybook-addon-*
+      tiptap:
+        patterns:
+          - '@tiptap/*'
+      astro:
+        patterns:
+          - astro
+          - '@astrojs/*'
+      dev-dependencies:
+        dependency-type: development
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      security-updates:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@schematics/angular'
+        update-types: ['version-update:semver-major']
+      - dependency-name: angular-eslint
+        update-types: ['version-update:semver-major']
+      - dependency-name: ng-packagr
+        update-types: ['version-update:semver-major']
+      - dependency-name: vitest
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@vitest/*'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Chicago
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - '*'
+    ignore:
+      - dependency-name: pnpm/action-setup
+        update-types: ['version-update:semver-major']
+      - dependency-name: changesets/action
+        update-types: ['version-update:semver-major']

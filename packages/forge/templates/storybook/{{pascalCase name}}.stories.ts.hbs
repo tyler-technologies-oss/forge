@@ -1,12 +1,12 @@
-import { type Meta, type StoryObj } from '@storybook/web-components';
-import { customElementStoryRenderer, generateCustomElementArgTypes } from '../../utils';
+import { type Meta, type StoryObj } from '@storybook/web-components-vite';
+import { customElementStoryRenderer, generateCustomElementArgTypes } from '../../utils.js';
 
 import '@tylertech/forge/{{dashCase name}}';
 
 const component = 'forge-{{dashCase name}}';
 
 const meta = {
-  title: 'Components/{{pascalCase name}}',
+  title: 'Components/{{titleCase (sentenceCase name)}}',
   render: args => customElementStoryRenderer(component, args),
   component,
   argTypes: {

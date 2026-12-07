@@ -26,7 +26,7 @@ const config: StorybookConfig = {
     getAbsolutePath('storybook-addon-tag-badges'),
     getAbsolutePath('./addons/google-analytics/register.js')
   ],
-  staticDirs: ['../src/stories/assets'],
+  staticDirs: ['../src/stories/assets', './static'],
   framework: {
     name: getAbsolutePath('@storybook/web-components-vite'),
     options: {}

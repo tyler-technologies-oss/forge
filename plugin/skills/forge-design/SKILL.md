@@ -7,199 +7,54 @@ description: Tyler Forge design system expert. Trigger when the user mentions Fo
 
 # Tyler Forge Design System Expert
 
-You build Forge UI with the Forge MCP server. Every generation must be grounded in tools (blocks, plans, validators) and the reference files below — never memory. The references are generated from the Forge docs site, so they are the source of truth; this file routes you to the right one for each decision.
+You build Forge UI with the Forge MCP server. Ground every generation in its tools, never in memory: its blocks, rules and validator come from the Forge docs site.
 
 ## Top-level rules (always apply)
 
-1. **URL-only chaining.** You may only use component tag names, block IDs, and icon names returned by a prior tool call this turn. Do not invent names. If unsure, call `find_components`, `list_components`, `find_icons`, or `get_forge_blocks` first.
-2. **Start from a block.** Before writing any `<forge-*>` markup, call `get_forge_blocks`. Extract the pattern; adapt content only. See [anti-patterns.md](references/anti-patterns.md).
-3. **Plan before writing.** For any UI larger than a single component, call `generate_ui_plan`, then `validate_ui_plan`. Only write markup after the plan validates. See [ui-plan.md](references/ui-plan.md).
-4. **Prefer `forge-scaffold` over custom CSS** for layout inside cards, drawers, dialogs, and page regions. See [layout](references/design/layout.md).
-5. **Keep the block's visual styles; choose heading elements from the app.** Title styles (`text-heading4` for page and dialog titles, `text-heading3` for card and drawer titles) are fixed. The `h1`–`h6` element follows the app's own outline. See [typography](references/design/typography.md).
-6. **Icons only from the `@tylertech/tyler-icons` root.** There are no `/standard`, `/extended`, or `/custom` subpaths. See [icons](references/development/icons.md).
-7. **Subpath-only components need their own import.** Some components aren't registered by `import '@tylertech/forge'`. See [installation](references/development/installation.md).
-8. **Classes on `<forge-*>` elements only reach the host.** Use them for layout and custom properties, not to restyle internals. See [usage](references/development/usage.md).
-9. **No custom colors, typography, shadows, or gradients** unless explicitly requested. Use design tokens. See [color](references/design/color.md) and [spacing](references/design/spacing.md).
-10. **Validate before finalizing.** Call `validate_component_api` for every Forge component you emit. Do not skip.
+1. **Start from blocks.** All Forge markup comes from blocks that `plan_forge_ui` or `get_forge_blocks` returned. Keep their structure, slots and classes, and change the content.
+2. **Don't invent names.** Use only tag names, block ids, attributes, slots and icon names that a tool returned this turn. If you need one you don't have, call `find_components`, `get_component_docs` or `find_icons`.
+3. **Keep the layout hierarchy.** A full app starts from an `application-layout` block (`forge-app-layout`). Inside cards, drawers, dialogs and page regions, lay out with `forge-scaffold` and `forge-toolbar` headers and footers, not custom CSS.
+4. **Heading elements follow the page.** The title styles are fixed: `text-heading4` for page and dialog titles, `text-heading3` for card and drawer titles. The `h1`–`h6` element follows the app's outline. The app bar title is the `h1`, so content headings start at `h2`.
+5. **Tokens, not custom styling.** Don't add custom colors, typography, shadows or gradients unless asked. Put spacing and color in stylesheet classes that use Forge tokens.
+6. **`validate_markup` enforces the rest.** It checks every Forge tag, attribute, slot, event and icon name. It also flags inline styles, card title styles, styled divs or native tables used in place of Forge components, typography styles, icon imports and missing subpath imports.
 
 ## Workflow
 
-### Step 0. Detect scope
-- **Full app / prototype** ("build a dashboard", "create an admin panel", new project) → Step 1.
-- **Single feature** ("add a login form", "update the header") → Step 2.
-
-### Step 1. Application layout (full apps only)
-Ask two questions before writing markup:
-1. **Styling approach:** "Tailwind with `@tylertech/forge-tailwind`, or plain CSS with Forge tokens?"
-2. **Layout choice:** `get_forge_blocks(category: "application-layout")` → present the list → let the user pick.
-
-Then read [installation](references/development/installation.md) for setup, and [tailwind](references/development/tailwind.md) if they chose Tailwind.
-
-### Step 2. Ask clarifying questions
-Before implementing any feature, confirm requirements, framework, and expected behavior. Never assume.
-
-### Step 3. Generate the UI plan
-Call `generate_ui_plan` with a description of the target UI, then `validate_ui_plan` with the plan. **If validation fails**, fix the plan and re-validate. Do not proceed to markup. See [ui-plan.md](references/ui-plan.md).
-
-### Step 4. Fetch the block
-Call `get_forge_blocks(query: "...")` or `get_forge_blocks(component: "forge-...")`. Blocks are the authoritative structural reference and **always take precedence** over prose.
-
-### Step 5. Load references and API contracts
-Open the component, design, and developer references below that apply to the task. For any component's API (slots, attributes, events), call `get_component_docs(component: "forge-X", format: "summary")`. **`get_component_docs` never returns HTML** — markup always comes from `get_forge_blocks`.
-
-### Step 6. Write the markup
-Use the block as the structural template. Adapt content only. Do not invent slots, wrappers, or hierarchy.
-
-### Step 7. Validate
-Call `validate_component_api` for each Forge component you emitted, and fix any reported issues before delivering.
+1. **Scope.** A full app or page (dashboard, admin panel, new prototype) is `scope: "app"`. One piece of UI (login form, dialog, card) is `scope: "feature"`. Ask the user only when a real choice is open, such as the framework, Tailwind (`@tylertech/forge-tailwind`) or plain CSS, or which layout. Otherwise state your assumptions and continue.
+2. **Plan.** Call `plan_forge_ui` once with the scope, 1–6 feature phrases, a layout phrase (app scope) and the icons you need, e.g. `plan_forge_ui(scope: "app", layout: "sidenav with app bar", features: ["summary cards", "recent orders table"], icons: ["search"])`. It returns the blocks with their code, each component's do/don't rules, verified icons and the imports. For a single component, `get_forge_blocks(component: "forge-…", include_code: true)` is enough.
+3. **Adjust, only if needed.** Swap in a listed alternative with `get_forge_blocks(blockId: "…")`. If you need an attribute or slot the blocks don't show, look it up with `get_component_docs(component: "forge-…")`.
+4. **Write** the page from the blocks.
+5. **Validate.** Call `validate_markup(html: "…")` once with the whole page's markup (the server can't read files), passing `framework` for Angular, React, Vue, Svelte or Lit. Fix every error it reports in one edit, then validate again.
 
 ## MCP tools
 
-- `generate_ui_plan` / `validate_ui_plan` — plan the scaffold, regions, typography, and icons, then verify it. **Call before any non-trivial markup.**
-- `get_forge_blocks` — pre-built patterns. **The only source of Forge markup.**
-- `get_component_docs` — component API contract only. Never returns HTML.
-- `validate_component_api` — post-generation API check. **Call for every Forge component.**
-- `find_components` / `list_components` — component discovery.
-- `find_icons` — Tyler Icons search.
-- `get_design_tokens` — color, spacing, typography, elevation, and shape tokens.
-- `setup_framework` / `setup_typography` / `setup_icons` / `get_usage_guide` — project setup.
+- `plan_forge_ui`: blocks, component rules, icons and imports for a page or feature, in one call. **Call it first.**
+- `get_forge_blocks`: fetch one block by id, or find blocks for one component.
+- `validate_markup`: API and design-rule check for a whole page. **Call it before you finish.**
+- `find_components` / `get_component_docs(component: "forge-…")`: find components, and get one component's API (never HTML).
+- `find_icons`: search icons and check names, several in one call.
+- `get_forge_guidance`: any docs page, e.g. `components/card`, `design/layout`, `development/installation`.
+- `get_design_tokens`: token names and values for custom CSS.
+- `get_version_migration_guide`: upgrading between major versions.
 
 ## References
 
-Each reference below is a separate file under `references/`. Load only the ones relevant to the current task. `references/manifest.json` lists them all with their metadata (status, category, Storybook id, accessibility docs) if you need to search or filter.
-
-- [anti-patterns.md](references/anti-patterns.md) — patterns to avoid, each with the Forge-native alternative.
-- [ui-plan.md](references/ui-plan.md) — the UI plan contract for `generate_ui_plan` and `validate_ui_plan`.
-
-### Components by category
+Files under `references/`, generated from the docs. Open only the ones the task needs. `references/manifest.json` lists each one with its description. [anti-patterns.md](references/anti-patterns.md) lists patterns to avoid, with the Forge alternative for each, and [ui-plan.md](references/ui-plan.md) explains `plan_forge_ui`.
 
 <!-- COMPONENT-INDEX:START -->
-#### Actions
-
-- [Button](references/components/button.md) — Buttons allow users to take actions and make choices with a single tap.
-- [Button Area](references/components/button-area.md) — Makes an entire region of content — like a card — behave as a single clickable control, backed by a real button or link underneath.
-- [Chip](references/components/chip.md) — A compact, interactive element that represents an entity, action, or attribute with support for selection, removal, and various styling options.
-- [Floating Action Button](references/components/fab.md) — Floating action buttons represent the single most important action on a page, positioned above other content to draw attention to it.
-- [Icon Button](references/components/icon-button.md) — Icon buttons are buttons that contain only an icon, and are used to represent actions or commands.
-- [Split Button](references/components/split-button.md) — Splits an action into two parts — typically a primary action and a secondary action that opens a menu or performs an alternative action.
-
-#### Data display
-
-- [Avatar](references/components/avatar.md) — A non-interactive circle that represents an entity — with an image, initials, or an icon.
-- [Icon](references/components/icon.md) — Icons render a registered SVG from the Tyler Forge icon library, or a custom source, to represent information or reinforce an action.
-- [Kbd](references/components/kbd.md) — Kbd displays a keyboard key combination, such as a shortcut in documentation or a hint within the UI.
-- [Key](references/components/key.md) — Keys label the meaning of colors or values in a chart or data visualization, such as which color in a grouped meter represents which series.
-- [Label Value](references/components/label-value.md) — Label values display a label and value pair in a compact format with the proper typography and spacing styles applied.
-- [List](references/components/list.md) — Lists present a vertical, scannable group of related items, from plain text rows to full navigation menus.
-- [Meter](references/components/meter.md) — Meters display a scalar value within a known range, using color to signal whether it's optimal, suboptimal, or least optimal.
-- [Secret](references/components/secret.md) — Conceals sensitive content with a blur, mask, or noise effect, revealing it on user interaction.
-- [Table](references/components/table.md) — Tables display sets of data in sortable, filterable, selectable rows and columns, configured through data and column definitions.
-- [Timeline](references/components/timeline.md) — Timelines display a list of events in chronological order, showing the sequence and relationship between events over time.
-- [Timestamp](references/components/timestamp.md) — Timestamps display a formatted, localized date, time, or duration value using the native time element.
-- [Tree](references/components/tree.md) — Trees are interactive lists that allow users to navigate through hierarchical data.
-
-#### Feedback
-
-- [Badge](references/components/badge.md) — Badges display small amounts of non-interactive information like counts, status indicators, or notifications.
-- [Banner](references/components/banner.md) — Banners inform users of important, page-level information — such as errors, warnings, or success messages — without interrupting their workflow.
-- [Busy Indicator](references/components/busy-indicator.md) — A busy indicator blocks interaction with a fullscreen or inline region while a longer-running process completes.
-- [Circular Progress](references/components/circular-progress.md) — Circular progress indicators display progress along a circular track, for both determinate and indeterminate waits.
-- [Confirmation Dialog](references/components/confirmation-dialog.md) — A confirmation dialog is a modal that presents a brief message or alert and asks the user to make a primary or secondary decision.
-- [Dialog](references/components/dialog.md) — Dialogs are modal windows that interrupt the user to convey critical information or request a decision.
-- [Inline Message](references/components/inline-message.md) — Inline messages provide contextual feedback about a specific action or state, inside the component they refer to.
-- [Linear Progress](references/components/linear-progress.md) — Linear progress indicators display progress by animating along a horizontal track, for both determinate and indeterminate waits.
-- [Page State](references/components/page-state.md) — Page state displays a full-height message — for an empty result, an error, or general information — with an optional graphic and actions.
-- [Skeleton](references/components/skeleton.md) — A skeleton screen is a low-fidelity placeholder that gradually loads into real content, giving users a visual cue that content is on its way.
-- [Toast](references/components/toast.md) — Toasts are brief, non-modal notifications that confirm a user's action and disappear automatically.
-- [Tooltip](references/components/tooltip.md) — Tooltips display a short text label for an element when the user hovers, focuses, or long-presses it.
-
-#### Forms
-
-- [Autocomplete](references/components/autocomplete.md) — Autocomplete components provide real-time typeahead suggestions as users type in a text field.
-- [Button Toggle](references/components/button-toggle.md) — Button toggles allow users to select from a group of choices with single or multiple selection.
-- [Calendar](references/components/calendar.md) — A flexible calendar component for date selection with support for single dates, ranges, multiple selections, and extensive customization options.
-- [Checkbox](references/components/checkbox.md) — Checkboxes allow for selecting multiple options from a set.
-- [Chip Field](references/components/chip-field.md) — A specialized input field that lets users create and manage a collection of chips representing freeform text values or selections.
-- [Color Picker](references/components/color-picker.md) — An interactive color selection component with support for multiple color formats (hex, RGB, HSV) and optional opacity control.
-- [Date Picker](references/components/date-picker.md) — A date input component with an integrated calendar popup for selecting single dates.
-- [Date Range Picker](references/components/date-range-picker.md) — A date input component with an integrated calendar popup for selecting date ranges with separate "from" and "to" date values.
-- [File Picker](references/components/file-picker.md) — Lets a user upload one or more files via drag-and-drop or a system file chooser, with visual cues for valid and invalid drops.
-- [Label](references/components/label.md) — Labels attach an accessible caption and Forge typography to a specific set of label-aware Forge components, in place of a plain HTML label element.
-- [Listbox](references/components/listbox.md) — Listboxes display a persistent list of options from which users select one or more.
-- [Quantity Field](references/components/quantity-field.md) — The quantity field pairs a numeric input with increment and decrement buttons so users can adjust a quantity with a click or by typing.
-- [Radio](references/components/radio.md) — The Forge Radio component is used to create a form input where only one out of a set of values should be selected.
-- [Select](references/components/select.md) — Select components are comboboxes that present a list of options to users for single or multi-selection.
-- [Slider](references/components/slider.md) — Sliders allow users to make selections from a range of values.
-- [Switch](references/components/switch.md) — Switches toggle the state of a single setting on or off.
-- [Text Field](references/components/text-field.md) — An input field used to capture user text input, with an optional label, helper text, and validation state.
-- [Time Picker](references/components/time-picker.md) — A time input component with an integrated dropdown for selecting time values, with support for various formats, masking, and validation.
-
-#### Layout
-
-- [Accordion](references/components/accordion.md) — Wraps a set of expansion panels so that opening one automatically closes any other open panel.
-- [App Layout](references/components/app-layout.md) — The app layout provides a complete application shell with an app bar, responsive navigation drawer, and a body area for page content.
-- [Card](references/components/card.md) — Cards group related content and actions about a single topic into one surface.
-- [Count Card](references/components/count-card.md) — A count card displays a count or key metric with an icon and label, for dashboards and summary views.
-- [Divider](references/components/divider.md) — A thin line that visually separates groups of related content, horizontally or vertically.
-- [Expansion Panel](references/components/expansion-panel.md) — Expansion panels show summary content and reveal additional detail on tap, for progressive disclosure inside a card, list, or table.
-- [Footer](references/components/footer.md) — Footers display secondary links, legal text, and branding at the bottom of an app or page.
-- [Responsive Toolbar](references/components/responsive-toolbar.md) — The responsive toolbar switches between two sets of end actions, such as inline buttons and an overflow menu, depending on whether its title leaves enough room.
-- [Scaffold](references/components/scaffold.md) — The scaffold lays out a header, scrollable body, and footer using named slots, for full pages or smaller sections alike.
-- [Split View](references/components/split-view.md) — Split view lays out two or more panels side by side, at least one of which a user can resize by dragging.
-- [Stack](references/components/stack.md) — A layout utility that manages spacing and alignment of its immediate children along a single vertical or horizontal axis.
-- [Structured Card](references/components/structured-card.md) — Structured cards provide a pre-configured card layout with dedicated slots for a title, header actions, body content, and footer actions.
-- [Toolbar](references/components/toolbar.md) — Toolbars align a title and actions inside a full-width container, most often as a header or footer for another surface.
-
-#### Navigation
-
-- [App Bar](references/components/app-bar.md) — App bars are headers used to display branding, navigation, and actions at the top of an application.
-- [App Launcher](references/components/app-launcher.md) — The app launcher lets a user switch between related apps, browse every available app, and jump to custom links, from the app bar's end slot.
-- [Breadcrumb](references/components/breadcrumb.md) — Breadcrumbs show the user's location within a hierarchy and provide links back to parent pages.
-- [Drawer](references/components/drawer.md) — Drawers support persistent navigation or supplementary content pinned to the left or right edge of the screen.
-- [Menu](references/components/menu.md) — Menus display a list of contextual actions or options in a popup, triggered from a button, icon, or list item.
-- [Paginator](references/components/paginator.md) — The paginator divides a logically sorted collection into pages, so users can navigate and mentally orient within the set.
-- [Process Stepper](references/components/process-stepper.md) — Process steppers display progress through a multi-step process and let users move to a step.
-- [Skip Link](references/components/skip-link.md) — Skip links let a user bypass repetitive content and navigate directly to a section of the page, meeting WCAG's bypass-blocks requirement.
-- [Stepper](references/components/stepper.md) — Steppers break a multi-step process into a numbered sequence, showing progress toward completion.
-- [Tabs](references/components/tabs.md) — Tabs organize and switch between groups of related content that sit at the same level of hierarchy.
-- [User Profile](references/components/user-profile.md) — The user profile shows a sign-in button when signed out, or an avatar that opens a popover with the user's details, links, and sign-out action when signed in.
-- [View Switcher](references/components/view-switcher.md) — A view switcher shows one of several views at a time, animating between them along a shared axis as the active index changes.
-
-#### Utilities
-
-- [Keyboard Shortcut](references/components/keyboard-shortcut.md) — Attaches a keyboard shortcut to an element, or the whole page, without any visible UI of its own.
-- [Popover](references/components/popover.md) — A popover floats content above the page, positioned relative to the trigger element that anchors it.
+- **Actions:** [Button](references/components/button.md), [Button Area](references/components/button-area.md), [Chip](references/components/chip.md), [Floating Action Button](references/components/fab.md), [Icon Button](references/components/icon-button.md), [Split Button](references/components/split-button.md)
+- **Data display:** [Avatar](references/components/avatar.md), [Icon](references/components/icon.md), [Kbd](references/components/kbd.md), [Key](references/components/key.md), [Label Value](references/components/label-value.md), [List](references/components/list.md), [Meter](references/components/meter.md), [Secret](references/components/secret.md), [Table](references/components/table.md), [Timeline](references/components/timeline.md), [Timestamp](references/components/timestamp.md), [Tree](references/components/tree.md)
+- **Feedback:** [Badge](references/components/badge.md), [Banner](references/components/banner.md), [Busy Indicator](references/components/busy-indicator.md), [Circular Progress](references/components/circular-progress.md), [Confirmation Dialog](references/components/confirmation-dialog.md), [Dialog](references/components/dialog.md), [Inline Message](references/components/inline-message.md), [Linear Progress](references/components/linear-progress.md), [Page State](references/components/page-state.md), [Skeleton](references/components/skeleton.md), [Toast](references/components/toast.md), [Tooltip](references/components/tooltip.md)
+- **Forms:** [Autocomplete](references/components/autocomplete.md), [Button Toggle](references/components/button-toggle.md), [Calendar](references/components/calendar.md), [Checkbox](references/components/checkbox.md), [Chip Field](references/components/chip-field.md), [Color Picker](references/components/color-picker.md), [Date Picker](references/components/date-picker.md), [Date Range Picker](references/components/date-range-picker.md), [File Picker](references/components/file-picker.md), [Label](references/components/label.md), [Listbox](references/components/listbox.md), [Quantity Field](references/components/quantity-field.md), [Radio](references/components/radio.md), [Rich Text Editor](references/components/rich-text-editor.md), [Select](references/components/select.md), [Slider](references/components/slider.md), [Switch](references/components/switch.md), [Text Field](references/components/text-field.md), [Time Picker](references/components/time-picker.md)
+- **Layout:** [Accordion](references/components/accordion.md), [App Layout](references/components/app-layout.md), [Card](references/components/card.md), [Count Card](references/components/count-card.md), [Divider](references/components/divider.md), [Expansion Panel](references/components/expansion-panel.md), [Footer](references/components/footer.md), [Responsive Toolbar](references/components/responsive-toolbar.md), [Scaffold](references/components/scaffold.md), [Split View](references/components/split-view.md), [Stack](references/components/stack.md), [Structured Card](references/components/structured-card.md), [Toolbar](references/components/toolbar.md)
+- **Navigation:** [App Bar](references/components/app-bar.md), [App Launcher](references/components/app-launcher.md), [Breadcrumb](references/components/breadcrumb.md), [Drawer](references/components/drawer.md), [Menu](references/components/menu.md), [Paginator](references/components/paginator.md), [Process Stepper](references/components/process-stepper.md), [Skip Link](references/components/skip-link.md), [Stepper](references/components/stepper.md), [Tabs](references/components/tabs.md), [User Profile](references/components/user-profile.md), [View Switcher](references/components/view-switcher.md)
+- **Utilities:** [Keyboard Shortcut](references/components/keyboard-shortcut.md), [Popover](references/components/popover.md)
 <!-- COMPONENT-INDEX:END -->
 
-### Design guides
-
 <!-- DESIGN-INDEX:START -->
-- [Color System](references/design/color.md) — Guidance for using Tyler Forge's color system in your designs.
-- [Getting Started](references/design/getting-started.md) — Start here for an overview of designing with Tyler Forge.
-- [Iconography](references/design/iconography.md) — Guidance for using Tyler Forge icons in your designs.
-- [Layout](references/design/layout.md) — The anatomy, dimensions, and page patterns of a Forge application, for designers building screens by hand.
-- [Spacing](references/design/spacing.md) — How to apply Tyler Forge's spacing scale so hand-built designs match what Forge components and blocks produce in code.
-- [Typography](references/design/typography.md) — Guidance for using Tyler Forge's typography system in your designs.
+- **Design guides:** [Color System](references/design/color.md), [Getting Started](references/design/getting-started.md), [Iconography](references/design/iconography.md), [Layout](references/design/layout.md), [Spacing](references/design/spacing.md), [Typography](references/design/typography.md)
 <!-- DESIGN-INDEX:END -->
 
-### Developer guides
-
 <!-- DEVELOPMENT-INDEX:START -->
-- [Accessibility](references/development/accessibility.md) — An introduction to web accessibility, tools, and best practices as they relate to Forge.
-- [Angular](references/development/frameworks/angular.md) — Using Tyler Forge with Angular.
-- [Blazor](references/development/frameworks/blazor.md) — Using Tyler Forge with Blazor.
-- [CSS-Only Components](references/development/css-only-components.md) — An experimental, framework-agnostic alternative to Forge's Web Components using only CSS classes.
-- [Forge MCP Server](references/development/mcp-server.md) — Give AI clients direct access to Forge component documentation, design tokens, and code generation.
-- [Forms](references/development/forms.md) — How Forge's form-associated components participate in native form submission and validation.
-- [Global Configuration](references/development/global-configuration.md) — Overriding default component state application-wide via a global configuration object.
-- [Illustrations](references/development/illustrations.md) — Using Tyler Forge illustrations in your application.
-- [Installation](references/development/installation.md) — How to install Tyler Forge via npm or CDN.
-- [React](references/development/frameworks/react.md) — Using Tyler Forge with React.
-- [Sass Library](references/development/sass-library.md) — Using Forge's internal Sass files, mixins, and variables in your own application or library.
-- [Svelte](references/development/frameworks/svelte.md) — Using Tyler Forge with Svelte.
-- [Tailwind CSS](references/development/tailwind.md) — An optional Tailwind CSS v4 theme that maps Tailwind utilities to Forge design tokens.
-- [Theming](references/development/theming.md) — How to customize Forge's colors and theme via CSS custom properties and Sass mixins.
-- [Typography](references/development/typography.md) — Forge's typography font, stylesheet, and typographic scale.
-- [Usage](references/development/usage.md) — How Tyler Forge components work as Web Components — properties, events, methods, slots, and more.
-- [Vue](references/development/frameworks/vue.md) — Using Tyler Forge with Vue.
+- **Developer guides:** [Accessibility](references/development/accessibility.md), [Angular](references/development/frameworks/angular.md), [Blazor](references/development/frameworks/blazor.md), [CSS-Only Components](references/development/css-only-components.md), [Forge MCP Server](references/development/mcp-server.md), [Forms](references/development/forms.md), [Global Configuration](references/development/global-configuration.md), [Illustrations](references/development/illustrations.md), [Installation](references/development/installation.md), [React](references/development/frameworks/react.md), [Sass Library](references/development/sass-library.md), [Svelte](references/development/frameworks/svelte.md), [Tailwind CSS](references/development/tailwind.md), [Theming](references/development/theming.md), [Typography](references/development/typography.md), [Usage](references/development/usage.md), [Vue](references/development/frameworks/vue.md)
 <!-- DEVELOPMENT-INDEX:END -->
