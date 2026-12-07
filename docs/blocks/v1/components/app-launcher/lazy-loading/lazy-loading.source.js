@@ -17,6 +17,7 @@ appLauncher?.addEventListener("toggle", async () => {
   try {
     const loadedApps = await fetchApps();
     appLauncher.allApps = loadedApps;
+    appLauncher.loaded = true;
   } catch {
     hasRequestedApps = false;
   }

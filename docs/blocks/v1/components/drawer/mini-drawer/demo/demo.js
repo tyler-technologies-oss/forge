@@ -1,1 +1,1 @@
-import{Pt as e,Sn as t,Vn as n,hr as r,i}from"../../../../chunks/icon-B-0IhBhd.js";i.define([e,t,n,r]);var a=document.getElementById(`menu-button`),o=document.getElementById(`mini-drawer`);a?.addEventListener(`click`,()=>{o.open=!o.open});
+import{Pt as e,Sn as t,Vn as n,hr as r,i}from"../../../../chunks/icon-BgRBhpFd.js";i.define([e,t,n,r]);var a=document.getElementById(`menu-button`),o=document.getElementById(`mini-drawer`);a?.addEventListener(`click`,()=>{o.open=!o.open});
