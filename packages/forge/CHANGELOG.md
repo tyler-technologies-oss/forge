@@ -13,6 +13,74 @@
   - Changing `index` or `animationType` now updates the views as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the views after changing a property.
   - `index` and `animation-type` are no longer reflected as attributes when they are set to their default values.
 
+## 3.28.0
+
+### Features
+
+- 024be8b: **app-launcher**: add `loaded` to show an empty state when there are no apps
+
+  Empty `relatedApps` and `allApps` still show the loading skeleton by default. Set `loaded` once your request finishes, and if both lists are empty the launcher shows "No applications found" (the `empty-state-text` slot) instead of loading forever.
+- db8aac5: list the allowed values of attributes and properties in the custom elements manifest
+
+  Attributes and properties typed with a type alias, such as `forge-stepper`'s `layout-mode` (`StepperLayoutMode`), now include a `parsedType` with the values it allows (`'fixed' | 'clustered'`). `vscode.html-custom-data.json` uses these to suggest attribute values in VS Code instead of the type name. The existing `type` field is unchanged.
+- 8dcca2e: **tree**: add `dense` to render tree items with a reduced height and smaller text
+- 8dcca2e: **tree**: add `reorderable` to let users move items within the tree, including into other parents, by dragging or with Alt + Arrow keys
+
+### Bug Fixes
+
+- 3a076bd: **autocomplete**: keep option groups intact when `forceFilter` preserves the selected value
+- a3cb7a7: **chip-field**: cancel the Enter keydown when it adds a member so it no longer submits the parent form
+- a3cb7a7: **chip-field**: handle Enter, add-on-blur and label connection for an input slotted after the element connects
+- 434279e: **select**: cycle through matching options when the same character is typed repeatedly
+- 8dcca2e: **tree-item**: remove the extra gap around slots with no content
+
+### Performance
+
+- 8dcca2e: reduce re-renders and DOM work in components that hide empty slots
+
+  Updates to slotted content in `forge-app-bar`, `forge-content-scaffold`, `forge-count-card`, `forge-process-step`, `forge-structured-card`, `forge-timeline-item`, and `forge-tree-item` now trigger fewer component re-renders and style updates, and each instance uses fewer event listeners. This is most noticeable on pages with many of these components. There are no API or visual changes.
+
+## 3.27.0
+
+### Bug Fixes
+
+- 88f580d: **button**: preserve a consumer-provided `aria-disabled` and restore it when `disabled` is toggled off, keeping any value the consumer set while the button was disabled
+- 891be09: **calendar**: empty leading and trailing cells in the date grid are now hidden `gridcell` elements, satisfying the ARIA grid pattern
+- e8f8719: **focus-indicator**: keep the focus indicator on its anchor when the layout shifts, such as when a page scrollbar disappears. The position is now checked every frame while the indicator is active.
+- e8f8719: **focus-indicator**: hide the focus indicator when its target is scrolled out of view inside a scroll container, and trim it at the container edge when the target is partially scrolled out
+- 57092e5: **tooltip**: keep the anchor's hover state while the tooltip animates in
+- 57092e5: **tooltip**: open a hovered anchor's tooltip immediately, without the delay or slide-in animation, while another tooltip is open
+- 57092e5: **tooltip**: skip the slide animation and keep the fade when the user prefers reduced motion
+
+### Dependencies
+
+- Updated dependencies [0f77043]
+  - @tylertech/forge-tokens@0.3.0
+
+### Other Changes
+
+- 0f77043: Added an optional Radix-based theme. Load `forge-radix.css` after `forge.css` to opt in, and `forge-radix-dark.css` for dark mode. Both are available from `@tylertech/forge/dist` and the CDN. The default theme is unchanged. `@tylertech/forge-tokens` adds the `radix-color-palette`, `radix-color-palette-dark`, `radix-theme`, and `radix-typography` Sass modules. The Radix stylesheets also set the Radix typography values (weights, letter spacing, and label sizes) and add the code, numbers, helper, and badge typography styles as `--forge-typography-*` custom properties.
+
+  `forge-radix-dark.css` replaces `forge-dark.css` and should not be loaded with it. Adds the `--forge-card-raised-background`, `--forge-toolbar-backdrop-filter`, `--forge-field-default-outline-color`, and `--forge-field-default-outline-color-hover` tokens, which default to the existing rendering. The new `tokens/theme/radix-light.json` and `radix-dark.json` files live alongside the default theme files, so tooling that globs `tokens/theme/*.json` will see them.
+
+  Also adds the `--forge-table-theme-border-color`, `--forge-split-view-handle-color`, `--forge-dialog-scrollable-border-color`, `--forge-calendar-menu-border-color`, and `--forge-calendar-theme-today-color` custom properties, which default to the existing border and accent colors.
+
+  Adds a `readonly` property and attribute to `forge-field` (followed by `forge-text-field` from its input and forwarded by `forge-select`) with the `--forge-field-readonly-background` and `--forge-field-readonly-outline-color` properties, which default to the current field colors. Also adds the `--forge-card-raised-outline-color`, `--forge-popover-ring-width`, `--forge-popover-ring-color`, `--forge-popover-arrow-ring-width`, `--forge-modal-drawer-elevation`, `--forge-step-selected-label-color`, `--forge-step-error-label-color`, and `--forge-toast-focus-indicator-color` custom properties, which default to the existing rendering.
+
+  The Radix stylesheet renders the legacy badge, banner, and inline message themes (`primary`, `secondary`, `tertiary`, and `info-secondary`) with the Radix neutral colors, and the `info`, `success`, `warning`, `error`, and `danger` themes with the Radix role colors.
+
+  Adds the `--forge-color-picker-slider-thumb-shadow`, `--forge-color-picker-preview-shadow`, `--forge-color-picker-preview-ring-shadow`, `--forge-color-picker-input-focus-color`, `--forge-color-picker-gradient-thumb-size`, `--forge-color-picker-gradient-thumb-border-width`, and `--forge-color-picker-gradient-thumb-shadow` custom properties, which default to the existing rendering. The CSS-only `.forge-field` now reads `--forge-field-default-outline-color` and `--forge-field-default-outline-color-hover` too.
+
+  The color picker opacity track now fills with the selected color, the gradient and slider thumbs show a focus indicator when focused, and the value inputs now animate their border color on focus (the transition named a misspelled property).
+
+  Adds the `--forge-chip-border-tint` and `--forge-chip-invalid-border-tint` custom properties. The chip border color is now drawn as an outline over the tinted border, which is transparent by default. Default chips render the same except for sub-pixel anti-aliasing along the rounded edge of selected chips.
+
+  Adds the `--forge-calendar-menu-background` custom property, which defaults to the current surface colors. The calendar date view is now hidden, with a short fade, while the month or year menu is open, so the menu can be transparent.
+
+  Adds a faint 1px ring around the default dialog, non-modal dialog, and modal drawer, drawn from `outline-low`. Override it with `--forge-dialog-elevation`, `--forge-dialog-nonmodal-elevation`, or `--forge-modal-drawer-elevation`. The popover is unchanged.
+
+  Adds `critical` to the `theme` of `forge-badge`, `forge-banner`, and `forge-inline-message` (an alias of `error`) and marks the legacy `primary`, `secondary`, `tertiary`, `info-primary`, `info-secondary`, and `danger` values as deprecated without changing how they render. Adds the `variant` property (`tonal` or `outlined`) to the three components, the `color` property to `forge-badge`, and the CSS-only `forge-badge--strong`, `forge-badge--outlined`, `forge-banner--outlined`, and `forge-inline-message--outlined` classes. The new properties are `--forge-badge-outlined-*`, `--forge-badge-strong-background`, `--forge-badge-strong-color`, `--forge-banner-outlined-*`, `--forge-banner-shape`, `--forge-banner-min-height`, `--forge-banner-dismissible-padding-inline-end`, and `--forge-inline-message-outlined-*`, which default to the existing rendering. `@tylertech/forge-tokens` adds the `--forge-color-<hue>-*` accent custom properties to the Radix themes.
+
 ## 3.26.0
 
 ### Bug Fixes

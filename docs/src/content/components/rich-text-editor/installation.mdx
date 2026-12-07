@@ -1,0 +1,69 @@
+## NPM
+
+The rich text editor is in its own package, so apps that don't use it never load Tiptap. `@tylertech/forge` is a peer dependency, which your app already has.
+
+```bash
+npm install @tylertech/forge-rich-text-editor
+```
+
+## Registration
+
+The core elements and the feature elements are registered separately, so an app only loads the tools it uses. Import both entry points to register everything:
+
+```ts
+import '@tylertech/forge-rich-text-editor';
+import '@tylertech/forge-rich-text-editor/features';
+```
+
+Or call the define functions:
+
+```ts
+import { defineRichTextEditorComponents } from '@tylertech/forge-rich-text-editor';
+import { defineRteFeatureComponents } from '@tylertech/forge-rich-text-editor/features';
+
+defineRichTextEditorComponents();
+defineRteFeatureComponents();
+```
+
+The package root registers `forge-rich-text-editor`, `forge-rich-text-renderer`, `forge-rich-text-context`, `forge-rich-text-content` and `forge-rich-text-toolbar`. The `/features` entry point registers the `forge-rte-*` tools.
+
+## React
+
+```bash
+npm install @tylertech/forge-rich-text-editor-react @tylertech/forge-rich-text-editor
+```
+
+Importing a component registers its element, so there's no define call to make:
+
+```tsx
+import { ForgeRichTextEditor, ForgeRteStandardTools } from '@tylertech/forge-rich-text-editor-react';
+
+export const Editor = () => (
+  <ForgeRichTextEditor maxLength={500} onChange={event => console.log(event.detail)}>
+    <ForgeRteStandardTools />
+  </ForgeRichTextEditor>
+);
+```
+
+## Angular
+
+```bash
+npm install @tylertech/forge-rich-text-editor-angular @tylertech/forge-rich-text-editor
+```
+
+Import `ForgeRteModule` for every element, or the individual modules you need. Importing a module registers its element.
+
+```ts
+import { ForgeRteModule } from '@tylertech/forge-rich-text-editor-angular';
+
+@NgModule({
+  imports: [ForgeRteModule]
+})
+export class AppModule {}
+```
+
+```html
+<forge-rich-text-editor [maxLength]="500" (change)="onChange($event)">
+  <forge-rte-standard-tools></forge-rte-standard-tools>
+</forge-rich-text-editor>
+```

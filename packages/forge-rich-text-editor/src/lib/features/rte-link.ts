@@ -6,7 +6,7 @@ import { tylIconLink } from '@tylertech/tyler-icons';
 import { css, html, LitElement, PropertyValues, TemplateResult } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { editorContext, EditorContext } from '../editor-context.js';
+import { attachEditorContextRoot, editorContext, EditorContext } from '../editor-context.js';
 import { IRichTextEditorFeature } from './rich-text-editor-feature.js';
 import { FEATURE_EXTENSIONS } from '../extensions/feature-extensions.js';
 import { featureHostStyles } from './core/feature-styles.js';
@@ -142,6 +142,11 @@ export class RteLinkComponent extends LitElement implements IRichTextEditorFeatu
 
   #originalLinkText = '';
   #originalHref = '';
+
+  public override connectedCallback(): void {
+    attachEditorContextRoot(this);
+    super.connectedCallback();
+  }
 
   public firstUpdated(_changedProperties: PropertyValues<this>): void {
     this._editorContext?.registerFeature(this);

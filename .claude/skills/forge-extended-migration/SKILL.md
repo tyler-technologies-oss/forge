@@ -5,7 +5,7 @@ description: This skill should be used when the user asks to "migrate the X comp
 
 # Forge Extended Component Migration
 
-Migrate a component (implementation + tests + Storybook stories/MDX) from the sibling `forge-extended` repo into `packages/forge` in this monorepo, converting it to this repo's Lit conventions along the way. Live reference implementations from this exact workflow: `packages/forge/src/lib/busy-indicator`, `packages/forge/src/lib/footer`, `packages/forge/src/lib/app-layout`.
+Migrate a component (implementation + tests + its primary Storybook `Demo` story) from the sibling `forge-extended` repo into `packages/forge` in this monorepo, converting it to this repo's Lit conventions along the way. Live reference implementations from this exact workflow: `packages/forge/src/lib/busy-indicator`, `packages/forge/src/lib/footer`, `packages/forge/src/lib/app-layout`.
 
 ## When to Use
 
@@ -80,15 +80,15 @@ Extended tests use WTR + Mocha + Chai + `@open-wc/testing` + Sinon. Invoke the *
 - Don't "fix" a test assertion that looks inconsistent with the class's declared default without checking the actual fixture template first. A Lit property binding like `.appTitleHref=${appTitleHref}` explicitly sets the property to `undefined` when the local `appTitleHref` variable is undefined, overriding the class's `= ''` default — the original assertion (`to.be.undefined`) can be entirely correct even though it looks contradictory next to the field declaration.
 - Re-export check: if the component's `-constants.ts` file exports event-data types (`XChangeEventData`), the main `.ts` file typically does _not_ re-export them (matches `busy-indicator-constants.ts`/`busy-indicator.ts`). Import those types directly from `./x-constants.js` in the test, not from `./x.js`.
 
-## Story & MDX conversion
+## Story conversion
 
+Storybook in this repo holds only one primary `Demo` story per component. It is embedded as the Playground tab on the `docs/` site (`storybookId: components-<name>--demo`). Usage docs live on the docs site, not in Storybook.
+
+- Port only the primary `Demo` story into `src/stories/components/<name>/<Name>.stories.ts`. Do **not** port the `<Name>.mdx` or any extra showcase stories. Their content becomes blocks (see "Add a blocks gallery entry") and docs-site sections (`component-docs-page` skill).
 - Replace `import '$lib/x';` with `import '@tylertech/forge/x';` (side-effect import only — don't call the deprecated `defineXComponent()` functions; that's the extended repo's older convention, not this repo's).
 - Replace `import { defineFooComponent, ... } from '@tylertech/forge';` + explicit `defineFooComponent()` calls with plain side-effect imports per tag actually used in the render template: `import '@tylertech/forge/foo';`. Skip this for any tag that's already a dependency of the component under migration (its side-effect import already fires when the main component's module loads).
 - `IconRegistry` comes from `@tylertech/forge/icon`, not the bare `@tylertech/forge` package.
 - Audit every `IconRegistry.define([...])` call and its `tylIcon*` imports against the actual template: icons rendered with the `external` attribute load from an external font/API and need no registry entry at all. It's common for extended demo stories to import and register icons that are either never rendered or rendered with `external` — drop the dead ones rather than porting them verbatim.
-- `CustomArgTypes` import path from a story's MDX is `../../blocks/CustomArgTypes` (relative to `src/stories/components/<name>/`) — confirm the file exists at `src/stories/blocks/CustomArgTypes.tsx` before assuming the path.
-- If the extended component has multiple story files and the MDX only references one of them (check `<Canvas of={...}>` usages), **ask the user** whether to port just the MDX-referenced story or all of them — this is a real scope/cost decision (extra story files can be 10-20KB each of composed demo markup), not an implementation detail to decide unilaterally.
-- When porting extra story files not referenced by the original MDX, consider adding `<Canvas>` sections for them in the migrated MDX so they're not orphaned in the Storybook sidebar with no documentation context.
 
 ## Wiring into `src/lib/index.ts` — check for a tag-name collision first
 
@@ -139,7 +139,7 @@ Optionally run `npx storybook build --quiet` and check `storybook-static/assets/
 
 ## Add a blocks gallery entry
 
-After the component migration itself is verified, invoke the **`forge-blocks-authoring`** skill to create one or more blocks for the newly migrated component, based on its Storybook story/stories (`packages/forge/src/stories/components/<name>/<Name>.stories.ts`) — don't invent a different composition than what the story already documents. This is a normal part of migrating a component out of `forge-extended`, not an optional extra; do it in the same pass unless the user says otherwise.
+After the component migration itself is verified, invoke the **`forge-blocks-authoring`** skill to create one or more blocks for the newly migrated component, based on its stories in `forge-extended` (the ported `Demo` plus the extra showcase stories that were not ported) — don't invent a different composition than what the stories already document. This is a normal part of migrating a component out of `forge-extended`, not an optional extra; do it in the same pass unless the user says otherwise.
 
 - If the component is wired in via the subpath-only path (per the "Wiring into `src/lib/index.ts`" section above), remember `blocks/forge-register.ts` needs its own explicit side-effect import (`import '@tylertech/forge/<name>';`) — `defineComponents()` doesn't reach it, so the blocks gallery has to opt in itself, same as any other consumer. This is step 5 in that section; don't skip it just because the component build itself already succeeds.
 - If the component is normally demonstrated inside another container (e.g. an app bar, a toolbar) rather than standalone, compose the block that way — see the `app-launcher` block (`blocks/src/blocks/components/app-launcher/demo/`) for a component that's only meaningful wired into a `forge-app-bar`'s `end` slot.

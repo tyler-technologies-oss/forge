@@ -102,6 +102,8 @@ You can listen for native events like `click` on any Tyler Forge component, but 
 Custom events are prefixed with the component name, followed by a hyphen, and then the event name. For example, the `forge-dialog` component emits
 a `forge-dialog-close` event when the dialog is closed. See the API docs page for each component to see which events it supports.
 
+Custom events are `CustomEvent`s, and any data they carry is on the event's `detail` property.
+
 ```javascript
 const dialog = document.querySelector('forge-dialog');
 dialog.addEventListener('forge-dialog-close', () => {
@@ -148,6 +150,27 @@ default location. Some components have multiple named slots that you can use to 
 In the example above, the `forge-app-bar` component is placed in the `header` slot, the `forge-card` component is placed in the `body` slot,
 and the `forge-footer` component is placed in the `footer` slot. Note that the content placed within the `<forge-card>` component is placed
 in the default (unnamed) slot.
+
+<Blockquote>
+  A child with a `slot` attribute only renders if the parent element has a slot with that name. Content without a `slot` attribute only renders
+  if the parent has a default (unnamed) slot. `<forge-scaffold>` has only named slots, so every direct child, including your page content, needs a
+  `slot` attribute.
+</Blockquote>
+
+## TypeScript
+
+Importing a component's module also registers its type, so `document.querySelector('forge-button')` returns a typed element with no cast. Component
+interfaces (such as `IButtonComponent` and `ITextFieldComponent`) and their event detail types are exported from `@tylertech/forge` for annotating variables and event handlers.
+
+```typescript
+import '@tylertech/forge/button';
+import type { IButtonComponent } from '@tylertech/forge';
+
+const button = document.querySelector('forge-button')!;
+button.variant = 'raised';
+
+const buttons = document.querySelectorAll<IButtonComponent>('forge-button');
+```
 
 ## States
 
@@ -321,7 +344,7 @@ An app bar gives your application an identity, consistent look and feel, and pro
 ```html
 <forge-app-bar title-text="My Application">
   <forge-icon-button slot="end" aria-label="View my favorites">
-    <forge-icon icon="favorites"></forge-icon>
+    <forge-icon name="favorite"></forge-icon>
   </forge-icon-button>
 
   <forge-user-profile slot="end" full-name="First Last" email="first.last@tylertech.com"></forge-user-profile>
@@ -348,7 +371,7 @@ The `<forge-toolbar>` component is a layout component that you can use to displa
 <forge-toolbar>
   <h2 slot="start" class="forge-typography--heading4">My Page</h2>
   <forge-icon-button slot="end" aria-label="See more">
-    <forge-icon icon="more_vert"></forge-icon>
+    <forge-icon name="more_vert"></forge-icon>
   </forge-icon-button>
 </forge-toolbar>
 ```

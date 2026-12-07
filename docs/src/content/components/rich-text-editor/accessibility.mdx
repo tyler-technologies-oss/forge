@@ -1,0 +1,51 @@
+## Keyboard interaction
+
+The toolbar follows the [WAI-ARIA toolbar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/) and is a single tab stop. `forge-rich-text-editor` does this for you. In a composed layout, wrap the tools in `forge-rich-text-toolbar` to get the same behavior; tools in a plain container are each their own tab stop.
+
+| Key                                            | Action                                                                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| <kbd>Tab</kbd>                                 | Moves focus into the toolbar, on the last tool used, then into the content.                                    |
+| <kbd>Right Arrow</kbd> / <kbd>Left Arrow</kbd> | Moves to the next or previous tool, reversed in right-to-left layouts. Focus stops at the first and last tool. |
+| <kbd>Home</kbd> / <kbd>End</kbd>               | Moves to the first or last tool.                                                                               |
+| <kbd>Enter</kbd> / <kbd>Space</kbd>            | Activates the focused tool.                                                                                    |
+| <kbd>Enter</kbd> (link popover)                | Applies the link, if the URL is valid.                                                                         |
+| <kbd>Escape</kbd> (link popover)               | Closes the popover without changing the link.                                                                  |
+
+Disabled tools are skipped.
+
+## Formatting shortcuts
+
+Each shortcut works in the content while the feature that provides it is slotted. Use <kbd>Cmd</kbd> in place of <kbd>Ctrl</kbd> on macOS.
+
+| Shortcut                                                             | Action                               | Feature                  |
+| -------------------------------------------------------------------- | ------------------------------------ | ------------------------ |
+| <kbd>Ctrl+B</kbd>                                                    | Bold                                 | `forge-rte-bold`         |
+| <kbd>Ctrl+I</kbd>                                                    | Italic                               | `forge-rte-italic`       |
+| <kbd>Ctrl+U</kbd>                                                    | Underline                            | `forge-rte-underline`    |
+| <kbd>Ctrl+Shift+S</kbd>                                              | Strikethrough                        | `forge-rte-strike`       |
+| <kbd>Ctrl+E</kbd>                                                    | Inline code                          | `forge-rte-code`         |
+| <kbd>Ctrl+Alt+1</kbd> to <kbd>Ctrl+Alt+3</kbd>                       | Heading 1 to 3                       | `forge-rte-heading`      |
+| <kbd>Ctrl+Shift+8</kbd>                                              | Bulleted list                        | `forge-rte-bullet-list`  |
+| <kbd>Ctrl+Shift+7</kbd>                                              | Numbered list                        | `forge-rte-ordered-list` |
+| <kbd>Ctrl+Shift+L</kbd> / <kbd>E</kbd> / <kbd>R</kbd> / <kbd>J</kbd> | Align left, center, right or justify | `forge-rte-align`        |
+| <kbd>Ctrl+Z</kbd>                                                    | Undo                                 | `forge-rte-undo-redo`    |
+| <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>                         | Redo                                 | `forge-rte-undo-redo`    |
+| <kbd>Ctrl+Shift+V</kbd>                                              | Paste as plain text                  | Always available         |
+
+## Screen reader behavior
+
+- The editable area is a multi-line textbox. Tiptap builds its own `contenteditable` element inside the content area, and that inner element is the real control: it receives focus and is where assistive technology lands. Attributes on the outer `forge-rich-text-editor` don't reach it.
+- Formatting tools are toggle buttons that expose their state with `aria-pressed` and are disabled with the editor. Undo and redo are plain buttons with no pressed state. Bold, italic, underline, undo and redo also list their shortcut in `aria-keyshortcuts`.
+- Applying formatting is announced politely through Forge's live announcer, for example "Bold applied", so it isn't a silent action.
+- `forge-rich-text-renderer` has `role="article"` unless you set another role.
+
+## Labeling
+
+- The editable area is always named "Rich text editor content", and there's currently no way to change that name or point it at your own label. Put a visible label next to the editor so sighted users know what it's for, and describe its purpose in the surrounding content.
+- In a composed layout, give `forge-rich-text-toolbar` a `label` so the toolbar has an accessible name.
+- Give each `forge-rich-text-renderer` an `aria-label` or `aria-labelledby` when there's more than one on a page.
+- Every tool has a default label, which you can change for localization: `label` on most tools, `h1-label` to `h3-label` on `forge-rte-heading`, `left-label` to `justify-label` on `forge-rte-align`, and `undo-label` and `redo-label` on `forge-rte-undo-redo`.
+
+## Disabled and read-only
+
+Both states stop editing and disable the tools. `disabled` also dims the content and blocks selecting it, and the content area reports `aria-disabled`. `readonly` leaves the content at full contrast and selectable, so users can still read and copy it, and reports `aria-readonly`. Prefer `readonly` for content users need to read.
