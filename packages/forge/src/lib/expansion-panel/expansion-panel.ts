@@ -271,9 +271,10 @@ export class ExpansionPanelComponent extends BaseLitElement implements IExpansio
   }
 
   /**
-   * Whether the event is an Enter or Space key press on the trigger itself. Key presses on focusable
-   * descendants of the trigger are left to those elements, which toggle the panel only through the
-   * native click they dispatch (and only when not marked with `forge-ignore`).
+   * Whether the event is an Enter or Space key press on the trigger itself, or on a `role="button"`
+   * element inside it (which has no native key activation of its own). Key presses on other focusable
+   * descendants are left to those elements, which toggle the panel only through the native click they
+   * dispatch (and only when not marked with `forge-ignore`).
    */
   #isTriggerActivationKey(evt: KeyboardEvent): boolean {
     if (evt.key !== 'Enter' && evt.key !== ' ') {
@@ -283,7 +284,7 @@ export class ExpansionPanelComponent extends BaseLitElement implements IExpansio
       return false;
     }
     const target = evt.target as HTMLElement;
-    return target === evt.currentTarget || this._slottedHeaderElements.includes(target);
+    return target === evt.currentTarget || this._slottedHeaderElements.includes(target) || target.matches(EXPANSION_PANEL_CONSTANTS.selectors.ROLE_BUTTON);
   }
 
   #handleBeforeMatch(): void {

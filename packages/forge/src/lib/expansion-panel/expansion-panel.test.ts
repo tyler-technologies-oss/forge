@@ -726,6 +726,32 @@ describe('Expansion Panel', () => {
       expect(el.open).toBe(true);
     });
 
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should toggle when pressing $name key on a role=button element nested in the header', async ({ key }) => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <div slot="header">
+            <div role="button" tabindex="0">Header</div>
+            <forge-open-icon></forge-open-icon>
+          </div>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const toggle = el.querySelector('[role=button]') as HTMLElement;
+      const toggleSpy = vi.fn();
+      el.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      toggle.focus();
+      await userEvent.keyboard(key);
+
+      expect(el.open).toBe(true);
+      expect(toggleSpy).toHaveBeenCalledOnce();
+    });
+
     it('should allow typing a space in a nested input without toggling', async () => {
       const screen = render(html`
         <forge-expansion-panel>
