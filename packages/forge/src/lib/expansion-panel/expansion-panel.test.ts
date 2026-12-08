@@ -7,6 +7,7 @@ import type { IOpenIconComponent, OpenIconComponent } from '../open-icon/open-ic
 import { EXPANSION_PANEL_CONSTANTS, emulateUserToggle } from './expansion-panel-constants.js';
 import type { ExpansionPanelComponent } from './expansion-panel.js';
 
+import '../button/button.js';
 import '../open-icon/open-icon.js';
 import './expansion-panel.js';
 
@@ -600,6 +601,120 @@ describe('Expansion Panel', () => {
       expect(toggleSpy).toHaveBeenCalledOnce();
     });
 
+    it('should not toggle when clicking a descendant of an element with the ignore attribute', async () => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <div slot="header" role="button" tabindex="0">
+            Header
+            <button forge-ignore><span id="label">Action</span></button>
+          </div>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const label = el.querySelector('#label') as HTMLElement;
+
+      await userEvent.click(label);
+
+      expect(el.open).toBe(false);
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should activate a nested button without toggling when pressing $name key and the button has the ignore attribute', async ({ key }) => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <div slot="header" role="button" tabindex="0">
+            Header
+            <button forge-ignore>Action</button>
+          </div>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const nestedButton = el.querySelector('button') as HTMLButtonElement;
+      const clickSpy = vi.fn();
+      nestedButton.addEventListener('click', clickSpy);
+      await task();
+
+      nestedButton.focus();
+      await userEvent.keyboard(key);
+
+      expect(clickSpy).toHaveBeenCalledOnce();
+      expect(el.open).toBe(false);
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should toggle once like a click when pressing $name key on a nested button without the ignore attribute', async ({ key }) => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <div slot="header" role="button" tabindex="0">
+            Header
+            <button>Action</button>
+          </div>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const nestedButton = el.querySelector('button') as HTMLButtonElement;
+      const clickSpy = vi.fn();
+      const toggleSpy = vi.fn();
+      nestedButton.addEventListener('click', clickSpy);
+      el.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      nestedButton.focus();
+      await userEvent.keyboard(key);
+
+      expect(clickSpy).toHaveBeenCalledOnce();
+      expect(toggleSpy).toHaveBeenCalledOnce();
+      expect(el.open).toBe(true);
+    });
+
+    it('should activate a header button with the ignore attribute when pressing enter key without toggling', async () => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <button slot="header" forge-ignore>Header</button>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const header = el.querySelector('button') as HTMLButtonElement;
+      const clickSpy = vi.fn();
+      header.addEventListener('click', clickSpy);
+      await task();
+
+      header.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(clickSpy).toHaveBeenCalledOnce();
+      expect(el.open).toBe(false);
+    });
+
+    it('should allow typing a space in a nested input without toggling', async () => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <div slot="header" role="button" tabindex="0">
+            Header
+            <input aria-label="Filter" />
+          </div>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const input = el.querySelector('input') as HTMLInputElement;
+      await task();
+
+      input.focus();
+      await userEvent.keyboard('a b');
+
+      expect(input.value).toBe('a b');
+      expect(el.open).toBe(false);
+    });
+
     it('should dispatch toggle event when calling internal emulateUserToggle symbol method', async () => {
       const screen = render(html`<forge-expansion-panel></forge-expansion-panel>`);
       const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
@@ -1154,6 +1269,135 @@ describe('Expansion Panel', () => {
       await userEvent.click(trigger);
       expect(expansionPanel.open).toBe(true);
       await userEvent.click(trigger);
+      expect(expansionPanel.open).toBe(false);
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should toggle when pressing $name key on trigger', async ({ key }) => {
+      const screen = render(html`
+        <div>
+          <button id="button-id"></button>
+          <forge-expansion-panel trigger="button-id">
+            <div>Content</div>
+          </forge-expansion-panel>
+        </div>
+      `);
+      const container = screen.container.querySelector('div') as HTMLElement;
+      const trigger = container.querySelector('#button-id') as HTMLButtonElement;
+      const expansionPanel = container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const toggleSpy = vi.fn();
+      expansionPanel.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      trigger.focus();
+      await userEvent.keyboard(key);
+
+      expect(expansionPanel.open).toBe(true);
+      expect(toggleSpy).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should activate a button nested in the trigger without toggling when pressing $name key and the button has the ignore attribute', async ({ key }) => {
+      const screen = render(html`
+        <div>
+          <div id="trigger-id" role="button" tabindex="0">
+            Toggle
+            <button forge-ignore>Action</button>
+          </div>
+          <forge-expansion-panel trigger="trigger-id">
+            <div>Content</div>
+          </forge-expansion-panel>
+        </div>
+      `);
+      const container = screen.container.querySelector('div') as HTMLElement;
+      const nestedButton = container.querySelector('button') as HTMLButtonElement;
+      const expansionPanel = container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const clickSpy = vi.fn();
+      nestedButton.addEventListener('click', clickSpy);
+      await task();
+
+      nestedButton.focus();
+      await userEvent.keyboard(key);
+
+      expect(clickSpy).toHaveBeenCalledOnce();
+      expect(expansionPanel.open).toBe(false);
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should toggle once when pressing $name key on a forge-button trigger', async ({ key }) => {
+      const screen = render(html`
+        <div>
+          <forge-button id="button-id">Toggle</forge-button>
+          <forge-expansion-panel trigger="button-id">
+            <div>Content</div>
+          </forge-expansion-panel>
+        </div>
+      `);
+      const container = screen.container.querySelector('div') as HTMLElement;
+      const trigger = container.querySelector('#button-id') as HTMLElement;
+      const expansionPanel = container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const toggleSpy = vi.fn();
+      expansionPanel.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      trigger.focus();
+      await userEvent.keyboard(key);
+      await task();
+
+      expect(expansionPanel.open).toBe(true);
+      expect(toggleSpy).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      { name: 'enter', key: '{Enter}' },
+      { name: 'space', key: ' ' }
+    ])('should toggle once when pressing $name key on a forge-button in the header slot', async ({ key }) => {
+      const screen = render(html`
+        <forge-expansion-panel>
+          <forge-button slot="header">Toggle</forge-button>
+          <div>Content</div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const header = el.querySelector('forge-button') as HTMLElement;
+      const toggleSpy = vi.fn();
+      el.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      header.focus();
+      await userEvent.keyboard(key);
+      await task();
+
+      expect(el.open).toBe(true);
+      expect(toggleSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should toggle from the keyboard after the trigger was clicked programmatically', async () => {
+      const screen = render(html`
+        <div>
+          <button id="button-id"></button>
+          <forge-expansion-panel trigger="button-id">
+            <div>Content</div>
+          </forge-expansion-panel>
+        </div>
+      `);
+      const container = screen.container.querySelector('div') as HTMLElement;
+      const trigger = container.querySelector('#button-id') as HTMLButtonElement;
+      const expansionPanel = container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      await task();
+
+      trigger.click();
+      expect(expansionPanel.open).toBe(true);
+
+      trigger.focus();
+      await userEvent.keyboard('{Enter}');
+
       expect(expansionPanel.open).toBe(false);
     });
 
