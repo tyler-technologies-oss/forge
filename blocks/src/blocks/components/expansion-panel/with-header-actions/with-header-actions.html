@@ -1,27 +1,23 @@
 <!--
   @block Expansion Panel — With Header Actions
   @type component
-  @description An expansion panel whose header pairs the toggle button with a separate icon button that works by pointer and keyboard without toggling the panel.
+  @description An expansion panel in a card whose header has a separate icon button that works by pointer and keyboard without toggling the panel.
   @tags expansion-panel, with-header-actions, forge-ignore, accessibility, component-example
 -->
-<forge-card class="w-[480px] max-w-full">
-  <forge-expansion-panel trigger="project-details-toggle">
+<forge-card>
+  <forge-expansion-panel trigger="header-actions-toggle">
     <div slot="header" class="flex items-center gap-xsmall">
-      <forge-button id="project-details-toggle" variant="text" class="me-auto">
-        Project details
-        <forge-open-icon slot="end"></forge-open-icon>
-      </forge-button>
-      <forge-icon-button id="project-favorite-button" toggle forge-ignore aria-label="Favorite">
+      <div id="header-actions-toggle" role="button" tabindex="0" class="flex-1">Header text</div>
+      <forge-icon-button id="header-actions-favorite" toggle forge-ignore density="small" aria-label="Favorite">
         <forge-icon name="favorite_border"></forge-icon>
         <forge-icon slot="on" name="favorite"></forge-icon>
       </forge-icon-button>
-      <forge-tooltip anchor="project-favorite-button" aria-hidden="true">Favorite</forge-tooltip>
+      <forge-tooltip anchor="header-actions-favorite" aria-hidden="true">Favorite</forge-tooltip>
+      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
     </div>
-    <div role="group" class="pt-small">
-      <p>
-        The favorite button sits beside the toggle and has forge-ignore, so clicking it, or pressing Enter or Space while it has focus, marks the project as a
-        favorite without opening or closing the panel.
-      </p>
-    </div>
+    <p role="group">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+      corporis similique consequuntur facere laborum veniam error eius.
+    </p>
   </forge-expansion-panel>
 </forge-card>

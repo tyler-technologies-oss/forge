@@ -88,4 +88,4 @@ Placing another interactive element (like an icon button) in the header slot alo
 
 `forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Enter and Space only toggle the panel when the trigger itself has focus; a focused element inside the header handles those keys itself, so a nested button activates normally and a nested input can receive spaces. Without `forge-ignore`, activating a nested button from the keyboard toggles the panel once, the same as clicking it.
 
-Example (A header with a toggle button and a favorite icon button. Tab to each one and press Enter or Space: the toggle opens and closes the panel, and the favorite button changes only its own state.): `get_forge_blocks(blockId: "components/expansion-panel/with-header-actions/with-header-actions")`
+Example (A card whose header has a favorite icon button beside the toggle. Tab to each one and press Enter or Space: the header opens and closes the panel, and the favorite button changes only its own state.): `get_forge_blocks(blockId: "components/expansion-panel/with-header-actions/with-header-actions")`
