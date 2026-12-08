@@ -1,0 +1,40 @@
+@use 'sass:map';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/utils';
+@use '../focus-indicator/tokens' as focus-indicator;
+
+$tokens: (
+  background: utils.module-val(input, background, transparent),
+  color: utils.module-val(input, color, theme.variable(text-high)),
+  placeholder-color: utils.module-val(input, placeholder-color, theme.variable(text-medium)),
+  shape: utils.module-val(input, shape, shape.variable(medium)),
+  height: utils.module-val(input, height, 40px),
+  dense-height: utils.module-val(input, dense-height, 32px),
+  padding-inline: utils.module-val(input, padding-inline, 12px),
+  gap: utils.module-val(input, gap, spacing.variable(xsmall)),
+  outline-style: utils.module-val(input, outline-style, solid),
+  outline-width: utils.module-val(input, outline-width, border.variable(thin)),
+  outline-color: utils.module-val(input, outline-color, theme.variable(outline-low)),
+  outline-color-hover: utils.module-val(input, outline-color-hover, theme.variable(outline-high)),
+  focus-color: utils.module-val(input, focus-color, theme.variable(primary)),
+  focus-indicator-width: utils.module-val(input, focus-indicator-width, focus-indicator.get(width)),
+  invalid-color: utils.module-val(input, invalid-color, theme.variable(error)),
+  label-color: utils.module-val(input, label-color, theme.variable(text-high)),
+  label-gap: utils.module-val(input, label-gap, 4px),
+  required-content: utils.module-val(input, required-content, '*'),
+  required-padding: utils.module-val(input, required-padding, 0.35ch),
+  support-text-color: utils.module-val(input, support-text-color, theme.variable(text-medium)),
+  support-text-invalid-color: utils.module-val(input, support-text-invalid-color, theme.variable(error)),
+  support-text-gap: utils.module-val(input, support-text-gap, 4px),
+  support-text-padding-inline: utils.module-val(input, support-text-padding-inline, 12px),
+  disabled-background: utils.module-val(input, disabled-background, theme.variable(surface-container-low)),
+  disabled-opacity: utils.module-val(input, disabled-opacity, theme.emphasis(medium-low)),
+  disabled-cursor: utils.module-val(input, disabled-cursor, not-allowed)
+) !default;
+
+@function get($key) {
+  @return map.get($tokens, $key);
+}

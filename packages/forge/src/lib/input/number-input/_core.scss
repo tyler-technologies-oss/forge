@@ -1,0 +1,23 @@
+@use '../../state-layer';
+@use '../token-utils' as *;
+
+@mixin spinner {
+  --forge-icon-size: 16px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@mixin spinner-icon {
+  @include state-layer.standalone;
+
+  position: relative;
+  border-start-start-radius: 999px;
+  border-start-end-radius: 999px;
+  cursor: pointer;
+}
+
+@mixin spinner-down {
+  rotate: 180deg;
+}

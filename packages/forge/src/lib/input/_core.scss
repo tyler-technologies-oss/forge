@@ -1,0 +1,132 @@
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '../focus-indicator';
+@use './token-utils' as *;
+
+@forward './token-utils';
+
+@mixin host {
+  display: block;
+  min-inline-size: 0;
+}
+
+@mixin root {
+  display: flex;
+  flex-direction: column;
+  gap: #{token(label-gap)};
+}
+
+@mixin label {
+  @include typography.style(label2);
+
+  display: block;
+  color: #{theme.variable(text-high)};
+}
+
+@mixin required {
+  &::after {
+    content: #{token(required-content)};
+    padding-inline-start: #{token(required-padding)};
+  }
+}
+
+@mixin container {
+  @include typography.style(body2);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: #{token(gap)};
+
+  block-size: #{token(height)};
+  padding-inline: #{token(padding-inline)};
+  border-radius: #{token(shape)};
+  background: #{token(background)};
+  color: #{token(color)};
+
+  border-style: solid;
+  border-width: #{border.variable(thin)};
+  border-color: #{theme.variable(outline-low)};
+}
+
+@mixin dense {
+  block-size: #{token(dense-height)};
+}
+
+@mixin hover {
+  border-color: #{theme.variable(outline-medium)};
+}
+
+@mixin hover-invalid {
+  border-color: #{theme.variable(error)};
+}
+
+@mixin focus {
+  @include focus-indicator.provide-theme(
+    (
+      color: #{token(focus-color)},
+      width: #{token(focus-indicator-width)},
+      shape: #{token(shape)},
+      outward-offset: 0px
+    )
+  );
+  @include focus-indicator.standalone(outward, '::after', ':focus-within');
+}
+
+@mixin invalid {
+  border-color: #{theme.variable(error-container-high)};
+
+  @include focus-indicator.provide-theme(
+    (
+      color: #{theme.variable(error)}
+    )
+  );
+}
+
+@mixin disabled {
+  background: #{token(disabled-background)};
+  opacity: #{token(disabled-opacity)};
+  cursor: #{token(disabled-cursor)};
+}
+
+@mixin control {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+@mixin placeholder {
+  color: #{theme.variable(text-medium)};
+}
+
+@mixin slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: #{token(gap)};
+}
+
+@mixin support-text {
+  @include typography.style(label1);
+
+  padding-inline: #{token(support-text-padding-inline)};
+  color: #{token(support-text-color)};
+  line-height: normal;
+}
+
+@mixin support-text-invalid {
+  color: #{token(support-text-invalid-color)};
+}

@@ -1,0 +1,78 @@
+@use '../../focus-indicator';
+@use '../core' as *;
+
+:host {
+  @include host;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.forge-input {
+  @include tokens;
+  @include root;
+}
+
+.label {
+  @include label;
+
+  &.required {
+    @include required;
+  }
+}
+
+.container {
+  @include container;
+
+  &.dense {
+    @include dense;
+  }
+
+  &:hover:not(.disabled) {
+    @include hover;
+
+    &.invalid {
+      @include hover-invalid;
+    }
+  }
+
+  &:focus-within {
+    @include focus;
+  }
+
+  &.invalid {
+    @include invalid;
+  }
+
+  &.disabled {
+    @include disabled;
+  }
+}
+
+@include focus-indicator.keyframes;
+
+.control {
+  @include control;
+
+  &::placeholder {
+    @include placeholder;
+  }
+
+  &:disabled {
+    cursor: inherit;
+  }
+}
+
+.start,
+.end {
+  @include slot;
+}
+
+.support-text {
+  @include support-text;
+
+  &.invalid {
+    @include support-text-invalid;
+  }
+}

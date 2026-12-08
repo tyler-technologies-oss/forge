@@ -1,0 +1,201 @@
+import { html } from 'lit';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-lit';
+import { userEvent } from 'vitest/browser';
+import type { TextInputComponent } from './text-input.js';
+
+import './text-input.js';
+
+const setup = async (
+  template = html`<forge-text-input label="Name"></forge-text-input>`
+): Promise<{ screen: ReturnType<typeof render>; el: TextInputComponent }> => {
+  const screen = render(template);
+  const el = screen.container.querySelector('forge-text-input') as TextInputComponent;
+  await el.updateComplete;
+  return { screen, el };
+};
+
+describe('TextInput', () => {
+  it('should initialize with a shadow root', async () => {
+    const { el } = await setup();
+    expect(el.shadowRoot).not.toBeNull();
+  });
+
+  it('should be accessible', async () => {
+    const { el } = await setup();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should default all properties', async () => {
+    const el = document.createElement('forge-text-input') as TextInputComponent;
+    expect(el.value).toBe('');
+    expect(el.type).toBe('text');
+    expect(el.name).toBe('');
+    expect(el.label).toBe('');
+    expect(el.disabled).toBe(false);
+    expect(el.readonly).toBe(false);
+    expect(el.required).toBe(false);
+    expect(el.minLength).toBeNull();
+    expect(el.maxLength).toBeNull();
+  });
+
+  it('should associate the label with the input', async () => {
+    const { screen } = await setup();
+    await expect.element(screen.getByRole('textbox', { name: 'Name' })).toBeVisible();
+  });
+
+  it('should use the aria-label as the accessible name when there is no label', async () => {
+    const { screen } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
+    await expect.element(screen.getByRole('textbox', { name: 'Nickname' })).toBeVisible();
+  });
+
+  it('should update value and dispatch events when the user types', async () => {
+    const { screen, el } = await setup();
+    const inputSpy = vi.fn();
+    const changeSpy = vi.fn();
+    el.addEventListener('input', inputSpy);
+    el.addEventListener('change', changeSpy);
+
+    const textbox = screen.getByRole('textbox');
+    await userEvent.type(textbox, 'abc');
+    await userEvent.tab();
+
+    expect(el.value).toBe('abc');
+    expect(inputSpy).toHaveBeenCalledTimes(3);
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should render the value property', async () => {
+    const { screen, el } = await setup();
+    el.value = 'hello';
+    await el.updateComplete;
+    await expect.element(screen.getByRole('textbox')).toHaveValue('hello');
+  });
+
+  it('should be focusable via focus()', async () => {
+    const { el } = await setup();
+    el.focus();
+    expect(document.activeElement).toBe(el);
+    expect(el.matches(':focus')).toBe(true);
+  });
+
+  it('should reflect the type to the input', async () => {
+    const { screen } = await setup(html`<forge-text-input label="Search" type="search"></forge-text-input>`);
+    await expect.element(screen.getByRole('searchbox')).toBeVisible();
+  });
+
+  it('should not allow editing when disabled', async () => {
+    const { screen } = await setup(html`<forge-text-input label="Name" disabled></forge-text-input>`);
+    await expect.element(screen.getByRole('textbox')).toBeDisabled();
+  });
+
+  it('should be disabled by a disabled fieldset', async () => {
+    const screen = render(html`<fieldset disabled><forge-text-input label="Name"></forge-text-input></fieldset>`);
+    await expect.element(screen.getByRole('textbox')).toBeDisabled();
+  });
+
+  describe('validation', () => {
+    it('should be invalid when required and empty', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" required></forge-text-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validity.valueMissing).toBe(true);
+    });
+
+    it('should become valid when a value is provided', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" required></forge-text-input>`);
+      el.value = 'Sam';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should validate pattern', async () => {
+      const { el } = await setup(html`<forge-text-input label="Code" pattern="[0-9]+" value="abc"></forge-text-input>`);
+      expect(el.validity.patternMismatch).toBe(true);
+      el.value = '123';
+      await el.updateComplete;
+      expect(el.validity.valid).toBe(true);
+    });
+
+    it('should validate email type', async () => {
+      const { el } = await setup(html`<forge-text-input label="Email" type="email" value="nope"></forge-text-input>`);
+      expect(el.validity.typeMismatch).toBe(true);
+    });
+
+    it('should support custom validity', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="x"></forge-text-input>`);
+      el.setCustomValidity('Taken');
+      expect(el.validity.customError).toBe(true);
+      expect(el.validationMessage).toBe('Taken');
+      el.setCustomValidity('');
+      expect(el.validity.valid).toBe(true);
+    });
+
+    it('should show the validation message after the input loses focus', async () => {
+      const { screen, el } = await setup(html`<forge-text-input label="Name" required support-text="Your name"></forge-text-input>`);
+      await expect.element(screen.getByText('Your name')).toBeVisible();
+
+      el.focus();
+      await userEvent.tab();
+      await el.updateComplete;
+
+      await expect.element(screen.getByText(el.validationMessage)).toBeVisible();
+      await expect.element(screen.getByRole('textbox')).toBeInvalid();
+    });
+
+    it('should show the validation message after the form is validated', async () => {
+      const screen = render(html`<form><forge-text-input label="Name" required></forge-text-input></form>`);
+      const el = screen.container.querySelector('forge-text-input') as TextInputComponent;
+      await el.updateComplete;
+
+      expect(el.form?.reportValidity()).toBe(false);
+      await el.updateComplete;
+
+      await expect.element(screen.getByText(el.validationMessage)).toBeVisible();
+    });
+  });
+
+  describe('forms', () => {
+    const setupForm = async (
+      template = html`<form><forge-text-input name="name" label="Name" value="Sam"></forge-text-input></form>`
+    ): Promise<{ form: HTMLFormElement; el: TextInputComponent }> => {
+      const screen = render(template);
+      const form = screen.container.querySelector('form') as HTMLFormElement;
+      const el = form.querySelector('forge-text-input') as TextInputComponent;
+      await el.updateComplete;
+      return { form, el };
+    };
+
+    it('should expose its form', async () => {
+      const { el } = await setup();
+      expect(el.form).toBeNull();
+      const { form, el: inner } = await setupForm();
+      expect(inner.form).toBe(form);
+    });
+
+    it('should submit its value with the form', async () => {
+      const { form } = await setupForm();
+      expect(new FormData(form).get('name')).toBe('Sam');
+    });
+
+    it('should submit updated values', async () => {
+      const { form, el } = await setupForm();
+      el.value = 'Alex';
+      await el.updateComplete;
+      expect(new FormData(form).get('name')).toBe('Alex');
+    });
+
+    it('should not submit when disabled', async () => {
+      const { form } = await setupForm(html`<form><forge-text-input name="name" disabled value="Sam"></forge-text-input></form>`);
+      expect(new FormData(form).has('name')).toBe(false);
+    });
+
+    it('should restore the default value when the form is reset', async () => {
+      const { form, el } = await setupForm();
+      el.value = 'Alex';
+      await el.updateComplete;
+      form.reset();
+      await el.updateComplete;
+      expect(el.value).toBe('Sam');
+    });
+  });
+});
