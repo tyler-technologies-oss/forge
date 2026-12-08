@@ -1,0 +1,1 @@
+import{Bt as e,i as t}from"../../../chunks/icon-BgRBhpFd.js";t.define([e]),document.getElementById(`contact-details-form`)?.addEventListener(`submit`,e=>{e.preventDefault()});

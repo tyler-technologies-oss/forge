@@ -1,0 +1,54 @@
+<!--
+  @block Expansion Panel — With Header Actions
+  @type component
+  @description An expansion panel in a card whose header has a separate icon button that works by pointer and keyboard without toggling the panel.
+  @tags expansion-panel, with-header-actions, forge-ignore, accessibility, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Expansion Panel — With Header Actions</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-card>
+  <forge-expansion-panel trigger="header-actions-toggle">
+    <div slot="header" class="flex items-center gap-xsmall">
+      <button type="button" id="header-actions-toggle" class="flex-1 p-0 border-0 bg-transparent text-start text-inherit [font:inherit] cursor-pointer">
+        Header text
+      </button>
+      <forge-icon-button id="header-actions-favorite" toggle forge-ignore density="small" aria-label="Favorite">
+        <forge-icon name="favorite_border"></forge-icon>
+        <forge-icon slot="on" name="favorite"></forge-icon>
+      </forge-icon-button>
+      <forge-tooltip anchor="header-actions-favorite" aria-hidden="true">Favorite</forge-tooltip>
+      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+    </div>
+    <p role="group">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+      corporis similique consequuntur facere laborum veniam error eius.
+    </p>
+  </forge-expansion-panel>
+</forge-card>
+<script type="module" src="/blocks/v1/components/expansion-panel/with-header-actions/with-header-actions.js"></script>
+  </body>
+</html>
