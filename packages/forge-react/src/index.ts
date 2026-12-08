@@ -98,6 +98,7 @@ import { ContentScaffoldComponent } from '@tylertech/forge/content-scaffold';
 import { ICountCardComponent } from '@tylertech/forge/count-card';
 import { IFooterComponent } from '@tylertech/forge/footer';
 import { FooterItemComponent } from '@tylertech/forge/footer/footer-item';
+import { ILandingPageLayoutComponent } from '@tylertech/forge/landing-page-layout';
 import { IMultiSelectHeaderComponent } from '@tylertech/forge/multi-select-header';
 import { IQuantityFieldComponent } from '@tylertech/forge/quantity-field';
 import { IResponsiveToolbarComponent } from '@tylertech/forge/responsive-toolbar';
@@ -174,6 +175,7 @@ declare global {
       'forge-key': CustomElementProps<KeyComponent>;
       'forge-keyboard-shortcut': CustomElementProps<IKeyboardShortcutComponent>;
       'forge-label-value': CustomElementProps<ILabelValueComponent>;
+      'forge-landing-page-layout': CustomElementProps<ILandingPageLayoutComponent>;
       'forge-linear-progress': CustomElementProps<ILinearProgressComponent>;
       'forge-list-item': CustomElementProps<IListItemComponent>;
       'forge-list': CustomElementProps<IListComponent>;

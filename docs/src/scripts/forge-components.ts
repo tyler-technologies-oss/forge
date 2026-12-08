@@ -40,6 +40,7 @@ import '@tylertech/forge/key';
 import '@tylertech/forge/keyboard-shortcut';
 import '@tylertech/forge/label';
 import '@tylertech/forge/label-value';
+import '@tylertech/forge/landing-page-layout';
 import '@tylertech/forge/linear-progress';
 import '@tylertech/forge/list';
 import '@tylertech/forge/listbox';
