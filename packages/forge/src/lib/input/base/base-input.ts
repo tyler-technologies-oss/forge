@@ -1,5 +1,5 @@
 import { tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
-import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -79,7 +79,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   public static override shadowRootOptions: ShadowRootInit = { ...BaseLitElement.shadowRootOptions, delegatesFocus: true };
 
-  public static override styles = unsafeCSS(styles);
+  public static override styles: CSSResultGroup = unsafeCSS(styles);
 
   public static override get observedAttributes(): string[] {
     return [...super.observedAttributes, ...INPUT_FORWARDED_ARIA_ATTRIBUTES, ...INPUT_ARIA_REFERENCE_ATTRIBUTES];

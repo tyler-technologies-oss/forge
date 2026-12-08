@@ -69,11 +69,25 @@
 </section>
 
 <section>
+  <h3 class="forge-typography--heading2">Password input</h3>
+  <div class="input-grid">
+    <forge-password-input label="Password" autocomplete="current-password"></forge-password-input>
+    <forge-password-input label="Shown" value="hunter2" show-password></forge-password-input>
+    <forge-password-input label="Minimum length (8)" minlength="8" value="short" support-text="At least 8 characters"></forge-password-input>
+    <forge-password-input label="No toggle" no-toggle></forge-password-input>
+    <forge-password-input label="Required" required></forge-password-input>
+    <forge-password-input label="Disabled" disabled value="secret"></forge-password-input>
+    <forge-password-input label="Dense" dense value="secret"></forge-password-input>
+  </div>
+</section>
+
+<section>
   <h3 class="forge-typography--heading2">In a form</h3>
   <form id="form" class="input-grid">
     <forge-text-input name="name" label="Name" required></forge-text-input>
     <forge-text-input name="email" label="Email" type="email" required></forge-text-input>
     <forge-number-input name="age" label="Age" min="0" max="120"></forge-number-input>
+    <forge-password-input name="password" label="Password" minlength="8" required></forge-password-input>
     <div>
       <forge-button type="submit" variant="filled">Submit</forge-button>
       <forge-button type="reset">Reset</forge-button>
