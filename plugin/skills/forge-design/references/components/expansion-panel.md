@@ -37,6 +37,18 @@ Nest an expansion panel inside a card to expand the whole card downward instead 
 
 Example (An expansion panel inside a card, with a custom header layout.): `get_forge_blocks(blockId: "components/expansion-panel/with-card/with-card")`
 
+## Header actions
+
+Put an action, like a favorite or edit icon button, in the header beside the toggle, and add `forge-ignore` to it so activating it by pointer or keyboard doesn't open or close the panel. See the [Accessibility](./expansion-panel.md) tab for how the header handles keyboard input.
+
+Example (A card whose header has a favorite icon button beside the toggle.): `get_forge_blocks(blockId: "components/expansion-panel/with-header-actions/with-header-actions")`
+
+## Interactive content
+
+Forms and other controls in the panel's content work normally — the panel only toggles from its header or trigger, so typing, selecting, and pressing buttons inside it never closes the panel.
+
+Example (A panel with a contact form in its content.): `get_forge_blocks(blockId: "components/expansion-panel/with-interactive-content/with-interactive-content")`
+
 ## Named group
 
 Give several panels the same `name` to form an accordion group — opening one automatically closes the others sharing that name.
@@ -86,7 +98,7 @@ Associating a button via the `trigger` attribute manages `aria-expanded` and `ar
 
 Placing another interactive element (like an icon button) in the header slot alongside the trigger needs the same `forge-ignore` handling described in <a href={`${import.meta.env.BASE_URL}developing/accessibility/#nested-interactive-elements`}>nested interactive elements</a> — otherwise clicking it will also toggle the panel.
 
-`forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Enter and Space only toggle the panel when the trigger itself has focus; a focused element inside the header handles those keys itself, so a nested button activates normally and a nested input can receive spaces. Without `forge-ignore`, activating a nested button from the keyboard toggles the panel once, the same as clicking it.
+`forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Enter and Space only toggle the panel when the trigger itself, or a `role="button"` element inside the header, has focus; any other focused element inside the header handles those keys itself, so a nested button activates normally and a nested input can receive spaces. Without `forge-ignore`, activating a nested button from the keyboard toggles the panel once, the same as clicking it.
 
 Example (A card whose header has a favorite icon button beside the toggle. Tab to each one and press Enter or Space: the header opens and closes the panel, and the favorite button changes only its own state.): `get_forge_blocks(blockId: "components/expansion-panel/with-header-actions/with-header-actions")`
 
@@ -94,4 +106,4 @@ Example (A card whose header has a favorite icon button beside the toggle. Tab t
 
 The panel only toggles from its header or trigger, so form fields, buttons and other controls in its content work normally by pointer and keyboard without opening or closing it. Typing a space in a text field, pressing Enter on a button, or toggling a switch leaves the panel's open state unchanged.
 
-Example (An open panel with a contact form in its content. Type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its header is activated.): `get_forge_blocks(blockId: "components/expansion-panel/with-interactive-content/with-interactive-content")`
+Example (A panel with a contact form in its content. Open it, then type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its header is activated.): `get_forge_blocks(blockId: "components/expansion-panel/with-interactive-content/with-interactive-content")`

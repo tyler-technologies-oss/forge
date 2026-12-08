@@ -25,7 +25,7 @@ Associating a button via the `trigger` attribute manages `aria-expanded` and `ar
 
 Placing another interactive element (like an icon button) in the header slot alongside the trigger needs the same `forge-ignore` handling described in <a href={`${import.meta.env.BASE_URL}developing/accessibility/#nested-interactive-elements`}>nested interactive elements</a> — otherwise clicking it will also toggle the panel.
 
-`forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Enter and Space only toggle the panel when the trigger itself has focus; a focused element inside the header handles those keys itself, so a nested button activates normally and a nested input can receive spaces. Without `forge-ignore`, activating a nested button from the keyboard toggles the panel once, the same as clicking it.
+`forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Enter and Space only toggle the panel when the trigger itself, or a `role="button"` element inside the header, has focus; any other focused element inside the header handles those keys itself, so a nested button activates normally and a nested input can receive spaces. Without `forge-ignore`, activating a nested button from the keyboard toggles the panel once, the same as clicking it.
 
 <Example
   description="A card whose header has a favorite icon button beside the toggle. Tab to each one and press Enter or Space: the header opens and closes the panel, and the favorite button changes only its own state."
@@ -37,6 +37,6 @@ Placing another interactive element (like an icon button) in the header slot alo
 The panel only toggles from its header or trigger, so form fields, buttons and other controls in its content work normally by pointer and keyboard without opening or closing it. Typing a space in a text field, pressing Enter on a button, or toggling a switch leaves the panel's open state unchanged.
 
 <Example
-  description="An open panel with a contact form in its content. Type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its header is activated."
+  description="A panel with a contact form in its content. Open it, then type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its header is activated."
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/expansion-panel/with-interactive-content/with-interactive-content.html"
 />
