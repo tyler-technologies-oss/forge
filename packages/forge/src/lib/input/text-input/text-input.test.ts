@@ -49,6 +49,86 @@ describe('TextInput', () => {
     await expect.element(screen.getByRole('textbox', { name: 'Nickname' })).toBeVisible();
   });
 
+  it('should forward unprefixed aria attributes to the native input', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" haspopup="listbox" expanded="false" roledescription="search box"></forge-text-input>`);
+    const control = el.shadowRoot?.querySelector('input');
+    expect(control?.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(control?.getAttribute('aria-expanded')).toBe('false');
+    expect(control?.getAttribute('aria-roledescription')).toBe('search box');
+  });
+
+  it('should update and remove forwarded aria attributes when the host attribute changes', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" expanded="false"></forge-text-input>`);
+    const control = el.shadowRoot?.querySelector('input');
+    el.setAttribute('expanded', 'true');
+    await el.updateComplete;
+    expect(control?.getAttribute('aria-expanded')).toBe('true');
+    el.removeAttribute('expanded');
+    await el.updateComplete;
+    expect(control?.hasAttribute('aria-expanded')).toBe(false);
+  });
+
+  it('should describe the input with elements referenced by the describedby attribute', async () => {
+    const { el } = await setup(html`
+      <p id="hint">Use your legal name</p>
+      <forge-text-input label="Name" describedby="hint"></forge-text-input>
+    `);
+    const described = el.shadowRoot?.querySelector('input')?.ariaDescribedByElements;
+    expect(described?.map(element => element.id)).toEqual(['hint']);
+  });
+
+  it('should include the support text after elements referenced by describedby', async () => {
+    const { el } = await setup(html`
+      <p id="hint">Use your legal name</p>
+      <forge-text-input label="Name" support-text="Required by law" describedby="hint"></forge-text-input>
+    `);
+    const described = el.shadowRoot?.querySelector('input')?.ariaDescribedByElements;
+    expect(described?.map(element => element.id)).toEqual(['hint', 'support-text']);
+  });
+
+  it('should name the input with elements referenced by the labelledby attribute', async () => {
+    const { el } = await setup(html`
+      <span id="name-label">Full name</span>
+      <forge-text-input labelledby="name-label"></forge-text-input>
+    `);
+    const labelledBy = el.shadowRoot?.querySelector('input')?.ariaLabelledByElements;
+    expect(labelledBy?.map(element => element.id)).toEqual(['name-label']);
+  });
+
+  it('should resolve references from the root that contains the input', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<span id="lbl">Scoped name</span><forge-text-input labelledby="lbl"></forge-text-input>`;
+    const el = root.querySelector('forge-text-input') as TextInputComponent;
+    await el.updateComplete;
+    const control = el.shadowRoot?.querySelector('input');
+    expect(control?.ariaLabelledByElements?.[0]).toBe(root.getElementById('lbl'));
+    host.remove();
+  });
+
+  it('should reference controlled and active descendant elements across the shadow boundary', async () => {
+    const { el } = await setup(html`
+      <ul id="list">
+        <li id="option-1" role="option">One</li>
+      </ul>
+      <forge-text-input label="Name" controls="list" activedescendant="option-1"></forge-text-input>
+    `);
+    const control = el.shadowRoot?.querySelector('input');
+    expect(control?.ariaControlsElements?.[0]?.id).toBe('list');
+    expect(control?.ariaActiveDescendantElement?.id).toBe('option-1');
+  });
+
+  it('should clear references when the attribute is removed', async () => {
+    const { el } = await setup(html`
+      <span id="lbl">Full name</span>
+      <forge-text-input labelledby="lbl"></forge-text-input>
+    `);
+    el.removeAttribute('labelledby');
+    await el.updateComplete;
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toBeNull();
+  });
+
   it('should update value and dispatch events when the user types', async () => {
     const { screen, el } = await setup();
     const inputSpy = vi.fn();

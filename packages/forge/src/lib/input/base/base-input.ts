@@ -1,3 +1,4 @@
+import { tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -6,7 +7,16 @@ import { live } from 'lit/directives/live.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { FormRestoreState } from '../../core/utils/form-utils.js';
 import { hideWhenEmpty, removeEmptyAttribute } from '../../core/utils/lit-utils.js';
-import { INPUT_CONTROL_ID, INPUT_SUPPORT_TEXT_ID } from './base-input-constants.js';
+import { IconRegistry } from '../../icon/index.js';
+import {
+  INPUT_ARIA_REFERENCE_ATTRIBUTES,
+  INPUT_CONTROL_ID,
+  INPUT_FORWARDED_ARIA_ATTRIBUTES,
+  INPUT_SUPPORT_TEXT_ID,
+  InputAriaReferenceAttribute
+} from './base-input-constants.js';
+
+import '../../icon/index.js';
 
 import styles from './base-input.scss';
 
@@ -54,6 +64,13 @@ import styles from './base-input.scss';
  * @slot start - Content placed before the input, such as an icon.
  * @slot end - Content placed after the input, such as an icon button.
  *
+ * ARIA attributes can be set on the host without the `aria-` prefix (for example `expanded` or `haspopup`) and are forwarded to the
+ * native input as their `aria-*` equivalent.
+ *
+ * The `labelledby`, `describedby`, `controls`, and `activedescendant` attributes take element IDs that are resolved in the host's
+ * own root (the document or shadow root that contains the input), so they work across the shadow boundary. IDs are resolved
+ * each time the input updates, so the referenced elements should exist by then.
+ *
  * @event {Event} input - Dispatches as the user edits the value.
  * @event {Event} change - Dispatches when the user commits a change to the value.
  */
@@ -63,6 +80,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public static override shadowRootOptions: ShadowRootInit = { ...BaseLitElement.shadowRootOptions, delegatesFocus: true };
 
   public static override styles = unsafeCSS(styles);
+
+  public static override get observedAttributes(): string[] {
+    return [...super.observedAttributes, ...INPUT_FORWARDED_ARIA_ATTRIBUTES, ...INPUT_ARIA_REFERENCE_ATTRIBUTES];
+  }
+
+  static {
+    IconRegistry.define([tylIconError, tylIconWarning]);
+  }
 
   /**
    * The name used when submitting the value as part of a form.
@@ -117,7 +142,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @default false
    * @attribute
    */
-  @property({ type: Boolean, reflect: true })
+  @property({ type: Boolean })
   public disabled = false;
 
   /**
@@ -125,7 +150,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @default false
    * @attribute
    */
-  @property({ type: Boolean, reflect: true })
+  @property({ type: Boolean })
   public readonly = false;
 
   /**
@@ -133,7 +158,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @default false
    * @attribute
    */
-  @property({ type: Boolean, reflect: true })
+  @property({ type: Boolean })
   public required = false;
 
   /**
@@ -141,8 +166,16 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @default false
    * @attribute
    */
-  @property({ type: Boolean, reflect: true })
+  @property({ type: Boolean })
   public dense = false;
+
+  /**
+   * Whether to display a warning icon for the input.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public warning = false;
 
   @query(`#${INPUT_CONTROL_ID}`) private _control?: HTMLInputElement;
 
@@ -150,6 +183,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   #formDisabled = false;
   #interacted = false;
   #renderedMessage = '';
+  #hasSupportText = false;
 
   constructor() {
     super();
@@ -215,6 +249,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   /** @ignore */
+  public override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {
+    super.attributeChangedCallback(name, oldValue, newValue);
+    if ((INPUT_FORWARDED_ARIA_ATTRIBUTES as readonly string[]).includes(name) || (INPUT_ARIA_REFERENCE_ATTRIBUTES as readonly string[]).includes(name)) {
+      this.requestUpdate();
+    }
+  }
+
+  /** @ignore */
   public formDisabledCallback(disabled: boolean): void {
     this.#formDisabled = disabled;
     this.requestUpdate();
@@ -267,6 +309,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
       return;
     }
 
+    this.#forwardAriaAttributes(control);
+    this.#syncAriaReferences(control);
     this._updateControl(control, changedProperties);
     this.#internals.setFormValue(this.value);
     this.#syncValidity();
@@ -283,13 +327,15 @@ export abstract class BaseInputComponent extends BaseLitElement {
     const supportText = showInvalid ? message : this.supportText;
     const disabled = this.disabled || this.#formDisabled;
     this.#renderedMessage = message;
+    this.#hasSupportText = !!supportText;
 
     return html`
       <div class="forge-input" part="root">
         ${this.label
           ? html`<label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID}>${this.label}</label>`
           : nothing}
-        <div class=${classMap({ container: true, dense: this.dense, disabled, invalid: showInvalid })} part="container">
+        <div class="description" part="description" ${hideWhenEmpty()}><slot name="description"></slot></div>
+        <div class=${classMap({ container: true, dense: this.dense, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           <input
             id=${INPUT_CONTROL_ID}
@@ -300,7 +346,6 @@ export abstract class BaseInputComponent extends BaseLitElement {
             placeholder=${ifDefined(this.placeholder || undefined)}
             autocomplete=${ifDefined(this.autocomplete || undefined)}
             aria-label=${ifDefined(this.label ? undefined : this.#getAccessibleName())}
-            aria-describedby=${ifDefined(supportText ? INPUT_SUPPORT_TEXT_ID : undefined)}
             aria-invalid=${ifDefined(showInvalid ? 'true' : undefined)}
             .value=${live(this.value)}
             ?disabled=${disabled}
@@ -310,7 +355,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
             @change=${this.#onChange}
             @blur=${this.#onBlur} />
           <div class="end" part="end" ${hideWhenEmpty()}><slot name="end"></slot></div>
-          ${this._getInputAccessory()}
+          ${showInvalid ? html`<forge-icon class="invalid-icon" name="error"></forge-icon>` : nothing}
+          ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this._getInputAccessory()}
         </div>
         <div
           id=${INPUT_SUPPORT_TEXT_ID}
@@ -334,6 +380,53 @@ export abstract class BaseInputComponent extends BaseLitElement {
       .filter(Boolean)
       .join(' ');
     return labelText || undefined;
+  }
+
+  #forwardAriaAttributes(control: HTMLInputElement): void {
+    for (const name of INPUT_FORWARDED_ARIA_ATTRIBUTES) {
+      this._setControlAttribute(control, `aria-${name}`, this.getAttribute(name));
+    }
+  }
+
+  #syncAriaReferences(control: HTMLInputElement): void {
+    for (const name of INPUT_ARIA_REFERENCE_ATTRIBUTES) {
+      const elements = this.#resolveReferences(name);
+      if (name === 'describedby' && this.#hasSupportText) {
+        const supportText = this.renderRoot.querySelector(`#${INPUT_SUPPORT_TEXT_ID}`);
+        if (supportText) {
+          elements.push(supportText);
+        }
+      }
+      this.#setReferences(control, name, elements);
+    }
+  }
+
+  #resolveReferences(name: InputAriaReferenceAttribute): Element[] {
+    const root = this.getRootNode();
+    if (!(root instanceof Document) && !(root instanceof ShadowRoot)) {
+      return [];
+    }
+    const ids = this.getAttribute(name)?.split(/\s+/).filter(Boolean) ?? [];
+    return ids.map(id => root.getElementById(id)).filter((element): element is HTMLElement => !!element);
+  }
+
+  #setReferences(control: HTMLInputElement, name: InputAriaReferenceAttribute, elements: Element[]): void {
+    if (name === 'activedescendant') {
+      if ('ariaActiveDescendantElement' in control) {
+        control.ariaActiveDescendantElement = elements[0] ?? null;
+        return;
+      }
+    } else if (name === 'controls' && 'ariaControlsElements' in control) {
+      control.ariaControlsElements = elements.length ? elements : null;
+      return;
+    } else if (name === 'describedby' && 'ariaDescribedByElements' in control) {
+      control.ariaDescribedByElements = elements.length ? elements : null;
+      return;
+    } else if (name === 'labelledby' && 'ariaLabelledByElements' in control) {
+      control.ariaLabelledByElements = elements.length ? elements : null;
+      return;
+    }
+    this._setControlAttribute(control, `aria-${name}`, elements.map(element => element.id).join(' '));
   }
 
   #syncValidity(): void {

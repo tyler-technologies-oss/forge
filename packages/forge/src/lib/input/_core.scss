@@ -43,8 +43,8 @@
   block-size: #{token(height)};
   padding-inline: #{token(padding-inline)};
   border-radius: #{token(shape)};
-  background: #{token(background)};
-  color: #{token(color)};
+  background: #{theme.variable(surface-bright)};
+  color: #{theme.variable(on-surface)};
 
   border-style: solid;
   border-width: #{border.variable(thin)};
@@ -85,9 +85,25 @@
   );
 }
 
+@mixin invalid-icon {
+  --forge-icon-size: 18px;
+
+  color: #{theme.variable(error)};
+}
+
+@mixin warning-icon {
+  --forge-icon-size: 18px;
+
+  color: #{theme.variable(warning)};
+}
+
+@mixin readonly {
+  background: #{theme.variable(surface-dim)};
+}
+
 @mixin disabled {
-  background: #{token(disabled-background)};
-  opacity: #{token(disabled-opacity)};
+  background: #{theme.variable(surface-dim)};
+  color: #{theme.variable(text-lowest)};
   cursor: #{token(disabled-cursor)};
 }
 

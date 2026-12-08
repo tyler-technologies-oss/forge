@@ -45,6 +45,10 @@
     @include invalid;
   }
 
+  &.readonly {
+    @include readonly;
+  }
+
   &.disabled {
     @include disabled;
   }
@@ -75,4 +79,12 @@
   &.invalid {
     @include support-text-invalid;
   }
+}
+
+.invalid-icon {
+  @include invalid-icon;
+}
+
+.warning-icon {
+  @include warning-icon;
 }
