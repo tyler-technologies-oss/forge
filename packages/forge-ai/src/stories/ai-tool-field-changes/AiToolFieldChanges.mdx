@@ -1,0 +1,77 @@
+import { Meta, Title, Canvas } from '@storybook/addon-docs/blocks';
+import CustomArgTypes from '../blocks/CustomArgTypes';
+import * as AiToolFieldChangesStories from './AiToolFieldChanges.stories';
+
+<Meta of={AiToolFieldChangesStories} />
+
+<Title />
+
+A tool renderer that displays a tool call proposing field changes as a [`forge-ai-field-changes`](?path=/docs/components-tools-reasoning-field-changes--docs) review. It is exported from `@tylertech/forge-ai/tools`. Use it when an agent wants to change several fields at once, so the person chooses which changes reach the page before any do.
+
+<Canvas of={AiToolFieldChangesStories.Demo} />
+
+In a conversation, the summary sits in the assistant's response. Choose some changes and apply them to see the summary record the result.
+
+<Canvas of={AiToolFieldChangesStories.InChat} />
+
+## Registering
+
+Define a tool that takes a `changes` array, render it with this element, and set `renderOnStart` so the renderer shows while the call is `executing`. Nothing reaches the page until the person decides, so the tool's `handler` waits for their choice. When they apply it, the renderer fires `forge-ai-tool-field-changes-apply` with the `toolCallId`, the `accepted` changes and the `rejected` ones. The event bubbles out of the chat, so the host can settle the handler from one listener. Apply the accepted changes to the page, then resolve the handler with their ids.
+
+```ts
+import { sanitizeFieldChanges } from '@tylertech/forge-ai/tools';
+
+const pending = new Map();
+
+const proposeFieldChanges = {
+  name: 'proposeFieldChanges',
+  description: 'Propose changes to fields in the open form. The person chooses which to apply.',
+  renderOnStart: true,
+  renderer: { elementTag: 'forge-ai-tool-field-changes' },
+  handler: ({ toolCallId, args, signal }) => {
+    if (sanitizeFieldChanges(args.changes).length === 0) {
+      return { accepted: [], rejected: [], dismissed: true };
+    }
+
+    return new Promise(resolve => {
+      pending.set(toolCallId, resolve);
+      signal?.addEventListener('abort', () => {
+        pending.delete(toolCallId);
+        resolve({ accepted: [], rejected: [], dismissed: true });
+      });
+    });
+  }
+  // parameters: a `changes` array of { id, label, section?, before, after }
+};
+
+chat.addEventListener('forge-ai-tool-field-changes-apply', async evt => {
+  const resolve = pending.get(evt.detail.toolCallId);
+  if (!resolve) {
+    evt.preventDefault();
+    return;
+  }
+
+  pending.delete(evt.detail.toolCallId);
+  await form.setValues(evt.detail.accepted.map(({ id, after }) => ({ id, value: after })));
+  resolve({ accepted: evt.detail.accepted.map(change => change.id), rejected: evt.detail.rejected.map(change => change.id) });
+});
+```
+
+Each change has the field's `id`, its `label`, an optional `section` such as the tab or accordion it lives in, its current value as `before` and the proposed value as `after`. The agent supplies them, so give it a way to read the form first and describe the values as the person sees them. When applying, set the fields by `id` rather than trusting `before`.
+
+## Results
+
+The tool result is `{ accepted, rejected, dismissed? }`, with the ids of the changes, and is what the agent receives, so it learns which changes the person rejected.
+
+- After applying, the summary shows "Applying changes…" until the call completes, then records how many fields were updated, and "View changes" opens a read-only record.
+- When nothing is waiting for the choice, such as for a call restored from history while still unanswered, call `preventDefault()` on the event to keep the review open.
+- When a review ends without a choice, for example when the run is stopped, resolve with `dismissed: true` so the agent can tell. A dismissed call shows nothing.
+- A call that is `cancelled` or ends in an `error` shows nothing, and neither does a completed call whose result has no `accepted` list.
+
+## Untrusted arguments
+
+The arguments are written by the agent, so the renderer keeps only what the dialog can show. A change needs a label, ids are made unique, and a value that is not text, a finite number or a boolean is shown as empty.
+
+## API
+
+<CustomArgTypes />

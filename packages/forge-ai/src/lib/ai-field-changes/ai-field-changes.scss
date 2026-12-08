@@ -1,0 +1,324 @@
+@use '@tylertech/forge-tokens/sass/border' as forge-border;
+@use '@tylertech/forge-tokens/sass/spacing' as forge-spacing;
+@use '@tylertech/forge-tokens/sass/shape' as forge-shape;
+@use '@tylertech/forge-tokens/sass/theme' as forge-theme;
+@use '@tylertech/forge-tokens/sass/typography' as forge-typography;
+@use '@tylertech/forge/dist/button/forge-button';
+@use '@tylertech/forge/dist/card/forge-card';
+@use '@tylertech/forge/dist/checkbox/forge-checkbox';
+@use '@tylertech/forge/dist/icon-button/forge-icon-button';
+@use '@tylertech/forge/dist/icon/forge-icon';
+@use '@tylertech/forge/dist/scaffold/forge-scaffold';
+@use '@tylertech/forge/dist/toolbar/forge-toolbar';
+@use '@tylertech/forge/dist/table/forge-table';
+@use '../mixins' as mixins;
+
+$summary-icon-size: 16px;
+$dialog-max-width: 800px;
+$dialog-max-height: 640px;
+$dialog-viewport-width: 90vw;
+$dialog-viewport-height: 80vh;
+$stacked-layout-max-width: 480px;
+$card-shape: 12px;
+$field-column-width: 30%;
+$select-column-width: 56px;
+
+:host {
+  display: block;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: #{forge-spacing.variable(small)};
+  padding: #{forge-spacing.variable(xsmall)} #{forge-spacing.variable(small)};
+  border: 1px solid #{forge-theme.variable(outline)};
+  border-radius: #{forge-shape.variable(large)};
+  background: #{forge-theme.variable(surface)};
+}
+
+.summary-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: #{forge-spacing.variable(xlarge)};
+  height: #{forge-spacing.variable(xlarge)};
+  border: 1px solid #{forge-theme.variable(outline)};
+  border-radius: #{forge-shape.variable(medium)};
+  background: #{forge-theme.variable(surface-container-minimum)};
+  color: #{forge-theme.variable(text-high)};
+
+  svg {
+    width: $summary-icon-size;
+    height: $summary-icon-size;
+    fill: currentColor;
+  }
+}
+
+.summary-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.summary-title {
+  @include forge-typography.style(body1);
+
+  font-weight: 500;
+  color: #{forge-theme.variable(text-high)};
+}
+
+.summary-sections {
+  @include forge-typography.style(label1);
+  @include forge-typography.ellipse;
+
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.no-changes {
+  @include forge-typography.style(body1);
+
+  margin: 0;
+  color: #{forge-theme.variable(text-medium)};
+}
+
+forge-ai-modal {
+  --forge-ai-modal-width: min(#{$dialog-max-width}, #{$dialog-viewport-width});
+  --forge-ai-modal-height: fit-content;
+}
+
+// The CSS-only toolbar leaves its inline padding to an inner wrapper it doesn't have.
+.forge-toolbar {
+  padding-inline: var(--forge-toolbar-padding-inline, #{forge-spacing.variable(medium)});
+}
+
+// The scaffold sets the dialog's height, so the header and footer stay pinned and only the list scrolls.
+.changes-scaffold {
+  max-height: min(#{$dialog-max-height}, #{$dialog-viewport-height});
+}
+
+forge-ai-modal:state(fullscreen) .changes-scaffold {
+  max-height: none;
+}
+
+.dialog-title {
+  @include forge-typography.style(heading4);
+
+  margin: 0;
+}
+
+// The CSS-only scaffold body doesn't size its child, so the list fills it to be the part that scrolls.
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: #{forge-spacing.variable(medium)};
+  box-sizing: border-box;
+  height: 100%;
+  container-type: inline-size;
+  padding: 0 #{forge-spacing.variable(medium)} #{forge-spacing.variable(medium)};
+  scrollbar-width: thin;
+  scrollbar-color: #{forge-theme.variable(outline-medium)} transparent;
+
+  @include mixins.scroll-region-focus-ring;
+}
+
+// Clipped rather than hidden, so the card rounds its table's corners without becoming the sticky header's scroll
+// container.
+.change-group {
+  --forge-card-shape: #{$card-shape};
+  --forge-card-padding: 0;
+  --forge-card-overflow: clip;
+
+  flex-shrink: 0;
+}
+
+.section-heading {
+  @include forge-typography.style(heading3);
+
+  margin: 0;
+  padding: #{forge-spacing.variable(medium)};
+  border-block-end: #{forge-border.variable(thin)} solid #{forge-theme.variable(outline)};
+  color: #{forge-theme.variable(text-high)};
+}
+
+// Rows aren't interactive, so they get no hover highlight.
+.changes-table {
+  --forge-table-theme-row-hover-background: transparent;
+
+  width: 100%;
+  background: transparent;
+}
+
+.select-column {
+  width: $select-column-width;
+}
+
+.field-column {
+  width: $field-column-width;
+}
+
+// The checkbox's state layer is wider than its box, so the column's padding lines the box up with the section heading.
+.changes-table .forge-table-row > .forge-table-cell.select-cell {
+  padding-inline: #{forge-spacing.variable(xxsmall)} 0;
+}
+
+.changes-table .forge-table-row > .forge-table-cell:not(.select-cell) {
+  padding-inline: #{forge-spacing.variable(xsmall)} #{forge-spacing.variable(medium)};
+}
+
+.dialog-intro {
+  @include forge-typography.style(body2);
+
+  margin: #{forge-spacing.variable(small)} 0 0;
+  color: #{forge-theme.variable(text-high)};
+}
+
+.select-all {
+  @include forge-typography.style(label2);
+
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: #{forge-spacing.variable(xxsmall)};
+  // Lines its box up with the checkboxes inside the cards, past their border and padding.
+  margin-block-start: calc(#{forge-spacing.variable(xsmall)} * -1);
+  margin-inline-start: calc(#{forge-spacing.variable(xxsmall)} + #{forge-border.variable(thin)});
+  color: #{forge-theme.variable(text-high)};
+  cursor: pointer;
+}
+
+thead .forge-table-head__cell {
+  @include forge-typography.style(label2);
+
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  font-weight: 600;
+  background: #{forge-theme.variable(surface)};
+  color: #{forge-theme.variable(text-high)};
+}
+
+// The card's border closes the table, so the last row needs no divider.
+.changes-table tbody > .forge-table-row:last-child > .forge-table-cell {
+  border-block-end: none;
+}
+
+.field-cell,
+.before-cell,
+.after-cell {
+  vertical-align: middle;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.field-cell {
+  font-weight: 400;
+  text-align: start;
+  color: #{forge-theme.variable(text-high)};
+}
+
+.before-cell {
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.after-cell {
+  font-weight: 500;
+  color: #{forge-theme.variable(text-high)};
+}
+
+// A rejected change keeps the field as it is, so its proposed value is struck through.
+.change-row--rejected .after-cell {
+  font-weight: 400;
+  text-decoration: line-through;
+  color: #{forge-theme.variable(text-medium)};
+}
+
+// Keeps the line breaks in a value.
+.value {
+  white-space: pre-wrap;
+}
+
+.empty-value {
+  font-style: italic;
+  font-weight: 400;
+  color: #{forge-theme.variable(text-medium)};
+}
+
+.sr-only {
+  @include mixins.sr-only;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: #{forge-spacing.variable(small)};
+}
+
+.discard-message {
+  @include forge-typography.style(body2);
+
+  color: #{forge-theme.variable(text-high)};
+}
+
+// Too narrow for three columns: each field's label sits above its before and after values.
+@container (max-width: #{$stacked-layout-max-width}) {
+  .changes-table,
+  .changes-table thead,
+  .changes-table tbody {
+    display: block;
+  }
+
+  // Cells are centered in their row, so the row draws the divider rather than each cell.
+  .changes-table .forge-table-row {
+    display: grid;
+    grid-template-columns: auto 1fr 1fr;
+    align-items: center;
+    height: auto;
+    border-block-end: #{forge-border.variable(thin)} solid #{forge-theme.variable(outline)};
+
+    > .forge-table-cell {
+      padding-inline: #{forge-spacing.variable(medium)} #{forge-spacing.variable(small)};
+      border-block-end: none;
+    }
+  }
+
+  .changes-table tbody > .forge-table-row:last-child {
+    border-block-end: none;
+  }
+
+  // The header row is a grid here, which a sticky cell can't stick out of, so the whole header sticks.
+  .changes-table thead {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: #{forge-theme.variable(surface)};
+  }
+
+  thead .forge-table-head__cell:nth-child(2) {
+    @include mixins.sr-only;
+  }
+
+  // The checkbox spans both lines of its row: the label, then the values.
+  .changes-table tbody .select-cell {
+    grid-row: span 2;
+  }
+
+  .field-cell {
+    grid-column: 2 / -1;
+  }
+
+  .changes-table .field-cell {
+    @include forge-typography.style(label2);
+
+    padding-block: #{forge-spacing.variable(small)} 0;
+    color: #{forge-theme.variable(text-medium)};
+  }
+
+  .changes-table thead .forge-table-head__cell {
+    padding-block: #{forge-spacing.variable(xsmall)};
+  }
+}

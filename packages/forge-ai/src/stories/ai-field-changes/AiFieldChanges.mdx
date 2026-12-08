@@ -1,0 +1,63 @@
+import { Meta, Title, Canvas } from '@storybook/addon-docs/blocks';
+import CustomArgTypes from '../blocks/CustomArgTypes';
+import * as AiFieldChangesStories from './AiFieldChanges.stories';
+
+<Meta of={AiFieldChangesStories} />
+
+<Title />
+
+Field Changes lets a person review field changes an agent proposes before any of them reach the page. When an agent wants to update many fields at once, they are spread across tabs, accordions and long forms, so checking them on the page means hunting for each one. This component puts them in one place: the summary says how many changes are proposed and in which sections, and "Review changes" opens a dialog that lists each field's current value beside the proposed one. The person keeps the changes they want and applies them in one step.
+
+<Canvas of={AiFieldChangesStories.Demo} />
+
+## Changes
+
+Each entry in `changes` is one proposed change. Give it an `id` that identifies the field on the page, the `label` the person sees, an optional `section` such as the tab or accordion it lives in, the field's current value as `before`, and the proposed value as `after`. Ids must be unique.
+
+```ts
+const changes = [
+  { id: 'city', label: 'City', section: 'Mailing address', before: 'Springfield', after: 'Shelbyville' },
+  { id: 'employer', label: 'Employer', section: 'Employment', before: null, after: 'Acme Corporation' },
+  { id: 'same-address', label: 'Same as residential address', section: 'Mailing address', before: true, after: false }
+];
+```
+
+- Pass values as the person sees them, such as the label of a selected option rather than its code, or a formatted date or amount.
+- `null`, a missing value or blank text is shown as "Empty".
+- `true` and `false` are shown as "Yes" and "No".
+- Line breaks in a value are kept.
+
+## Choosing changes
+
+The dialog has a table for each section, in the order each section first appears. Changes without a section come first, in a table with no title. Every change starts selected. The person clears the ones they don't want, a whole section from its header checkbox, or everything from "Select all". A rejected change's proposed value is struck through. Select "Review changes" in any example on this page to try it.
+
+The apply button counts the selection, such as "Apply 8 changes", and reads "Reject all changes" when nothing is selected. Applying fires `forge-ai-field-changes-apply` with the `accepted` and `rejected` changes and closes the dialog. Apply the accepted changes to the page, then set `status` to `applying` while you work and `applied` with the ids of the applied changes in `accepted` when you're done. Call `preventDefault()` on the event to keep the dialog open.
+
+```ts
+fieldChanges.addEventListener('forge-ai-field-changes-apply', async evt => {
+  fieldChanges.status = 'applying';
+  await form.setValues(evt.detail.accepted.map(({ id, after }) => ({ id, value: after })));
+  fieldChanges.accepted = evt.detail.accepted.map(change => change.id);
+  fieldChanges.status = 'applied';
+});
+```
+
+Closing the dialog without applying keeps the selection, so the person can come back to it. Set `open`, or call `show()` and `close()`, to control the dialog yourself. `heading` sets its title while the person is reviewing.
+
+<Canvas of={AiFieldChangesStories.WithoutSections} />
+
+## Applied
+
+Once `status` is `applied`, the summary says how many fields were updated and "View changes" opens a read-only record, titled "Applied changes", of which changes were applied.
+
+<Canvas of={AiFieldChangesStories.Applied} />
+
+## No changes
+
+With an empty `changes` list, the component says no changes are proposed and offers nothing to review.
+
+<Canvas of={AiFieldChangesStories.NoChanges} />
+
+## API
+
+<CustomArgTypes />

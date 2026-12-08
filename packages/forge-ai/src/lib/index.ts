@@ -24,6 +24,7 @@ export * from './ai-dropdown-menu/index.js';
 export * from './ai-edit-thread/index.js';
 export * from './ai-empty-state/index.js';
 export * from './ai-error-message/index.js';
+export * from './ai-field-changes/index.js';
 export * from './ai-fab/index.js';
 export * from './ai-file-picker/index.js';
 export * from './ai-gradient-container/index.js';
