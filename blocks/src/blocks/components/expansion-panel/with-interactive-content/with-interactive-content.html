@@ -1,22 +1,41 @@
 <!--
   @block Expansion Panel — With Interactive Content
   @type component
-  @description An open expansion panel in a card with a text field, switch and button in its content, which can be used by pointer or keyboard without closing the panel.
+  @description An open expansion panel in a card with a contact form in its content, whose fields, select, checkbox and buttons can be used by pointer or keyboard without closing the panel.
   @tags expansion-panel, with-interactive-content, form, accessibility, component-example
 -->
-<forge-card>
+<forge-card class="max-w-[768px]">
   <forge-expansion-panel open>
     <div slot="header" role="button" tabindex="0" class="flex items-center justify-between">
-      <div>Header text</div>
+      <div>Contact details</div>
       <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
     </div>
-    <div role="group" class="flex flex-col items-start gap-medium pt-medium">
-      <forge-text-field class="w-full max-w-[500px]">
-        <label slot="label" for="interactive-content-email">Email</label>
-        <input type="email" id="interactive-content-email" />
+    <form id="contact-details-form" aria-label="Contact details" class="flex flex-col gap-medium pt-medium">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-medium">
+        <forge-text-field label-position="block-start" required>
+          <label for="contact-first-name">First Name</label>
+          <input type="text" id="contact-first-name" autocomplete="given-name" required />
+        </forge-text-field>
+        <forge-text-field label-position="block-start" required>
+          <label for="contact-last-name">Last Name</label>
+          <input type="text" id="contact-last-name" autocomplete="family-name" required />
+        </forge-text-field>
+      </div>
+      <forge-text-field label-position="block-start" required>
+        <label for="contact-email">Email Address</label>
+        <forge-icon slot="start" name="email"></forge-icon>
+        <input type="email" id="contact-email" autocomplete="email" required />
       </forge-text-field>
-      <forge-switch>Email notifications</forge-switch>
-      <forge-button variant="outlined">Save</forge-button>
-    </div>
+      <forge-select label="Preferred Contact Method" label-position="block-start">
+        <forge-option value="email">Email</forge-option>
+        <forge-option value="phone">Phone</forge-option>
+        <forge-option value="text">Text message</forge-option>
+      </forge-select>
+      <forge-checkbox>Send me product updates</forge-checkbox>
+      <div class="flex justify-end items-center gap-small">
+        <forge-button type="reset">Cancel</forge-button>
+        <forge-button variant="raised" type="submit">Save</forge-button>
+      </div>
+    </form>
   </forge-expansion-panel>
 </forge-card>

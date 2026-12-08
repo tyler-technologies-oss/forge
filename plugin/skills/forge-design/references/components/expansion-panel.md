@@ -94,4 +94,4 @@ Example (A card whose header has a favorite icon button beside the toggle. Tab t
 
 The panel only toggles from its header or trigger, so form fields, buttons and other controls in its content work normally by pointer and keyboard without opening or closing it. Typing a space in a text field, pressing Enter on a button, or toggling a switch leaves the panel's open state unchanged.
 
-Example (An open panel with a text field, switch and button in its content. Type in the field or use the switch and button: the panel stays open until its header is activated.): `get_forge_blocks(blockId: "components/expansion-panel/with-interactive-content/with-interactive-content")`
+Example (An open panel with a contact form in its content. Type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its header is activated.): `get_forge_blocks(blockId: "components/expansion-panel/with-interactive-content/with-interactive-content")`
