@@ -18,6 +18,8 @@ const table = document.querySelector<ITableComponent>('#employee-table');
 const titleToolbar = document.querySelector<IToolbarComponent>('#title-toolbar');
 const multiSelectHeader = document.querySelector<IMultiSelectHeaderComponent>('#multi-select-header');
 const deleteButton = document.querySelector<HTMLElement>('#delete-button');
+const addButton = document.querySelector<HTMLElement>('#add-button');
+const selectionStatus = document.querySelector<HTMLElement>('#selection-status');
 
 const columnConfigurations: IColumnConfiguration[] = [
   { property: 'name', header: 'Name' },
@@ -35,14 +37,24 @@ const data: IEmployee[] = [
   { id: 6, name: 'Frank Lee', department: 'Finance', title: 'Financial Analyst', email: 'frank.lee@example.com' }
 ];
 
+const formatEmployeeCount = (count: number): string => `${count} ${count === 1 ? 'employee' : 'employees'}`;
+
+const announce = (message: string): void => {
+  if (selectionStatus) {
+    selectionStatus.textContent = message;
+  }
+};
+
 const updateHeader = (): void => {
   if (!table || !titleToolbar || !multiSelectHeader) {
     return;
   }
   const count = table.getSelectedRows().length;
-  multiSelectHeader.text = `${count} ${count === 1 ? 'employee' : 'employees'} selected`;
+  const text = `${formatEmployeeCount(count)} selected`;
+  multiSelectHeader.text = text;
   multiSelectHeader.hidden = count === 0;
   titleToolbar.hidden = count > 0;
+  announce(count > 0 ? text : 'No employees selected');
 };
 
 if (table) {
@@ -50,7 +62,6 @@ if (table) {
   table.data = data;
   table.addEventListener('forge-table-select', updateHeader);
   table.addEventListener('forge-table-select-all', updateHeader);
-  updateHeader();
 }
 
 deleteButton?.addEventListener('click', () => {
@@ -61,4 +72,6 @@ deleteButton?.addEventListener('click', () => {
   table.clearSelections();
   table.data = table.data.filter(({ id }: IEmployee) => !selectedIds.has(id));
   updateHeader();
+  announce(`${formatEmployeeCount(selectedIds.size)} deleted`);
+  addButton?.focus();
 });
