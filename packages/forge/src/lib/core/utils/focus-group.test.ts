@@ -642,6 +642,19 @@ describe('BaseFocusGroup', () => {
       instance.disconnect();
     });
 
+    it('should not override a changed tabindex on the root element when reconnected', () => {
+      const root = document.createElement('div');
+      const instance = new BaseFocusGroup(root, { selector: 'button', useActiveDescendant: true });
+      instance.connect();
+      root.tabIndex = -1;
+      instance.disconnect();
+      instance.connect();
+
+      expect(root.tabIndex).toBe(-1);
+
+      instance.disconnect();
+    });
+
     it('should not throw when a custom element creates the controller in its constructor', () => {
       @customElement({ name: 'test-focus-group-active-descendant' })
       class TestActiveDescendantElement extends BaseLitElement {
