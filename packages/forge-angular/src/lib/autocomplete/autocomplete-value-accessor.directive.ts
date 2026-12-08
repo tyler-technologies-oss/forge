@@ -1,7 +1,8 @@
 import { Directive, Renderer2, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
 import { StaticProvider } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { AUTOCOMPLETE_CONSTANTS, IAutocompleteComponent, IOption } from '@tylertech/forge';
+import { AUTOCOMPLETE_CONSTANTS, type IAutocompleteComponent } from '@tylertech/forge/autocomplete';
+import type { IOption } from '@tylertech/forge/select';
 
 export const AUTOCOMPLETE_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
