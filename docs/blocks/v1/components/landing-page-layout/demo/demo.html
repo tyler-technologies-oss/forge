@@ -1,0 +1,63 @@
+<!--
+  @block Landing Page Layout — Demo
+  @type component
+  @description Every region of the landing page layout outlined and labeled by slot name: header titles, actions, announcements, the two-thirds body columns, and the page footer.
+  @tags landing-page-layout, demo, slots, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Landing Page Layout — Demo</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class="p-0 overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-landing-page-layout>
+    <div slot="secondary-title" class="p-medium text-center text-label1 border-2 border-dashed border-(--forge-theme-on-primary)">secondary-title</div>
+    <div slot="main-title" class="p-medium text-center text-label1 border-2 border-dashed border-(--forge-theme-on-primary)">main-title</div>
+    <div slot="action" class="px-large py-small text-label1 text-(--forge-theme-on-primary) border-2 border-dashed border-(--forge-theme-on-primary)">
+      action
+    </div>
+    <div slot="action" class="px-large py-small text-label1 text-(--forge-theme-on-primary) border-2 border-dashed border-(--forge-theme-on-primary)">
+      action
+    </div>
+
+    <div
+      slot="announcements"
+      class="flex h-full items-center justify-center p-medium text-label1 text-(--forge-theme-on-primary) border-2 border-dashed border-(--forge-theme-on-primary)">
+      announcements
+    </div>
+
+    <div
+      slot="left"
+      class="flex min-h-[400px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      left
+    </div>
+    <div
+      slot="right"
+      class="flex min-h-[400px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      right
+    </div>
+
+    <div slot="footer" class="my-large p-large text-center text-label1 border-2 border-dashed border-(--forge-theme-on-surface-inverse)">footer</div>
+  </forge-landing-page-layout>
+  </body>
+</html>
