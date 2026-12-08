@@ -694,6 +694,38 @@ describe('Expansion Panel', () => {
       expect(el.open).toBe(false);
     });
 
+    it('should stay open when clicking, pressing keys on, or typing in interactive content', async () => {
+      const screen = render(html`
+        <forge-expansion-panel open>
+          <button slot="header">Header</button>
+          <div>
+            <input aria-label="Name" />
+            <button id="content-button">Save</button>
+          </div>
+        </forge-expansion-panel>
+      `);
+      const el = screen.container.querySelector('forge-expansion-panel') as ExpansionPanelComponent;
+      const input = el.querySelector('input') as HTMLInputElement;
+      const contentButton = el.querySelector('#content-button') as HTMLButtonElement;
+      const clickSpy = vi.fn();
+      const toggleSpy = vi.fn();
+      contentButton.addEventListener('click', clickSpy);
+      el.addEventListener(EXPANSION_PANEL_CONSTANTS.events.TOGGLE, toggleSpy);
+      await task();
+
+      await userEvent.click(input);
+      await userEvent.keyboard('a b');
+      await userEvent.click(contentButton);
+      contentButton.focus();
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard(' ');
+
+      expect(input.value).toBe('a b');
+      expect(clickSpy).toHaveBeenCalledTimes(3);
+      expect(toggleSpy).not.toHaveBeenCalled();
+      expect(el.open).toBe(true);
+    });
+
     it('should allow typing a space in a nested input without toggling', async () => {
       const screen = render(html`
         <forge-expansion-panel>

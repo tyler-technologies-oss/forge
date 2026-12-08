@@ -1,0 +1,22 @@
+<!--
+  @block Expansion Panel — With Interactive Content
+  @type component
+  @description An open expansion panel in a card with a text field, switch and button in its content, which can be used by pointer or keyboard without closing the panel.
+  @tags expansion-panel, with-interactive-content, form, accessibility, component-example
+-->
+<forge-card>
+  <forge-expansion-panel open>
+    <div slot="header" role="button" tabindex="0" class="flex items-center justify-between">
+      <div>Header text</div>
+      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+    </div>
+    <div role="group" class="flex flex-col items-start gap-medium pt-medium">
+      <forge-text-field class="w-full max-w-[500px]">
+        <label slot="label" for="interactive-content-email">Email</label>
+        <input type="email" id="interactive-content-email" />
+      </forge-text-field>
+      <forge-switch>Email notifications</forge-switch>
+      <forge-button variant="outlined">Save</forge-button>
+    </div>
+  </forge-expansion-panel>
+</forge-card>
