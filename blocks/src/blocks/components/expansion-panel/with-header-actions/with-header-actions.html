@@ -1,0 +1,27 @@
+<!--
+  @block Expansion Panel — With Header Actions
+  @type component
+  @description An expansion panel whose header pairs the toggle button with a separate icon button that works by pointer and keyboard without toggling the panel.
+  @tags expansion-panel, with-header-actions, forge-ignore, accessibility, component-example
+-->
+<forge-card class="w-[480px] max-w-full">
+  <forge-expansion-panel trigger="project-details-toggle">
+    <div slot="header" class="flex items-center gap-xsmall">
+      <forge-button id="project-details-toggle" variant="text" class="me-auto">
+        Project details
+        <forge-open-icon slot="end"></forge-open-icon>
+      </forge-button>
+      <forge-icon-button id="project-favorite-button" toggle forge-ignore aria-label="Favorite">
+        <forge-icon name="favorite_border"></forge-icon>
+        <forge-icon slot="on" name="favorite"></forge-icon>
+      </forge-icon-button>
+      <forge-tooltip anchor="project-favorite-button" aria-hidden="true">Favorite</forge-tooltip>
+    </div>
+    <div role="group" class="pt-small">
+      <p>
+        The favorite button sits beside the toggle and has forge-ignore, so clicking it, or pressing Enter or Space while it has focus, marks the project as a
+        favorite without opening or closing the panel.
+      </p>
+    </div>
+  </forge-expansion-panel>
+</forge-card>
