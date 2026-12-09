@@ -26,6 +26,12 @@ const SUBPATH_ONLY_ENTRIES = [
   'user-profile'
 ];
 
+/**
+ * Entries for first-party Forge packages only, kept out of the `src/lib/index.ts` barrel because they
+ * are not public API.
+ */
+const INTERNAL_ENTRIES = ['internal'];
+
 const htmlPlugin = () => ({
   name: 'html',
   transform(_code, id) {
@@ -61,7 +67,7 @@ export async function buildEsm({ outdir = 'esm' } = {}) {
   const external = getExternalDeps();
 
   const bundle = await rollup({
-    input: ['src/lib/index.ts', ...SUBPATH_ONLY_ENTRIES.map(name => `src/lib/${name}/index.ts`)],
+    input: ['src/lib/index.ts', ...[...SUBPATH_ONLY_ENTRIES, ...INTERNAL_ENTRIES].map(name => `src/lib/${name}/index.ts`)],
     external: id => external.some(dep => id === dep || id.startsWith(dep + '/')),
     treeshake: false,
     onwarn(warning, warn) {
