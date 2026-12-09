@@ -145,7 +145,6 @@ export class DatalistComponent extends BaseLitElement {
         class="popover"
         part="popover"
         trigger-type="manual"
-        preset="dropdown"
         placement="bottom-start"
         anchor-accessibility="none"
         @forge-popover-toggle=${this.#onToggle}>
@@ -159,10 +158,12 @@ export class DatalistComponent extends BaseLitElement {
   #listen(input: BaseInputComponent): void {
     input.addEventListener('input', this.#onInput);
     input.addEventListener('keydown', this.#onKeydown);
+    input.addEventListener('focusin', this.#onFocusIn);
     input.addEventListener('focusout', this.#onFocusOut);
   }
 
   #unlisten(input: BaseInputComponent): void {
+    input.removeEventListener('focusin', this.#onFocusIn);
     input.removeEventListener('input', this.#onInput);
     input.removeEventListener('keydown', this.#onKeydown);
     input.removeEventListener('focusout', this.#onFocusOut);
@@ -377,6 +378,14 @@ export class DatalistComponent extends BaseLitElement {
         break;
       }
     }
+  };
+
+  readonly #onFocusIn = (event: FocusEvent): void => {
+    const input = event.currentTarget as BaseInputComponent;
+    if (this.#open && this.#activeInput === input) {
+      return;
+    }
+    this.#show(input);
   };
 
   readonly #onFocusOut = (): void => {

@@ -2,6 +2,14 @@
   display: contents;
 }
 
+.popover {
+  &::part(surface) {
+    max-block-size: 256px;
+    margin-block: 4px;
+    overflow-y: auto;
+  }
+}
+
 .list {
   display: block;
 }

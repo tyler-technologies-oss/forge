@@ -62,6 +62,40 @@ describe('Datalist', () => {
     expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
   });
 
+  it('should open with all options when the input gains focus', async () => {
+    const { input, datalist } = await setup();
+    getControl(input).focus();
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
+  });
+
+  it('should filter the options by the existing value when the input gains focus', async () => {
+    const { input, datalist } = await setup();
+    input.value = 'ban';
+    getControl(input).focus();
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(getVisibleOptions(datalist)).toEqual(['Banana']);
+  });
+
+  it('should not open when a disabled input is focused', async () => {
+    const { input, datalist } = await setup();
+    input.disabled = true;
+    await input.updateComplete;
+    input.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true }));
+    await datalist.updateComplete;
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should reopen when the input is focused again after losing focus', async () => {
+    const { input, datalist } = await setup();
+    getControl(input).focus();
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    getControl(input).blur();
+    await vi.waitFor(() => expect(datalist.open).toBe(false));
+    getControl(input).focus();
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+  });
+
   it('should filter the options as the user types', async () => {
     const { input, datalist } = await setup();
     await type(input, 'ap');
