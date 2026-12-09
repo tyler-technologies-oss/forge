@@ -143,7 +143,11 @@
 }
 
 @mixin placeholder {
-  color: #{theme.variable(text-medium)};
+  color: #{theme.variable(text-low)};
+}
+
+@mixin disabled-placeholder {
+  color: #{theme.variable(text-lowest)};
 }
 
 @mixin slot {

@@ -71,6 +71,10 @@
 
   &:disabled {
     cursor: inherit;
+
+    &::placeholder {
+      @include disabled-placeholder;
+    }
   }
 }
 
