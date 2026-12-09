@@ -1,1 +1,1 @@
-import{Ht as e,i as t}from"../../../chunks/icon-BGRXst4t.js";t.define([e]),document.getElementById(`contact-details-form`)?.addEventListener(`submit`,e=>{e.preventDefault()});
+import{Ht as e,i as t}from"../../../chunks/icon-DgMj4RyJ.js";t.define([e]),document.getElementById(`contact-details-form`)?.addEventListener(`submit`,e=>{e.preventDefault()});

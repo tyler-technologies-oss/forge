@@ -1,8 +1,8 @@
 <!--
   @block Expansion Panel — With Card
   @type component
-  @description With Card usage example for the forge-expansion-panel component.
-  @tags expansion-panel, with-card, storybook, component-example
+  @description A card whose header button toggles an expansion panel holding the card's hidden detail.
+  @tags expansion-panel, with-card, trigger, storybook, component-example
 -->
 <!doctype html>
 <html lang="en">
@@ -31,14 +31,17 @@
   </head>
   <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
     <forge-card>
-  <forge-expansion-panel orientation="vertical" animation-type="default" trigger open-icon name>
-    <div slot="header" role="button" tabindex="0" style="display: flex; justify-content: space-between;">
-      <div>Header text</div>
-      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-    </div>
-    <p id="forge-expansion-panel-content-jkpw0">
-      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla
-      quod corporis similique consequuntur facere laborum veniam error eius.
+  <button
+    type="button"
+    id="card-panel-toggle"
+    class="flex justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+    <span>Header text</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
+  <forge-expansion-panel trigger="card-panel-toggle">
+    <p role="group">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+      corporis similique consequuntur facere laborum veniam error eius.
     </p>
   </forge-expansion-panel>
 </forge-card>

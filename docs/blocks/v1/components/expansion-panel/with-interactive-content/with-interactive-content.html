@@ -3,7 +3,7 @@
   @type component
   @description An expansion panel in a card with a contact form in its content, whose fields, select, checkbox and buttons can be used by pointer or keyboard without closing the panel.
   @tags expansion-panel, with-interactive-content, form, accessibility, component-example
-  @screenshot-click [slot="header"]
+  @screenshot-click #contact-details-toggle
   @screenshot-wait forge-expansion-panel[open]
 -->
 <!doctype html>
@@ -33,15 +33,14 @@
   </head>
   <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
     <forge-card class="max-w-[768px]">
+  <button
+    type="button"
+    id="contact-details-toggle"
+    class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] cursor-pointer">
+    <span>Contact details</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
   <forge-expansion-panel trigger="contact-details-toggle">
-    <button
-      slot="header"
-      type="button"
-      id="contact-details-toggle"
-      class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] cursor-pointer">
-      <span>Contact details</span>
-      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-    </button>
     <form id="contact-details-form" aria-label="Contact details" class="flex flex-col gap-medium pt-medium">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-medium">
         <forge-text-field label-position="block-start" required>
