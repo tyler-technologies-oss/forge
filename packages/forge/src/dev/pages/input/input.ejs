@@ -57,7 +57,7 @@
       <forge-option value="Cherry" disabled>Cherry</forge-option>
       <forge-option value="Grape">Grape</forge-option>
     </forge-datalist>
-    <forge-text-input label="Label" list="exclusive-list" placeholder="Exclusive" description="An exclusive datalist allows only predefined options"></forge-text-input>
+    <forge-text-input label="Label" list="exclusive-list" placeholder="Exclusive" description="An exclusive datalist limits the input to predefined options"></forge-text-input>
     <forge-datalist id="exclusive-list" exclusive>
       <forge-option value="Apple">Apple</forge-option>
       <forge-option value="Apricot">Apricot</forge-option>
@@ -66,8 +66,16 @@
       <forge-option value="Cherry" disabled>Cherry</forge-option>
       <forge-option value="Grape">Grape</forge-option>
     </forge-datalist>
-    <forge-text-input id="async-input" label="Label" list="async-list" placeholder="Generated options" description="Options can be provided programmitcally via callback"></forge-text-input>
+    <forge-text-input id="async-input" label="Label" list="async-list" placeholder="Generated options" description="Options can be provided programmatically"></forge-text-input>
     <forge-datalist id="async-list"></forge-datalist>
+    <forge-number-input label="Label" list="quantity-list" no-spinner placeholder="Number" description="Datalists also work with number inputs"></forge-number-input>
+    <forge-datalist id="quantity-list">
+      <forge-option value="10">10</forge-option>
+      <forge-option value="25">25</forge-option>
+      <forge-option value="50">50</forge-option>
+      <forge-option value="100">100</forge-option>
+      <forge-option value="250">250</forge-option>
+    </forge-datalist>
   </div>
 </section>
 
