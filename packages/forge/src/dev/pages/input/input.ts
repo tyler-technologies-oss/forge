@@ -21,3 +21,15 @@ document.querySelector<HTMLElement>('#custom-validity')?.addEventListener('chang
   const input = event.target as HTMLInputElement & { setCustomValidity(message: string): void };
   input.setCustomValidity(input.value === 'taken' ? 'That username is already taken' : '');
 });
+
+const domains = ['gmail.com', 'outlook.com', 'tylertech.com', 'yahoo.com'];
+const asyncList = document.querySelector<HTMLElement & { optionsCallback?: (value: string) => Promise<Array<{ value: string; secondaryLabel?: string }>> }>(
+  '#async-list'
+);
+if (asyncList) {
+  asyncList.optionsCallback = async value => {
+    await new Promise(resolve => setTimeout(resolve, 150));
+    const [name] = value.split('@');
+    return name ? domains.map(domain => ({ value: `${name}@${domain}`, secondaryLabel: 'Email address' })) : [];
+  };
+}

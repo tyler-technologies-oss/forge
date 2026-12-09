@@ -1,0 +1,398 @@
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { property, query } from 'lit/decorators.js';
+import { toggleFocusIndicator } from '../../constants.js';
+import { BaseLitElement } from '../../core/base/base-lit-element.js';
+import { OptionComponent } from '../../option/option/option.js';
+import { PopoverComponent } from '../../popover/popover.js';
+import type { BaseInputComponent } from '../base/base-input.js';
+import { DATALIST_TAG_NAME, DatalistInputState, DatalistOptionConfig, DatalistOptionsCallback } from './datalist-constants.js';
+
+import styles from './datalist.scss';
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'forge-datalist': DatalistComponent;
+  }
+}
+
+const OPTION_TAG_NAME = 'forge-option';
+
+/**
+ * @tag forge-datalist
+ *
+ * @summary A list of suggested values that appears below an input as the user types.
+ *
+ * @description
+ * Associate a datalist with an input by setting the input's `list` attribute to the `id` of the datalist. The `id` is resolved in
+ * the same root (the document or shadow root) as the input, and a single datalist can be shared by several inputs.
+ *
+ * Suggestions are `<forge-option>` elements placed inside the datalist. The option's `value` is inserted into the input when it is
+ * selected, and its content is the text that is displayed (the value is displayed when the option has no content). Static options
+ * are filtered as the user types, by matching the input's value against each option's value and text.
+ *
+ * To generate the suggestions from the input's value instead, set the `optionsCallback` property. Options returned by the callback
+ * are displayed as-is, without any further filtering, and replace any slotted options.
+ *
+ * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input.
+ *
+ * @dependency forge-option
+ * @dependency forge-popover
+ *
+ * @csspart popover - The popover element.
+ * @csspart list - The element that contains the options.
+ *
+ * @slot - The `<forge-option>` elements to suggest.
+ */
+export class DatalistComponent extends BaseLitElement {
+  public static styles = unsafeCSS(styles);
+
+  /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
+  public static [CUSTOM_ELEMENT_NAME_PROPERTY] = DATALIST_TAG_NAME;
+
+  /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
+  public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [OptionComponent, PopoverComponent];
+
+  /**
+   * Generates the options from the current value of the input. Takes precedence over slotted options.
+   *
+   * The callback may return a promise. When the value changes before a pending result resolves, the pending result is discarded.
+   * @default undefined
+   */
+  @property({ attribute: false })
+  public optionsCallback?: DatalistOptionsCallback;
+
+  @query('forge-popover')
+  private _popover!: PopoverComponent;
+
+  @query('.list')
+  private _list!: HTMLElement;
+
+  readonly #internals: ElementInternals;
+  readonly #inputs = new Set<BaseInputComponent>();
+  readonly #generated = new Set<HTMLElement>();
+  readonly #observer = new MutationObserver(() => this.#onMutation());
+  #activeInput: BaseInputComponent | null = null;
+  #activeOption: HTMLElement | null = null;
+  #open = false;
+  #selecting = false;
+  #requestId = 0;
+  #optionIdCounter = 0;
+
+  constructor() {
+    super();
+    this.#internals = this.attachInternals();
+    this.#internals.role = 'listbox';
+  }
+
+  /** Whether the suggestions are visible. */
+  public get open(): boolean {
+    return this.#open;
+  }
+
+  /** @ignore */
+  public attachInput(input: BaseInputComponent): void {
+    if (this.#inputs.has(input)) {
+      return;
+    }
+    this.#inputs.add(input);
+    if (this.isConnected) {
+      this.#listen(input);
+    }
+  }
+
+  /** @ignore */
+  public detachInput(input: BaseInputComponent): void {
+    if (!this.#inputs.delete(input)) {
+      return;
+    }
+    this.#unlisten(input);
+    if (this.#activeInput === input) {
+      this.#close();
+      this.#activeInput = null;
+    }
+  }
+
+  /** @ignore */
+  public getInputState(input: BaseInputComponent): DatalistInputState {
+    const active = this.#open && this.#activeInput === input;
+    return { expanded: active, activeOption: active ? this.#activeOption : null };
+  }
+
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    this.#inputs.forEach(input => this.#listen(input));
+    this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'disabled'] });
+    this.#requestInputUpdates();
+  }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#observer.disconnect();
+    this.#inputs.forEach(input => this.#unlisten(input));
+    this.#close();
+  }
+
+  public override updated(changedProperties: PropertyValues<this>): void {
+    if (changedProperties.has('optionsCallback') && changedProperties.get('optionsCallback') !== undefined && this.#open && this.#activeInput) {
+      this.#show(this.#activeInput);
+    }
+  }
+
+  public render(): TemplateResult {
+    return html`
+      <forge-popover
+        class="popover"
+        part="popover"
+        trigger-type="manual"
+        preset="dropdown"
+        placement="bottom-start"
+        anchor-accessibility="none"
+        @forge-popover-toggle=${this.#onToggle}>
+        <div class="list" part="list" @mousedown=${this.#onMouseDown} @click=${this.#onClick}>
+          <slot></slot>
+        </div>
+      </forge-popover>
+    `;
+  }
+
+  #listen(input: BaseInputComponent): void {
+    input.addEventListener('input', this.#onInput);
+    input.addEventListener('keydown', this.#onKeydown);
+    input.addEventListener('focusout', this.#onFocusOut);
+  }
+
+  #unlisten(input: BaseInputComponent): void {
+    input.removeEventListener('input', this.#onInput);
+    input.removeEventListener('keydown', this.#onKeydown);
+    input.removeEventListener('focusout', this.#onFocusOut);
+  }
+
+  #requestInputUpdates(): void {
+    const root = this.getRootNode() as Document | ShadowRoot;
+    if (!this.id || !('querySelectorAll' in root)) {
+      return;
+    }
+    root.querySelectorAll<BaseInputComponent>(`[list="${CSS.escape(this.id)}"]`).forEach(input => input.requestUpdate?.());
+  }
+
+  #getOptions(): OptionComponent[] {
+    return Array.from(this.children).filter((child): child is OptionComponent => child.localName === OPTION_TAG_NAME);
+  }
+
+  #getValue(option: OptionComponent): string {
+    return `${option.value ?? option.getAttribute('value') ?? option.textContent?.trim() ?? ''}`;
+  }
+
+  #getSelectableOptions(): OptionComponent[] {
+    return this.#getOptions().filter(option => !option.hidden && !option.disabled);
+  }
+
+  #replaceGeneratedOptions(configs: Array<DatalistOptionConfig | string>): void {
+    this.#generated.forEach(option => option.remove());
+    this.#generated.clear();
+
+    for (const config of configs) {
+      const { value, label, secondaryLabel, disabled } = typeof config === 'string' ? { value: config } : config;
+      const option = document.createElement(OPTION_TAG_NAME) as OptionComponent;
+      option.value = value;
+      option.disabled = !!disabled;
+      option.textContent = label ?? value;
+      if (secondaryLabel) {
+        const secondary = document.createElement('span');
+        secondary.slot = 'secondary';
+        secondary.textContent = secondaryLabel;
+        option.append(secondary);
+      }
+      this.#generated.add(option);
+      this.append(option);
+    }
+  }
+
+  #applyFilter(text: string): void {
+    const normalized = text.trim().toLowerCase();
+    for (const option of this.#getOptions()) {
+      if (!option.id) {
+        option.id = `${DATALIST_TAG_NAME}-option-${++this.#optionIdCounter}`;
+      }
+      if (this.#generated.has(option)) {
+        option.hidden = false;
+        continue;
+      }
+      if (this.optionsCallback) {
+        option.hidden = true;
+        continue;
+      }
+      const optionText = option.textContent?.trim().toLowerCase() ?? '';
+      option.hidden = !!normalized && !this.#getValue(option).toLowerCase().includes(normalized) && !optionText.includes(normalized);
+    }
+  }
+
+  async #show(input: BaseInputComponent, activate?: 'first' | 'last'): Promise<void> {
+    if (input.disabled || input.readonly) {
+      return;
+    }
+
+    const requestId = ++this.#requestId;
+    this.#activeInput = input;
+
+    if (this.optionsCallback) {
+      const configs = await Promise.resolve(this.optionsCallback(input.value)).catch(() => []);
+      if (requestId !== this.#requestId) {
+        return;
+      }
+      this.#replaceGeneratedOptions(configs);
+    } else if (this.#generated.size) {
+      this.#replaceGeneratedOptions([]);
+    }
+
+    this.#applyFilter(input.value);
+    this.#setActiveOption(null);
+
+    if (!this.#getOptions().some(option => !option.hidden)) {
+      this.#close();
+      return;
+    }
+
+    await this.updateComplete;
+    if (requestId !== this.#requestId) {
+      return;
+    }
+    this.#openPopover(input);
+
+    const selectable = this.#getSelectableOptions();
+    if (activate) {
+      this.#setActiveOption((activate === 'first' ? selectable[0] : selectable[selectable.length - 1]) ?? null);
+    }
+  }
+
+  #openPopover(input: BaseInputComponent): void {
+    const anchor = input.shadowRoot?.querySelector<HTMLElement>('[part="container"]') ?? input;
+    this._list.style.minInlineSize = `${anchor.getBoundingClientRect().width}px`;
+    this.#internals.ariaLabel = input.label || input.getAttribute('aria-label') || null;
+    this._popover.anchorElement = anchor;
+    this._popover.open = true;
+    this.#open = true;
+    this.#notifyInputs();
+  }
+
+  #close(): void {
+    this.#requestId++;
+    this.#setActiveOption(null);
+    if (!this.#open) {
+      return;
+    }
+    this.#open = false;
+    if (this._popover) {
+      this._popover.open = false;
+    }
+    this.#notifyInputs();
+  }
+
+  #setActiveOption(option: HTMLElement | null): void {
+    if (option === this.#activeOption) {
+      return;
+    }
+    (this.#activeOption as OptionComponent | null)?.[toggleFocusIndicator](false);
+    this.#activeOption = option;
+    if (option) {
+      (option as OptionComponent)[toggleFocusIndicator](true);
+      option.scrollIntoView({ block: 'nearest' });
+    }
+    this.#notifyInputs();
+  }
+
+  #moveActiveOption(offset: 1 | -1): void {
+    const selectable = this.#getSelectableOptions();
+    if (!selectable.length) {
+      return;
+    }
+    const index = this.#activeOption ? selectable.indexOf(this.#activeOption as OptionComponent) : -1;
+    const next = index === -1 ? (offset === 1 ? 0 : selectable.length - 1) : (index + offset + selectable.length) % selectable.length;
+    this.#setActiveOption(selectable[next]);
+  }
+
+  #select(option: OptionComponent): void {
+    const input = this.#activeInput;
+    if (!input || option.disabled) {
+      return;
+    }
+    this.#selecting = true;
+    input.value = this.#getValue(option);
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    this.#selecting = false;
+    this.#close();
+  }
+
+  #notifyInputs(): void {
+    this.#inputs.forEach(input => input.requestUpdate());
+  }
+
+  #onMutation(): void {
+    if (this.#open && this.#activeInput && !this.optionsCallback) {
+      this.#applyFilter(this.#activeInput.value);
+      if (!this.#getOptions().some(option => !option.hidden)) {
+        this.#close();
+      }
+    }
+  }
+
+  readonly #onToggle = (event: CustomEvent<{ newState: 'open' | 'closed' }>): void => {
+    event.stopPropagation();
+    if (event.detail.newState === 'closed' && this.#open) {
+      this.#open = false;
+      this.#setActiveOption(null);
+      this.#notifyInputs();
+    }
+  };
+
+  readonly #onInput = (event: Event): void => {
+    if (this.#selecting) {
+      return;
+    }
+    this.#show(event.currentTarget as BaseInputComponent);
+  };
+
+  readonly #onKeydown = (event: KeyboardEvent): void => {
+    const input = event.currentTarget as BaseInputComponent;
+    const isActiveInput = this.#open && this.#activeInput === input;
+
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        event.preventDefault();
+        if (isActiveInput) {
+          this.#moveActiveOption(event.key === 'ArrowDown' ? 1 : -1);
+        } else {
+          this.#show(input, event.key === 'ArrowDown' ? 'first' : 'last');
+        }
+        break;
+      }
+      case 'Enter': {
+        if (isActiveInput && this.#activeOption) {
+          event.preventDefault();
+          this.#select(this.#activeOption as OptionComponent);
+        }
+        break;
+      }
+    }
+  };
+
+  readonly #onFocusOut = (): void => {
+    this.#close();
+  };
+
+  readonly #onMouseDown = (event: MouseEvent): void => {
+    event.preventDefault();
+  };
+
+  readonly #onClick = (event: MouseEvent): void => {
+    const option = event.composedPath().find((target): target is OptionComponent => target instanceof HTMLElement && target.localName === OPTION_TAG_NAME);
+    if (option) {
+      this.#select(option);
+    }
+  };
+}
+
+tryDefine(DATALIST_TAG_NAME, DatalistComponent);

@@ -46,7 +46,13 @@ import { defineFocusIndicatorComponent } from './focus-indicator/index.js';
 import { defineIconButtonComponent } from './icon-button/index.js';
 import { defineIconComponent } from './icon/index.js';
 import { defineInlineMessageComponent } from './inline-message/index.js';
-import { defineNumberInputComponent, definePasswordInputComponent, defineTextareaComponent, defineTextInputComponent } from './input/index.js';
+import {
+  defineDatalistComponent,
+  defineNumberInputComponent,
+  definePasswordInputComponent,
+  defineTextareaComponent,
+  defineTextInputComponent
+} from './input/index.js';
 import { defineKbdComponent } from './kbd/index.js';
 import { defineKeyComponent, defineKeyItemComponent } from './key/index.js';
 import { defineKeyboardShortcutComponent } from './keyboard-shortcut/index.js';
@@ -226,6 +232,7 @@ export function defineComponents(): void {
   defineIconButtonComponent();
   defineIconComponent();
   defineInlineMessageComponent();
+  defineDatalistComponent();
   defineNumberInputComponent();
   definePasswordInputComponent();
   defineTextInputComponent();

@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+.list {
+  display: block;
+}
+
+::slotted(forge-option[hidden]) {
+  display: none;
+}

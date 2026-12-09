@@ -76,6 +76,10 @@ export class TextareaComponent extends BaseInputComponent {
     this.#syncInsets();
   }
 
+  protected override _supportsList(): boolean {
+    return false;
+  }
+
   protected override _renderControl(context: InputControlContext): TemplateResult {
     return html`
       <textarea

@@ -79,6 +79,10 @@ export class PasswordInputComponent extends BaseInputComponent {
   @property()
   public pattern = '';
 
+  protected override _supportsList(): boolean {
+    return false;
+  }
+
   protected _getInputType(): string {
     return this.showPassword ? 'text' : 'password';
   }

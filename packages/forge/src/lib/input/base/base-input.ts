@@ -1,4 +1,4 @@
-import { tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
+import { tylIconArrowDropDown, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -8,6 +8,8 @@ import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { FormRestoreState } from '../../core/utils/form-utils.js';
 import { hideWhenEmpty, removeEmptyAttribute } from '../../core/utils/lit-utils.js';
 import { IconRegistry } from '../../icon/index.js';
+import { DATALIST_TAG_NAME } from '../datalist/datalist-constants.js';
+import type { DatalistComponent } from '../datalist/datalist.js';
 import {
   Density,
   INPUT_ARIA_REFERENCE_ATTRIBUTES,
@@ -73,6 +75,7 @@ export interface InputControlContext {
  * @csspart start - The container for the start slot.
  * @csspart control - The native input or textarea element.
  * @csspart end - The container for the end slot.
+ * @csspart list-icon - The dropdown icon shown when the input has a `list`.
  * @csspart support-text - The support text or validation message element.
  *
  * @slot label - Rich label content. Overrides the `label` property.
@@ -106,7 +109,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   static {
-    IconRegistry.define([tylIconError, tylIconWarning]);
+    IconRegistry.define([tylIconArrowDropDown, tylIconError, tylIconWarning]);
   }
 
   /**
@@ -205,6 +208,15 @@ export abstract class BaseInputComponent extends BaseLitElement {
   @property({ type: Boolean })
   public warning = false;
 
+  /**
+   * The `id` of a `<forge-datalist>` that suggests values for the input. The datalist is looked up in the same root as the input.
+   * Adds a dropdown icon to the input. Not supported by multi-line or password inputs.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public list = '';
+
   @query(`#${INPUT_CONTROL_ID}`) private _control?: InputControl;
 
   @state() private _hasLabelSlot = false;
@@ -217,6 +229,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
   #renderedMessage = '';
   #hasSupportText = false;
   #hasLabel = false;
+  #datalist: DatalistComponent | null = null;
+  #hadList = false;
 
   constructor() {
     super();
@@ -279,6 +293,21 @@ export abstract class BaseInputComponent extends BaseLitElement {
   /** Selects all of the text in the input. */
   public select(): void {
     this._control?.select();
+  }
+
+  /** @ignore */
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) {
+      this.requestUpdate();
+    }
+  }
+
+  /** @ignore */
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#datalist?.detachInput(this);
+    this.#datalist = null;
   }
 
   /** @ignore */
@@ -359,6 +388,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
     control.setAttribute(name, `${value}`);
   }
 
+  /** Whether the input can be associated with a datalist through `list`. */
+  protected _supportsList(): boolean {
+    return true;
+  }
+
   protected _getInputAccessory(): TemplateResult | typeof nothing {
     return nothing;
   }
@@ -373,6 +407,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
     this.#forwardAriaAttributes(control);
     this.#syncAriaReferences(control);
+    this.#syncList(control);
     this._updateControl(control, changedProperties);
     this.#internals.setFormValue(this.value);
     this.#syncValidity();
@@ -413,7 +448,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
           })}
           <div class="end" part="end" ${hideWhenEmpty()}><slot name="end"></slot></div>
           ${showInvalid ? html`<forge-icon class="invalid-icon" name="error"></forge-icon>` : nothing}
-          ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this._getInputAccessory()}
+          ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this._getInputAccessory()} ${this.#renderListIcon()}
         </div>
         <div
           id=${INPUT_SUPPORT_TEXT_ID}
@@ -428,6 +463,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
         </div>
       </div>
     `;
+  }
+
+  #renderListIcon(): TemplateResult | typeof nothing {
+    if (!this.list || !this._supportsList()) {
+      return nothing;
+    }
+    const expanded = this.#datalist?.getInputState(this).expanded ?? false;
+    return html`<forge-icon class=${classMap({ 'list-icon': true, expanded })} part="list-icon" name="arrow_drop_down" aria-hidden="true"></forge-icon>`;
   }
 
   #getAccessibleName(): string | undefined {
@@ -462,6 +505,44 @@ export abstract class BaseInputComponent extends BaseLitElement {
       }
       this.#setReferences(control, name, elements);
     }
+  }
+
+  #resolveList(): DatalistComponent | null {
+    const root = this.getRootNode();
+    if (!this.list || !this._supportsList()) {
+      return null;
+    }
+    if (!(root instanceof Document) && !(root instanceof ShadowRoot)) {
+      return null;
+    }
+    const element = root.getElementById(this.list) as DatalistComponent | null;
+    return element?.localName === DATALIST_TAG_NAME && typeof element.attachInput === 'function' ? element : null;
+  }
+
+  #syncList(control: InputControl): void {
+    const datalist = this.#resolveList();
+    if (datalist !== this.#datalist) {
+      this.#datalist?.detachInput(this);
+      this.#datalist = datalist;
+      datalist?.attachInput(this);
+    }
+
+    if (!datalist) {
+      if (this.#hadList) {
+        this.#hadList = false;
+        control.removeAttribute('role');
+        control.removeAttribute('aria-autocomplete');
+      }
+      return;
+    }
+
+    const { expanded, activeOption } = datalist.getInputState(this);
+    this.#hadList = true;
+    control.setAttribute('role', 'combobox');
+    control.setAttribute('aria-autocomplete', 'list');
+    control.setAttribute('aria-expanded', `${expanded}`);
+    this.#setReferences(control, 'controls', [datalist]);
+    this.#setReferences(control, 'activedescendant', activeOption ? [activeOption] : []);
   }
 
   #resolveLabelledBy(): Element[] {

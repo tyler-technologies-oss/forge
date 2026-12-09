@@ -1,0 +1,385 @@
+import { html } from 'lit';
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-lit';
+import { userEvent } from 'vitest/browser';
+import type { TextInputComponent } from '../text-input/text-input.js';
+import type { DatalistComponent } from './datalist.js';
+
+import '../password-input/password-input.js';
+import '../text-input/text-input.js';
+import '../textarea/textarea.js';
+import './datalist.js';
+
+const FRUIT_OPTIONS = html`
+  <forge-option value="apple">Apple</forge-option>
+  <forge-option value="apricot">Apricot</forge-option>
+  <forge-option value="banana">Banana</forge-option>
+  <forge-option value="cherry" disabled>Cherry</forge-option>
+`;
+
+const setup = async (options = FRUIT_OPTIONS): Promise<{ screen: ReturnType<typeof render>; input: TextInputComponent; datalist: DatalistComponent }> => {
+  const screen = render(html`
+    <forge-text-input label="Fruit" list="fruit"></forge-text-input>
+    <forge-datalist id="fruit">${options}</forge-datalist>
+  `);
+  const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+  const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+  await input.updateComplete;
+  await datalist.updateComplete;
+  return { screen, input, datalist };
+};
+
+const getControl = (input: TextInputComponent): HTMLInputElement => input.shadowRoot?.querySelector('input') as HTMLInputElement;
+
+const getVisibleOptions = (datalist: DatalistComponent): string[] =>
+  Array.from(datalist.querySelectorAll('forge-option'))
+    .filter(option => !option.hidden)
+    .map(option => option.textContent?.trim() ?? '');
+
+const getListIcon = (input: HTMLElement): HTMLElement | null => input.shadowRoot?.querySelector<HTMLElement>('[part="list-icon"]') ?? null;
+
+const type = async (input: TextInputComponent, text: string): Promise<void> => {
+  await userEvent.click(getControl(input));
+  await userEvent.keyboard(text);
+};
+
+describe('Datalist', () => {
+  it('should initialize with a shadow root', async () => {
+    const { datalist } = await setup();
+    expect(datalist.shadowRoot).not.toBeNull();
+  });
+
+  it('should be closed by default', async () => {
+    const { datalist } = await setup();
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should open with all options when the arrow down key is pressed', async () => {
+    const { input, datalist } = await setup();
+    await userEvent.click(getControl(input));
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
+  });
+
+  it('should filter the options as the user types', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'ap');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot']);
+  });
+
+  it('should match the option value as well as its text', async () => {
+    const { input, datalist } = await setup(html`<forge-option value="NY">New York</forge-option><forge-option value="CA">California</forge-option>`);
+    await type(input, 'ca');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(getVisibleOptions(datalist)).toEqual(['California']);
+  });
+
+  it('should close when no options match', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'ap');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    await userEvent.keyboard('z');
+    await vi.waitFor(() => expect(datalist.open).toBe(false));
+  });
+
+  it('should select an option when clicked', async () => {
+    const { input, datalist } = await setup();
+    const onChange = vi.fn();
+    input.addEventListener('change', onChange);
+    await type(input, 'b');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    await userEvent.click(datalist.querySelector('forge-option[value="banana"]') as HTMLElement);
+    await vi.waitFor(() => expect(input.value).toBe('banana'));
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should dispatch an input event from the input when an option is selected', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'b');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    const onInput = vi.fn();
+    input.addEventListener('input', onInput);
+    await userEvent.click(datalist.querySelector('forge-option[value="banana"]') as HTMLElement);
+    expect(onInput).toHaveBeenCalledOnce();
+  });
+
+  it('should not reopen after an option is selected', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    await userEvent.click(datalist.querySelector('forge-option[value="apple"]') as HTMLElement);
+    await input.updateComplete;
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should select the active option with the keyboard', async () => {
+    const { input, datalist } = await setup();
+    await userEvent.click(getControl(input));
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    await vi.waitFor(() => expect(input.value).toBe('apricot'));
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should skip disabled options when navigating with the keyboard', async () => {
+    const { input } = await setup();
+    await userEvent.click(getControl(input));
+    await userEvent.keyboard('{ArrowUp}{Enter}');
+    await vi.waitFor(() => expect(input.value).toBe('banana'));
+  });
+
+  it('should not select a disabled option when clicked', async () => {
+    const { input, datalist } = await setup();
+    await userEvent.click(getControl(input));
+    await userEvent.keyboard('{ArrowDown}');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    (datalist.querySelector('forge-option[value="cherry"]') as HTMLElement).click();
+    expect(input.value).toBe('');
+    expect(datalist.open).toBe(true);
+  });
+
+  it('should close when the input loses focus', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    await userEvent.tab();
+    await vi.waitFor(() => expect(datalist.open).toBe(false));
+  });
+
+  it('should close when escape is pressed', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(datalist.open).toBe(false));
+  });
+
+  it('should not open for a disabled input', async () => {
+    const { input, datalist } = await setup();
+    input.disabled = true;
+    await input.updateComplete;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    await datalist.updateComplete;
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should not submit the form when enter selects an option', async () => {
+    const screen = render(html`
+      <form>
+        <forge-text-input label="Fruit" list="fruit"></forge-text-input>
+        <forge-datalist id="fruit">${FRUIT_OPTIONS}</forge-datalist>
+      </form>
+    `);
+    const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+    const onSubmit = vi.fn((event: Event) => event.preventDefault());
+    screen.container.querySelector('form')?.addEventListener('submit', onSubmit);
+    await input.updateComplete;
+    await userEvent.click(getControl(input));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await vi.waitFor(() => expect(input.value).toBe('apple'));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  describe('accessibility', () => {
+    it('should expose the input as a combobox', async () => {
+      const { input } = await setup();
+      const control = getControl(input);
+      expect(control.getAttribute('role')).toBe('combobox');
+      expect(control.getAttribute('aria-autocomplete')).toBe('list');
+      expect(control.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should reflect the open state on the input', async () => {
+      const { input, datalist } = await setup();
+      await userEvent.click(getControl(input));
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await input.updateComplete;
+      expect(getControl(input).getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('should point the input at the active option', async () => {
+      const { input, datalist } = await setup();
+      await userEvent.click(getControl(input));
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await vi.waitFor(() => {
+        const control = getControl(input) as HTMLInputElement & { ariaActiveDescendantElement?: Element | null };
+        const active = control.ariaActiveDescendantElement ?? datalist.querySelector(`#${CSS.escape(control.getAttribute('aria-activedescendant') ?? '')}`);
+        expect(active?.textContent?.trim()).toBe('Apricot');
+      });
+    });
+
+    it('should not be a combobox without a datalist', async () => {
+      const screen = render(html`<forge-text-input label="Fruit" list="missing"></forge-text-input>`);
+      const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+      await input.updateComplete;
+      expect(getControl(input).hasAttribute('role')).toBe(false);
+    });
+
+    it('should remove the combobox semantics when the list is removed', async () => {
+      const { input } = await setup();
+      input.list = '';
+      await input.updateComplete;
+      expect(getControl(input).hasAttribute('role')).toBe(false);
+      expect(getControl(input).hasAttribute('aria-expanded')).toBe(false);
+    });
+
+    it('should be accessible when open', async () => {
+      const { input, datalist } = await setup();
+      await userEvent.click(getControl(input));
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      // Chrome reflects element references as an empty `aria-controls=""` attribute, which axe reports as missing
+      await expect(input).toBeAccessible({ rules: { 'aria-required-attr': { enabled: false } } });
+    });
+  });
+
+  describe('dropdown icon', () => {
+    it('should render a dropdown icon when the input has a list', async () => {
+      const { input } = await setup();
+      expect(getListIcon(input)).not.toBeNull();
+    });
+
+    it('should not render a dropdown icon when the input has no list', async () => {
+      const { input } = await setup();
+      input.list = '';
+      await input.updateComplete;
+      expect(getListIcon(input)).toBeNull();
+    });
+
+    it('should not render a dropdown icon for inputs that do not support a list', async () => {
+      const screen = render(html`<forge-textarea list="fruit"></forge-textarea><forge-password-input list="fruit"></forge-password-input>`);
+      const inputs = Array.from(screen.container.children) as HTMLElement[];
+      await Promise.all(inputs.map(input => (input as TextInputComponent).updateComplete));
+      expect(inputs.map(getListIcon)).toEqual([null, null]);
+    });
+
+    it('should rotate the icon while the list is open', async () => {
+      const { input, datalist } = await setup();
+      const icon = getListIcon(input) as HTMLElement;
+      expect(getComputedStyle(icon).rotate).toBe('none');
+
+      await userEvent.click(getControl(input));
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await vi.waitFor(() => expect(getComputedStyle(icon).rotate).toBe('180deg'));
+
+      await userEvent.keyboard('{Escape}');
+      await vi.waitFor(() => expect(getComputedStyle(icon).rotate).toBe('none'));
+    });
+  });
+
+  describe('optionsCallback', () => {
+    it('should generate options from the input value', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = value => [`${value}-1`, { value: `${value}-2`, label: 'Second' }];
+      await type(input, 'x');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getVisibleOptions(datalist)).toEqual(['x-1', 'Second']);
+    });
+
+    it('should not filter the generated options', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = () => ['one', 'two'];
+      await type(input, 'z');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getVisibleOptions(datalist)).toEqual(['one', 'two']);
+    });
+
+    it('should support async callbacks', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = async value => {
+        await new Promise(resolve => setTimeout(resolve, 10));
+        return [`${value}!`];
+      };
+      await type(input, 'hi');
+      await vi.waitFor(() => expect(getVisibleOptions(datalist)).toEqual(['hi!']));
+    });
+
+    it('should discard results that are superseded by a newer value', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = async value => {
+        await new Promise(resolve => setTimeout(resolve, value === 'a' ? 100 : 5));
+        return [`result-${value}`];
+      };
+      await type(input, 'a');
+      await userEvent.keyboard('b');
+      await vi.waitFor(() => expect(getVisibleOptions(datalist)).toEqual(['result-ab']));
+      await new Promise(resolve => setTimeout(resolve, 150));
+      expect(getVisibleOptions(datalist)).toEqual(['result-ab']);
+    });
+
+    it('should show secondary labels', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = () => [{ value: 'a', secondaryLabel: 'Details' }];
+      await type(input, 'a');
+      await vi.waitFor(() => expect(datalist.querySelector('[slot="secondary"]')?.textContent).toBe('Details'));
+    });
+
+    it('should select a generated option', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = () => [{ value: 'value-1', label: 'Label 1' }];
+      await type(input, 'v');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.click(datalist.querySelector('forge-option') as HTMLElement);
+      await vi.waitFor(() => expect(input.value).toBe('value-1'));
+    });
+
+    it('should hide slotted options', async () => {
+      const { input, datalist } = await setup();
+      datalist.optionsCallback = () => ['generated'];
+      await type(input, 'a');
+      await vi.waitFor(() => expect(getVisibleOptions(datalist)).toEqual(['generated']));
+    });
+
+    it('should close when the callback returns nothing', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = () => [];
+      await type(input, 'a');
+      await input.updateComplete;
+      expect(datalist.open).toBe(false);
+    });
+
+    it('should close when the callback rejects', async () => {
+      const { input, datalist } = await setup(html``);
+      datalist.optionsCallback = () => Promise.reject(new Error('failed'));
+      await type(input, 'a');
+      await input.updateComplete;
+      expect(datalist.open).toBe(false);
+    });
+  });
+
+  it('should be shared by multiple inputs', async () => {
+    const screen = render(html`
+      <forge-text-input id="one" label="One" list="fruit"></forge-text-input>
+      <forge-text-input id="two" label="Two" list="fruit"></forge-text-input>
+      <forge-datalist id="fruit">${FRUIT_OPTIONS}</forge-datalist>
+    `);
+    const [one, two] = Array.from(screen.container.querySelectorAll<TextInputComponent>('forge-text-input'));
+    const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+    await one.updateComplete;
+    await two.updateComplete;
+    await userEvent.click(getControl(two));
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await vi.waitFor(() => expect(two.value).toBe('apple'));
+    expect(one.value).toBe('');
+    expect(datalist.open).toBe(false);
+  });
+
+  it('should associate with a datalist that is added after the input', async () => {
+    const screen = render(
+      html`<forge-text-input label="Fruit" list="late"></forge-text-input>
+        <div id="host"></div>`
+    );
+    const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+    await input.updateComplete;
+    const datalist = document.createElement('forge-datalist') as DatalistComponent;
+    datalist.id = 'late';
+    datalist.innerHTML = '<forge-option value="a">A</forge-option>';
+    screen.container.append(datalist);
+    await vi.waitFor(() => expect(getControl(input).getAttribute('role')).toBe('combobox'));
+  });
+});

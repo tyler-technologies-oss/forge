@@ -98,3 +98,15 @@
 .warning-icon {
   @include warning-icon;
 }
+
+.list-icon {
+  @include list-icon;
+
+  &.expanded {
+    @include list-icon-expanded;
+  }
+
+  @media (prefers-reduced-motion) {
+    @include list-icon-reduced-motion;
+  }
+}

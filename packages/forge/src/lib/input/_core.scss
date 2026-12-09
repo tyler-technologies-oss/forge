@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@tylertech/forge-tokens/sass/animation';
 @use '@tylertech/forge-tokens/sass/border';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
@@ -95,6 +96,23 @@
   --forge-icon-size: 18px;
 
   color: #{theme.variable(warning)};
+}
+
+@mixin list-icon {
+  --forge-icon-size: 24px;
+
+  flex: none;
+  margin-inline-end: -4px;
+  pointer-events: none;
+  transition: rotate #{animation.variable(duration-short3)} #{animation.variable(easing-standard)};
+}
+
+@mixin list-icon-expanded {
+  rotate: 180deg;
+}
+
+@mixin list-icon-reduced-motion {
+  transition: none;
 }
 
 @mixin readonly {
