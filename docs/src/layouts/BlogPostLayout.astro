@@ -1,0 +1,47 @@
+---
+import { Image, getImage } from "astro:assets";
+import { getEntries } from "astro:content";
+import BaseLayout from "./BaseLayout.astro";
+import ContentHeader from "../components/ContentHeader.astro";
+import PageScaffold from "../components/PageScaffold.astro";
+import TableOfContents from "../components/docs/TableOfContents.svelte";
+import AuthorList from "../components/blog/AuthorList.astro";
+import { type BlogPost, formatPostDate, getPostDate, getReadingMinutes } from "../data/blog";
+
+interface Props {
+  post: BlogPost;
+}
+
+const HERO_WIDTH = 1200;
+
+const { post } = Astro.props;
+const { title, description, image, imageAlt = "" } = post.data;
+const authors = await getEntries(post.data.authors);
+const ogImage = image ? (await getImage({ src: image, width: HERO_WIDTH, format: "png" })).src : undefined;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={ogImage}
+  imageAlt={imageAlt}
+  article={{ publishedTime: getPostDate(post), authors: authors.map(({ data }) => data.name) }}>
+  <TableOfContents slot="aside" client:load />
+
+  <PageScaffold>
+    <ContentHeader slot="header" title={title} description={description} backHref="/blog/" />
+
+    <div class="flex flex-col gap-medium pt-small pb-large mb-large border-b border-outline-low">
+      <span class="text-label2 text-medium">
+        <time datetime={getPostDate(post).toISOString()}>{formatPostDate(post)}</time> · {getReadingMinutes(post)} min read
+      </span>
+      <AuthorList authors={authors} showTitle />
+    </div>
+
+    {image && <Image src={image} alt={imageAlt} width={HERO_WIDTH} class="block w-full h-auto rounded-lg mb-large" />}
+
+    <div class="content-body">
+      <slot />
+    </div>
+  </PageScaffold>
+</BaseLayout>

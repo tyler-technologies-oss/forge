@@ -29,6 +29,14 @@ interface Props {
    * BaseLayout (like redirect stubs) are left out automatically.
    */
   searchable?: boolean;
+  /** Social preview image (`og:image`), as a path or absolute URL. */
+  image?: string;
+  imageAlt?: string;
+  /** Marks the page as an article (`og:type`) and adds its `article:*` meta. */
+  article?: {
+    publishedTime: Date;
+    authors: string[];
+  };
 }
 
 const {
@@ -38,12 +46,20 @@ const {
   wide = false,
   flush = false,
   searchable = true,
+  image,
+  imageAlt,
+  article,
 } = Astro.props;
+
+const SITE_NAME = "Forge Design System";
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = image ? new URL(image, Astro.site) : undefined;
 
 const components = await getCollection("components");
 
 const SEARCH_SECTIONS: Record<string, string> = {
   blocks: "Blocks",
+  blog: "Blog",
   changelog: "Changelog",
   components: "Components",
   designing: "Designing",
@@ -63,7 +79,21 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} | Forge Design System</title>
+    <title>{title} | {SITE_NAME}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog`} href="/blog/rss.xml" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+    {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+    {article?.authors.map((author) => <meta property="article:author" content={author} />)}
     <ClientRouter />
 
     <!-- Forge font -->

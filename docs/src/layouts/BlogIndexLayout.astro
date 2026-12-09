@@ -1,0 +1,73 @@
+---
+/**
+ * BlogIndexLayout - Shared layout for the blog's listing pages (posts and
+ * authors), with tabs to move between them. These pages are left
+ * out of search so results only point at the posts themselves. The
+ * `controls` slot sits in the pinned header under the tabs, like the search
+ * on the components and blocks pages.
+ */
+import BaseLayout from "./BaseLayout.astro";
+import ContentHeader from "../components/ContentHeader.astro";
+import PageScaffold from "../components/PageScaffold.astro";
+
+export type BlogSection = "posts" | "authors";
+
+interface Props {
+  title: string;
+  description: string;
+  section: BlogSection;
+}
+
+const { title, description, section } = Astro.props;
+
+const SECTIONS: { id: BlogSection; label: string; href: string }[] = [
+  { id: "posts", label: "Posts", href: "/blog/" },
+  { id: "authors", label: "Authors", href: "/blog/authors/" },
+];
+
+const activeIndex = SECTIONS.findIndex(({ id }) => id === section);
+---
+
+<BaseLayout title={title} description={description} searchable={false}>
+  <PageScaffold>
+    <div slot="header" class="mb-medium">
+      <ContentHeader title={title} description={description} />
+      <nav aria-label="Blog">
+        <forge-tab-bar
+          active-tab={activeIndex}
+          clustered
+          data-blog-sections={JSON.stringify(SECTIONS.map(({ href }) => href))}>
+          {SECTIONS.map(({ label }) => <forge-tab>{label}</forge-tab>)}
+        </forge-tab-bar>
+      </nav>
+      {
+        Astro.slots.has("controls") && (
+          <div class="mt-medium flex flex-col gap-medium">
+            <slot name="controls" />
+          </div>
+        )
+      }
+    </div>
+
+    <div class="pt-medium flex flex-col">
+      <slot />
+    </div>
+  </PageScaffold>
+</BaseLayout>
+
+<script>
+  import { navigate } from "astro:transitions/client";
+  import type { ITabBarChangeEventData } from "@tylertech/forge/tabs";
+
+  // Each tab opens its section's page.
+  document.addEventListener("astro:page-load", () => {
+    const tabBar = document.querySelector<HTMLElement>("[data-blog-sections]");
+    const hrefs: string[] = JSON.parse(tabBar?.dataset.blogSections ?? "[]");
+    tabBar?.addEventListener("forge-tab-bar-change", (event) => {
+      const href = hrefs[(event as CustomEvent<ITabBarChangeEventData>).detail.index];
+      if (href && href !== window.location.pathname) {
+        navigate(href);
+      }
+    });
+  });
+</script>
