@@ -2,8 +2,8 @@
   @block Detail Page Layout
   @type template
   @responsive
-  @description Application shell for a single record's detail page, reached by selecting a row in a list or table: a page title toolbar with a status badge and the primary edit action, and a breadcrumb back to the parent list above a card of label-value pairs for the record's primary information
-  @tags layout, application, shell, detail, record, breadcrumb, page-title, card, label-value, app-bar, navigation
+  @description Application shell for a single record's detail page, reached by selecting a row in a list or table: a page title toolbar with a breadcrumb back to the parent list above the title, a status badge and the primary edit action, over a full-width primary information card and two related-record cards in a 2-column grid
+  @tags layout, application, shell, detail, record, breadcrumb, page-title, card, grid, app-bar, navigation
 -->
 <body class="h-dvh">
   <forge-app-layout app-title="My Application" app-title-href="/">
@@ -57,12 +57,18 @@
       </forge-list-item>
     </forge-list>
 
-    <!-- Body header: the record's title and primary action -->
+    <!-- Body header: breadcrumb to the parent list above the record's title, and the primary action -->
     <div slot="body-header">
-      <forge-toolbar>
-        <div slot="start" class="flex items-center gap-small">
-          <h2 class="text-heading4">Jordan Rivera</h2>
-          <forge-badge theme="success">Active</forge-badge>
+      <forge-toolbar auto-height>
+        <div slot="start" class="flex flex-col gap-xxsmall py-small">
+          <forge-breadcrumb aria-label="Breadcrumb">
+            <forge-breadcrumb-item href="#" home></forge-breadcrumb-item>
+            <forge-breadcrumb-item href="#">Users</forge-breadcrumb-item>
+          </forge-breadcrumb>
+          <div class="flex items-center gap-small">
+            <h2 class="text-heading4 m-0">Jordan Rivera</h2>
+            <forge-badge theme="success">Active</forge-badge>
+          </div>
         </div>
         <div slot="end" class="flex items-center gap-small">
           <forge-button variant="filled">
@@ -73,58 +79,40 @@
       </forge-toolbar>
     </div>
 
-    <!-- Main content: breadcrumb to the parent list, then the primary information card -->
+    <!-- Main content: the primary information card at full width, with related records on cards below it -->
     <main slot="body" class="p-medium bg-surface-dim">
-      <forge-breadcrumb aria-label="Breadcrumb" class="mb-medium">
-        <forge-breadcrumb-item href="#" home></forge-breadcrumb-item>
-        <forge-breadcrumb-item href="#">Users</forge-breadcrumb-item>
-        <forge-breadcrumb-item current>Jordan Rivera</forge-breadcrumb-item>
-      </forge-breadcrumb>
-      <forge-card no-padding>
-        <forge-scaffold>
-          <forge-toolbar slot="header">
-            <h3 slot="start" class="text-heading3">User information</h3>
-          </forge-toolbar>
-          <div slot="body" class="p-medium grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-medium">
-            <forge-label-value>
-              <span slot="label">Full name</span>
-              <span slot="value">Jordan Rivera</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Email</span>
-              <span slot="value">jordan.rivera@example.com</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Phone</span>
-              <span slot="value">(555) 012-3456</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Role</span>
-              <span slot="value">Administrator</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Department</span>
-              <span slot="value">Finance</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Manager</span>
-              <span slot="value">Morgan Lee</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Created</span>
-              <span slot="value">March 4, 2024</span>
-            </forge-label-value>
-            <forge-label-value>
-              <span slot="label">Last sign-in</span>
-              <span slot="value">December 1, 2026</span>
-            </forge-label-value>
-            <forge-label-value empty>
-              <span slot="label">Notes</span>
-              <span slot="value">n/a</span>
-            </forge-label-value>
-          </div>
-        </forge-scaffold>
-      </forge-card>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-medium">
+        <forge-card class="sm:col-span-2" no-padding>
+          <forge-scaffold>
+            <forge-toolbar slot="header">
+              <h3 slot="start" class="text-heading3">User information</h3>
+            </forge-toolbar>
+            <div slot="body" class="p-medium">
+              <div class="striped-box min-h-40"></div>
+            </div>
+          </forge-scaffold>
+        </forge-card>
+        <forge-card no-padding>
+          <forge-scaffold>
+            <forge-toolbar slot="header">
+              <h3 slot="start" class="text-heading3">Groups</h3>
+            </forge-toolbar>
+            <div slot="body" class="p-medium">
+              <div class="striped-box min-h-40"></div>
+            </div>
+          </forge-scaffold>
+        </forge-card>
+        <forge-card no-padding>
+          <forge-scaffold>
+            <forge-toolbar slot="header">
+              <h3 slot="start" class="text-heading3">Recent activity</h3>
+            </forge-toolbar>
+            <div slot="body" class="p-medium">
+              <div class="striped-box min-h-40"></div>
+            </div>
+          </forge-scaffold>
+        </forge-card>
+      </div>
     </main>
   </forge-app-layout>
 </body>
