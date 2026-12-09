@@ -74,6 +74,10 @@
   }
 }
 
+.description {
+  @include description;
+}
+
 .start,
 .end {
   @include slot;

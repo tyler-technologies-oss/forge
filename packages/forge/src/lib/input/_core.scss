@@ -157,3 +157,9 @@ $densities: (
 @mixin density($density) {
   block-size: map.get($densities, $density);
 }
+
+@mixin description {
+  @include typography.style(subheading1);
+
+  color: #{theme.variable(text-medium)};
+}
