@@ -50,7 +50,7 @@ describe(MIGRATION, () => {
     );
   });
 
-  it('should leave symbols without a subpath on the root import and report them when they have no subpath', async () => {
+  it('should keep symbols that no subpath exports on the root import and report them', async () => {
     const { tree, warnings } = await migrate({
       [FILE]: `import { defineComponents, IconRegistry } from '@tylertech/forge';\n\ndefineComponents();\n`
     });
@@ -83,6 +83,38 @@ describe(MIGRATION, () => {
 
     expect(tree.readText(FILE)).toBe(content);
     expect(warnings).toContainEqual(expect.stringContaining(`src/app/app.ts:1 — 'ForgeModule' registers every Forge component`));
+  });
+
+  it('should report ForgeModule usage when it is imported from the forge-module entry point', async () => {
+    const content = `import { ForgeModule } from '@tylertech/forge-angular/forge-module';\n`;
+    const { tree, warnings } = await migrate({ [FILE]: content });
+
+    expect(tree.readText(FILE)).toBe(content);
+    expect(warnings).toContainEqual(expect.stringContaining(`src/app/app.ts:1 — 'ForgeModule' registers every Forge component`));
+  });
+
+  it('should report re-exports of the root without rewriting them', async () => {
+    const content = `export { IconRegistry } from '@tylertech/forge';\n`;
+    const { tree, warnings } = await migrate({ [FILE]: content });
+
+    expect(tree.readText(FILE)).toBe(content);
+    expect(warnings).toContainEqual(expect.stringContaining(`src/app/app.ts:1 — re-export from '@tylertech/forge'`));
+  });
+
+  it('should report a default import mixed with named imports without rewriting it', async () => {
+    const content = `import forge, { IconRegistry } from '@tylertech/forge';\n`;
+    const { tree, warnings } = await migrate({ [FILE]: content });
+
+    expect(tree.readText(FILE)).toBe(content);
+    expect(warnings).toContainEqual(expect.stringContaining('src/app/app.ts:1 — default or namespace import'));
+  });
+
+  it('should report defineDeprecatedComponents() calls', async () => {
+    const { warnings } = await migrate({
+      [FILE]: `import { defineDeprecatedComponents } from '@tylertech/forge';\n\ndefineDeprecatedComponents();\n`
+    });
+
+    expect(warnings).toContainEqual(expect.stringContaining(`src/app/app.ts:3 — 'defineDeprecatedComponents()' registers every Forge component`));
   });
 
   it('should not change files that already use subpath imports when run again', async () => {
