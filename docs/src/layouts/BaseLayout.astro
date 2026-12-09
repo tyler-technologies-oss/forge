@@ -19,6 +19,8 @@ interface Props {
    * (icon library, blocks gallery, etc). These pages don't render a TOC.
    */
   wide?: boolean;
+  /** Narrows the body card to a comfortable line length. The whole blog uses it, so moving between its pages doesn't shift the layout. */
+  reading?: boolean;
   /**
    * Removes the body card's padding so content (like the homepage hero) runs
    * edge to edge.
@@ -44,6 +46,7 @@ const {
   searchTitle = title,
   description = "Forge Design System Documentation",
   wide = false,
+  reading = false,
   flush = false,
   searchable = true,
   image,
@@ -360,7 +363,7 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
         slot="body"
         data-pagefind-meta={`section:${searchSection}`}>
         <forge-card
-          class:list={["body-card h-full min-w-0 flex-1", wide ? "max-w-wide" : "max-w-content", { flush }]}>
+          class:list={["body-card h-full min-w-0 flex-1", wide ? "max-w-wide" : reading ? "max-w-reading" : "max-w-content", { flush }]}>
           <div class="h-full">
             <forge-scaffold>
               <div

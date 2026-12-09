@@ -25,6 +25,7 @@ const ogImage = image ? (await getImage({ src: image, width: HERO_WIDTH, format:
   description={description}
   image={ogImage}
   imageAlt={imageAlt}
+  reading
   article={{ publishedTime: getPostDate(post), authors: authors.map(({ data }) => data.name) }}>
   <TableOfContents slot="aside" client:load />
 

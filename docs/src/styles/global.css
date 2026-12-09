@@ -21,13 +21,16 @@
 
 /*
  * Content caps for BaseLayout's page templates. Extends Tailwind's
- * `--container-*` scale (the `max-w-*` namespace) so both are usable as
- * utility classes: `max-w-content` (default docs width) and `max-w-wide`
- * (TOC-less, wider pages — icon library, blocks gallery, etc).
+ * `--container-*` scale (the `max-w-*` namespace) so each is usable as a
+ * utility classes: `max-w-content` (default docs width), `max-w-wide`
+ * (TOC-less, wider pages — icon library, blocks gallery, etc) and
+ * `max-w-reading` (every blog page). `reading` keeps the text column at 40rem
+ * (about 85 characters per line) inside the body card's padding.
  */
 @theme {
   --container-content: 1256px;
   --container-wide: 1920px;
+  --container-reading: calc(40rem + 2 * var(--forge-spacing-large));
 }
 
 /*

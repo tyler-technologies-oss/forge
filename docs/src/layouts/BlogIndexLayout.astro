@@ -28,7 +28,7 @@ const SECTIONS: { id: BlogSection; label: string; href: string }[] = [
 const activeIndex = SECTIONS.findIndex(({ id }) => id === section);
 ---
 
-<BaseLayout title={title} description={description} searchable={false}>
+<BaseLayout title={title} description={description} searchable={false} reading>
   <PageScaffold>
     <div slot="header" class="mb-medium">
       <ContentHeader title={title} description={description} />
