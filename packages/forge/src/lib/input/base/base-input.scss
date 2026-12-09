@@ -20,13 +20,19 @@
   &.required {
     @include required;
   }
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .container {
   @include container;
 
-  &.dense {
-    @include dense;
+  @each $density, $_ in $densities {
+    &.#{$density} {
+      @include density($density);
+    }
   }
 
   &:hover:not(.disabled) {

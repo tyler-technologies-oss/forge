@@ -15,3 +15,5 @@ export const INPUT_FORWARDED_ARIA_ATTRIBUTES = [
 export const INPUT_ARIA_REFERENCE_ATTRIBUTES = ['activedescendant', 'controls', 'describedby', 'labelledby'] as const;
 
 export type InputAriaReferenceAttribute = (typeof INPUT_ARIA_REFERENCE_ATTRIBUTES)[number];
+
+export type Density = 'small' | 'medium' | 'large' | 'extra-large';

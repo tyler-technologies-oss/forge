@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '@tylertech/forge-tokens/sass/border';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
@@ -40,7 +41,6 @@
   align-items: center;
   gap: #{token(gap)};
 
-  block-size: #{token(height)};
   padding-inline: #{token(padding-inline)};
   border-radius: #{token(shape)};
   background: #{theme.variable(surface-bright)};
@@ -145,4 +145,15 @@
 
 @mixin support-text-invalid {
   color: #{token(support-text-invalid-color)};
+}
+
+$densities: (
+  'small': 32px,
+  'medium': 40px,
+  'large': 48px,
+  'extra-large': 56px
+);
+
+@mixin density($density) {
+  block-size: map.get($densities, $density);
 }

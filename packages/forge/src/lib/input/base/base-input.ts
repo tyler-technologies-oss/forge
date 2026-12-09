@@ -1,6 +1,6 @@
 import { tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -9,6 +9,7 @@ import { FormRestoreState } from '../../core/utils/form-utils.js';
 import { hideWhenEmpty, removeEmptyAttribute } from '../../core/utils/lit-utils.js';
 import { IconRegistry } from '../../icon/index.js';
 import {
+  Density,
   INPUT_ARIA_REFERENCE_ATTRIBUTES,
   INPUT_CONTROL_ID,
   INPUT_FORWARDED_ARIA_ATTRIBUTES,
@@ -20,10 +21,23 @@ import '../../icon/index.js';
 
 import styles from './base-input.scss';
 
+/** The native element that a Forge input wraps. */
+export type InputControl = HTMLInputElement | HTMLTextAreaElement;
+
+/** The state and handlers that the base input passes to `_renderControl()`. */
+export interface InputControlContext {
+  disabled: boolean;
+  invalid: boolean;
+  ariaLabel: string | undefined;
+  onInput: (event: Event) => void;
+  onChange: (event: Event) => void;
+  onBlur: (event: Event) => void;
+}
+
 /**
  * The shared base for all Forge input components.
  *
- * Renders a native `<input>` inside of the shadow root and wraps it with a label, start/end slots, and support text. Handles
+ * Renders a native control (an `<input>` unless `_renderControl()` is overridden) inside of the shadow root and wraps it with a label, start/end slots, and support text. Handles
  * form association, constraint validation, and the standard events so that concrete inputs only need to describe what makes
  * them different (their input `type` and any type-specific constraints).
  *
@@ -57,10 +71,13 @@ import styles from './base-input.scss';
  * @csspart label - The label element.
  * @csspart container - The element that contains the input and the start/end content.
  * @csspart start - The container for the start slot.
- * @csspart control - The native input element.
+ * @csspart control - The native input or textarea element.
  * @csspart end - The container for the end slot.
  * @csspart support-text - The support text or validation message element.
  *
+ * @slot label - Rich label content. Overrides the `label` property.
+ * @slot description - Descriptive content placed between the label and the input.
+ * @slot support-text - Rich support content placed below the input. Overrides the `support-text` property, and is replaced by the validation message when the input is invalid.
  * @slot start - Content placed before the input, such as an icon.
  * @slot end - Content placed after the input, such as an icon button.
  *
@@ -162,12 +179,12 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public required = false;
 
   /**
-   * Whether to render the input in a compact style.
-   * @default false
+   * The size of the input.
+   * @default 'medium'
    * @attribute
    */
-  @property({ type: Boolean })
-  public dense = false;
+  @property()
+  public density: Density = 'medium';
 
   /**
    * Whether to display a warning icon for the input.
@@ -177,7 +194,10 @@ export abstract class BaseInputComponent extends BaseLitElement {
   @property({ type: Boolean })
   public warning = false;
 
-  @query(`#${INPUT_CONTROL_ID}`) private _control?: HTMLInputElement;
+  @query(`#${INPUT_CONTROL_ID}`) private _control?: InputControl;
+
+  @state() private _hasLabelSlot = false;
+  @state() private _hasSupportTextSlot = false;
 
   readonly #internals: ElementInternals;
   #formDisabled = false;
@@ -269,27 +289,56 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   /** @ignore */
-  public formStateRestoreCallback(state: FormRestoreState | null): void {
-    this.value = typeof state === 'string' ? state : '';
+  public formStateRestoreCallback(restoredState: FormRestoreState | null): void {
+    this.value = typeof restoredState === 'string' ? restoredState : '';
   }
 
-  /** The native `type` of the underlying input. */
-  protected abstract _getInputType(): string;
+  /** The native `type` of the underlying input. Not used when `_renderControl()` is overridden. */
+  protected _getInputType(): string {
+    return 'text';
+  }
+
+  /**
+   * Renders the native control. Override to render something other than an `<input>`; the element must use the given `id`
+   * (`INPUT_CONTROL_ID`), `class="control"`, and `part="control"`, and wire up the handlers from the context.
+   * @param context The state and event handlers owned by the base input.
+   */
+  protected _renderControl(context: InputControlContext): TemplateResult {
+    return html`
+      <input
+        id=${INPUT_CONTROL_ID}
+        class="control"
+        part="control"
+        type=${this._getInputType()}
+        name=${ifDefined(this.name || undefined)}
+        placeholder=${ifDefined(this.placeholder || undefined)}
+        autocomplete=${ifDefined(this.autocomplete || undefined)}
+        aria-label=${ifDefined(context.ariaLabel)}
+        aria-invalid=${ifDefined(context.invalid ? 'true' : undefined)}
+        .value=${live(this.value)}
+        ?disabled=${context.disabled}
+        ?readonly=${this.readonly}
+        ?required=${this.required}
+        @input=${context.onInput}
+        @change=${context.onChange}
+        @blur=${context.onBlur} />
+    `;
+  }
 
   /**
    * Applies attributes that are specific to a concrete input to the native input. Called after every update, before validity is evaluated.
-   * @param control The native input element.
+   * @param control The native control element.
    * @param changedProperties The properties that changed in this update.
    */
-  protected _updateControl(control: HTMLInputElement, changedProperties: PropertyValues): void {}
+  protected _updateControl(control: InputControl, changedProperties: PropertyValues): void {}
 
   /**
    * Sets an attribute on the native input, or removes it when the value is empty.
-   * @param control The native input element.
+   * @param control The native control element.
    * @param name The attribute name.
    * @param value The attribute value.
    */
-  protected _setControlAttribute(control: HTMLInputElement, name: string, value: string | number | null | undefined): void {
+  protected _setControlAttribute(control: InputControl, name: string, value: string | number | null | undefined): void {
     if (value === null || value === undefined || value === '') {
       control.removeAttribute(name);
       return;
@@ -324,36 +373,27 @@ export abstract class BaseInputComponent extends BaseLitElement {
     const control = this._control;
     const showInvalid = this.#interacted && !!control && !control.validity.valid;
     const message = control?.validationMessage ?? '';
-    const supportText = showInvalid ? message : this.supportText;
+    const hasLabel = !!this.label || this._hasLabelSlot;
     const disabled = this.disabled || this.#formDisabled;
     this.#renderedMessage = message;
-    this.#hasSupportText = !!supportText;
+    this.#hasSupportText = showInvalid ? !!message : !!this.supportText || this._hasSupportTextSlot;
 
     return html`
       <div class="forge-input" part="root">
-        ${this.label
-          ? html`<label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID}>${this.label}</label>`
-          : nothing}
+        <label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
+          <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
+        </label>
         <div class="description" part="description" ${hideWhenEmpty()}><slot name="description"></slot></div>
-        <div class=${classMap({ container: true, dense: this.dense, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
+        <div class=${classMap({ container: true, [this.density]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
-          <input
-            id=${INPUT_CONTROL_ID}
-            class="control"
-            part="control"
-            type=${this._getInputType()}
-            name=${ifDefined(this.name || undefined)}
-            placeholder=${ifDefined(this.placeholder || undefined)}
-            autocomplete=${ifDefined(this.autocomplete || undefined)}
-            aria-label=${ifDefined(this.label ? undefined : this.#getAccessibleName())}
-            aria-invalid=${ifDefined(showInvalid ? 'true' : undefined)}
-            .value=${live(this.value)}
-            ?disabled=${disabled}
-            ?readonly=${this.readonly}
-            ?required=${this.required}
-            @input=${this.#onInput}
-            @change=${this.#onChange}
-            @blur=${this.#onBlur} />
+          ${this._renderControl({
+            disabled,
+            invalid: showInvalid,
+            ariaLabel: hasLabel ? undefined : this.#getAccessibleName(),
+            onInput: this.#onInput,
+            onChange: this.#onChange,
+            onBlur: this.#onBlur
+          })}
           <div class="end" part="end" ${hideWhenEmpty()}><slot name="end"></slot></div>
           ${showInvalid ? html`<forge-icon class="invalid-icon" name="error"></forge-icon>` : nothing}
           ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this._getInputAccessory()}
@@ -363,8 +403,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
           class=${classMap({ 'support-text': true, invalid: showInvalid })}
           part="support-text"
           aria-live="polite"
-          ?hidden=${!supportText}>
-          ${supportText}
+          ?hidden=${!this.#hasSupportText}>
+          ${showInvalid ? message : nothing}
+          <span ?hidden=${showInvalid}>
+            <slot name="support-text" @slotchange=${this.#onSupportTextSlotChange}>${showInvalid ? nothing : this.supportText}</slot>
+          </span>
         </div>
       </div>
     `;
@@ -382,13 +425,13 @@ export abstract class BaseInputComponent extends BaseLitElement {
     return labelText || undefined;
   }
 
-  #forwardAriaAttributes(control: HTMLInputElement): void {
+  #forwardAriaAttributes(control: InputControl): void {
     for (const name of INPUT_FORWARDED_ARIA_ATTRIBUTES) {
       this._setControlAttribute(control, `aria-${name}`, this.getAttribute(name));
     }
   }
 
-  #syncAriaReferences(control: HTMLInputElement): void {
+  #syncAriaReferences(control: InputControl): void {
     for (const name of INPUT_ARIA_REFERENCE_ATTRIBUTES) {
       const elements = this.#resolveReferences(name);
       if (name === 'describedby' && this.#hasSupportText) {
@@ -410,7 +453,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
     return ids.map(id => root.getElementById(id)).filter((element): element is HTMLElement => !!element);
   }
 
-  #setReferences(control: HTMLInputElement, name: InputAriaReferenceAttribute, elements: Element[]): void {
+  #setReferences(control: InputControl, name: InputAriaReferenceAttribute, elements: Element[]): void {
     if (name === 'activedescendant') {
       if ('ariaActiveDescendantElement' in control) {
         control.ariaActiveDescendantElement = elements[0] ?? null;
@@ -441,12 +484,20 @@ export abstract class BaseInputComponent extends BaseLitElement {
     this.#internals.setValidity(control.validity, control.validationMessage, control);
   }
 
+  readonly #onLabelSlotChange = (event: Event): void => {
+    this._hasLabelSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+  };
+
+  readonly #onSupportTextSlotChange = (event: Event): void => {
+    this._hasSupportTextSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+  };
+
   readonly #onInput = (event: Event): void => {
-    this.value = (event.target as HTMLInputElement).value;
+    this.value = (event.target as InputControl).value;
   };
 
   readonly #onChange = (event: Event): void => {
-    this.value = (event.target as HTMLInputElement).value;
+    this.value = (event.target as InputControl).value;
     this.dispatchEvent(new Event('change', { bubbles: true }));
   };
 

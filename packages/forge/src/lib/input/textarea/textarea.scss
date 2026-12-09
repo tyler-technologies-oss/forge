@@ -1,0 +1,36 @@
+@use 'sass:map';
+@use './core' as *;
+@use '../core' as base;
+
+// Duplicating the container class to increase specificity
+.container.container {
+  @include container;
+
+  @each $density, $_ in base.$densities {
+    &.#{$density} {
+      @include density($density);
+    }
+  }
+}
+
+.control {
+  @include control;
+
+  &.resize-vertical {
+    @include control-resize-vertical;
+  }
+}
+
+.container > :not(.control) {
+  @include overlay;
+}
+
+.start,
+.end {
+  @include slot;
+}
+
+.invalid-icon,
+.warning-icon {
+  @include icon;
+}

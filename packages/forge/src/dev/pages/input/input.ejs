@@ -1,99 +1,69 @@
 <section>
   <h3 class="forge-typography--heading2">Text input</h3>
   <div class="input-grid">
-    <forge-text-input label="Label" warning><span slot="description">Description text</span></forge-text-input>
-    <forge-text-input label="With value" value="Hello world"></forge-text-input>
-    <forge-text-input label="With support text" support-text="Helpful hint goes here"></forge-text-input>
-    <forge-text-input label="With placeholder" placeholder="Type something"></forge-text-input>
-    <forge-text-input label="Required" required></forge-text-input>
-    <forge-text-input aria-label="No visible label"></forge-text-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Types</h3>
-  <div class="input-grid">
-    <forge-text-input label="Email" type="email" autocomplete="email"></forge-text-input>
-    <forge-text-input label="Password" type="password" autocomplete="current-password"></forge-text-input>
-    <forge-text-input label="Search" type="search"></forge-text-input>
-    <forge-text-input label="Telephone" type="tel"></forge-text-input>
-    <forge-text-input label="URL" type="url"></forge-text-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">States</h3>
-  <div class="input-grid">
-    <forge-text-input label="Dense" dense value="Dense"></forge-text-input>
-    <forge-text-input label="Disabled" disabled value="Disabled"></forge-text-input>
-    <forge-text-input label="Read-only" readonly value="Read-only"></forge-text-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Start and end content</h3>
-  <div class="input-grid">
-    <forge-text-input label="Search">
-      <forge-icon slot="start" name="search"></forge-icon>
-    </forge-text-input>
-    <forge-text-input label="Amount">
-      <span slot="start">$</span>
-      <span slot="end">USD</span>
-    </forge-text-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Validation</h3>
-  <p class="forge-typography--body2">Messages appear after the field loses focus or the form is submitted.</p>
-  <div class="input-grid">
-    <forge-text-input label="Minimum length (4)" minlength="4" value="abc" support-text="At least 4 characters"></forge-text-input>
-    <forge-text-input label="Maximum length (5)" maxlength="5"></forge-text-input>
-    <forge-text-input label="Pattern (letters only)" pattern="[A-Za-z]+" value="abc123"></forge-text-input>
-    <forge-text-input id="custom-validity" label="Username (try &quot;taken&quot;)"></forge-text-input>
+    <forge-text-input label="Label" value="Default"></forge-text-input>
+    <forge-text-input label="Label" placeholder="Required" required></forge-text-input>
+    <forge-text-input label="Label" value="Warning" warning></forge-text-input>
+    <forge-text-input label="Label" value="Disabled" disabled></forge-text-input>
+    <forge-text-input label="Label" value="Read only" readonly></forge-text-input>
   </div>
 </section>
 
 <section>
   <h3 class="forge-typography--heading2">Number input</h3>
   <div class="input-grid">
-    <forge-number-input label="Quantity"></forge-number-input>
-    <forge-number-input label="Min 0, max 10" min="0" max="10" value="5" support-text="Between 0 and 10"></forge-number-input>
-    <forge-number-input label="Step 0.5" step="0.5" value="1.5"></forge-number-input>
-    <forge-number-input label="Any decimal" step="any" value="3.14159"></forge-number-input>
-    <forge-number-input label="Out of range" min="0" max="10" value="42"></forge-number-input>
-    <forge-number-input label="Required" required></forge-number-input>
-    <forge-number-input label="Disabled" disabled value="7"></forge-number-input>
-    <forge-number-input label="Dense" dense value="7"></forge-number-input>
+    <forge-number-input label="Label" placeholder="Default"></forge-number-input>
+    <forge-number-input label="Label" placeholder="No spinner" no-spinner></forge-number-input>
+    <forge-number-input label="Label" placeholder="Required" required></forge-number-input>
+    <forge-number-input label="Label" placeholder="Warning" warning></forge-number-input>
+    <forge-number-input label="Label" placeholder="Disabled" disabled></forge-number-input>
+    <forge-number-input label="Label" placeholder="Read only" readonly></forge-number-input>
   </div>
 </section>
 
 <section>
   <h3 class="forge-typography--heading2">Password input</h3>
   <div class="input-grid">
-    <forge-password-input label="Password" autocomplete="current-password"></forge-password-input>
-    <forge-password-input label="Shown" value="hunter2" show-password></forge-password-input>
-    <forge-password-input label="Minimum length (8)" minlength="8" value="short" support-text="At least 8 characters"></forge-password-input>
-    <forge-password-input label="No toggle" no-toggle></forge-password-input>
-    <forge-password-input label="Required" required></forge-password-input>
-    <forge-password-input label="Disabled" disabled value="secret"></forge-password-input>
-    <forge-password-input label="Dense" dense value="secret"></forge-password-input>
+    <forge-password-input label="Label" placeholder="Default"></forge-password-input>
+    <forge-password-input label="Label" placeholder="No toggle" no-toggle></forge-password-input>
+    <forge-password-input label="Label" placeholder="Required" required></forge-password-input>
+    <forge-password-input label="Label" placeholder="Warning" warning></forge-password-input>
+    <forge-password-input label="Label" placeholder="Disabled" disabled></forge-password-input>
+    <forge-password-input label="Label" placeholder="Read only" readonly></forge-password-input>
   </div>
 </section>
 
 <section>
-  <h3 class="forge-typography--heading2">In a form</h3>
-  <form id="form" class="input-grid">
-    <forge-text-input name="name" label="Name" required></forge-text-input>
-    <forge-text-input name="email" label="Email" type="email" required></forge-text-input>
-    <forge-number-input name="age" label="Age" min="0" max="120"></forge-number-input>
-    <forge-password-input name="password" label="Password" minlength="8" required></forge-password-input>
-    <div>
-      <forge-button type="submit" variant="filled">Submit</forge-button>
-      <forge-button type="reset">Reset</forge-button>
-    </div>
-  </form>
-  <pre id="form-output"></pre>
+  <h3 class="forge-typography--heading2">Textarea</h3>
+  <div class="input-grid">
+    <forge-textarea label="Label" value="Default"></forge-textarea>
+    <forge-textarea label="Label" value="No resize" resize="none"></forge-textarea>
+    <forge-textarea label="Label" value="Required" required></forge-textarea>
+    <forge-textarea label="Label" value="Warning" warning></forge-textarea>
+    <forge-textarea label="Label" value="Disabled" disabled></forge-textarea>
+    <forge-textarea label="Label" value="Read only" readonly></forge-textarea>
+  </div>
+</section>
+
+<section>
+  <h3 class="forge-typography--heading2">Density</h3>
+  <div class="input-grid density-grid">
+    <forge-text-input label="Label" density="extra-large" value="Extra large"></forge-text-input>
+    <forge-text-input label="Label" density="large" value="Large"></forge-text-input>
+    <forge-text-input label="Label" density="medium" value="Medium"></forge-text-input>
+    <forge-text-input label="Label" density="small" value="Small"></forge-text-input>
+  </div>
+</section>
+
+<section>
+  <h3 class="forge-typography--heading2">Slots</h3>
+  <div class="input-grid">
+    <forge-text-input label="Label" value="Start"><span slot="start">$</span></forge-text-input>
+    <forge-text-input label="Label" value="End"><span slot="end">kg</span></forge-text-input>
+    <forge-text-input label="Label" value="Description"><span slot="description">Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span></forge-text-input>
+    <forge-text-input label="Label" value="Support text"><span slot="support-text">Support message</span></forge-text-input>
+    <forge-text-input label="Label" value="Warning text" warning><span slot="support-text">Warning message</span></forge-text-input>
+  </div>
 </section>
 
 <script type="module" src="input.ts"></script>

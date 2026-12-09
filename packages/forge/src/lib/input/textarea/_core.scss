@@ -1,0 +1,50 @@
+@use 'sass:map';
+@use '../core' as base;
+@use '../token-utils' as *;
+
+$_padding-block: 8px;
+$_start-inset: var(--forge-textarea-start-inset, 0px);
+$_end-inset: var(--forge-textarea-end-inset, 0px);
+
+@mixin container {
+  align-items: flex-start;
+  block-size: auto;
+  padding-block: 0;
+}
+
+@mixin control {
+  display: block;
+  block-size: auto;
+  margin-inline-start: calc(-1 * (#{token(padding-inline)} + #{$_start-inset}));
+  margin-inline-end: calc(-1 * (#{token(padding-inline)} + #{$_end-inset}));
+  padding-block: $_padding-block;
+  padding-inline-start: calc(#{token(padding-inline)} + #{$_start-inset});
+  padding-inline-end: calc(#{token(padding-inline)} + #{$_end-inset});
+  line-height: inherit;
+  text-overflow: clip;
+  resize: none;
+}
+
+@mixin control-resize-vertical {
+  resize: vertical;
+}
+
+@mixin overlay {
+  position: relative;
+  z-index: 1;
+}
+
+@mixin slot {
+  align-self: flex-start;
+  min-block-size: 1lh;
+  padding-block: $_padding-block;
+}
+
+@mixin icon {
+  align-self: flex-start;
+  margin-block-start: calc(#{$_padding-block} + (1lh - 18px) / 2);
+}
+
+@mixin density($density) {
+  min-block-size: map.get(base.$densities, $density);
+}

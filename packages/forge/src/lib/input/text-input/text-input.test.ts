@@ -44,6 +44,42 @@ describe('TextInput', () => {
     await expect.element(screen.getByRole('textbox', { name: 'Name' })).toBeVisible();
   });
 
+  it('should use slotted label content as the accessible name', async () => {
+    const { screen } = await setup(html`<forge-text-input><span slot="label">Full name</span></forge-text-input>`);
+    await expect.element(screen.getByRole('textbox', { name: 'Full name' })).toBeVisible();
+  });
+
+  it('should prefer the slotted label over the label property', async () => {
+    const { screen } = await setup(html`<forge-text-input label="Name"><span slot="label">Full name</span></forge-text-input>`);
+    await expect.element(screen.getByRole('textbox', { name: 'Full name' })).toBeVisible();
+  });
+
+  it('should hide the label when there is no label property or slotted label', async () => {
+    const { el } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
+    expect(el.shadowRoot?.querySelector<HTMLElement>('[part=label]')?.checkVisibility()).toBe(false);
+  });
+
+  it('should show slotted support text', async () => {
+    const { screen } = await setup(html`<forge-text-input label="Name"><span slot="support-text">Your legal name</span></forge-text-input>`);
+    await expect.element(screen.getByText('Your legal name')).toBeVisible();
+  });
+
+  it('should describe the input with slotted support text', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name"><span slot="support-text">Your legal name</span></forge-text-input>`);
+    const described = el.shadowRoot?.querySelector('input')?.ariaDescribedByElements;
+    expect(described?.map(element => element.id)).toEqual(['support-text']);
+  });
+
+  it('should replace slotted support text with the validation message when invalid', async () => {
+    const { screen, el } = await setup(html`<forge-text-input label="Name" required><span slot="support-text">Your legal name</span></forge-text-input>`);
+    el.focus();
+    await userEvent.tab();
+    await el.updateComplete;
+
+    await expect.element(screen.getByText(el.validationMessage)).toBeVisible();
+    await expect.element(screen.getByText('Your legal name')).not.toBeVisible();
+  });
+
   it('should use the aria-label as the accessible name when there is no label', async () => {
     const { screen } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
     await expect.element(screen.getByRole('textbox', { name: 'Nickname' })).toBeVisible();

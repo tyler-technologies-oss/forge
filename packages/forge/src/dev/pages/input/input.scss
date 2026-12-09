@@ -4,3 +4,7 @@
   gap: 16px;
   align-items: start;
 }
+
+.density-grid {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
