@@ -34,6 +34,9 @@ const OPTION_TAG_NAME = 'forge-option';
  * To generate the suggestions from the input's value instead, set the `optionsCallback` property. Options returned by the callback
  * are displayed as-is, without any further filtering, and replace any slotted options.
  *
+ * Set `exclusive` to restrict the input to the values of the options. The first option is active when the suggestions open, and a value
+ * that matches no option is cleared when the input loses focus or Enter is pressed.
+ *
  * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input.
  *
  * @dependency forge-option
@@ -61,6 +64,15 @@ export class DatalistComponent extends BaseLitElement {
    */
   @property({ attribute: false })
   public optionsCallback?: DatalistOptionsCallback;
+
+  /**
+   * Whether the associated input only accepts a value that matches an enabled option. The first option is made active whenever the
+   * suggestions open. When the input commits a value that matches no option (it loses focus or Enter is pressed), the value is
+   * cleared and `input` and `change` events are dispatched from the input.
+   * @default false
+   */
+  @property({ type: Boolean, reflect: true })
+  public exclusive = false;
 
   @query('forge-popover')
   private _popover!: PopoverComponent;
@@ -261,9 +273,10 @@ export class DatalistComponent extends BaseLitElement {
     }
     this.#openPopover(input);
 
-    const selectable = this.#getSelectableOptions();
-    if (activate) {
-      this.#setActiveOption((activate === 'first' ? selectable[0] : selectable[selectable.length - 1]) ?? null);
+    const target = activate ?? (this.exclusive ? 'first' : undefined);
+    if (target) {
+      const selectable = this.#getSelectableOptions();
+      this.#setActiveOption((target === 'first' ? selectable[0] : selectable[selectable.length - 1]) ?? null);
     }
   }
 
@@ -318,12 +331,38 @@ export class DatalistComponent extends BaseLitElement {
     if (!input || option.disabled) {
       return;
     }
+    this.#setInputValue(input, this.#getValue(option));
+    this.#close();
+  }
+
+  #setInputValue(input: BaseInputComponent, value: string): void {
     this.#selecting = true;
-    input.value = this.#getValue(option);
+    input.value = value;
     input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
     this.#selecting = false;
-    this.#close();
+  }
+
+  async #enforceExclusive(input: BaseInputComponent): Promise<void> {
+    const { value } = input;
+    if (!this.exclusive || !value) {
+      return;
+    }
+
+    let accepted: boolean;
+    if (this.optionsCallback) {
+      const configs = await Promise.resolve(this.optionsCallback(value)).catch((): Array<DatalistOptionConfig | string> => []);
+      accepted = configs.some(config => {
+        const { value: optionValue, disabled } = typeof config === 'string' ? { value: config, disabled: false } : config;
+        return !disabled && optionValue === value;
+      });
+    } else {
+      accepted = this.#getOptions().some(option => !option.disabled && this.#getValue(option) === value);
+    }
+
+    if (!accepted && input.value === value) {
+      this.#setInputValue(input, '');
+    }
   }
 
   #notifyInputs(): void {
@@ -374,6 +413,8 @@ export class DatalistComponent extends BaseLitElement {
         if (isActiveInput && this.#activeOption) {
           event.preventDefault();
           this.#select(this.#activeOption as OptionComponent);
+        } else {
+          this.#enforceExclusive(input);
         }
         break;
       }
@@ -388,7 +429,8 @@ export class DatalistComponent extends BaseLitElement {
     this.#show(input);
   };
 
-  readonly #onFocusOut = (): void => {
+  readonly #onFocusOut = (event: FocusEvent): void => {
+    this.#enforceExclusive(event.currentTarget as BaseInputComponent);
     this.#close();
   };
 

@@ -386,6 +386,109 @@ describe('Datalist', () => {
     });
   });
 
+  describe('exclusive', () => {
+    const setupExclusive = async (options = FRUIT_OPTIONS): ReturnType<typeof setup> => {
+      const result = await setup(options);
+      result.datalist.exclusive = true;
+      await result.datalist.updateComplete;
+      return result;
+    };
+
+    it('should reflect the exclusive attribute', async () => {
+      const { datalist } = await setupExclusive();
+      expect(datalist.hasAttribute('exclusive')).toBe(true);
+    });
+
+    it('should activate the first option when it opens', async () => {
+      const { input, datalist } = await setupExclusive();
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(input.value).toBe('apple'));
+    });
+
+    it('should activate the first matching option as the user types', async () => {
+      const { input, datalist } = await setupExclusive();
+      await type(input, 'ban');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(input.value).toBe('banana'));
+    });
+
+    it('should not activate an option when it opens if not exclusive', async () => {
+      const { input, datalist } = await setup();
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      expect(input.value).toBe('');
+    });
+
+    it('should clear a value that matches no option when the input loses focus', async () => {
+      const { input } = await setupExclusive();
+      await type(input, 'zzz');
+      await userEvent.tab();
+      await vi.waitFor(() => expect(input.value).toBe(''));
+    });
+
+    it('should dispatch input and change events when it clears the value', async () => {
+      const { input } = await setupExclusive();
+      await type(input, 'zzz');
+      const onInput = vi.fn();
+      const onChange = vi.fn();
+      input.addEventListener('input', onInput);
+      input.addEventListener('change', onChange);
+      await userEvent.tab();
+      await vi.waitFor(() => expect(input.value).toBe(''));
+      expect(onInput).toHaveBeenCalledOnce();
+      expect(onChange).toHaveBeenCalled();
+    });
+
+    it('should clear a value that matches no option when enter is pressed', async () => {
+      const { input } = await setupExclusive();
+      await type(input, 'zzz');
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(input.value).toBe(''));
+    });
+
+    it('should keep a value that matches an option when the input loses focus', async () => {
+      const { input } = await setupExclusive();
+      await type(input, 'banana');
+      await userEvent.tab();
+      await vi.waitFor(() => expect(input.value).toBe('banana'));
+    });
+
+    it('should clear a value that matches a disabled option', async () => {
+      const { input } = await setupExclusive();
+      await type(input, 'cherry');
+      await userEvent.tab();
+      await vi.waitFor(() => expect(input.value).toBe(''));
+    });
+
+    it('should not clear a value that matches no option if not exclusive', async () => {
+      const { input } = await setup();
+      await type(input, 'zzz');
+      await userEvent.tab();
+      expect(input.value).toBe('zzz');
+    });
+
+    it('should accept a value that is returned by the options callback', async () => {
+      const { input, datalist } = await setupExclusive(html``);
+      datalist.optionsCallback = async value => [value, `${value}-2`];
+      await type(input, 'abc');
+      await userEvent.tab();
+      await vi.waitFor(() => expect(datalist.open).toBe(false));
+      expect(input.value).toBe('abc');
+    });
+
+    it('should clear a value that the options callback does not return', async () => {
+      const { input, datalist } = await setupExclusive(html``);
+      datalist.optionsCallback = async value => [`${value}-2`];
+      await type(input, 'abc');
+      await userEvent.tab();
+      await vi.waitFor(() => expect(input.value).toBe(''));
+    });
+  });
+
   it('should be shared by multiple inputs', async () => {
     const screen = render(html`
       <forge-text-input id="one" label="One" list="fruit"></forge-text-input>
