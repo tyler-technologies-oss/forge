@@ -388,6 +388,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
     control.setAttribute(name, `${value}`);
   }
 
+  /** The value submitted with the form. Override when the submitted value is not the string `value`. */
+  protected _getFormValue(): File | FormData | string | null {
+    return this.value;
+  }
+
   /** Whether the input can be associated with a datalist through `list`. */
   protected _supportsList(): boolean {
     return true;
@@ -409,7 +414,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
     this.#syncAriaReferences(control);
     this.#syncList(control);
     this._updateControl(control, changedProperties);
-    this.#internals.setFormValue(this.value);
+    this.#internals.setFormValue(this._getFormValue());
     this.#syncValidity();
 
     if (this.#interacted && control.validationMessage !== this.#renderedMessage) {

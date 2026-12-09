@@ -48,6 +48,7 @@ import { defineIconComponent } from './icon/index.js';
 import { defineInlineMessageComponent } from './inline-message/index.js';
 import {
   defineDatalistComponent,
+  defineFileInputComponent,
   defineNumberInputComponent,
   definePasswordInputComponent,
   defineTextareaComponent,
@@ -233,6 +234,7 @@ export function defineComponents(): void {
   defineIconComponent();
   defineInlineMessageComponent();
   defineDatalistComponent();
+  defineFileInputComponent();
   defineNumberInputComponent();
   definePasswordInputComponent();
   defineTextInputComponent();
