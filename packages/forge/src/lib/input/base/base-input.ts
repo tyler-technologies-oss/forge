@@ -88,6 +88,9 @@ export interface InputControlContext {
  * own root (the document or shadow root that contains the input), so they work across the shadow boundary. IDs are resolved
  * each time the input updates, so the referenced elements should exist by then.
  *
+ * Labels that are associated with the host (a `<label for>` that targets its `id`, or a wrapping `<label>`) also label the native input,
+ * together with the input's own label. An explicit `labelledby` or `aria-label` takes precedence over them.
+ *
  * @event {Event} input - Dispatches as the user edits the value.
  * @event {Event} change - Dispatches when the user commits a change to the value.
  */
@@ -129,6 +132,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
    */
   @property()
   public label = '';
+
+  /**
+   * The description text shown above the input.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public description = '';
 
   /**
    * Helper text shown below the input. Replaced by the validation message when the input is invalid.
@@ -197,6 +208,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   @query(`#${INPUT_CONTROL_ID}`) private _control?: InputControl;
 
   @state() private _hasLabelSlot = false;
+  @state() private _hasDescriptionSlot = false;
   @state() private _hasSupportTextSlot = false;
 
   readonly #internals: ElementInternals;
@@ -204,6 +216,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   #interacted = false;
   #renderedMessage = '';
   #hasSupportText = false;
+  #hasLabel = false;
 
   constructor() {
     super();
@@ -374,8 +387,10 @@ export abstract class BaseInputComponent extends BaseLitElement {
     const showInvalid = this.#interacted && !!control && !control.validity.valid;
     const message = control?.validationMessage ?? '';
     const hasLabel = !!this.label || this._hasLabelSlot;
+    const hasDescription = !!this.description || this._hasDescriptionSlot;
     const disabled = this.disabled || this.#formDisabled;
     this.#renderedMessage = message;
+    this.#hasLabel = hasLabel;
     this.#hasSupportText = showInvalid ? !!message : !!this.supportText || this._hasSupportTextSlot;
 
     return html`
@@ -383,7 +398,9 @@ export abstract class BaseInputComponent extends BaseLitElement {
         <label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
-        <div class="description" part="description" ${hideWhenEmpty()}><slot name="description"></slot></div>
+        <div class="description" part="description" ?hidden=${!hasDescription}>
+          <slot name="description" @slotchange=${this.#onDescriptionSlotChange}>${this.description}</slot>
+        </div>
         <div class=${classMap({ container: true, [this.density]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           ${this._renderControl({
@@ -418,6 +435,9 @@ export abstract class BaseInputComponent extends BaseLitElement {
     if (ariaLabel) {
       return ariaLabel;
     }
+    if ('ariaLabelledByElements' in HTMLInputElement.prototype) {
+      return undefined;
+    }
     const labelText = Array.from(this.#internals.labels)
       .map(label => label.textContent?.trim())
       .filter(Boolean)
@@ -433,7 +453,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   #syncAriaReferences(control: InputControl): void {
     for (const name of INPUT_ARIA_REFERENCE_ATTRIBUTES) {
-      const elements = this.#resolveReferences(name);
+      const elements = name === 'labelledby' ? this.#resolveLabelledBy() : this.#resolveReferences(name);
       if (name === 'describedby' && this.#hasSupportText) {
         const supportText = this.renderRoot.querySelector(`#${INPUT_SUPPORT_TEXT_ID}`);
         if (supportText) {
@@ -442,6 +462,19 @@ export abstract class BaseInputComponent extends BaseLitElement {
       }
       this.#setReferences(control, name, elements);
     }
+  }
+
+  #resolveLabelledBy(): Element[] {
+    const referenced = this.#resolveReferences('labelledby');
+    if (referenced.length || this.getAttribute('aria-label') || !('ariaLabelledByElements' in HTMLInputElement.prototype)) {
+      return referenced;
+    }
+    const external = Array.from(this.#internals.labels) as Element[];
+    if (!external.length) {
+      return [];
+    }
+    const internal = this.#hasLabel ? this.renderRoot.querySelector('.label') : null;
+    return internal ? [...external, internal] : external;
   }
 
   #resolveReferences(name: InputAriaReferenceAttribute): Element[] {
@@ -486,6 +519,10 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   readonly #onLabelSlotChange = (event: Event): void => {
     this._hasLabelSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
+  };
+
+  readonly #onDescriptionSlotChange = (event: Event): void => {
+    this._hasDescriptionSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
   };
 
   readonly #onSupportTextSlotChange = (event: Event): void => {

@@ -131,6 +131,65 @@ describe('TextInput', () => {
     expect(labelledBy?.map(element => element.id)).toEqual(['name-label']);
   });
 
+  it('should label the native input with a label that targets the host id', async () => {
+    const { screen, el } = await setup(html`
+      <label for="email">Email address</label>
+      <forge-text-input id="email"></forge-text-input>
+    `);
+    const label = screen.container.querySelector('label');
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toEqual([label]);
+  });
+
+  it('should label the native input with a label that wraps the host', async () => {
+    const { screen, el } = await setup(html`<label>Phone <forge-text-input></forge-text-input></label>`);
+    const label = screen.container.querySelector('label');
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toEqual([label]);
+  });
+
+  it('should label the native input with every external label', async () => {
+    const { screen, el } = await setup(html`
+      <label for="email">Email</label>
+      <label for="email">(work)</label>
+      <forge-text-input id="email"></forge-text-input>
+    `);
+    const labels = Array.from(screen.container.querySelectorAll('label'));
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toEqual(labels);
+  });
+
+  it('should label the native input with both the external label and the label property', async () => {
+    const { screen, el } = await setup(html`
+      <label for="email">Contact</label>
+      <forge-text-input id="email" label="Email"></forge-text-input>
+    `);
+    const external = screen.container.querySelector('label');
+    const internal = el.shadowRoot?.querySelector('label');
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toEqual([external, internal]);
+  });
+
+  it('should not set aria-labelledby when there are no external labels', async () => {
+    const { el } = await setup();
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toBeNull();
+  });
+
+  it('should prefer the labelledby attribute over external labels', async () => {
+    const { screen, el } = await setup(html`
+      <label for="email">Email address</label>
+      <span id="other">Other name</span>
+      <forge-text-input id="email" labelledby="other"></forge-text-input>
+    `);
+    const other = screen.container.querySelector('#other');
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toEqual([other]);
+  });
+
+  it('should prefer the aria-label over external labels', async () => {
+    const { screen, el } = await setup(html`
+      <label for="email">Email address</label>
+      <forge-text-input id="email" aria-label="Nickname"></forge-text-input>
+    `);
+    await expect.element(screen.getByRole('textbox', { name: 'Nickname' })).toBeVisible();
+    expect(el.shadowRoot?.querySelector('input')?.ariaLabelledByElements).toBeNull();
+  });
+
   it('should resolve references from the root that contains the input', async () => {
     const host = document.createElement('div');
     document.body.append(host);
