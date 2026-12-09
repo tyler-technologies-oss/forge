@@ -348,7 +348,7 @@ describe('DateRangePickerComponent', () => {
       openPopup(harness.component);
       expectPopupOpen(harness.component, true);
       getFromElement(harness.component).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       await frame();
       expectPopupOpen(harness.component, false);
     });
@@ -417,7 +417,7 @@ describe('DateRangePickerComponent', () => {
       clickActiveDay(harness.component);
       clickActiveDay(harness.component);
 
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       await frame();
       expectPopupOpen(harness.component, false);
       expect(changeSpy).toHaveBeenCalledTimes(2);
@@ -889,7 +889,7 @@ describe('DateRangePickerComponent', () => {
       expectPopupOpen(harness.component, true);
       getFromElement(harness.component).blur();
       getFromElement(harness.component).dispatchEvent(new Event('blur'));
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       await frame();
 
       expectPopupOpen(harness.component, false);
@@ -1659,8 +1659,8 @@ describe('DateRangePickerComponent', () => {
     clearButton?.click();
   }
 
-  async function popupCloseAnimation(): Promise<void> {
-    return task(POPOVER_ANIMATION_DURATION);
+  async function waitForPopupRemoved(component: DateRangePickerWithCore): Promise<void> {
+    await vi.waitFor(() => expect(getPopup(component)).toBeNull());
   }
 
   function expectPopupOpen(component: DateRangePickerWithCore, isOpen: boolean): void {
