@@ -4,6 +4,8 @@ description: "Use Tailwind CSS utilities with Forge design tokens for rapid, con
 authors: [nick.andrews]
 ---
 
+import Example from "../../../components/Example.astro";
+
 We're excited to announce **@tylertech/forge-tailwind**, a new Tailwind CSS v4 theme package that brings the power of utility-first CSS to the Forge design system. If you've ever wanted to quickly scaffold layouts, manage spacing, or build responsive grids without writing custom CSS — while staying perfectly aligned with Forge's design tokens — this package is for you.
 
 ## The Consistency Challenge
@@ -95,43 +97,61 @@ No CSS file needed. The layout is declared right in the markup. And every value 
 
 Forge's type scale is available as utility classes like `text-heading1`, `text-body1`, and `text-label2`. Each class applies the complete typographic style—font size, line height, and weight—ensuring consistent text rendering across your application:
 
-<iframe
-  src="https://forge.tylerdev.io/forge/v3/iframe.html?id=recipes-tailwind-layouts-typography--docs&viewMode=docs&shortcuts=false&singleStory=true"
-  width="100%"
-  height="780"
-></iframe>
+<Example description="Forge type scale classes applied to plain text.">
+  <div class="w-full space-y-medium">
+    <div class="text-display1">Display 1</div>
+    <div class="text-heading1">Heading 1</div>
+    <div class="text-heading2">Heading 2</div>
+    <div class="text-heading3">Heading 3</div>
+    <div class="text-subheading1">Subheading 1</div>
+    <div class="text-subheading2">Subheading 2</div>
+    <div class="text-body1">Body 1</div>
+    <div class="text-body2">Body 2</div>
+    <div class="text-label1">Label 1</div>
+    <div class="text-label2">Label 2</div>
+  </div>
+</Example>
 
 ## Vertical Rhythm with space-y
 
 The `space-y-*` utility adds consistent spacing between child elements without wrapper components. Use numeric values like `space-y-6` or semantic names like `space-y-large` — both resolve to the same Forge token.
 
-<iframe
-  src="https://forge.tylerdev.io/forge/v3/iframe.html?id=recipes-tailwind-layouts-vertical-rhythm--docs&viewMode=docs&shortcuts=false&singleStory=true"
-  width="100%"
-  height="450"
-></iframe>
+<Example description="space-y-large puts the same Forge spacing token between each child.">
+  <div class="w-full space-y-large">
+    <div class="striped-box"></div>
+    <div class="striped-box"></div>
+    <div class="striped-box"></div>
+  </div>
+</Example>
 
 ## Responsive Design with Container Queries
 
 Responsive behavior becomes declarative using container queries. The `@container` class establishes a query context, and `@min-[500px]:block` shows the third box only when the container reaches 500px wide—responding to the component's size rather than the viewport. Resize your browser window to see the third box appear and disappear:
 
-<iframe
-  src="https://forge.tylerdev.io/forge/v3/iframe.html?id=recipes-tailwind-layouts-responsive-breakpoints--docs&viewMode=docs&shortcuts=false&singleStory=true"
-  width="100%"
-  height="340"
-></iframe>
+<Example description="The third box only shows once its container is at least 500px wide.">
+  <div class="@container w-full">
+    <div class="flex gap-medium">
+      <div class="striped-box flex-1"></div>
+      <div class="striped-box flex-1"></div>
+      <div class="striped-box flex-1 text-primary border-primary hidden @min-[500px]:block"></div>
+    </div>
+  </div>
+</Example>
 
 ## Pre-Built Forge Utilities
 
 Beyond the standard Tailwind mappings, the Forge team is building a collection of **pre-built combination utility classes** for common patterns across Tyler products. These encapsulate best practices into single, reusable classes.
 
-One example is `.grid-min-120`—a truly responsive grid that doesn't need breakpoints at all. Items are at least 120px wide (or 100% if the container is smaller), automatically wrap when they can't fit, and stretch equally to fill available space. The magic is in `auto-fill` and `minmax()`: instead of manually specifying column counts at different breakpoints, the browser figures it out based on available space. Resize your browser window to see the grid adapt:
+One example is `.grid-min-320`—a truly responsive grid that doesn't need breakpoints at all. Items are at least 320px wide (or 100% if the container is smaller), automatically wrap when they can't fit, and stretch equally to fill available space. The magic is in `auto-fill` and `minmax()`: instead of manually specifying column counts at different breakpoints, the browser figures it out based on available space. Resize your browser window to see the grid adapt:
 
-<iframe
-  src="https://forge.tylerdev.io/forge/v3/iframe.html?id=recipes-tailwind-layouts-grid-min--docs&viewMode=docs&shortcuts=false&singleStory=true"
-  width="100%"
-  height="360"
-></iframe>
+<Example description="grid-min-320 fits as many columns of at least 320px as the container allows.">
+  <div class="grid-min-320 w-full">
+    <div class="striped-box"></div>
+    <div class="striped-box"></div>
+    <div class="striped-box"></div>
+    <div class="striped-box"></div>
+  </div>
+</Example>
 
 We'll be adding more of these Forge-specific utilities over time—patterns we see repeated across products, distilled into single classes that teams can use without reinventing the wheel.
 
@@ -180,7 +200,7 @@ More on blocks in a future post.
 
 ## Get Started
 
-Ready to try it? Installation and setup instructions are available in the [Tailwind CSS guide](https://forge.tylerdev.io/forge/v3/?path=/docs/getting-started-tailwind-css--docs) on the Forge Storybook site.
+Ready to try it? Installation and setup instructions are available in the [Tailwind CSS guide](/developing/tailwind/).
 
 This package is entirely optional — Forge components work perfectly without it. But if you want utility-first layout development with guaranteed token alignment, give it a try.
 
