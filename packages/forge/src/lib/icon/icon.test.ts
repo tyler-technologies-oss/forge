@@ -586,6 +586,41 @@ describe('Icon', () => {
 
       setTimeoutSpy.mockRestore();
     });
+
+    it('should not queue setTimeout when name is set on a lazy icon', async () => {
+      const screen = render(html`<forge-icon lazy></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+
+      el.name = ICON_NAME;
+      await el.updateComplete;
+
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+      setTimeoutSpy.mockRestore();
+
+      expect(await waitForIconRender(el)).toBeTruthy();
+    });
+
+    it('should not queue setTimeout when name is set to an icon that is not yet registered', async () => {
+      const name = 'unregistered-no-timeout';
+      const screen = render(html`<forge-icon></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+
+      el.name = name;
+      await el.updateComplete;
+
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+      setTimeoutSpy.mockRestore();
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+
+      expect(el.shadowRoot?.querySelector('svg')).toBeTruthy();
+    });
   });
 
   describe('reconnection and cleanup', () => {
@@ -650,6 +685,24 @@ describe('Icon', () => {
       const svg = el.shadowRoot?.querySelector('svg');
       expect(svg).toBeTruthy();
       expect(svg?.outerHTML).not.toBe(originalSvg);
+    });
+
+    it('should not re-render when icon is registered again or reconnected after its pending render completes', async () => {
+      const name = 'registered-twice';
+      const screen = render(html`<forge-icon name=${name}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+      const renderedSvg = el.shadowRoot?.querySelector('svg');
+      expect(renderedSvg).toBeTruthy();
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+      expect(el.shadowRoot?.querySelector('svg')).toBe(renderedSvg);
+
+      el.remove();
+      screen.container.appendChild(el);
+      expect(el.shadowRoot?.querySelector('svg')).toBe(renderedSvg);
     });
 
     it('should not render into removed icon when icon is registered after repeated layouts', async () => {
