@@ -444,6 +444,23 @@ describe('CldrDateUtils', () => {
         expect(result?.getMilliseconds()).toBe(123);
       });
 
+      it('should parse an abbreviated month name with MMM', () => {
+        const result = parseDate('15 Jul 2024', 'd MMM yyyy', { locale: 'en-US' });
+        expect(result?.getFullYear()).toBe(2024);
+        expect(result?.getMonth()).toBe(6);
+        expect(result?.getDate()).toBe(15);
+      });
+
+      it('should parse a full month name with MMMM', () => {
+        const result = parseDate('July 15, 2024', 'MMMM d, yyyy', { locale: 'en-US' });
+        expect(result?.getMonth()).toBe(6);
+        expect(result?.getDate()).toBe(15);
+      });
+
+      it('should return null when the month name is not recognized', () => {
+        expect(parseDate('15 Foo 2024', 'd MMM yyyy', { locale: 'en-US', strict: true })).toBeNull();
+      });
+
       it('should return null for invalid input', () => {
         const result = parseDate('invalid', 'yyyy-MM-dd');
         expect(result).toBeNull();

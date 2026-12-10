@@ -34,7 +34,7 @@
   {
     "label": "Input",
     "path": "/pages/input/input.html",
-    "tags": ["form", "field", "text", "number", "password", "textarea", "datalist", "autocomplete", "file", "chip"]
+    "tags": ["form", "field", "text", "number", "password", "textarea", "datalist", "autocomplete", "file", "chip", "date"]
   },
   { "label": "Kbd", "path": "/pages/kbd/kbd.html" },
   { "label": "Key", "path": "/pages/key/key.html" },

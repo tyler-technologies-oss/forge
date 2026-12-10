@@ -357,7 +357,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
         autocomplete=${ifDefined(this.autocomplete || undefined)}
         aria-label=${ifDefined(context.ariaLabel)}
         aria-invalid=${ifDefined(context.invalid ? 'true' : undefined)}
-        .value=${live(this.value)}
+        .value=${live(this._getControlValue())}
         ?disabled=${context.disabled}
         ?readonly=${this.readonly}
         ?required=${this.required}
@@ -386,6 +386,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
       return;
     }
     control.setAttribute(name, `${value}`);
+  }
+
+  /** The text shown in the native control. Override when the control displays something other than `value`, such as a mask. */
+  protected _getControlValue(): string {
+    return this.value;
   }
 
   /** The value submitted with the form. Override when the submitted value is not the string `value`. */

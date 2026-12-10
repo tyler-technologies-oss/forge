@@ -49,6 +49,7 @@ import { defineInlineMessageComponent } from './inline-message/index.js';
 import {
   defineChipInputComponent,
   defineDatalistComponent,
+  defineDateInputComponent,
   defineFileInputComponent,
   defineNumberInputComponent,
   definePasswordInputComponent,
@@ -236,6 +237,7 @@ export function defineComponents(): void {
   defineInlineMessageComponent();
   defineChipInputComponent();
   defineDatalistComponent();
+  defineDateInputComponent();
   defineFileInputComponent();
   defineNumberInputComponent();
   definePasswordInputComponent();

@@ -743,10 +743,8 @@ export function parseDate(dateString: string, pattern: string, options?: Datetim
         if (token.count <= 2) {
           month = parseInt(value, 10) - 1;
         } else {
-          const monthIndex =
-            monthNames.long.findIndex(m => m.toLowerCase() === value.toLowerCase()) ??
-            monthNames.short.findIndex(m => m.toLowerCase() === value.toLowerCase()) ??
-            monthNames.narrow.findIndex(m => m.toLowerCase() === value.toLowerCase());
+          const names = token.count === 3 ? monthNames.short : token.count === 4 ? monthNames.long : monthNames.narrow;
+          const monthIndex = names.findIndex(m => m.toLowerCase() === value.toLowerCase());
           if (monthIndex !== -1) {
             month = monthIndex;
           }

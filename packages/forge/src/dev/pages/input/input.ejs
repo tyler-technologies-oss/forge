@@ -45,6 +45,24 @@
 </section>
 
 <section>
+  <h3 class="forge-typography--heading2">Date input</h3>
+  <div class="input-grid">
+    <forge-date-input label="Label" placeholder="Default"></forge-date-input>
+    <forge-date-input id="date-picker-input" label="Label" placeholder="With picker">
+      <forge-calendar slot="picker"></forge-calendar>
+    </forge-date-input>
+    <forge-date-input label="Label" placeholder="Required" required></forge-date-input>
+    <forge-date-input label="Label" placeholder="Warning" warning></forge-date-input>
+    <forge-date-input label="Label" placeholder="Disabled" disabled>
+      <forge-calendar slot="picker"></forge-calendar>
+    </forge-date-input>
+    <forge-date-input label="Label" placeholder="Read only" readonly>
+      <forge-calendar slot="picker"></forge-calendar>
+    </forge-date-input>
+  </div>
+</section>
+
+<section>
   <h3 class="forge-typography--heading2">Password input</h3>
   <div class="input-grid">
     <forge-password-input label="Label" placeholder="Default"></forge-password-input>
