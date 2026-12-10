@@ -1440,8 +1440,7 @@ describe('DateRangePickerComponent', () => {
       openPopup(harness.component);
 
       clickClearButton(harness.component);
-      await task(POPOVER_ANIMATION_DURATION);
-      await frame();
+      await waitForPopupRemoved(harness.component);
 
       const popup = getPopup(harness.component);
 
