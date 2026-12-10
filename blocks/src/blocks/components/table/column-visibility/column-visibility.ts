@@ -43,8 +43,10 @@ const buildColumnToggles = (): void => {
   columnConfigurations.forEach(({ header }, columnIndex) => {
     const listItem = document.createElement('forge-list-item');
     const checkbox = document.createElement('forge-checkbox') as ICheckboxComponent;
+    checkbox.slot = 'start';
+    // The list item's text isn't the checkbox's label, so name the checkbox after the column.
+    checkbox.setAttribute('aria-label', header ?? '');
     checkbox.checked = !table.isColumnHidden(columnIndex);
-    checkbox.textContent = header ?? '';
     checkbox.addEventListener('change', () => {
       if (checkbox.checked) {
         table.showColumn(columnIndex);
@@ -54,7 +56,7 @@ const buildColumnToggles = (): void => {
       updateLastVisibleColumn();
     });
     checkboxes.push(checkbox);
-    listItem.append(checkbox);
+    listItem.append(checkbox, header ?? '');
     columnList.append(listItem);
   });
   updateLastVisibleColumn();
