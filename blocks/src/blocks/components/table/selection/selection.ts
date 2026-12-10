@@ -54,7 +54,13 @@ deleteButton.addEventListener('click', () => {
   updateHeader();
 });
 
+// Name each row's checkbox after its order, instead of the default "Select row" on every row.
+table.tooltipSelect = (_rowIndex, row: IOrder) => `Select ${row.orderId}`;
+
 table.columnConfigurations = columnConfigurations;
 table.data = data;
 table.selectRows([data[1], data[4]]);
 updateHeader();
+
+// The table renders its own <table> element, so name it there, after the card title.
+table.querySelector('table')?.setAttribute('aria-labelledby', 'orders-title');

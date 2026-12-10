@@ -128,6 +128,7 @@ Set `select` to add a checkbox to each row, and `multiselect` to add a select al
 />
 
 - Listen for both `forge-table-select` (one row) and `forge-table-select-all` (the header checkbox), and read `getSelectedRows()` to get the current selection.
+- Set `tooltipSelect` to a callback that returns a label naming the row, like "Select ORD-001". Every checkbox is otherwise named "Select row". See the <a href={`${import.meta.env.BASE_URL}components/table/accessibility/`}>Accessibility</a> tab.
 - Select rows in code with `selectRows()` or `selectRowsByIndex()`, and clear them with `clearSelections()`. These don't emit events, so update any selection UI yourself.
 
 ## Cell templates
