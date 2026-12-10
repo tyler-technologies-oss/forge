@@ -226,6 +226,31 @@ const addTooltipWhenClamped = (text: HTMLElement, fullText: string): void => {
 - For text too long to read comfortably in a tooltip, like several paragraphs, show it in a detail view instead.
 - Without Tailwind, use the CSS `line-clamp` pattern on the element: `display: -webkit-box`, `-webkit-box-orient: vertical`, `-webkit-line-clamp: 2`, and `overflow: hidden`.
 
+## Column visibility
+
+Let users choose which columns they see. Put an icon button in the card's header toolbar that opens a `forge-popover` with a checkbox for each column, then call `hideColumn()` and `showColumn()` with the column's index in `columnConfigurations` when a checkbox changes.
+
+<Example
+  description="A columns button in the header toolbar opens a popover with a checkbox for each column."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/column-visibility/column-visibility.html"
+  height="420px"
+/>
+
+```ts
+checkbox.addEventListener("change", () => {
+  if (checkbox.checked) {
+    table.showColumn(columnIndex);
+  } else {
+    table.hideColumn(columnIndex);
+  }
+});
+```
+
+- Set `hidden: true` on a column to hide it on first render, and use `isColumnHidden()` to set each checkbox's starting state.
+- Keep at least one column visible by disabling the checkbox of the last visible column.
+- Give the icon button an `aria-label`, like "Show or hide columns", and label the group of checkboxes, so screen reader users know what they control.
+- To keep a user's choices between visits, save the hidden column indexes, for example in `localStorage`, and hide those columns again on load.
+
 ## Server-side data
 
 When the rows live on a server, request one page at a time. Keep the current page, page size, sort, and search in one query object, update it from the `forge-table-sort`, `forge-paginator-change`, and search events, and fetch again. Set `data` to the page that comes back and the paginator's `total` to the full count.
