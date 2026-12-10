@@ -167,4 +167,29 @@ describe('App Bar Notification Button', () => {
 
     expect(clickSpy).toHaveBeenCalledOnce();
   });
+
+  it('should use default tooltip text when tooltip-text is not set', async () => {
+    const screen = render(html`<forge-app-bar-notification-button></forge-app-bar-notification-button>`);
+    const el = screen.container.querySelector('forge-app-bar-notification-button') as IAppBarNotificationButtonComponent;
+
+    expect(el.tooltipText).toBe('Notifications');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Notifications');
+  });
+
+  it('should set tooltip text when tooltip-text attribute is set', async () => {
+    const screen = render(html`<forge-app-bar-notification-button tooltip-text="Notificaciones"></forge-app-bar-notification-button>`);
+    const el = screen.container.querySelector('forge-app-bar-notification-button') as IAppBarNotificationButtonComponent;
+
+    expect(el.tooltipText).toBe('Notificaciones');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Notificaciones');
+  });
+
+  it('should update tooltip text when tooltipText property changes', async () => {
+    const screen = render(html`<forge-app-bar-notification-button></forge-app-bar-notification-button>`);
+    const el = screen.container.querySelector('forge-app-bar-notification-button') as IAppBarNotificationButtonComponent;
+
+    el.tooltipText = 'Notificaciones';
+
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Notificaciones');
+  });
 });
