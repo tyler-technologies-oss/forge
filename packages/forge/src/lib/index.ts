@@ -54,7 +54,8 @@ import {
   defineNumberInputComponent,
   definePasswordInputComponent,
   defineTextareaComponent,
-  defineTextInputComponent
+  defineTextInputComponent,
+  defineTimeInputComponent
 } from './input/index.js';
 import { defineKbdComponent } from './kbd/index.js';
 import { defineKeyComponent, defineKeyItemComponent } from './key/index.js';
@@ -243,6 +244,7 @@ export function defineComponents(): void {
   definePasswordInputComponent();
   defineTextInputComponent();
   defineTextareaComponent();
+  defineTimeInputComponent();
   defineKbdComponent();
   defineKeyComponent();
   defineKeyboardShortcutComponent();

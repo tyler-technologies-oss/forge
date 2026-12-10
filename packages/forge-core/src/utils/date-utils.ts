@@ -104,6 +104,9 @@ const PATTERN_LETTERS = new Set<string>([
   'x'
 ]);
 
+const MORNING_HOUR = 9;
+const NOON_HOUR = 12;
+
 const DATE_LETTERS = new Set(['y', 'Y', 'u', 'M', 'L', 'd', 'D', 'F', 'g', 'E', 'e', 'c']);
 const TIME_LETTERS = new Set(['h', 'H', 'K', 'k', 'm', 's', 'S', 'A', 'a', 'b', 'B']);
 const TIMEZONE_LETTERS = new Set(['z', 'Z', 'O', 'v', 'V', 'X', 'x']);
@@ -286,7 +289,6 @@ export function datetimePatternToIntlOptions(pattern: string): Partial<Intl.Date
           options.weekday = 'narrow';
         }
         break;
-      case 'a':
       case 'b':
       case 'B':
         options.dayPeriod = token.count >= 4 ? 'long' : 'short';
@@ -368,7 +370,13 @@ function getMillisecondsInDay(date: Date): number {
   return date.getHours() * 3600000 + date.getMinutes() * 60000 + date.getSeconds() * 1000 + date.getMilliseconds();
 }
 
-function formatCustomToken(date: Date, token: DatetimePatternToken, _options?: DatetimeFormatOptions): string {
+function getDayPeriodLabels(locale: string, numberingSystem?: string): { am: string; pm: string } {
+  const formatter = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, numberingSystem });
+  const getLabel = (hour: number): string => formatter.formatToParts(new Date(2000, 0, 1, hour)).find(part => part.type === 'dayPeriod')?.value ?? '';
+  return { am: getLabel(MORNING_HOUR), pm: getLabel(NOON_HOUR) };
+}
+
+function formatCustomToken(date: Date, token: DatetimePatternToken, options?: DatetimeFormatOptions): string {
   if (!token.letter) {
     return '';
   }
@@ -409,6 +417,11 @@ function formatCustomToken(date: Date, token: DatetimePatternToken, _options?: D
     case 'g': {
       const mjd = Math.floor(date.getTime() / 86400000) + 40587;
       return String(mjd);
+    }
+    case 'a': {
+      const locale = options?.locale ?? (typeof navigator !== 'undefined' ? navigator.language : 'en-US');
+      const labels = getDayPeriodLabels(locale, options?.numberingSystem);
+      return date.getHours() < NOON_HOUR ? labels.am : labels.pm;
     }
     case 'A': {
       const ms = getMillisecondsInDay(date);
@@ -489,7 +502,7 @@ function needsCustomFormatter(token: DatetimePatternToken): boolean {
   if (token.literal || !token.letter) {
     return false;
   }
-  return ['Q', 'q', 'w', 'W', 'D', 'F', 'g', 'A', 'X', 'x', 'Z', 'O'].includes(token.letter);
+  return ['Q', 'q', 'w', 'W', 'D', 'F', 'g', 'a', 'A', 'X', 'x', 'Z', 'O'].includes(token.letter);
 }
 
 /**
@@ -616,7 +629,7 @@ function getMonthNamesForLocale(locale: string): { long: string[]; short: string
   return { long, short, narrow };
 }
 
-function buildRegexFromPattern(pattern: string, _locale: string): RegExp {
+function buildRegexFromPattern(pattern: string, locale: string): RegExp {
   const tokens = parseDatetimePattern(pattern);
   let regexStr = '^';
 
@@ -662,7 +675,12 @@ function buildRegexFromPattern(pattern: string, _locale: string): RegExp {
       case 'S':
         regexStr += `(\\d{${token.count}})`;
         break;
-      case 'a':
+      case 'a': {
+        const { am, pm } = getDayPeriodLabels(locale);
+        const labels = ['AM', 'PM', am, pm].filter(Boolean).map(label => label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        regexStr += `(${labels.join('|')})`;
+        break;
+      }
       case 'b':
       case 'B':
         regexStr += '([AaPp][Mm])';
@@ -699,6 +717,7 @@ export function parseDate(dateString: string, pattern: string, options?: Datetim
   }
 
   const monthNames = getMonthNamesForLocale(locale);
+  const localeDayPeriods = getDayPeriodLabels(locale);
   let year: number | undefined;
   let month: number | undefined;
   let day: number | undefined;
@@ -777,6 +796,8 @@ export function parseDate(dateString: string, pattern: string, options?: Datetim
         millisecond = parseInt(value.padEnd(3, '0').substring(0, 3), 10);
         break;
       case 'a':
+        isPM = [localeDayPeriods.pm, 'PM'].some(label => label.toLowerCase() === value.toLowerCase());
+        break;
       case 'b':
       case 'B':
         isPM = value.toLowerCase().startsWith('p');

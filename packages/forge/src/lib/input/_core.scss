@@ -185,3 +185,8 @@ $densities: (
 
   color: #{theme.variable(text-medium)};
 }
+
+@mixin picker-button {
+  flex: none;
+  margin-inline-end: -4px;
+}

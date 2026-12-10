@@ -1,0 +1,544 @@
+import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-lit';
+import type { PopoverComponent } from '../../popover/popover.js';
+import type { TimeInputComponent } from './time-input.js';
+
+import './time-input.js';
+
+const setup = async (
+  template = html`<forge-time-input label="Time"></forge-time-input>`
+): Promise<{ screen: ReturnType<typeof render>; el: TimeInputComponent }> => {
+  const screen = render(template);
+  const el = screen.container.querySelector('forge-time-input') as TimeInputComponent;
+  await el.updateComplete;
+  return { screen, el };
+};
+
+interface PickerOptions {
+  value?: string;
+  format?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+}
+
+const setupWithPicker = async ({ value, format, disabled = false, readonly = false }: PickerOptions = {}): ReturnType<typeof setup> => {
+  const result = await setup(html`
+    <forge-time-input label="Time" value=${ifDefined(value)} format=${ifDefined(format)} ?disabled=${disabled} ?readonly=${readonly}>
+      <div slot="picker" id="picker" tabindex="0">Picker</div>
+    </forge-time-input>
+  `);
+  await vi.waitFor(() => expect(result.el.shadowRoot?.querySelector('[part="picker-button"]')).not.toBeNull());
+  return result;
+};
+
+const getControl = (el: TimeInputComponent): HTMLInputElement => el.shadowRoot?.querySelector('input') as HTMLInputElement;
+const getButton = (el: TimeInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="picker-button"]') ?? null;
+const getPopover = (el: TimeInputComponent): PopoverComponent => el.shadowRoot?.querySelector('forge-popover') as PopoverComponent;
+const getPicker = (el: TimeInputComponent): HTMLElement => el.querySelector('#picker') as HTMLElement;
+
+const type = async (el: TimeInputComponent, text: string): Promise<void> => {
+  await userEvent.click(getControl(el));
+  await userEvent.keyboard(text);
+  await el.updateComplete;
+};
+
+const waitForOpen = async (el: TimeInputComponent, open = true): Promise<void> => {
+  await vi.waitFor(() => expect(getPopover(el).open).toBe(open));
+  await el.updateComplete;
+};
+
+const timeOf = (date: Date | null): [number, number, number] | null => (date ? [date.getHours(), date.getMinutes(), date.getSeconds()] : null);
+
+describe('TimeInput', () => {
+  it('should initialize with a shadow root', async () => {
+    const { el } = await setup();
+    expect(el.shadowRoot).not.toBeNull();
+  });
+
+  it('should be accessible', async () => {
+    const { el } = await setup();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should be accessible with a picker', async () => {
+    const { el } = await setupWithPicker();
+    await expect(el).toBeAccessible();
+  });
+
+  it('should default all properties', () => {
+    const el = document.createElement('forge-time-input') as TimeInputComponent;
+    expect(el.format).toBe('hh:mm a');
+    expect(el.value).toBe('');
+    expect(el.valueAsDate).toBeNull();
+  });
+
+  describe('format', () => {
+    it('should parse the value using the default format', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      expect(timeOf(el.valueAsDate)).toEqual([15, 45, 0]);
+    });
+
+    it('should parse 12 AM as midnight and 12 PM as noon', async () => {
+      const { el } = await setup(html`<forge-time-input value="12:00 AM"></forge-time-input>`);
+      expect(timeOf(el.valueAsDate)).toEqual([0, 0, 0]);
+      el.value = '12:30 PM';
+      expect(timeOf(el.valueAsDate)).toEqual([12, 30, 0]);
+    });
+
+    it('should parse the value using a 24-hour format', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm:ss" value="23:15:42"></forge-time-input>`);
+      expect(timeOf(el.valueAsDate)).toEqual([23, 15, 42]);
+    });
+
+    it('should return the time on the current day', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      const today = new Date();
+      expect(el.valueAsDate?.toDateString()).toBe(today.toDateString());
+    });
+
+    it('should reformat the value when the format changes', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      el.format = 'HH:mm';
+      await el.updateComplete;
+      expect(el.value).toBe('15:45');
+      expect(getControl(el).value).toBe('15:45');
+    });
+
+    it('should not reformat a partial time into a full time when the format changes', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:4"></forge-time-input>`);
+      el.format = 'HH:mm';
+      await el.updateComplete;
+      expect(el.valueAsDate).toBeNull();
+    });
+
+    it('should fall back to the default format when the format is invalid', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH 'mm" value="03:45 PM"></forge-time-input>`);
+      expect(timeOf(el.valueAsDate)).toEqual([15, 45, 0]);
+    });
+
+    it('should not write the default format as an attribute', async () => {
+      const { el } = await setup();
+      expect(el.hasAttribute('format')).toBe(false);
+    });
+  });
+
+  describe('value', () => {
+    it('should format the time when valueAsDate is set', async () => {
+      const { el } = await setup();
+      el.valueAsDate = new Date(2026, 0, 5, 9, 5);
+      await el.updateComplete;
+      expect(el.value).toBe('09:05 AM');
+      expect(getControl(el).value).toBe('09:05 AM');
+    });
+
+    it('should clear the value when valueAsDate is set to null', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      el.valueAsDate = null;
+      await el.updateComplete;
+      expect(el.value).toBe('');
+    });
+
+    it('should update the value as the user types', async () => {
+      const { el } = await setup();
+      await type(el, '0345pm');
+      expect(el.value).toBe('03:45 PM');
+      expect(timeOf(el.valueAsDate)).toEqual([15, 45, 0]);
+    });
+
+    it('should return null for a partially typed time', async () => {
+      const { el } = await setup();
+      await type(el, '03');
+      expect(el.valueAsDate).toBeNull();
+    });
+
+    it('should submit the value with the form', async () => {
+      const { screen } = await setup(html`<form><forge-time-input name="start" value="03:45 PM"></forge-time-input></form>`);
+      const form = screen.container.querySelector('form') as HTMLFormElement;
+      expect(new FormData(form).get('start')).toBe('03:45 PM');
+    });
+
+    it('should restore the default value when the form is reset', async () => {
+      const { screen, el } = await setup(html`<form><forge-time-input name="start" value="03:45 PM"></forge-time-input></form>`);
+      el.valueAsDate = new Date(2027, 0, 1, 8, 0);
+      await el.updateComplete;
+      (screen.container.querySelector('form') as HTMLFormElement).reset();
+      await el.updateComplete;
+      expect(el.value).toBe('03:45 PM');
+    });
+  });
+
+  describe('mask', () => {
+    it('should insert separators as the user types', async () => {
+      const { el } = await setup();
+      await type(el, '0345');
+      expect(getControl(el).value).toBe('03:45 __');
+      expect(el.value).toBe('03:45 ');
+    });
+
+    it('should show placeholder characters for the rest of the time while focused', async () => {
+      const { el } = await setup();
+      await type(el, '03');
+      expect(getControl(el).value).toBe('03:__ __');
+      expect(el.value).toBe('03:');
+    });
+
+    it('should show the placeholder characters as soon as the input is focused', async () => {
+      const { el } = await setup();
+      await userEvent.click(getControl(el));
+      expect(getControl(el).value).toBe('__:__ __');
+      expect(el.value).toBe('');
+    });
+
+    it('should complete AM from the first letter typed', async () => {
+      const { el } = await setup();
+      await type(el, '0345a');
+      expect(el.value).toBe('03:45 AM');
+    });
+
+    it('should complete PM from the first letter typed', async () => {
+      const { el } = await setup();
+      await type(el, '0345p');
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should accept uppercase day period letters', async () => {
+      const { el } = await setup();
+      await type(el, '0345P');
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should remove the placeholder characters when the input loses focus', async () => {
+      const { el } = await setup();
+      await type(el, '0345pm');
+      await userEvent.tab();
+      await el.updateComplete;
+      expect(getControl(el).value).toBe('03:45 PM');
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should clear an incomplete time when the input loses focus', async () => {
+      const { el } = await setup();
+      await type(el, '0345');
+      await userEvent.tab();
+      await el.updateComplete;
+      expect(getControl(el).value).toBe('');
+      expect(el.value).toBe('');
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should dispatch input and change events when an incomplete time is cleared', async () => {
+      const { el } = await setup();
+      const onInput = vi.fn();
+      const onChange = vi.fn();
+      el.addEventListener('input', onInput);
+      el.addEventListener('change', onChange);
+      await type(el, '03');
+      onInput.mockClear();
+      onChange.mockClear();
+      await userEvent.tab();
+      await el.updateComplete;
+      expect(onInput).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls.length).toBeGreaterThan(0);
+    });
+
+    it('should leave the input empty when it loses focus without being edited', async () => {
+      const { el } = await setup();
+      await userEvent.click(getControl(el));
+      await userEvent.tab();
+      await el.updateComplete;
+      expect(getControl(el).value).toBe('');
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should keep the placeholder characters when the value is set while focused', async () => {
+      const { el } = await setup();
+      await userEvent.click(getControl(el));
+      el.value = '03:45';
+      await el.updateComplete;
+      expect(getControl(el).value).toBe('03:45 __');
+    });
+
+    it('should ignore characters that are not digits in the hour and minute', async () => {
+      const { el } = await setup();
+      await type(el, '0x3y4z5pm');
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should not accept more characters than the format allows', async () => {
+      const { el } = await setup();
+      await type(el, '0345pm9999');
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should limit the hour to a valid 12-hour hour', async () => {
+      const { el } = await setup();
+      await type(el, '13');
+      expect(el.value).not.toMatch(/^13/);
+    });
+
+    it('should pad an hour that can only be a single digit', async () => {
+      const { el } = await setup();
+      await type(el, '5');
+      expect(el.value).toBe('05:');
+    });
+
+    it('should limit the minutes to a valid minute', async () => {
+      const { el } = await setup();
+      await type(el, '0375');
+      expect(el.value).not.toMatch(/^03:75/);
+    });
+
+    it('should pad a minute that can only be a single digit', async () => {
+      const { el } = await setup();
+      await type(el, '036');
+      expect(el.value).toBe('03:06 ');
+    });
+
+    it('should apply a 24-hour format', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm"></forge-time-input>`);
+      await type(el, '2359');
+      expect(el.value).toBe('23:59');
+    });
+
+    it('should limit the hour to 23 in a 24-hour format', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm"></forge-time-input>`);
+      await type(el, '24');
+      expect(el.value).not.toMatch(/^24/);
+    });
+
+    it('should accept seconds', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm:ss"></forge-time-input>`);
+      await type(el, '091530');
+      expect(el.value).toBe('09:15:30');
+    });
+
+    it('should apply the new format when the format changes', async () => {
+      const { el } = await setup();
+      el.format = 'HH:mm';
+      await el.updateComplete;
+      await type(el, '2359');
+      expect(el.value).toBe('23:59');
+    });
+
+    it('should accept any text when the format has parts that cannot be masked', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm z"></forge-time-input>`);
+      await type(el, 'abc');
+      expect(el.value).toBe('abc');
+    });
+
+    it('should limit programmatic values to the format', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PMabc"></forge-time-input>`);
+      expect(el.value).toBe('03:45 PM');
+    });
+  });
+
+  describe('validation', () => {
+    it('should be valid when empty', async () => {
+      const { el } = await setup();
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should be valid for a real time', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should be invalid for a partially entered time', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:4"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validity.customError).toBe(true);
+      expect(el.validationMessage).toBe('Enter a time in the format hh:mm a.');
+    });
+
+    it('should become valid when the text is corrected', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:4"></forge-time-input>`);
+      el.value = '03:45 PM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should be invalid when required and empty', async () => {
+      const { el } = await setup(html`<forge-time-input required></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validity.valueMissing).toBe(true);
+    });
+
+    it('should show the validation message after the input is blurred', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" format="HH:mm:ss.SSS" value="25:00:00.000"></forge-time-input>`);
+      await userEvent.click(getControl(el));
+      await userEvent.tab();
+      await el.updateComplete;
+      await el.updateComplete;
+      expect(el.shadowRoot?.querySelector('[part="support-text"]')?.textContent).toContain('Enter a time in the format HH:mm:ss.SSS.');
+    });
+
+    it('should keep a custom validity message set by the consumer', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:45 PM"></forge-time-input>`);
+      el.setCustomValidity('Not available');
+      await el.updateComplete;
+      expect(el.validationMessage).toBe('Not available');
+      el.setCustomValidity('');
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should report the invalid time message again after the custom validity is cleared', async () => {
+      const { el } = await setup(html`<forge-time-input value="03:4"></forge-time-input>`);
+      el.setCustomValidity('Not available');
+      el.setCustomValidity('');
+      expect(el.validationMessage).toBe('Enter a time in the format hh:mm a.');
+    });
+  });
+
+  describe('without a picker', () => {
+    it('should not render the picker button', async () => {
+      const { el } = await setup();
+      expect(getButton(el)).toBeNull();
+    });
+
+    it('should not open anything when the down arrow key is pressed', async () => {
+      const { el } = await setup();
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      expect(getPopover(el).open).toBe(false);
+    });
+
+    it('should not allow a datalist', async () => {
+      const { el } = await setup(html`<forge-time-input list="options"></forge-time-input>`);
+      expect(el.shadowRoot?.querySelector('[part="list-icon"]')).toBeNull();
+    });
+
+    it('should render the picker button when an element is slotted later', async () => {
+      const { el } = await setup();
+      const picker = document.createElement('div');
+      picker.slot = 'picker';
+      el.appendChild(picker);
+      await vi.waitFor(() => expect(getButton(el)).not.toBeNull());
+    });
+
+    it('should remove the picker button when the element is removed', async () => {
+      const { el } = await setupWithPicker();
+      getPicker(el).remove();
+      await vi.waitFor(() => expect(getButton(el)).toBeNull());
+    });
+  });
+
+  describe('with a picker', () => {
+    it('should render the picker button', async () => {
+      const { el } = await setupWithPicker();
+      expect(getButton(el)?.localName).toBe('forge-icon-button');
+      expect(getButton(el)?.getAttribute('aria-label')).toBe('Choose time');
+      expect(getButton(el)?.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should disable the picker button when the input is disabled', async () => {
+      const { el } = await setupWithPicker({ disabled: true });
+      expect(getButton(el)?.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('should disable the picker button when the input is read only', async () => {
+      const { el } = await setupWithPicker({ readonly: true });
+      expect(getButton(el)?.hasAttribute('disabled')).toBe(true);
+    });
+
+    it('should open the picker when the picker button is clicked', async () => {
+      const { el } = await setupWithPicker({ value: '03:45 PM' });
+      await userEvent.click(getButton(el) as HTMLElement);
+      await waitForOpen(el);
+      expect(getButton(el)?.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('should close the picker when the picker button is clicked again', async () => {
+      const { el } = await setupWithPicker();
+      await userEvent.click(getButton(el) as HTMLElement);
+      await waitForOpen(el);
+      await userEvent.click(getButton(el) as HTMLElement);
+      await waitForOpen(el, false);
+      expect(getButton(el)?.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('should open the picker when the down arrow key is pressed in the input', async () => {
+      const { el } = await setupWithPicker();
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      await waitForOpen(el);
+    });
+
+    it('should not open the picker when the down arrow key is pressed with a modifier', async () => {
+      const { el } = await setupWithPicker();
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      expect(getPopover(el).open).toBe(false);
+    });
+
+    it('should not open the picker with the down arrow key when read only', async () => {
+      const { el } = await setupWithPicker({ readonly: true });
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      expect(getPopover(el).open).toBe(false);
+    });
+
+    it('should move focus into the picker when it opens', async () => {
+      const { el } = await setupWithPicker();
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      await waitForOpen(el);
+      await vi.waitFor(() => expect(document.activeElement).toBe(getPicker(el)));
+    });
+
+    it('should close the picker and focus the input when escape is pressed', async () => {
+      const { el } = await setupWithPicker();
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      await waitForOpen(el);
+      await userEvent.keyboard('{Escape}');
+      await waitForOpen(el, false);
+      await vi.waitFor(() => expect(el.shadowRoot?.activeElement).toBe(getControl(el)));
+    });
+
+    it('should close the picker when focus moves outside of the input', async () => {
+      const { screen, el } = await setupWithPicker();
+      const other = document.createElement('button');
+      screen.container.appendChild(other);
+      await userEvent.click(getControl(el));
+      await userEvent.keyboard('{ArrowDown}');
+      await waitForOpen(el);
+      other.focus();
+      await waitForOpen(el, false);
+    });
+
+    it('should keep the typed value when the picker opens', async () => {
+      const { el } = await setupWithPicker();
+      await type(el, '0345pm');
+      await userEvent.keyboard('{ArrowDown}');
+      await waitForOpen(el);
+      expect(el.value).toBe('03:45 PM');
+    });
+
+    it('should close the picker when the input becomes read only', async () => {
+      const { el } = await setupWithPicker();
+      el.showPicker();
+      await waitForOpen(el);
+      el.readonly = true;
+      await el.updateComplete;
+      await waitForOpen(el, false);
+    });
+
+    it('should open and close the picker with showPicker and hidePicker', async () => {
+      const { el } = await setupWithPicker();
+      el.showPicker();
+      await waitForOpen(el);
+      el.hidePicker();
+      await waitForOpen(el, false);
+    });
+
+    it('should not open the picker with showPicker when disabled', async () => {
+      const { el } = await setupWithPicker({ disabled: true });
+      el.showPicker();
+      expect(getPopover(el).open).toBe(false);
+    });
+  });
+});

@@ -330,6 +330,18 @@ describe('CldrDateUtils', () => {
       });
     });
 
+    describe('Day period', () => {
+      it('should format AM and PM with a: h:mm a', () => {
+        expect(formatDate(new Date(2024, 0, 15, 0, 5), 'h:mm a', { locale: 'en-US' })).toBe('12:05 AM');
+        expect(formatDate(new Date(2024, 0, 15, 12, 0), 'hh:mm a', { locale: 'en-US' })).toBe('12:00 PM');
+        expect(formatDate(new Date(2024, 0, 15, 22, 30), 'hh:mm a', { locale: 'en-US' })).toBe('10:30 PM');
+      });
+
+      it('should format the day period in the given locale', () => {
+        expect(formatDate(new Date(2024, 0, 15, 15, 45), 'h:mm a', { locale: 'ja' })).toContain('午後');
+      });
+    });
+
     describe('Complex patterns', () => {
       it('should format ISO 8601: yyyy-MM-dd HH:mm:ss', () => {
         const result = formatDate(testDate, 'yyyy-MM-dd HH:mm:ss');
@@ -427,6 +439,22 @@ describe('CldrDateUtils', () => {
         expect(result).toBeInstanceOf(Date);
         expect(result?.getHours()).toBe(14);
         expect(result?.getMinutes()).toBe(30);
+      });
+
+      it('should parse with 12-hour time and a lowercase day period', () => {
+        const result = parseDate('3:45 pm', 'h:mm a');
+        expect(result?.getHours()).toBe(15);
+        expect(result?.getMinutes()).toBe(45);
+      });
+
+      it('should parse 12 AM as midnight and 12 PM as noon', () => {
+        expect(parseDate('12:00 AM', 'hh:mm a')?.getHours()).toBe(0);
+        expect(parseDate('12:00 PM', 'hh:mm a')?.getHours()).toBe(12);
+      });
+
+      it('should parse the day period in the given locale', () => {
+        const pm = formatDate(new Date(2024, 0, 15, 15, 45), 'h:mm a', { locale: 'ja' });
+        expect(parseDate(pm, 'h:mm a', { locale: 'ja' })?.getHours()).toBe(15);
       });
 
       it('should parse two-digit year', () => {
