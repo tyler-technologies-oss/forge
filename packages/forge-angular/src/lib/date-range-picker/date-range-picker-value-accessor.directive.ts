@@ -9,7 +9,7 @@ export const DATE_RANGE_PICKER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-date-range-picker[formControlName],forge-date-range-picker[formControl],forge-date-range-picker[ngModel]',
+  selector: 'forge-date-range-picker[formControlName],forge-date-range-picker[formControl],forge-date-range-picker[ngModel],forge-date-range-picker[formField]',
   providers: [DATE_RANGE_PICKER_VALUE_ACCESSOR],
   standalone: false
 })

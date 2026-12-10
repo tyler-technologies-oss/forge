@@ -10,7 +10,7 @@ export const AUTOCOMPLETE_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-autocomplete[formControlName],forge-autocomplete[formControl],forge-autocomplete[ngModel]',
+  selector: 'forge-autocomplete[formControlName],forge-autocomplete[formControl],forge-autocomplete[ngModel],forge-autocomplete[formField]',
   providers: [AUTOCOMPLETE_VALUE_ACCESSOR],
   standalone: false
 })
