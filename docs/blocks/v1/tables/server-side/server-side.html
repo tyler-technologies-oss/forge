@@ -1,0 +1,62 @@
+<!--
+  @block Server-Side Data Table
+  @type pattern
+  @description Sorting, search, and pagination driven by an async API: each change requests one page of rows, with a loading bar while it waits and an empty state when nothing matches.
+  @tags table, data, server-side, async, sorting, search, pagination, paginator, loading, empty-state
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Server-Side Data Table</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <forge-toolbar slot="header">
+        <h2 slot="start" class="text-heading3">Orders</h2>
+        <forge-text-field slot="end" show-clear>
+          <forge-icon slot="start" name="search"></forge-icon>
+          <label for="order-search">Search orders</label>
+          <input type="text" id="order-search" autocomplete="off" />
+        </forge-text-field>
+      </forge-toolbar>
+      <div slot="body" class="relative">
+        <forge-linear-progress id="orders-loading" class="absolute inset-x-0 top-0 hidden" aria-label="Loading orders"></forge-linear-progress>
+        <forge-table id="orders-table"></forge-table>
+        <div id="orders-empty-state" class="hidden">
+          <div class="flex flex-col items-center gap-small p-large">
+            <forge-icon name="search" class="text-[48px] [--forge-icon-color:var(--forge-theme-text-medium)]"></forge-icon>
+            <div class="text-body1 text-center text-medium">No orders match your search.</div>
+          </div>
+        </div>
+      </div>
+      <forge-toolbar slot="footer" inverted>
+        <forge-paginator slot="end" id="orders-paginator" page-size="5"></forge-paginator>
+      </forge-toolbar>
+    </forge-scaffold>
+  </forge-card>
+</div>
+<script type="module" src="/blocks/v1/tables/server-side/server-side.js"></script>
+  </body>
+</html>

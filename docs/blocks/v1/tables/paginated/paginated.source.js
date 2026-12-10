@@ -37,10 +37,9 @@ const columnConfigurations = [
   { property: "total", header: "Total (gold)" }
 ];
 table.columnConfigurations = columnConfigurations;
-function updateTable() {
-  const start = paginator.pageIndex * paginator.pageSize;
-  const end = start + paginator.pageSize;
-  table.data = allData.slice(start, end);
+function updateTable(pageIndex, pageSize) {
+  const start = pageIndex * pageSize;
+  table.data = allData.slice(start, start + pageSize);
 }
-paginator.addEventListener("forge-paginator-change", updateTable);
-updateTable();
+paginator.addEventListener("forge-paginator-change", ({ detail }) => updateTable(detail.pageIndex, detail.pageSize));
+updateTable(paginator.pageIndex, paginator.pageSize);

@@ -1,0 +1,58 @@
+<!--
+  @block Table — Selection
+  @type component
+  @description Row selection with checkboxes and select all; a multi-select header replaces the card title with the selection count and bulk actions while rows are selected.
+  @tags table, selection, select, multiselect, select-key, multi-select-header, bulk-actions, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>Table — Selection</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <div slot="header">
+        <forge-toolbar id="orders-title-toolbar">
+          <h2 slot="start" id="orders-title" class="text-heading3">Orders</h2>
+        </forge-toolbar>
+        <forge-multi-select-header id="orders-selection-header" class="hidden">
+          <forge-icon-button slot="actions" density="medium" aria-label="Export selected orders">
+            <forge-icon name="download"></forge-icon>
+          </forge-icon-button>
+          <forge-icon-button slot="actions" id="delete-selected-btn" density="medium" aria-label="Delete selected orders">
+            <forge-icon name="delete"></forge-icon>
+          </forge-icon-button>
+          <forge-icon-button slot="actions" id="clear-selection-btn" density="medium" aria-label="Clear selection">
+            <forge-icon name="close"></forge-icon>
+          </forge-icon-button>
+        </forge-multi-select-header>
+      </div>
+      <forge-table slot="body" id="selectable-table" select multiselect select-key="orderId"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>
+<script type="module" src="/blocks/v1/components/table/selection/selection.js"></script>
+  </body>
+</html>
