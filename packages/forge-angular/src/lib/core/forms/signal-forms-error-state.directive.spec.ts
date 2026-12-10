@@ -1,7 +1,7 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ISelectComponent } from '@tylertech/forge';
-import { ForgeSelectModule } from '../../select/select.module';
+import { ISelectComponent } from '@tylertech/forge/select';
+import { ForgeSelectModule } from '@tylertech/forge-angular/select';
 
 @Component({
   selector: 'lib-test-signal-forms-error-state-host',
