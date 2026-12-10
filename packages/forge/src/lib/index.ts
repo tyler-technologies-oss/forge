@@ -47,6 +47,7 @@ import { defineIconButtonComponent } from './icon-button/index.js';
 import { defineIconComponent } from './icon/index.js';
 import { defineInlineMessageComponent } from './inline-message/index.js';
 import {
+  defineChipInputComponent,
   defineDatalistComponent,
   defineFileInputComponent,
   defineNumberInputComponent,
@@ -233,6 +234,7 @@ export function defineComponents(): void {
   defineIconButtonComponent();
   defineIconComponent();
   defineInlineMessageComponent();
+  defineChipInputComponent();
   defineDatalistComponent();
   defineFileInputComponent();
   defineNumberInputComponent();

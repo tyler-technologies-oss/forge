@@ -1,0 +1,56 @@
+@use 'sass:map';
+@use '../../utils/mixins' as utils;
+@use '../core' as input;
+@use '../token-utils' as *;
+
+$chips-padding-block: 3px;
+$control-min-inline-size: 4rem;
+$chip-heights: (
+  'small': 24px,
+  'medium': 24px,
+  'large': 32px,
+  'extra-large': 32px
+);
+
+@mixin chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: #{token(gap)};
+  min-inline-size: 0;
+  padding-block: $chips-padding-block;
+}
+
+@mixin chip {
+  max-inline-size: 100%;
+}
+
+@mixin chip-readonly {
+  &::part(remove-button) {
+    display: none;
+  }
+}
+
+@mixin control {
+  flex: 1 1 $control-min-inline-size;
+  inline-size: auto;
+  min-inline-size: $control-min-inline-size;
+}
+
+@mixin densities {
+  @each $density, $min-block-size in input.$densities {
+    &.#{$density} {
+      block-size: auto;
+      min-block-size: $min-block-size;
+
+      .control {
+        block-size: map.get($chip-heights, $density);
+      }
+    }
+  }
+}
+
+@mixin status {
+  @include utils.visually-hidden;
+}

@@ -22,6 +22,18 @@ document.querySelector<HTMLElement>('#custom-validity')?.addEventListener('chang
   input.setCustomValidity(input.value === 'taken' ? 'That username is already taken' : '');
 });
 
+const chipInputValues: Record<string, string[]> = {
+  'prefilled-chips': ['Design', 'Engineering', 'Accessibility', 'Documentation', 'Research', 'Content strategy', 'Quality assurance'],
+  'disabled-chips': ['Disabled', 'Chips'],
+  'readonly-chips': ['Read only', 'Chips']
+};
+Object.entries(chipInputValues).forEach(([id, values]) => {
+  const chipInput = document.querySelector<HTMLElement & { values: string[] }>(`#${id}`);
+  if (chipInput) {
+    chipInput.values = values;
+  }
+});
+
 const domains = ['gmail.com', 'outlook.com', 'tylertech.com', 'yahoo.com'];
 const asyncList = document.querySelector<HTMLElement & { optionsCallback?: (value: string) => Promise<Array<{ value: string; secondaryLabel?: string }>> }>(
   '#async-list'
