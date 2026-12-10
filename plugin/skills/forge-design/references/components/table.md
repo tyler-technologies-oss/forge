@@ -264,15 +264,19 @@ import '@tylertech/forge/badge';
 
 ### Stylesheet
 
-`forge-table` renders its rows into a native `<table>` in the light DOM, so its styles can't be encapsulated in the component like other Forge elements. Load the table stylesheet once, globally:
+`forge-table` renders its rows into a native `<table>` in the light DOM, so its styles can't be encapsulated in the component like other Forge elements. They live in a global stylesheet instead.
+
+If your app loads the global `forge.css` stylesheet, as the <a href={`${import.meta.env.BASE_URL}developing/installation/`}>installation guide</a> sets up, the table styles are already included and there's nothing more to do.
+
+If you load individual Forge stylesheets instead of `forge.css`, add the table stylesheet once, globally:
 
 ```css
 @use '@tylertech/forge/dist/table/forge-table';
 ```
 
-If you aren't using Sass, import the compiled CSS from your JavaScript entry point instead (`import '@tylertech/forge/dist/table/forge-table.css';`), or link it from your HTML. The global `forge.css` stylesheet already includes these table styles.
+If you aren't using Sass, import the compiled CSS from your JavaScript entry point instead (`import '@tylertech/forge/dist/table/forge-table.css';`), or link it from your HTML. Without one of these stylesheets, the table renders as an unstyled native table.
 
-**Important:** in Angular, a component's styles are scoped to that component by default, so the table stylesheet won't reach the table if you load it there. Load it from your global styles (`styles.scss`), or wrap the import in `::ng-deep`.
+**Important:** in Angular, a component's styles are scoped to that component by default, so if you load the table stylesheet from a component's styles, it won't reach the table. Load it from your global styles (`styles.scss`), or wrap the import in `::ng-deep`.
 
 ### Types
 
