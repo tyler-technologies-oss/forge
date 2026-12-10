@@ -17,9 +17,7 @@ $list-margin-block: 4px;
 
 @mixin popover {
   &::part(surface) {
-    max-block-size: $list-max-block-size;
     margin-block: $list-margin-block;
-    overflow-y: auto;
   }
 }
 
@@ -37,6 +35,8 @@ $list-margin-block: 4px;
   );
 
   display: block;
+  max-block-size: $list-max-block-size;
+  overflow-y: auto;
 }
 
 @mixin group-spacing {

@@ -1,14 +1,16 @@
+import { provide } from '@lit/context';
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
-import { toggleFocusIndicator } from '../../constants.js';
+import { SELECT_LIKE_MULTIPLE, toggleFocusIndicator } from '../../constants.js';
 import { DividerComponent } from '../../divider/divider.js';
 import { OptionGroupComponent } from '../../option/option-group/option-group.js';
 import { OptionComponent } from '../../option/option/option.js';
 import { PopoverComponent } from '../../popover/popover.js';
+import type { FormRestoreState } from '../../core/utils/form-utils.js';
 import { BaseInputComponent, InputControl, InputControlContext } from '../base/base-input.js';
 import { INPUT_CONTROL_ID } from '../base/base-input-constants.js';
 import { SELECT_INPUT_LISTBOX_ID, SELECT_INPUT_OPTION_TAG_NAME, SELECT_INPUT_TAG_NAME, SELECT_INPUT_TYPE_AHEAD_RESET_MS } from './select-input-constants.js';
@@ -35,6 +37,8 @@ const getOptionLabel = (option: OptionComponent): string => option.label ?? getD
 
 const getOptionValue = (option: OptionComponent): string => `${option.value ?? option.getAttribute('value') ?? getOptionLabel(option)}`;
 
+const MULTIPLE_LABEL_SEPARATOR = ', ';
+
 const isPrintableKey = (event: KeyboardEvent): boolean => event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
 
 /**
@@ -57,6 +61,11 @@ const isPrintableKey = (event: KeyboardEvent): boolean => event.key.length === 1
  *
  * Choosing an option dispatches `input` and `change` events. Changing the `value` programmatically does not.
  *
+ * Set `multiple` to let the user choose any number of options. The chosen values are held in `values` (in the order the options appear)
+ * and `value` is the first of them. The dropdown stays open while options are toggled with the mouse, Enter, or Space, and the
+ * text of every selected option is shown in the input, separated by commas. Each value is submitted with the form under the same
+ * `name`, and `required` is satisfied when at least one option is selected.
+ *
  * @dependency forge-option
  * @dependency forge-option-group
  * @dependency forge-divider
@@ -76,6 +85,22 @@ export class SelectInputComponent extends BaseInputComponent {
 
   public static override styles = [super.styles, unsafeCSS(styles)];
 
+  /**
+   * Whether more than one option can be selected at once. When `true`, the selection is held in `values`.
+   * @default false
+   * @attribute
+   */
+  @provide({ context: SELECT_LIKE_MULTIPLE })
+  @property({ type: Boolean, reflect: true })
+  public multiple = false;
+
+  /**
+   * The values of the selected options when `multiple` is `true`. The first value is mirrored by `value`.
+   * @default []
+   */
+  @property({ attribute: false })
+  public values: string[] = [];
+
   @state() private _open = false;
 
   @query('forge-popover') private _popover?: PopoverComponent;
@@ -86,6 +111,7 @@ export class SelectInputComponent extends BaseInputComponent {
   #scrollActiveOption = false;
   #typeAheadBuffer = '';
   #typeAheadTimer?: ReturnType<typeof setTimeout>;
+  #initialValues: string[] = [];
 
   constructor() {
     super();
@@ -98,9 +124,14 @@ export class SelectInputComponent extends BaseInputComponent {
     return this._open;
   }
 
-  /** The option that is currently selected, or `null` when no option matches the `value`. */
+  /** The option that is currently selected, or `null` when no option matches the `value`. When `multiple`, the first selected option. */
   public get selectedOption(): OptionComponent | null {
     return this.#getSelectedOption() ?? null;
+  }
+
+  /** The options that are currently selected, in the order they appear. Holds at most one option unless `multiple` is `true`. */
+  public get selectedOptions(): OptionComponent[] {
+    return this.#getSelectedOptions();
   }
 
   /** @ignore */
@@ -119,11 +150,36 @@ export class SelectInputComponent extends BaseInputComponent {
   /** @ignore */
   public override formResetCallback(): void {
     super.formResetCallback();
+    if (this.multiple) {
+      this.values = [...this.#initialValues];
+    }
     this.#closeList();
+  }
+
+  /** @ignore */
+  public override formStateRestoreCallback(restoredState: FormRestoreState | null): void {
+    if (this.multiple) {
+      this.values = restoredState instanceof FormData ? restoredState.getAll(this.name).filter((entry): entry is string => typeof entry === 'string') : [];
+      return;
+    }
+    super.formStateRestoreCallback(restoredState);
+  }
+
+  public override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    if (!this.multiple) {
+      return;
+    }
+    if (changedProperties.get('values') !== undefined) {
+      this.value = this.values[0] ?? '';
+    } else if ((changedProperties.has('value') || changedProperties.has('multiple')) && this.value !== (this.values[0] ?? '')) {
+      this.values = this.value ? [this.value] : [];
+    }
   }
 
   public override firstUpdated(changedProperties: PropertyValues): void {
     super.firstUpdated(changedProperties);
+    this.#initialValues = [...this.values];
     this.renderRoot.querySelector('.container')?.addEventListener('click', this.#onContainerClick);
   }
 
@@ -138,12 +194,23 @@ export class SelectInputComponent extends BaseInputComponent {
   }
 
   protected override _getControlValue(): string {
-    const selected = this.#getSelectedOption();
-    return selected ? getOptionLabel(selected) : '';
+    return this.#getSelectedOptions().map(getOptionLabel).join(MULTIPLE_LABEL_SEPARATOR);
   }
 
-  protected override _getFormValue(): string | null {
-    return this.#getSelectedOption() ? this.value : null;
+  protected override _getFormValue(): FormData | string | null {
+    const selected = this.#getSelectedOptions();
+    if (!selected.length) {
+      return null;
+    }
+    if (!this.multiple) {
+      return this.value;
+    }
+    if (!this.name) {
+      return null;
+    }
+    const data = new FormData();
+    selected.forEach(option => data.append(this.name, getOptionValue(option)));
+    return data;
   }
 
   protected override _renderControl(context: InputControlContext): TemplateResult {
@@ -196,6 +263,8 @@ export class SelectInputComponent extends BaseInputComponent {
           class="list"
           part="list"
           role="listbox"
+          tabindex="-1"
+          aria-multiselectable=${ifDefined(this.multiple ? 'true' : undefined)}
           aria-label=${ifDefined(this.label || this.getAttribute('aria-label') || undefined)}
           @mousedown=${this.#onListMouseDown}
           @click=${this.#onListClick}>
@@ -222,14 +291,23 @@ export class SelectInputComponent extends BaseInputComponent {
     return this.#getOptions().filter(option => !option.disabled);
   }
 
+  #getSelectedOptions(): OptionComponent[] {
+    const options = this.#getOptions();
+    if (!this.multiple) {
+      const selected = options.find(option => getOptionValue(option) === this.value);
+      return selected ? [selected] : [];
+    }
+    return options.filter(option => this.values.includes(getOptionValue(option)));
+  }
+
   #getSelectedOption(): OptionComponent | undefined {
-    return this.#getOptions().find(option => getOptionValue(option) === this.value);
+    return this.#getSelectedOptions()[0];
   }
 
   #syncSelectedOption(): void {
-    const selected = this.#getSelectedOption();
+    const selected = new Set(this.#getSelectedOptions());
     for (const option of this.#getOptions()) {
-      const isSelected = option === selected;
+      const isSelected = selected.has(option);
       if (option.selected !== isSelected) {
         option.selected = isSelected;
       }
@@ -273,11 +351,11 @@ export class SelectInputComponent extends BaseInputComponent {
       return;
     }
     const selectable = this.#getSelectableOptions();
-    const selected = this.#getSelectedOption();
+    const selected = this.#getSelectedOptions().find(option => !option.disabled);
     const options = {
       first: selectable[0],
       last: selectable.at(-1),
-      selected: selected && !selected.disabled ? selected : selectable[0]
+      selected: selected ?? selectable[0]
     };
     this._open = true;
     this.#setActiveOption(options[target] ?? null);
@@ -299,8 +377,26 @@ export class SelectInputComponent extends BaseInputComponent {
     this.#setActiveOption(selectable[next]);
   }
 
+  #toggle(option: OptionComponent): void {
+    const value = getOptionValue(option);
+    const selected = new Set(this.#getSelectedOptions().map(getOptionValue));
+    if (!selected.delete(value)) {
+      selected.add(value);
+    }
+    this.#setActiveOption(option);
+    this.values = this.#getOptions()
+      .map(getOptionValue)
+      .filter((optionValue, index, all) => selected.has(optionValue) && all.indexOf(optionValue) === index);
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   #choose(option: OptionComponent): void {
     if (option.disabled) {
+      return;
+    }
+    if (this.multiple) {
+      this.#toggle(option);
       return;
     }
     const value = getOptionValue(option);
@@ -397,7 +493,11 @@ export class SelectInputComponent extends BaseInputComponent {
         this.#closeList();
         break;
       case 'Tab':
-        this.#commitActiveOption();
+        if (this.multiple) {
+          this.#closeList();
+        } else {
+          this.#commitActiveOption();
+        }
         break;
       default:
         if (isPrintableKey(event)) {

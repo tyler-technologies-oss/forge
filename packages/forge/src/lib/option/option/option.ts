@@ -164,10 +164,10 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   public override connectedCallback(): void {
     // Set the parent component's context root to ensure context is provided even if the option is upgraded before the parent
     // This must happen before super.connectedCallback() for the root to catch any context updates that occur during the initial update cycle
-    // Currently only the listbox is supported as a parent, add other components as they gain support for rendered options
-    const listbox = this.closest('forge-listbox');
-    if (listbox) {
-      OptionComponent.contextRoot.attach(listbox);
+    // Currently only the listbox and select input provide context to rendered options, add other components as they gain support
+    const contextProvider = this.closest([LISTBOX_TAG_NAME, SELECT_INPUT_TAG_NAME].join(','));
+    if (contextProvider) {
+      OptionComponent.contextRoot.attach(contextProvider as HTMLElement);
     }
     super.connectedCallback();
     this._dispatchUpdate('added');

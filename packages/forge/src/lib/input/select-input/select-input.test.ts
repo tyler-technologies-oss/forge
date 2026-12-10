@@ -29,7 +29,8 @@ const setup = async (attributes: Record<string, string> = {}): Promise<{ screen:
         value=${attributes.value ?? ''}
         ?required=${'required' in attributes}
         ?disabled=${'disabled' in attributes}
-        ?readonly=${'readonly' in attributes}>
+        ?readonly=${'readonly' in attributes}
+        ?multiple=${'multiple' in attributes}>
         ${FRUIT_OPTIONS}
       </forge-select-input>
     </form>
@@ -422,6 +423,170 @@ describe('SelectInput', () => {
     it('should not be validated when read only', async () => {
       const { el } = await setup({ required: '', readonly: '' });
       expect(el.checkValidity()).toBe(true);
+    });
+  });
+  describe('multiple', () => {
+    const setupMultiple = async (attributes: Record<string, string> = {}): Promise<{ el: SelectInputComponent }> => {
+      const { el } = await setup(attributes);
+      el.multiple = true;
+      await el.updateComplete;
+      return { el };
+    };
+
+    it('should default to a single selection', async () => {
+      const { el } = await setup();
+      expect(el.multiple).toBe(false);
+      expect(el.values).toEqual([]);
+    });
+
+    it('should show the text of every selected option', async () => {
+      const { el } = await setupMultiple();
+      el.values = ['banana', 'apple'];
+      await el.updateComplete;
+      expect(getControl(el).value).toBe('Apple, Banana');
+    });
+
+    it('should mirror the first selected value in value', async () => {
+      const { el } = await setupMultiple();
+      el.values = ['banana', 'apple'];
+      await el.updateComplete;
+      expect(el.value).toBe('banana');
+    });
+
+    it('should select the option that matches value when multiple is turned on', async () => {
+      const { el } = await setup({ value: 'apple' });
+      el.multiple = true;
+      await el.updateComplete;
+      expect(el.values).toEqual(['apple']);
+    });
+
+    it('should select the option that matches value when value is set', async () => {
+      const { el } = await setupMultiple();
+      el.value = 'banana';
+      await el.updateComplete;
+      expect(el.values).toEqual(['banana']);
+      expect(el.selectedOptions).toEqual([getOption(el, 'banana')]);
+    });
+
+    it('should mark every selected option as selected', async () => {
+      const { el } = await setupMultiple();
+      el.values = ['apple', 'lemon'];
+      await el.updateComplete;
+      expect(el.selectedOptions).toEqual([getOption(el, 'apple'), getOption(el, 'lemon')]);
+      expect((getOption(el, 'apple') as HTMLElement & { selected: boolean }).selected).toBe(true);
+      expect((getOption(el, 'banana') as HTMLElement & { selected: boolean }).selected).toBe(false);
+    });
+
+    it('should expose a multiselectable listbox', async () => {
+      const { el } = await setupMultiple();
+      expect(el.shadowRoot?.querySelector('[role="listbox"]')?.getAttribute('aria-multiselectable')).toBe('true');
+    });
+
+    it('should show checkboxes on the options', async () => {
+      const { el } = await setupMultiple();
+      await vi.waitFor(() => expect(getOption(el, 'apple').shadowRoot?.querySelector('.checkbox')).not.toBeNull());
+    });
+
+    it('should keep the list open and toggle options when they are clicked', async () => {
+      const { el } = await setupMultiple();
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'banana'));
+      await userEvent.click(getOption(el, 'apple'));
+      await el.updateComplete;
+      expect(el.open).toBe(true);
+      expect(el.values).toEqual(['apple', 'banana']);
+      await userEvent.click(getOption(el, 'banana'));
+      await el.updateComplete;
+      expect(el.values).toEqual(['apple']);
+    });
+
+    it('should dispatch input and change events each time an option is toggled', async () => {
+      const { el } = await setupMultiple();
+      const onInput = vi.fn();
+      const onChange = vi.fn();
+      el.addEventListener('input', onInput);
+      el.addEventListener('change', onChange);
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'apple'));
+      await userEvent.click(getOption(el, 'apple'));
+      expect(onInput).toHaveBeenCalledTimes(2);
+      expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not toggle a disabled option', async () => {
+      const { el } = await setupMultiple();
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'cherry'), { force: true });
+      expect(el.values).toEqual([]);
+    });
+
+    it('should toggle the active option with Enter and Space and stay open', async () => {
+      const { el } = await setupMultiple();
+      await openWithClick(el);
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard('{ArrowDown}');
+      await userEvent.keyboard(' ');
+      await el.updateComplete;
+      expect(el.open).toBe(true);
+      expect(el.values).toEqual(['apple', 'apricot']);
+      await userEvent.keyboard('{Enter}');
+      await el.updateComplete;
+      expect(el.values).toEqual(['apple']);
+    });
+
+    it('should close without changing the selection when Tab is pressed', async () => {
+      const { el } = await setupMultiple();
+      await openWithClick(el);
+      await userEvent.keyboard('{Tab}');
+      await el.updateComplete;
+      expect(el.open).toBe(false);
+      expect(el.values).toEqual([]);
+    });
+
+    it('should make the first selected option active when it opens', async () => {
+      const { el } = await setupMultiple();
+      el.values = ['banana', 'lemon'];
+      await el.updateComplete;
+      await openWithClick(el);
+      expect(getActiveOption(el)).toBe(getOption(el, 'banana'));
+    });
+
+    it('should submit every selected value with the form', async () => {
+      const { el } = await setupMultiple();
+      el.values = ['lemon', 'apple'];
+      await el.updateComplete;
+      const data = new FormData(el.closest('form') as HTMLFormElement);
+      expect(data.getAll('fruit')).toEqual(['apple', 'lemon']);
+    });
+
+    it('should not submit a value when nothing is selected', async () => {
+      const { el } = await setupMultiple();
+      expect(new FormData(el.closest('form') as HTMLFormElement).has('fruit')).toBe(false);
+    });
+
+    it('should be invalid when required and nothing is selected, and valid once something is', async () => {
+      const { el } = await setupMultiple({ required: '' });
+      expect(el.checkValidity()).toBe(false);
+      el.values = ['apple', 'banana'];
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should restore the initial values when the form is reset', async () => {
+      const { el } = await setup({ value: 'apple', multiple: '' });
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'banana'));
+      await el.updateComplete;
+      expect(el.values).toEqual(['apple', 'banana']);
+      (el.closest('form') as HTMLFormElement).reset();
+      await el.updateComplete;
+      expect(el.values).toEqual(['apple']);
+    });
+
+    it('should be accessible when open', async () => {
+      const { el } = await setupMultiple();
+      await openWithClick(el);
+      await expect(el).toBeAccessible();
     });
   });
 });
