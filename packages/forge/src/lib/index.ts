@@ -50,6 +50,7 @@ import {
   defineChipInputComponent,
   defineDatalistComponent,
   defineDateInputComponent,
+  defineDatetimeInputComponent,
   defineFileInputComponent,
   defineNumberInputComponent,
   definePasswordInputComponent,
@@ -239,6 +240,7 @@ export function defineComponents(): void {
   defineChipInputComponent();
   defineDatalistComponent();
   defineDateInputComponent();
+  defineDatetimeInputComponent();
   defineFileInputComponent();
   defineNumberInputComponent();
   definePasswordInputComponent();

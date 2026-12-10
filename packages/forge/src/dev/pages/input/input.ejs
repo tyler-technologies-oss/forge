@@ -65,19 +65,36 @@
 <section>
   <h3 class="forge-typography--heading2">Time input</h3>
   <div class="input-grid">
-    <forge-time-input label="Label"></forge-time-input>
-    <forge-time-input id="time-picker-input" label="Label">
+    <forge-time-input label="Label" placeholder="Default"></forge-time-input>
+    <forge-time-input id="time-picker-input" label="Label" placeholder="With picker">
       <div slot="picker" class="time-picker-placeholder">Time picker</div>
     </forge-time-input>
-    <forge-time-input label="24-hour" format="HH:mm:ss"></forge-time-input>
-    <forge-time-input label="Label" required></forge-time-input>
-    <forge-time-input label="Label" warning></forge-time-input>
-    <forge-time-input label="Label" disabled>
+    <forge-time-input label="Label" placeholder="Required" required></forge-time-input>
+    <forge-time-input label="Label" placeholder="Warning" warning></forge-time-input>
+    <forge-time-input label="Label" placeholder="Disabled" disabled>
       <div slot="picker" class="time-picker-placeholder">Time picker</div>
     </forge-time-input>
-    <forge-time-input label="Label" readonly>
+    <forge-time-input label="Label" placeholder="Read only" readonly>
       <div slot="picker" class="time-picker-placeholder">Time picker</div>
     </forge-time-input>
+  </div>
+</section>
+
+<section>
+  <h3 class="forge-typography--heading2">Datetime input</h3>
+  <div class="input-grid">
+    <forge-datetime-input label="Label" placeholder="Default"></forge-datetime-input>
+    <forge-datetime-input id="datetime-picker-input" label="Label" placeholder="With picker">
+      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
+    </forge-datetime-input>
+    <forge-datetime-input label="Label" placeholder="Required" required></forge-datetime-input>
+    <forge-datetime-input label="Label" placeholder="Warning" warning></forge-datetime-input>
+    <forge-datetime-input label="Label" placeholder="Disabled" disabled>
+      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
+    </forge-datetime-input>
+    <forge-datetime-input label="Label" placeholder="Read only" readonly>
+      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
+    </forge-datetime-input>
   </div>
 </section>
 

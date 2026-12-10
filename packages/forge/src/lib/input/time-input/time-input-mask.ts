@@ -28,7 +28,8 @@ const createDayPeriodBlock = (count: number, locale?: string): DatetimeMaskBlock
   return count > MAX_DAY_PERIOD_LETTER_COUNT || names.some(name => !name) ? null : createDatetimeEnumBlock(names);
 };
 
-const createBlock = ({ letter, count }: DatetimePatternToken, locale?: string): DatetimeMaskBlock | null => {
+/** Creates the mask block for a time pattern field, or `null` when the field is not an hour, minute, second, or AM/PM marker that can be masked. */
+export const createTimeMaskBlock = ({ letter, count }: DatetimePatternToken, locale?: string): DatetimeMaskBlock | null => {
   switch (letter) {
     case 'h':
       return createRangeBlock(1, MAX_HOUR_12, count);
@@ -51,4 +52,4 @@ const createBlock = ({ letter, count }: DatetimePatternToken, locale?: string): 
  * @param locale The locale used for the AM/PM names.
  */
 export const createTimeInputMaskOptions = (format: string, locale?: string): FactoryOpts | null =>
-  createDatetimeMaskOptions(format, token => createBlock(token, locale));
+  createDatetimeMaskOptions(format, token => createTimeMaskBlock(token, locale));

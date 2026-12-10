@@ -34,7 +34,8 @@ const createYearBlock = (count: number): DatetimeMaskBlock => {
   return { mask: '0000' };
 };
 
-const createBlock = ({ letter, count }: DatetimePatternToken, locale?: string): DatetimeMaskBlock | null => {
+/** Creates the mask block for a date pattern field, or `null` when the field is not a day, month, or year that can be masked. */
+export const createDateMaskBlock = ({ letter, count }: DatetimePatternToken, locale?: string): DatetimeMaskBlock | null => {
   if (!letter) {
     return null;
   }
@@ -63,4 +64,4 @@ const createBlock = ({ letter, count }: DatetimePatternToken, locale?: string): 
  * @param locale The locale used for month names.
  */
 export const createDateInputMaskOptions = (format: string, locale?: string): FactoryOpts | null =>
-  createDatetimeMaskOptions(format, token => createBlock(token, locale));
+  createDatetimeMaskOptions(format, token => createDateMaskBlock(token, locale));
