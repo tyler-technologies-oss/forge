@@ -8,7 +8,24 @@ Tables display information in a structured, scannable format that allows users t
 
 ## Usage
 
-`forge-table` renders rows and columns from two JS properties — `data` (an array of row objects) and `columnConfigurations` (column definitions) — rather than static HTML attributes, plus `select`/`multiselect`, `filter`, `dense`/`roomy`, `resizable`, and `fixedHeaders`. It's a basic data table, not a fully-featured grid — use it when content has three or more well-defined, sortable dimensions and users need to compare across rows. For content that's primarily scanned rather than compared, or that's mostly viewed on mobile, use a [list](./list.md) instead. And if you need virtual or infinite scrolling, or more advanced filtering than a single input per column, reach for a dedicated grid library like [AG Grid](https://www.ag-grid.com/) instead — `forge-table` intentionally stays basic.
+`forge-table` renders rows and columns from two JS properties — `data` (an array of row objects) and `columnConfigurations` (column definitions) — rather than static HTML attributes, plus `select`/`multiselect`, `filter`, `dense`/`roomy`, `resizable`, and `fixedHeaders`. It's a basic data table, not a fully-featured grid — use it when content has three or more well-defined, sortable dimensions and users need to compare across rows. For content that's primarily scanned rather than compared, or that's mostly viewed on mobile, use a [list](./list.md) instead. `forge-table` intentionally stays basic. If you need more than it offers, see [Choosing a table](#choosing-a-table).
+
+## Choosing a table
+
+**Coming in Q1 2027**
+
+A second Forge table, built on [TanStack Table](https://tanstack.com/table), is planned for Q1 2027. This guidance is a preview, and it will be updated with full details when the new table is released.
+
+Both tables will be available. Use `forge-table` for simpler tables, and the TanStack-based table for more advanced data features.
+
+| Use `forge-table` when                                                                     | Consider the TanStack-based table when                                                   |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| The table displays, sorts, filters, selects, and pages data with the options on this page. | The table needs features `forge-table` doesn't have, like virtual or infinite scrolling. |
+| One filter input per column is enough.                                                     | Users need richer filtering than one input per column.                                   |
+| Your app can own the sorting, filtering, and paging logic in a few event handlers.         | You'd rather configure that logic than write it, or it grows beyond a few handlers.      |
+| You want a small, configuration-based component.                                           | You'd otherwise reach for a third-party grid library.                                    |
+
+Until the new table is available, use `forge-table`, or a dedicated grid library like [AG Grid](https://www.ag-grid.com/) when you need features it doesn't have. The new table's features, and where the line between the two falls, will be confirmed when it's released.
 
 ## Rules
 
