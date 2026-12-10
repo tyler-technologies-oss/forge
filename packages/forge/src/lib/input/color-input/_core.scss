@@ -1,0 +1,48 @@
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '../../focus-indicator';
+@use '../core' as *;
+
+$swatch-size: 24px;
+$swatch-shape: 4px;
+$checker-size: 8px;
+$checker-light: #fff;
+$checker-dark: #e0e0e0;
+
+@mixin swatch-button {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: $swatch-size;
+  block-size: $swatch-size;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  appearance: none;
+  cursor: pointer;
+  border-style: solid;
+  border-width: #{border.variable(thin)};
+  border-color: #{theme.variable(outline-medium)};
+  border-radius: $swatch-shape;
+  background: conic-gradient($checker-dark 25%, $checker-light 0 50%, $checker-dark 0 75%, $checker-light 0) 0 0 / #{$checker-size} #{$checker-size};
+  color: inherit;
+}
+
+@mixin swatch-button-empty {
+  background: #{theme.variable(surface-dim)};
+}
+
+@mixin swatch-button-focus {
+  outline: #{border.variable(medium)} solid #{token(focus-color)};
+  outline-offset: 2px;
+}
+
+@mixin swatch-button-disabled {
+  cursor: inherit;
+}
+
+@mixin swatch {
+  position: absolute;
+  inset: 0;
+  background: var(--swatch-color, transparent);
+}

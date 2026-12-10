@@ -48,6 +48,7 @@ import { defineIconComponent } from './icon/index.js';
 import { defineInlineMessageComponent } from './inline-message/index.js';
 import {
   defineChipInputComponent,
+  defineColorInputComponent,
   defineDatalistComponent,
   defineDateInputComponent,
   defineDatetimeInputComponent,
@@ -239,6 +240,7 @@ export function defineComponents(): void {
   defineIconComponent();
   defineInlineMessageComponent();
   defineChipInputComponent();
+  defineColorInputComponent();
   defineDatalistComponent();
   defineDateInputComponent();
   defineDatetimeInputComponent();

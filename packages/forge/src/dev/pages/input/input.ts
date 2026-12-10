@@ -2,6 +2,7 @@ import '$src/shared';
 import '@tylertech/forge/input';
 import '@tylertech/forge/button';
 import '@tylertech/forge/calendar';
+import '@tylertech/forge/color-picker';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconSearch } from '@tylertech/tyler-icons';
 import './input.scss';

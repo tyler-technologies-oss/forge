@@ -1,5 +1,6 @@
 export * from './base/index.js';
 export * from './chip-input/index.js';
+export * from './color-input/index.js';
 export * from './date-input/index.js';
 export * from './datetime-input/index.js';
 export * from './datalist/index.js';

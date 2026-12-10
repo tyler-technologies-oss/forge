@@ -1,0 +1,21 @@
+@use './core' as *;
+
+.swatch-button {
+  @include swatch-button;
+
+  &.empty {
+    @include swatch-button-empty;
+  }
+
+  &:focus-visible {
+    @include swatch-button-focus;
+  }
+
+  &:disabled {
+    @include swatch-button-disabled;
+  }
+}
+
+.swatch {
+  @include swatch;
+}

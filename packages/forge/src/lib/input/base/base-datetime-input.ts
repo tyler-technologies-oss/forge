@@ -1,9 +1,8 @@
 import { DatetimeParseOptions, formatDate, isValidDatetimePattern, parseDate } from '@tylertech/forge-core';
 import { InputMask, type FactoryOpts } from 'imask';
-import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { query, state } from 'lit/decorators.js';
-import { PopoverComponent } from '../../popover/popover.js';
-import { BaseInputComponent, InputControl } from './base-input.js';
+import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { InputControl } from './base-input.js';
+import { BasePickerInputComponent } from './base-picker-input.js';
 import { INPUT_CONTROL_ID } from './base-input-constants.js';
 import { DATETIME_MASK_PLACEHOLDER_CHAR } from './datetime-mask.js';
 
@@ -21,12 +20,11 @@ const normalizeText = (text: string): string =>
  * The base for inputs that collect a date or time as text in a CLDR `format`.
  *
  * It masks the text to the format as the user types, reads and writes the value as a `Date`, validates that the text is a real date or
- * time, and shows an optional picker in a popover. A subclass supplies the mask, the labels, and what is shown in the picker.
+ * time, and shows an optional picker in a popover (see `BasePickerInputComponent`). A subclass supplies the mask, the labels, and what is shown in the picker.
  *
  * @csspart picker-button - The button that opens the picker.
- * @csspart popover - The popover that contains the picker.
  */
-export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
+export abstract class BaseDatetimeInputComponent extends BasePickerInputComponent {
   public static override styles = [super.styles, unsafeCSS(styles)];
 
   /** The CLDR pattern that the value is written and read in. An invalid pattern falls back to the default of the input. */
@@ -38,23 +36,11 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
   /** What the value is called in validation messages, for example `date`. */
   protected abstract readonly _valueLabel: string;
 
-  /** The accessible name of the picker button and popover. */
-  protected abstract readonly _pickerLabel: string;
-
   /** The name of the icon in the picker button. It must be registered by the subclass. */
   protected abstract readonly _pickerIcon: string;
 
   /** Options for parsing the value. Strict parsing requires a complete date. */
   protected readonly _parseOptions: DatetimeParseOptions = {};
-
-  @query('forge-popover')
-  protected _popover?: PopoverComponent;
-
-  @query('slot[name="picker"]')
-  protected _pickerSlot?: HTMLSlotElement;
-
-  @state() protected _hasPicker = false;
-  @state() protected _pickerOpen = false;
 
   #customMessage = '';
   #mask?: InputMask<FactoryOpts>;
@@ -63,7 +49,6 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
 
   constructor() {
     super();
-    this.addEventListener('keydown', this.#onKeydown);
     this.addEventListener('focusout', this.#onFocusOut);
   }
 
@@ -76,31 +61,6 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
   }
   public set valueAsDate(date: Date | null) {
     this.value = date && !Number.isNaN(date.getTime()) ? this._format(date) : '';
-  }
-
-  /** Opens the picker. Does nothing without an element in the `picker` slot, or when the input is disabled or read only. */
-  public showPicker(): void {
-    const picker = this._findPicker();
-    if (!picker || !this._popover || !this._isInteractive() || !this._isPickerReady(picker)) {
-      return;
-    }
-    if (!this._pickerOpen) {
-      this._popover.anchorElement = this.renderRoot.querySelector<HTMLElement>('[part="container"]') ?? this;
-      this._popover.open = true;
-      this._pickerOpen = true;
-    }
-    this._focusPicker(picker);
-  }
-
-  /** Closes the picker. */
-  public hidePicker(): void {
-    if (!this._pickerOpen) {
-      return;
-    }
-    this._pickerOpen = false;
-    if (this._popover) {
-      this._popover.open = false;
-    }
   }
 
   /** @ignore */
@@ -120,41 +80,8 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
     }
   }
 
-  public override updated(changedProperties: PropertyValues): void {
-    super.updated(changedProperties);
-    if (this._pickerOpen && !this._isInteractive()) {
-      this.hidePicker();
-    }
-  }
-
   /** Creates the IMask options for a valid `format`, or `null` when the format cannot be masked and the input accepts any text. */
   protected abstract _createMaskOptions(format: string): FactoryOpts | null;
-
-  /** Finds the element in the `picker` slot that is shown in the popover. */
-  protected _findPicker(): HTMLElement | undefined {
-    return this._pickerSlot?.assignedElements({ flatten: true }).find((element): element is HTMLElement => element instanceof HTMLElement);
-  }
-
-  /** Whether the picker element can be opened, for example because it has been upgraded. */
-  protected _isPickerReady(picker: HTMLElement): boolean {
-    return true;
-  }
-
-  /** Called each time the picker is shown. Moves focus to the picker by default. */
-  protected _focusPicker(picker: HTMLElement): void {
-    picker.focus();
-  }
-
-  /** Called after the elements in the `picker` slot change. */
-  protected _onPickerSlotChange(): void {}
-
-  protected _isInteractive(): boolean {
-    return !this.disabled && !this.readonly && !this.matches(':disabled');
-  }
-
-  protected _focusControl(): void {
-    this.renderRoot.querySelector<HTMLElement>(`#${INPUT_CONTROL_ID}`)?.focus();
-  }
 
   protected _resolveFormat(format = this.format): string {
     return format.trim() && isValidDatetimePattern(format) ? format : this._defaultFormat;
@@ -180,45 +107,26 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
     return this.#displayValue !== undefined && this.#stripPlaceholders(this.#displayValue) === this.value ? this.#displayValue : this.value;
   }
 
-  protected override _supportsList(): boolean {
-    return false;
-  }
-
   protected override _updateControl(control: InputControl, changedProperties: PropertyValues): void {
     super._updateControl(control, changedProperties);
     this.#syncMask(control as HTMLInputElement);
     control.setCustomValidity(this.#customMessage || this.#getInvalidValueMessage());
   }
 
-  protected override _getInputAccessory(): TemplateResult {
+  protected override _renderPickerButton(): TemplateResult {
     return html`
-      ${this._hasPicker
-        ? html`
-            <forge-icon-button
-              class="picker-button"
-              part="picker-button"
-              density="small"
-              shape="squared"
-              aria-label=${this._pickerLabel}
-              aria-haspopup="dialog"
-              aria-expanded=${this._pickerOpen ? 'true' : 'false'}
-              ?disabled=${!this._isInteractive()}
-              @click=${this.#onButtonClick}>
-              <forge-icon name=${this._pickerIcon}></forge-icon>
-            </forge-icon-button>
-          `
-        : nothing}
-      <forge-popover
-        class="popover"
-        part="popover"
-        trigger-type="manual"
-        placement="bottom-start"
-        anchor-accessibility="none"
-        role="dialog"
+      <forge-icon-button
+        class="picker-button"
+        part="picker-button"
+        density="small"
+        shape="squared"
         aria-label=${this._pickerLabel}
-        @forge-popover-toggle=${this.#onPopoverToggle}>
-        <slot name="picker" @slotchange=${this.#onPickerSlotChange}></slot>
-      </forge-popover>
+        aria-haspopup="dialog"
+        aria-expanded=${this._pickerOpen ? 'true' : 'false'}
+        ?disabled=${!this._isInteractive()}
+        @click=${this._onPickerButtonClick}>
+        <forge-icon name=${this._pickerIcon}></forge-icon>
+      </forge-icon-button>
     `;
   }
 
@@ -305,35 +213,8 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
     return this.value.trim() && !this.valueAsDate ? `Enter a ${this._valueLabel} in the format ${this._resolveFormat()}.` : '';
   }
 
-  readonly #onButtonClick = (): void => {
-    if (this._pickerOpen) {
-      this.hidePicker();
-      return;
-    }
-    this.showPicker();
-  };
-
-  readonly #onKeydown = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape' && this._pickerOpen) {
-      this._focusControl();
-      return;
-    }
-    if (event.key !== 'ArrowDown' || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) {
-      return;
-    }
-    const fromControl = (event.composedPath()[0] as Element | undefined)?.id === INPUT_CONTROL_ID;
-    if (!fromControl || !this._hasPicker || !this._isInteractive()) {
-      return;
-    }
-    event.preventDefault();
-    this.showPicker();
-  };
-
   readonly #onFocusOut = (event: FocusEvent): void => {
     const next = event.relatedTarget as Node | null;
-    if (this._pickerOpen && next && next !== this && !this.contains(next)) {
-      this.hidePicker();
-    }
     if (next !== this && !(next && this.contains(next)) && !(this._pickerOpen && !next)) {
       this.#clearIncompleteValue();
     }
@@ -347,19 +228,4 @@ export abstract class BaseDatetimeInputComponent extends BaseInputComponent {
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }
-
-  readonly #onPickerSlotChange = (): void => {
-    this._hasPicker = !!this._findPicker();
-    if (!this._hasPicker) {
-      this.hidePicker();
-    }
-    this._onPickerSlotChange();
-  };
-
-  readonly #onPopoverToggle = (event: CustomEvent<{ newState: 'open' | 'closed' }>): void => {
-    event.stopPropagation();
-    if (event.detail.newState === 'closed') {
-      this._pickerOpen = false;
-    }
-  };
 }
