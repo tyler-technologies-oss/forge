@@ -122,6 +122,8 @@ const numbers = {
   RESIZE_HOVER_DURATION: 150
 };
 
+const forwardedAttributes = ['aria-label', 'aria-labelledby'];
+
 export const TABLE_CONSTANTS = {
   elementName,
   classes,
@@ -130,5 +132,6 @@ export const TABLE_CONSTANTS = {
   events,
   strings,
   icons,
-  numbers
+  numbers,
+  forwardedAttributes
 };

@@ -1,5 +1,6 @@
-import { addClass, removeAllChildren, removeClass } from '@tylertech/forge-core';
+import { addClass, removeAllChildren, removeClass, toggleAttribute } from '@tylertech/forge-core';
 import { BaseAdapter, IBaseAdapter } from '../core/base/base-adapter.js';
+import { forwardAttributes } from '../core/utils/reflect-utils.js';
 import { ITableComponent } from './table.js';
 import { TABLE_CONSTANTS } from './table-constants.js';
 import { TableUtils } from './table-utils.js';
@@ -8,6 +9,7 @@ import { TableRow } from './table-row.js';
 
 export interface ITableAdapter extends IBaseAdapter {
   initialize: () => void;
+  destroy: () => void;
   getTableElement: () => HTMLTableElement;
   createTable: (configuration: ITableConfiguration) => void;
   recreateTableBody: (configuration: ITableConfiguration) => void;
@@ -71,6 +73,7 @@ export interface ITableAdapter extends IBaseAdapter {
 export class TableAdapter extends BaseAdapter<ITableComponent> implements ITableAdapter {
   private _tableElement: HTMLTableElement;
   private _filterListenerController = new AbortController();
+  private _forwardObserver?: MutationObserver;
 
   constructor(component: ITableComponent) {
     super(component);
@@ -87,6 +90,17 @@ export class TableAdapter extends BaseAdapter<ITableComponent> implements ITable
 
       this._component.appendChild(this._tableElement);
     }
+
+    if (!this._forwardObserver) {
+      this._forwardObserver = forwardAttributes(this._component, TABLE_CONSTANTS.forwardedAttributes, (name, value) => {
+        toggleAttribute(this._tableElement, !!value, name, value ?? undefined);
+      });
+    }
+  }
+
+  public destroy(): void {
+    this._forwardObserver?.disconnect();
+    this._forwardObserver = undefined;
   }
 
   public getTableElement(): HTMLTableElement {

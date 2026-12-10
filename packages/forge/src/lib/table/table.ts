@@ -98,6 +98,9 @@ declare global {
  * @dependency forge-checkbox
  * @dependency forge-tooltip
  *
+ * @attribute {string} [aria-label] - The accessible name of the table. Forwarded to the rendered `<table>` element.
+ * @attribute {string} [aria-labelledby] - The id of the element that names the table, such as its visible title. Forwarded to the rendered `<table>` element.
+ *
  * @event {CustomEvent<ITableRowClickEventData>} forge-table-row-click - Dispatched when a row is clicked. Only applies when `allow-row-click` is specified.
  * @event {CustomEvent<ITableSelectEventData>} forge-table-select - Dispatched when a row is selected. Only applies when `select` is specified.
  * @event {CustomEvent<ITableSelectDoubleEventData>} forge-table-select-double - Dispatched when a row is double-clicked. Only applies when `select` is specified.

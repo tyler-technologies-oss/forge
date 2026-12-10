@@ -102,6 +102,79 @@ describe('TableComponent', () => {
     });
   });
 
+  describe('accessible name', () => {
+    const getRenderedTable = (el: HTMLElement): HTMLTableElement => el.querySelector('table') as HTMLTableElement;
+
+    it('should forward aria-label to the rendered table', async () => {
+      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
+    });
+
+    it('should forward aria-labelledby to the rendered table', async () => {
+      const screen = render(html`
+        <h2 id="orders-title">Orders</h2>
+        <forge-table aria-labelledby="orders-title"></forge-table>
+      `);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      expect(getRenderedTable(el).getAttribute('aria-labelledby')).toBe('orders-title');
+    });
+
+    it('should forward aria-label when it is set after the table is connected', async () => {
+      const screen = render(html`<forge-table></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      el.setAttribute('aria-label', 'Orders');
+      await frame();
+
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
+    });
+
+    it('should remove aria-label from the rendered table when it is removed from the host', async () => {
+      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      el.removeAttribute('aria-label');
+      await frame();
+
+      expect(getRenderedTable(el).hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('should keep the forwarded aria-label when data changes', async () => {
+      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      el.columnConfigurations = columns;
+      el.data = data;
+      el.data = data.slice(1);
+      await frame();
+
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
+    });
+
+    it('should forward aria-label changes after the table is reconnected', async () => {
+      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+      const parent = el.parentElement as HTMLElement;
+
+      el.remove();
+      parent.appendChild(el);
+      el.setAttribute('aria-label', 'Recent orders');
+      await frame();
+
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Recent orders');
+    });
+
+    it('should hide the host from assistive technology so the name is not announced twice', async () => {
+      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      expect(el.getAttribute('role')).toBe('presentation');
+    });
+  });
+
   describe('without default property values', () => {
     it('should be instantiated', async () => {
       const harness = await createFixture();

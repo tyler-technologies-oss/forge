@@ -156,6 +156,7 @@ export class TableCore implements ITableCore {
   }
 
   public destroy(): void {
+    this._adapter.destroy();
     this._resizeDescriptor = undefined;
     this._adapter.removeDocumentListener('mousemove', this._documentMouseMoveListener);
     this._adapter.removeDocumentListener('mouseup', this._documentMouseUpListener);
