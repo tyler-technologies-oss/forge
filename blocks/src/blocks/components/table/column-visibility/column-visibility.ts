@@ -42,6 +42,7 @@ const updateLastVisibleColumn = (): void => {
 const buildColumnToggles = (): void => {
   columnConfigurations.forEach(({ header }, columnIndex) => {
     const listItem = document.createElement('forge-list-item');
+    listItem.className = '[--forge-list-item-gap:var(--forge-spacing-xsmall)]';
     const checkbox = document.createElement('forge-checkbox') as ICheckboxComponent;
     checkbox.slot = 'start';
     // The list item's text isn't the checkbox's label, so name the checkbox after the column.
