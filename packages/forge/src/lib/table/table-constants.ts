@@ -82,6 +82,9 @@ const attributes = {
   TOOLTIP_SELECT: 'tooltip-select',
   TOOLTIP_SELECT_ALL: 'tooltip-select-all',
   INCLUDE_FOOTER: 'include-footer',
+  LABEL: 'label',
+  LABELLEDBY: 'labelledby',
+  DESCRIBEDBY: 'describedby',
   // Internal
   CHECKBOX_TYPE: 'forge-checkbox-type',
   CUSTOM_CELL_TEMPLATE: 'data-cell-template',
@@ -122,8 +125,6 @@ const numbers = {
   RESIZE_HOVER_DURATION: 150
 };
 
-const forwardedAttributes = ['aria-label', 'aria-labelledby'];
-
 export const TABLE_CONSTANTS = {
   elementName,
   classes,
@@ -132,6 +133,5 @@ export const TABLE_CONSTANTS = {
   events,
   strings,
   icons,
-  numbers,
-  forwardedAttributes
+  numbers
 };

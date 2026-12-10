@@ -1,15 +1,22 @@
-import { addClass, removeAllChildren, removeClass, toggleAttribute } from '@tylertech/forge-core';
+import { addClass, removeAllChildren, removeClass } from '@tylertech/forge-core';
 import { BaseAdapter, IBaseAdapter } from '../core/base/base-adapter.js';
-import { forwardAttributes } from '../core/utils/reflect-utils.js';
 import { ITableComponent } from './table.js';
 import { TABLE_CONSTANTS } from './table-constants.js';
 import { TableUtils } from './table-utils.js';
-import { CellAlign, ITableConfiguration, SortDirection, TableHeaderSelectAllTemplate, TableViewTemplate, TableSelectTooltipCallback } from './types.js';
+import {
+  CellAlign,
+  ITableAriaRelationships,
+  ITableConfiguration,
+  SortDirection,
+  TableHeaderSelectAllTemplate,
+  TableViewTemplate,
+  TableSelectTooltipCallback
+} from './types.js';
 import { TableRow } from './table-row.js';
 
 export interface ITableAdapter extends IBaseAdapter {
   initialize: () => void;
-  destroy: () => void;
+  setAriaRelationships: (relationships: ITableAriaRelationships) => void;
   getTableElement: () => HTMLTableElement;
   createTable: (configuration: ITableConfiguration) => void;
   recreateTableBody: (configuration: ITableConfiguration) => void;
@@ -73,7 +80,6 @@ export interface ITableAdapter extends IBaseAdapter {
 export class TableAdapter extends BaseAdapter<ITableComponent> implements ITableAdapter {
   private _tableElement: HTMLTableElement;
   private _filterListenerController = new AbortController();
-  private _forwardObserver?: MutationObserver;
 
   constructor(component: ITableComponent) {
     super(component);
@@ -90,17 +96,6 @@ export class TableAdapter extends BaseAdapter<ITableComponent> implements ITable
 
       this._component.appendChild(this._tableElement);
     }
-
-    if (!this._forwardObserver) {
-      this._forwardObserver = forwardAttributes(this._component, TABLE_CONSTANTS.forwardedAttributes, (name, value) => {
-        toggleAttribute(this._tableElement, !!value, name, value ?? undefined);
-      });
-    }
-  }
-
-  public destroy(): void {
-    this._forwardObserver?.disconnect();
-    this._forwardObserver = undefined;
   }
 
   public getTableElement(): HTMLTableElement {
@@ -267,8 +262,40 @@ export class TableAdapter extends BaseAdapter<ITableComponent> implements ITable
     TableUtils.setRowClickAttributes(tableElement, allowClick);
   }
 
+  public setAriaRelationships({ label, labelledBy, describedBy, labelledByElements, describedByElements }: ITableAriaRelationships): void {
+    const tableElement = this._tableElement;
+    if (!tableElement) {
+      return;
+    }
+
+    tableElement.ariaLabelledByElements = null;
+    tableElement.removeAttribute('aria-label');
+    const labelledByIds = toIdList(labelledBy);
+    if (labelledByElements?.length) {
+      tableElement.ariaLabelledByElements = labelledByElements;
+    } else if (labelledByIds) {
+      tableElement.setAttribute('aria-labelledby', labelledByIds);
+    } else if (label) {
+      tableElement.setAttribute('aria-label', label);
+    }
+
+    tableElement.ariaDescribedByElements = null;
+    const describedByIds = toIdList(describedBy);
+    if (describedByElements?.length) {
+      tableElement.ariaDescribedByElements = describedByElements;
+    } else if (describedByIds) {
+      tableElement.setAttribute('aria-describedby', describedByIds);
+    }
+  }
+
   private _resetFilterListeners(): void {
     this._filterListenerController.abort();
     this._filterListenerController = new AbortController();
   }
+}
+
+/** Joins one or more ids into a space-separated id reference list, or returns `null` when there are none. */
+function toIdList(ids: string | string[] | null): string | null {
+  const list = (Array.isArray(ids) ? ids : (ids ?? '').split(/\s+/)).filter(Boolean);
+  return list.length ? list.join(' ') : null;
 }

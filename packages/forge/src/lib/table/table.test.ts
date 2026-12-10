@@ -19,6 +19,7 @@ import {
 } from './index.js';
 import { TextFieldComponentDelegate } from '../text-field/index.js';
 import type { ITooltipComponent } from '../tooltip/index.js';
+import { runAxe } from '../core/testing/a11y.js';
 
 import './table.js';
 
@@ -102,48 +103,100 @@ describe('TableComponent', () => {
     });
   });
 
-  describe('accessible name', () => {
+  describe('accessible name and description', () => {
     const getRenderedTable = (el: HTMLElement): HTMLTableElement => el.querySelector('table') as HTMLTableElement;
 
-    it('should forward aria-label to the rendered table', async () => {
-      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+    it('should apply label to the rendered table as aria-label', async () => {
+      const screen = render(html`<forge-table label="Orders"></forge-table>`);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
 
+      expect(el.label).toBe('Orders');
       expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
     });
 
-    it('should forward aria-labelledby to the rendered table', async () => {
+    it('should apply labelledby to the rendered table as aria-labelledby', async () => {
       const screen = render(html`
         <h2 id="orders-title">Orders</h2>
-        <forge-table aria-labelledby="orders-title"></forge-table>
+        <forge-table labelledby="orders-title"></forge-table>
       `);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
 
       expect(getRenderedTable(el).getAttribute('aria-labelledby')).toBe('orders-title');
+      expect(getRenderedTable(el).hasAttribute('aria-label')).toBe(false);
     });
 
-    it('should forward aria-label when it is set after the table is connected', async () => {
-      const screen = render(html`<forge-table></forge-table>`);
+    it('should prefer labelledBy over label when both are set', async () => {
+      const screen = render(html`
+        <h2 id="orders-title">Orders</h2>
+        <forge-table label="Fallback" labelledby="orders-title"></forge-table>
+      `);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
 
-      el.setAttribute('aria-label', 'Orders');
-      await frame();
-
-      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
+      expect(getRenderedTable(el).getAttribute('aria-labelledby')).toBe('orders-title');
+      expect(getRenderedTable(el).hasAttribute('aria-label')).toBe(false);
     });
 
-    it('should remove aria-label from the rendered table when it is removed from the host', async () => {
-      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+    it('should join an array of labelledBy ids into an id reference list', async () => {
+      const screen = render(html`
+        <h2 id="orders-title">Orders</h2>
+        <span id="orders-subtitle">This week</span>
+        <forge-table></forge-table>
+      `);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
 
-      el.removeAttribute('aria-label');
-      await frame();
+      el.labelledBy = ['orders-title', 'orders-subtitle'];
+
+      expect(getRenderedTable(el).getAttribute('aria-labelledby')).toBe('orders-title orders-subtitle');
+    });
+
+    it('should apply describedby to the rendered table as aria-describedby', async () => {
+      const screen = render(html`
+        <p id="orders-help">Orders placed in the last 30 days.</p>
+        <forge-table label="Orders" describedby="orders-help"></forge-table>
+      `);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      expect(getRenderedTable(el).getAttribute('aria-describedby')).toBe('orders-help');
+    });
+
+    it('should apply labelledByElements and describedByElements to the rendered table', async () => {
+      const screen = render(html`
+        <h2>Orders</h2>
+        <p>Orders placed in the last 30 days.</p>
+        <forge-table label="Fallback"></forge-table>
+      `);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+      const heading = screen.container.querySelector('h2') as HTMLElement;
+      const paragraph = screen.container.querySelector('p') as HTMLElement;
+
+      el.labelledByElements = [heading];
+      el.describedByElements = [paragraph];
+
+      expect(getRenderedTable(el).ariaLabelledByElements).toEqual([heading]);
+      expect(getRenderedTable(el).ariaDescribedByElements).toEqual([paragraph]);
+      expect(getRenderedTable(el).hasAttribute('aria-label')).toBe(false);
+    });
+
+    it('should update the rendered table when the label changes', async () => {
+      const screen = render(html`<forge-table label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      el.setAttribute('label', 'Recent orders');
+
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Recent orders');
+    });
+
+    it('should remove aria-label from the rendered table when the label is cleared', async () => {
+      const screen = render(html`<forge-table label="Orders"></forge-table>`);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+
+      el.label = '';
 
       expect(getRenderedTable(el).hasAttribute('aria-label')).toBe(false);
     });
 
-    it('should keep the forwarded aria-label when data changes', async () => {
-      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+    it('should keep the label when data changes', async () => {
+      const screen = render(html`<forge-table label="Orders"></forge-table>`);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
 
       el.columnConfigurations = columns;
@@ -154,24 +207,42 @@ describe('TableComponent', () => {
       expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
     });
 
-    it('should forward aria-label changes after the table is reconnected', async () => {
-      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
-      const el = screen.container.querySelector('forge-table') as ITableComponent;
-      const parent = el.parentElement as HTMLElement;
+    it('should apply a label set before the table is connected', async () => {
+      const screen = render(html`<div></div>`);
+      const el = document.createElement('forge-table') as ITableComponent;
 
-      el.remove();
-      parent.appendChild(el);
-      el.setAttribute('aria-label', 'Recent orders');
-      await frame();
+      el.label = 'Orders';
+      screen.container.querySelector('div')?.append(el);
 
-      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Recent orders');
+      expect(getRenderedTable(el).getAttribute('aria-label')).toBe('Orders');
     });
 
-    it('should hide the host from assistive technology so the name is not announced twice', async () => {
-      const screen = render(html`<forge-table aria-label="Orders"></forge-table>`);
+    it('should not set ARIA attributes on the host', async () => {
+      const screen = render(html`
+        <h2 id="orders-title">Orders</h2>
+        <forge-table label="Orders" labelledby="orders-title" describedby="orders-title"></forge-table>
+      `);
       const el = screen.container.querySelector('forge-table') as ITableComponent;
+      const hostAriaAttributes = el.getAttributeNames().filter(name => name.startsWith('aria-') || name === 'role');
 
-      expect(el.getAttribute('role')).toBe('presentation');
+      expect(hostAriaAttributes).toEqual([]);
+    });
+
+    it('should be accessible with no prohibited ARIA attributes when labelled', async () => {
+      const screen = render(html`
+        <h2 id="orders-title">Orders</h2>
+        <forge-table labelledby="orders-title"></forge-table>
+      `);
+      const el = screen.container.querySelector('forge-table') as ITableComponent;
+      el.columnConfigurations = columns;
+      el.data = data;
+      await frame();
+
+      const results = await runAxe(screen.container);
+      const prohibited = [...results.violations, ...results.incomplete].filter(result => result.id === 'aria-prohibited-attr');
+
+      expect(prohibited).toEqual([]);
+      await expect(el).toBeAccessible();
     });
   });
 

@@ -65,6 +65,11 @@ export interface ITableCore {
   selectCheckboxAlignment: CellAlign;
   tooltipSelect: string | TableSelectTooltipCallback;
   tooltipSelectAll: string;
+  label: string;
+  labelledBy: string | string[] | null;
+  describedBy: string | string[] | null;
+  labelledByElements: Element[] | null;
+  describedByElements: Element[] | null;
 }
 
 interface IRowSelectedDescriptor {
@@ -95,6 +100,11 @@ export class TableCore implements ITableCore {
   private _selectCheckboxAlignment: CellAlign = CellAlign.Center;
   private _tooltipSelect: string | TableSelectTooltipCallback;
   private _tooltipSelectAll: string;
+  private _label = '';
+  private _labelledBy: string | string[] | null = null;
+  private _describedBy: string | string[] | null = null;
+  private _labelledByElements: Element[] | null = null;
+  private _describedByElements: Element[] | null = null;
   private _rowCreatedCallback: TableRowCreatedCallback;
   private _cellCreatedCallback: TableCellCreatedCallback;
   private _selectAllTemplate: TableHeaderSelectAllTemplate;
@@ -152,11 +162,11 @@ export class TableCore implements ITableCore {
     this._adapter.setHostAttribute(TABLE_CONSTANTS.attributes.DENSE, this._dense.toString());
     this._adapter.setHostAttribute(TABLE_CONSTANTS.attributes.ROOMY, this._roomy.toString());
     this._adapter.setHostAttribute(TABLE_CONSTANTS.attributes.FILTER, this._filter.toString());
+    this._applyAriaRelationships();
     this._adapter.emitHostEvent(TABLE_CONSTANTS.events.INITIALIZED, undefined, false);
   }
 
   public destroy(): void {
-    this._adapter.destroy();
     this._resizeDescriptor = undefined;
     this._adapter.removeDocumentListener('mousemove', this._documentMouseMoveListener);
     this._adapter.removeDocumentListener('mouseup', this._documentMouseUpListener);
@@ -492,6 +502,57 @@ export class TableCore implements ITableCore {
       this._tooltipSelectAll = value;
       this._adapter.setHostAttribute(TABLE_CONSTANTS.attributes.TOOLTIP_SELECT_ALL, value);
       this.render();
+    }
+  }
+
+  public get label(): string {
+    return this._label;
+  }
+  public set label(value: string) {
+    value = value ?? '';
+    if (this._label !== value) {
+      this._label = value;
+      this._applyAriaRelationships();
+    }
+  }
+
+  public get labelledBy(): string | string[] | null {
+    return this._labelledBy;
+  }
+  public set labelledBy(value: string | string[] | null) {
+    if (this._labelledBy !== value) {
+      this._labelledBy = value;
+      this._applyAriaRelationships();
+    }
+  }
+
+  public get describedBy(): string | string[] | null {
+    return this._describedBy;
+  }
+  public set describedBy(value: string | string[] | null) {
+    if (this._describedBy !== value) {
+      this._describedBy = value;
+      this._applyAriaRelationships();
+    }
+  }
+
+  public get labelledByElements(): Element[] | null {
+    return this._labelledByElements;
+  }
+  public set labelledByElements(value: Element[] | null) {
+    if (this._labelledByElements !== value) {
+      this._labelledByElements = value;
+      this._applyAriaRelationships();
+    }
+  }
+
+  public get describedByElements(): Element[] | null {
+    return this._describedByElements;
+  }
+  public set describedByElements(value: Element[] | null) {
+    if (this._describedByElements !== value) {
+      this._describedByElements = value;
+      this._applyAriaRelationships();
     }
   }
 
@@ -1246,5 +1307,16 @@ export class TableCore implements ITableCore {
       });
       this._multiSortManager.setSortColumns(sortedColumns);
     }
+  }
+
+  /** Applies the accessible name and description to the rendered `<table>`, never the host. */
+  private _applyAriaRelationships(): void {
+    this._adapter.setAriaRelationships({
+      label: this._label,
+      labelledBy: this._labelledBy,
+      describedBy: this._describedBy,
+      labelledByElements: this._labelledByElements,
+      describedByElements: this._describedByElements
+    });
   }
 }
