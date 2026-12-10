@@ -10,7 +10,7 @@ export const CHECKBOX_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-checkbox[formControlName],forge-checkbox[formControl],forge-checkbox[ngModel]',
+  selector: 'forge-checkbox[formControlName],forge-checkbox[formControl],forge-checkbox[ngModel],forge-checkbox[formField]',
   providers: [CHECKBOX_VALUE_ACCESSOR],
   standalone: false
 })

@@ -10,7 +10,7 @@ export const SELECT_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-select[formControlName],forge-select[formControl],forge-select[ngModel]',
+  selector: 'forge-select[formControlName],forge-select[formControl],forge-select[ngModel],forge-select[formField]',
   providers: [SELECT_VALUE_ACCESSOR],
   standalone: false
 })

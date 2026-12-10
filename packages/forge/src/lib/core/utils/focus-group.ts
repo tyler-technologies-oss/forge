@@ -106,6 +106,7 @@ export class BaseFocusGroup<T extends HTMLElement = HTMLElement> {
   #focusInListener = (evt: FocusEvent): void => this.#handleFocusIn(evt);
   #focusOutListener = (evt: FocusEvent): void => this.#handleFocusOut(evt);
   #isInitialized = false;
+  #hasAppliedRootTabIndex = false;
   #instanceId = 0;
 
   get #elements(): T[] {
@@ -135,16 +136,21 @@ export class BaseFocusGroup<T extends HTMLElement = HTMLElement> {
     this.#getEntryElement = config.getEntryElement ?? (() => this.#elements[0] ?? null);
     this.#instanceId = ++focusGroupInstanceCounter;
     this.#isInitialized = true;
-
-    // Set tabindex on root element if using active descendant
-    if (this.#useActiveDescendant && this.#rootElement.tabIndex === -1) {
-      this.#rootElement.tabIndex = 0;
-    }
   }
 
   public connect(): void {
     if (!this.#rootElement || !this.#isInitialized) {
       return;
+    }
+
+    // Set tabindex on root element if using active descendant. This must happen on connect rather
+    // than during construction, since custom elements can't gain attributes before they're created.
+    // It only happens once so reconnecting doesn't override a tabindex the host has since changed.
+    if (this.#useActiveDescendant && !this.#hasAppliedRootTabIndex) {
+      this.#hasAppliedRootTabIndex = true;
+      if (this.#rootElement.tabIndex === -1) {
+        this.#rootElement.tabIndex = 0;
+      }
     }
 
     this.#updateTabIndices();
