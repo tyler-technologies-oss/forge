@@ -9,7 +9,7 @@ export const RADIO_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-radio[formControlName],forge-radio[formControl],forge-radio[ngModel]',
+  selector: 'forge-radio[formControlName],forge-radio[formControl],forge-radio[ngModel],forge-radio[formField]',
   providers: [RADIO_VALUE_ACCESSOR],
   standalone: false
 })

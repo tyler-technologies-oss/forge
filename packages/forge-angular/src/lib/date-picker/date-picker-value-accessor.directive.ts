@@ -10,7 +10,7 @@ export const DATEPICKER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-date-picker[formControlName],forge-date-picker[formControl],forge-date-picker[ngModel]',
+  selector: 'forge-date-picker[formControlName],forge-date-picker[formControl],forge-date-picker[ngModel],forge-date-picker[formField]',
   providers: [DATEPICKER_VALUE_ACCESSOR],
   standalone: false
 })

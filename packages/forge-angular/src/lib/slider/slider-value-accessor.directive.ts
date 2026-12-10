@@ -10,7 +10,7 @@ export const SLIDER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-slider[formControlName],forge-slider[formControl],forge-slider[ngModel]',
+  selector: 'forge-slider[formControlName],forge-slider[formControl],forge-slider[ngModel],forge-slider[formField]',
   providers: [SLIDER_VALUE_ACCESSOR],
   standalone: false
 })
