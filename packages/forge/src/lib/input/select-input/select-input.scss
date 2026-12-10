@@ -1,0 +1,21 @@
+@use './core' as *;
+
+.container:not(.disabled, .readonly) {
+  @include container-interactive;
+}
+
+.control {
+  @include control;
+}
+
+.popover {
+  @include popover;
+}
+
+.list {
+  @include list;
+}
+
+::slotted(forge-option-group:not(:last-child)) {
+  @include group-spacing;
+}

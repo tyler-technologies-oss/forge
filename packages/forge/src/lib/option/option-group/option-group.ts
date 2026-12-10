@@ -2,6 +2,7 @@ import { CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, query } from 'lit/decorators.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
+import { SELECT_INPUT_TAG_NAME } from '../../input/select-input/select-input-constants.js';
 import { LISTBOX_TAG_NAME } from '../../listbox/listbox-constants.js';
 import { IOptionGroupConfigComponent, OptionGroupConfigComponent } from './option-group-config.js';
 import { OPTION_GROUP_CONSTANTS } from './option-group-constants.js';
@@ -49,7 +50,7 @@ export class OptionGroupComponent extends OptionGroupConfigComponent implements 
 
   public override createRenderRoot(): HTMLElement | DocumentFragment {
     // Check if this option group should render its own DOM
-    this.#configOnly = !this.closest(LISTBOX_TAG_NAME);
+    this.#configOnly = !this.closest([LISTBOX_TAG_NAME, SELECT_INPUT_TAG_NAME].join(','));
 
     if (this.#configOnly) {
       // Render into a detached fragment so Lit's marker nodes don't pollute the light DOM,

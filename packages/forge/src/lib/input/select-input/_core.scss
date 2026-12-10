@@ -1,0 +1,44 @@
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '../../divider';
+@use '../../listbox/token-utils' as listbox;
+
+$list-max-block-size: 256px;
+$list-margin-block: 4px;
+
+@mixin container-interactive {
+  cursor: pointer;
+}
+
+@mixin control {
+  cursor: inherit;
+  caret-color: transparent;
+  text-overflow: ellipsis;
+}
+
+@mixin popover {
+  &::part(surface) {
+    max-block-size: $list-max-block-size;
+    margin-block: $list-margin-block;
+    overflow-y: auto;
+  }
+}
+
+@mixin list {
+  @include listbox.tokens(
+    $includes: (
+      divider-margin,
+      group-margin
+    )
+  );
+  @include divider.provide-theme(
+    (
+      margin: #{listbox.token(divider-margin)}
+    )
+  );
+
+  display: block;
+}
+
+@mixin group-spacing {
+  margin-block-end: #{listbox.token(group-margin)};
+}

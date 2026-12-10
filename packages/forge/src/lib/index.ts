@@ -54,6 +54,7 @@ import {
   defineFileInputComponent,
   defineNumberInputComponent,
   definePasswordInputComponent,
+  defineSelectInputComponent,
   defineTextareaComponent,
   defineTextInputComponent,
   defineTimeInputComponent
@@ -244,6 +245,7 @@ export function defineComponents(): void {
   defineFileInputComponent();
   defineNumberInputComponent();
   definePasswordInputComponent();
+  defineSelectInputComponent();
   defineTextInputComponent();
   defineTextareaComponent();
   defineTimeInputComponent();

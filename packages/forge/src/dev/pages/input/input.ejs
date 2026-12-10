@@ -99,6 +99,66 @@
 </section>
 
 <section>
+  <h3 class="forge-typography--heading2">Select input</h3>
+  <div class="input-grid">
+    <forge-select-input label="Label" placeholder="Default">
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+    <forge-select-input label="Label" placeholder="Selected" value="banana">
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+    <forge-select-input label="Label" placeholder="Required" required>
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+    <forge-select-input label="Label" placeholder="Warning" warning>
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+    <forge-select-input label="Label" placeholder="Disabled" disabled>
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+    <forge-select-input label="Label" placeholder="Read only" readonly value="apple">
+      <forge-option value="apple">Apple</forge-option>
+      <forge-option value="banana">Banana</forge-option>
+      <forge-option-group>
+        <div slot="label">Citrus</div>
+        <forge-option value="lemon">Lemon</forge-option>
+        <forge-option value="orange" disabled>Orange</forge-option>
+      </forge-option-group>
+    </forge-select-input>
+  </div>
+</section>
+
+<section>
   <h3 class="forge-typography--heading2">Password input</h3>
   <div class="input-grid">
     <forge-password-input label="Label" placeholder="Default"></forge-password-input>
