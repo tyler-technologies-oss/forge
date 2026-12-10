@@ -428,6 +428,17 @@
       "docsPath": "components/label-value.md"
     },
     {
+      "name": "landing-page-layout",
+      "title": "Landing Page Layout",
+      "description": "The landing page layout arranges a themed header, one to three body columns, and a page footer into a responsive starting point for citizen-facing landing pages.",
+      "status": "stable",
+      "source": "core",
+      "category": "layout",
+      "storybookId": "components-landing-page-layout--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/landing-page-layout.md"
+    },
+    {
       "name": "linear-progress",
       "title": "Linear Progress",
       "description": "Linear progress indicators display progress by animating along a horizontal track, for both determinate and indeterminate waits.",
@@ -897,6 +908,13 @@
       "description": "An introduction to web accessibility, tools, and best practices as they relate to Forge.",
       "status": "stable",
       "docsPath": "development/accessibility.md"
+    },
+    {
+      "name": "claude-code-plugin",
+      "title": "Claude Code Plugin",
+      "description": "Make Claude Code follow the Forge workflow with the forge-design skill and enforcement hooks.",
+      "status": "stable",
+      "docsPath": "development/claude-code-plugin.md"
     },
     {
       "name": "css-only-components",

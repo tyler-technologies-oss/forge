@@ -17,12 +17,13 @@
   const DOCS_COMPONENTS = [
     'accordion', 'app-bar', 'app-launcher', 'app-layout', 'autocomplete', 'avatar', 'badge', 'banner', 'breadcrumb',
     'busy-indicator', 'button', 'button-area', 'button-toggle', 'calendar', 'card', 'checkbox', 'chip', 'chip-field',
-    'circular-progress', 'color-picker', 'confirmation-dialog', 'count-card', 'date-picker', 'date-range-picker', 'dialog',
-    'divider', 'drawer', 'expansion-panel', 'fab', 'file-picker', 'footer', 'icon', 'icon-button', 'inline-message', 'kbd',
-    'key', 'keyboard-shortcut', 'label', 'label-value', 'linear-progress', 'list', 'listbox', 'menu', 'meter', 'multi-select-header', 'page-state',
-    'paginator', 'popover', 'process-stepper', 'quantity-field', 'radio', 'responsive-toolbar', 'scaffold', 'secret',
-    'select', 'skeleton', 'skip-link', 'slider', 'split-button', 'split-view', 'stack', 'stepper', 'structured-card',
-    'switch', 'table', 'tabs', 'text-field', 'time-picker', 'timeline', 'timestamp', 'toast', 'toolbar', 'tooltip', 'tree',
+    'circular-progress', 'color-picker', 'confirmation-dialog', 'count-card', 'date-picker', 'date-range-picker',
+    'dialog', 'divider', 'drawer', 'expansion-panel', 'fab', 'file-picker', 'footer', 'icon', 'icon-button',
+    'inline-message', 'kbd', 'key', 'keyboard-shortcut', 'label', 'label-value', 'landing-page-layout',
+    'linear-progress', 'list', 'listbox', 'menu', 'meter', 'multi-select-header', 'page-state', 'paginator',
+    'popover', 'process-stepper', 'quantity-field', 'radio', 'responsive-toolbar', 'scaffold', 'secret', 'select',
+    'skeleton', 'skip-link', 'slider', 'split-button', 'split-view', 'stack', 'stepper', 'structured-card', 'switch',
+    'table', 'tabs', 'text-field', 'time-picker', 'timeline', 'timestamp', 'toast', 'toolbar', 'tooltip', 'tree',
     'user-profile', 'view-switcher'
   ];
 

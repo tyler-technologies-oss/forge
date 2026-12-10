@@ -1,0 +1,25 @@
+<!--
+  @block Expansion Panel — With Header Actions
+  @type component
+  @description A card header with a favorite icon button beside the toggle button, both outside the expansion panel so each works by pointer and keyboard on its own.
+  @tags expansion-panel, with-header-actions, trigger, accessibility, component-example
+-->
+<forge-card>
+  <div class="flex items-center gap-xsmall">
+    <button type="button" id="header-actions-toggle" class="flex-1 p-0 border-0 bg-transparent text-start text-inherit [font:inherit] cursor-pointer">
+      Header text
+    </button>
+    <forge-icon-button id="header-actions-favorite" toggle density="small" aria-label="Favorite">
+      <forge-icon name="favorite_border"></forge-icon>
+      <forge-icon slot="on" name="favorite"></forge-icon>
+    </forge-icon-button>
+    <forge-tooltip anchor="header-actions-favorite" aria-hidden="true">Favorite</forge-tooltip>
+    <forge-open-icon id="header-actions-open-icon" orientation="vertical" rotation="full"></forge-open-icon>
+  </div>
+  <forge-expansion-panel trigger="header-actions-toggle" open-icon="header-actions-open-icon">
+    <p role="group">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+      corporis similique consequuntur facere laborum veniam error eius.
+    </p>
+  </forge-expansion-panel>
+</forge-card>

@@ -60,6 +60,7 @@ export * from './lib/keyboard-shortcut';
 export * from './lib/key-item';
 export * from './lib/label';
 export * from './lib/label-value';
+export * from './lib/landing-page-layout';
 export * from './lib/linear-progress';
 export * from './lib/list';
 export * from './lib/list-item';

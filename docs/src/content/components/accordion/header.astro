@@ -2,32 +2,35 @@
 import ComponentHeader from "../../../components/ComponentHeader.astro";
 
 const { thumbnail = false } = Astro.props;
+
+const panels = [
+  { id: "account", label: "Account", content: "Manage your profile and sign-in details.", open: true },
+  { id: "notifications", label: "Notifications", content: "Choose how you want to be notified." },
+  { id: "privacy", label: "Privacy", content: "Control who can see your activity." },
+];
 ---
 
 <ComponentHeader {thumbnail}>
   <forge-accordion class="w-96">
-    <forge-expansion-panel open>
-      <div slot="header" class="flex justify-between items-center">
-        Account
-        <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-      </div>
-      <div class="p-medium">Manage your profile and sign-in details.</div>
-    </forge-expansion-panel>
-    <forge-divider></forge-divider>
-    <forge-expansion-panel>
-      <div slot="header" class="flex justify-between items-center">
-        Notifications
-        <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-      </div>
-      <div class="p-medium">Choose how you want to be notified.</div>
-    </forge-expansion-panel>
-    <forge-divider></forge-divider>
-    <forge-expansion-panel>
-      <div slot="header" class="flex justify-between items-center">
-        Privacy
-        <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-      </div>
-      <div class="p-medium">Control who can see your activity.</div>
-    </forge-expansion-panel>
+    {
+      panels.map(({ id, label, content, open }, index) => (
+        <>
+          {index > 0 && <forge-divider />}
+          <button
+            type="button"
+            id={`accordion-header-${id}-toggle`}
+            class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer"
+          >
+            <span>{label}</span>
+            <forge-open-icon open={open} orientation="vertical" rotation="full" />
+          </button>
+          <forge-expansion-panel trigger={`accordion-header-${id}-toggle`} open={open}>
+            <div role="group" class="p-medium">
+              {content}
+            </div>
+          </forge-expansion-panel>
+        </>
+      ))
+    }
   </forge-accordion>
 </ComponentHeader>
