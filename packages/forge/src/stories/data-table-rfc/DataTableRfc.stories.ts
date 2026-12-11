@@ -188,8 +188,8 @@ const employeeColumns: ColumnDef<EmployeeData>[] = [
     width: 120,
     align: 'end',
     cell: actionCell([
-      { text: row => `View ${row.original.name}`, icon: 'visibility', onClick: ({ row }) => console.log('view', row.original) },
-      { text: row => `Edit ${row.original.name}`, icon: 'edit', onClick: ({ row }) => console.log('edit', row.original) }
+      { text: row => `View ${row.original.name}`, icon: 'visibility', onClick: () => undefined },
+      { text: row => `Edit ${row.original.name}`, icon: 'edit', onClick: () => undefined }
     ])
   }
 ];
