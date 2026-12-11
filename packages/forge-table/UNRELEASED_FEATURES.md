@@ -1,6 +1,6 @@
 # Unreleased features: how they are hidden and how to release them
 
-Nineteen features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
+Twenty-one features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
 
 Hidden means hidden from **typings and metadata**, not disabled. Attributes, JavaScript and the feature entry modules still work for anyone who knows the name, and the tests exercise all of them.
 
@@ -27,6 +27,8 @@ Hidden means hidden from **typings and metadata**, not disabled. Attributes, Jav
 | 17  | Cell selection            | `cell-selection`                             |
 | 18  | Column virtualization     | none                                         |
 | 19  | Cell borders              | none                                         |
+| 20  | Row pinning               | `row-pinning`                                |
+| 21  | Variable row height       | none                                         |
 
 ## How the hiding works
 
@@ -34,9 +36,9 @@ Five mechanisms. Releasing a feature means undoing the ones it uses (the per-fea
 
 1. **`@internal` JSDoc tag.** A member tagged `@internal` is removed from the emitted `.d.ts` (`"stripInternal": true` in [src/lib/tsconfig-build.json](src/lib/tsconfig-build.json)) and skipped by the custom elements manifest analyzer, which drops properties, attributes and methods. The tag is on members of `DataTableElement` ([data-table.ts](src/lib/data-table/data-table.ts)), `ColumnDef`, `DataTableDef` and `LoadDataResult` ([types.ts](src/lib/data-table/types.ts)), on a few `HTMLElementEventMap` entries, and on the tool panel class. **List every tag with `grep -rn "@internal" src/lib`.** Leave `stripInternal` on: it is what makes the tags work.
 2. **The `@internal` re-export groups in data-table.ts.** The public type exports at the top of `data-table.ts` are split in two. Types of hidden features are in two `/** @internal */ export type { ... }` statements (one from `features/faceting.js`, one from `types.js`). To release a type, move its name into the plain `export type { ... } from './types.js'` statement below them. The declarations themselves in `types.ts` and `features/faceting.ts` are not tagged.
-3. **Feature entry points.** `src/lib/features/index.ts` imports only the released features. `src/lib/features/all.ts` imports every entry and is what `vitest.setup.ts` and the dev page (`@tylertech/forge-table/features/all`) use. `package.json` `exports` maps `./features/{aggregation,cell-selection,cell-spanning,expanding,grouping,ordering,resizing}` and `./tool-panel` to `null`, so a consumer cannot import them. A table that needs an unregistered feature still renders without it and logs one `console.error` naming the import.
+3. **Feature entry points.** `src/lib/features/index.ts` imports only the released features. `src/lib/features/all.ts` imports every entry and is what `vitest.setup.ts` and the dev page (`@tylertech/forge-table/features/all`) use. `package.json` `exports` maps `./features/{aggregation,cell-selection,cell-spanning,expanding,grouping,ordering,resizing,row-pinning}` and `./tool-panel` to `null`, so a consumer cannot import them. A table that needs an unregistered feature still renders without it and logs one `console.error` naming the import.
 4. **Manifest plugins.** [plugins/cem/filter-ignored.mjs](plugins/cem/filter-ignored.mjs) has `'**/tool-panel/**/*'` in `IGNORED`, which removes the tool panel modules from `custom-elements.json` and the VS Code data files (the class-level tag alone did not). [plugins/cem/member-deny-list.mjs](plugins/cem/member-deny-list.mjs) has `HIDDEN_EVENT_NAMES`, which removes events the analyzer finds in `dispatchEvent` calls (a tag does not hide those).
-5. **Docs and blocks.** `docs/src/content.config.ts` excludes five pages from the `pages` collection, `docs/src/config/navigation.ts` has their nav entries commented out, and `blocks/src/scripts/unreleased.ts` lists nine blocks that the blocks scripts skip (build, manifest, vite inputs).
+5. **Docs and blocks.** `docs/src/content.config.ts` excludes five pages from the `pages` collection, `docs/src/config/navigation.ts` has their nav entries commented out, and `blocks/src/scripts/unreleased.ts` lists ten blocks that the blocks scripts skip (build, manifest, vite inputs).
 
 Related edits that are not switches, and that you will want to review when releasing:
 
@@ -171,10 +173,10 @@ Related edits that are not switches, and that you will want to review when relea
 
 ## Docs and blocks that are unlisted
 
-| Kind   | Name                                                                                                                                                  | Where it is switched off                                               |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Page   | `aggregation`, `cell-selection`, `cell-spanning`, `grouping`, `row-expansion`                                                                         | `docs/src/content.config.ts` (negation) and `navigation.ts` (comments) |
-| Blocks | `aggregation`, `cell-selection`, `cell-spanning`, `filtering-facets`, `grouping`, `grouping-single-column`, `row-expansion`, `row-expansion-sub-rows` | `blocks/src/scripts/unreleased.ts`                                     |
+| Kind   | Name                                                                                                                                                                 | Where it is switched off                                               |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Page   | `aggregation`, `cell-selection`, `cell-spanning`, `grouping`, `row-expansion`                                                                                        | `docs/src/content.config.ts` (negation) and `navigation.ts` (comments) |
+| Blocks | `aggregation`, `cell-selection`, `cell-spanning`, `filtering-facets`, `grouping`, `grouping-single-column`, `row-pinning`, `row-expansion`, `row-expansion-sub-rows` | `blocks/src/scripts/unreleased.ts`                                     |
 
 The files are all still there. The visible pages `index.mdx`, `api.mdx`, `getting-started.mdx` and others still describe hidden features in prose; scrub or restore them with the feature.
 
@@ -215,3 +217,16 @@ From `blocks`: `pnpm run generate-manifest` and `pnpm exec vite build --outDir /
 - Tags: `bordered` (element / Def).
 - No entry point and no docs page. The styles stay in `data-table.scss`.
 - Docs/blocks: the `bordered` row of `appearance.mdx` and `api.mdx`, the word in the appearance description and example, and the Bordered switch of the `appearance` block were removed; restore them. The `cell-spanning` block still sets `bordered`, and is in `KNOWN_DRIFT` of the forge-mcp `block-catalog.test.ts` while the feature is hidden (remove it there when it is released).
+
+### 20. Row pinning
+
+- Tags: `getRowCanPin`, `keepPinnedRows`, `rowPinning`, `pinRow`, `unpinRow`, `setRowPinning` (element / Def where they exist); event map entry `forge-data-table-row-pinning` (also in `HIDDEN_EVENT_NAMES`, with `ROW_PINNING_EVENT`).
+- Types: `RowPinningState` and `RowPinPosition` are in the `@internal` export group of `data-table.ts`.
+- Entry: `row-pinning` (left out of `features/index.ts`, and `null` in `package.json` `exports`).
+- Docs/blocks: the page `row-pinning.mdx` was deleted; restore it from git history (`git log -- docs/src/content/data-table/row-pinning.mdx`), and its nav entry in `navigation.ts`. Restore the Row pinning section, the `pinRow` row, the `rowPinning` getter, the `forge-data-table-row-pinning` event and the `pinned-tbody` / `pinned-tr` parts in `api.mdx`, the link in `index.mdx`, the entry point row in `getting-started.mdx`, the pinned rows note of `export-and-print.mdx`, and the `Pinned rows` limitation in `virtualization.mdx`. Block `row-pinning` is in `unreleased.ts`.
+
+### 21. Variable row height
+
+- Tags: `variableRowHeight` (element / Def).
+- No entry point. It only applies while `virtualized` is on.
+- Docs: the Variable row height section and the property row of `virtualization.mdx`, and the row in `api.mdx`, were removed; restore them.

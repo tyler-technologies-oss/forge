@@ -142,7 +142,9 @@ export { ratingCell, type RatingOptions } from './templates/rating-cell.js';
 export { linkCell, type LinkCellOptions, type LinkCellType } from './templates/link-cell.js';
 export { badgeCell, type BadgeCellConfig, type BadgeCellFn, type BadgeCellOptions } from './templates/badge-cell.js';
 export { meterCell, type MeterCellOptions } from './templates/meter-cell.js';
+/** @internal */
 export type { RowPinningState } from '@tanstack/lit-table';
+/** @internal */
 export type { RowPinPosition } from './features/row-pinning.js';
 /** @internal */
 export type { CellSelectionRange, CellSelectionState, SelectCellRangeOptions } from '@tanstack/lit-table';
@@ -592,6 +594,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * (`getRowDetail`, or content in the `expanded:row-<id>` slots), which a virtualized table of fixed height rows leaves out. It has no effect unless `virtualized` is on.
    *
    * Rendering is a little more work than with fixed heights, because the rendered rows are observed for size changes.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'variable-row-height' })
   public variableRowHeight = false;
@@ -701,6 +704,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Returns whether a row can be pinned to the top or bottom of the table. Rows can be pinned unless it returns `false`, and group rows never can.
    *
    * It decides what `pinRow()` accepts; ids set through `setRowPinning()` are not checked.
+   * @internal
    */
   @property({ attribute: false })
   public getRowCanPin: ((row: TData, index: number) => boolean) | undefined;
@@ -710,6 +714,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * the filters, like any other row. Set it to `false` through the property.
    *
    * With `manual` a pinned row is shown only while it is in the loaded `data`.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'keep-pinned-rows' })
   public keepPinnedRows = true;
@@ -1508,6 +1513,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * The ids of the rows pinned to the top and to the bottom of the table, in the order they were pinned.
+   * @internal
    */
   public get rowPinning(): RowPinningState {
     return this._rowPinning;
@@ -1521,6 +1527,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * by id (see `getRowId`: without it the id is the row's index in `data`).
    * @param {string} rowId - The id of the row.
    * @param {RowPinPosition} position - Where to pin the row.
+   * @internal
    */
   public pinRow(rowId: string, position: RowPinPosition): void {
     if (this.#table) {
@@ -1535,6 +1542,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
   /**
    * Unpins a row, which returns to its place among the other rows. Emits `forge-data-table-row-pinning` when it was pinned.
    * @param {string} rowId - The id of the row.
+   * @internal
    */
   public unpinRow(rowId: string): void {
     this.#onRowPinningChange(current => unpinRowInState(current, rowId));
@@ -1544,6 +1552,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * Sets the pinned rows, by row id. Emits `forge-data-table-row-pinning` when it changes. Ids are not validated: an id that matches no row is kept and
    * shows once a row with that id is loaded. An id in both lists is pinned to the top.
    * @param {RowPinningState} rowPinning - The ids of the rows to pin to the `top` and to the `bottom`.
+   * @internal
    */
   public setRowPinning(rowPinning: RowPinningState): void {
     this.#onRowPinningChange(rowPinning);
@@ -1840,6 +1849,7 @@ declare global {
     'forge-data-table-pagination': CustomEvent<PaginationState>;
     /** @internal */
     'forge-data-table-expand': CustomEvent<ExpandedState>;
+    /** @internal */
     'forge-data-table-row-pinning': CustomEvent<RowPinningState>;
     'forge-data-table-load-error': CustomEvent<unknown>;
     'forge-data-table-global-filter': CustomEvent<string>;

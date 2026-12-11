@@ -84,7 +84,7 @@ forge-data-table {
 | Borders           | `border-color`, `border-width`                                                                                                                                             |
 | Header and footer | `header-background`, `header-color`, `header-padding-inline-end`, `sticky-header-background`, `footer-background`, `footer-color`                                          |
 | Rows              | `hover-background`, `striped-background`, `striped-hover-background`, `selected-background`, `selected-color`, `selected-hover-background`                                 |
-| Pinned            | `pinned-background`, `pinned-row-background`                                                                                                                               |
+| Pinned            | `pinned-background`                                                                                                                                                        |
 | Dense             | `dense-row-height`, `dense-padding-inline`                                                                                                                                 |
 | Special columns   | `select-column-width`                                                                                                                                                      |
 | Paginator         | `paginator-background`, `paginator-padding-inline`                                                                                                                         |
@@ -115,8 +115,6 @@ forge-data-table::part(head-cell) {
   text-transform: uppercase;
 }
 ```
-
-Rows that are pinned to the top or bottom also expose a `pinned-tbody` part, and `pinned-tr` on each row. See <a href={`${import.meta.env.BASE_URL}data-table/row-pinning/`}>Row pinning</a>.
 
 ### Slots
 

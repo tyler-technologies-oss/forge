@@ -76,26 +76,15 @@ See [Filtering](../filtering/) and [Search](../search/).
 
 See [Row selection](../row-selection/).
 
-### Row pinning
-
-| Property         | Attribute          | Type                                  | Default | Description                                                   |
-| ---------------- | ------------------ | ------------------------------------- | ------- | ------------------------------------------------------------- |
-| `getRowCanPin`   | no attribute       | `(row, index) => boolean`             |         | Which rows `pinRow()` accepts.                                |
-| `keepPinnedRows` | `keep-pinned-rows` | `boolean`                             | `true`  | Keeps a pinned row when the filters or the page leave it out. |
-| `rowPinning`     | getter             | `{ top: string[]; bottom: string[] }` |         | The ids of the pinned rows.                                   |
-
-See [Row pinning](../row-pinning/).
-
 ### Pagination and virtualization
 
-| Property            | Attribute             | Type                      | Default      | Description                                                        |
-| ------------------- | --------------------- | ------------------------- | ------------ | ------------------------------------------------------------------ |
-| `paginate`          | `paginate`            | `boolean`                 | `false`      | Shows rows one page at a time.                                     |
-| `rowCount`          | `row-count`           | `number`                  | loaded rows  | Total rows across all pages in manual mode.                        |
-| `pagination`        | getter                | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                |
-| `virtualized`       | `virtualized`         | `boolean`                 | `false`      | Renders only the rows in view.                                     |
-| `variableRowHeight` | `variable-row-height` | `boolean`                 | `false`      | Measures rows so they can have different heights.                  |
-| `memoizeRows`       | `memoize-rows`        | `boolean`                 | `false`      | Keeps rows that didn't change instead of re-rendering all of them. |
+| Property      | Attribute      | Type                      | Default      | Description                                                        |
+| ------------- | -------------- | ------------------------- | ------------ | ------------------------------------------------------------------ |
+| `paginate`    | `paginate`     | `boolean`                 | `false`      | Shows rows one page at a time.                                     |
+| `rowCount`    | `row-count`    | `number`                  | loaded rows  | Total rows across all pages in manual mode.                        |
+| `pagination`  | getter         | `{ pageIndex, pageSize }` | page size 25 | Current page state.                                                |
+| `virtualized` | `virtualized`  | `boolean`                 | `false`      | Renders only the rows in view.                                     |
+| `memoizeRows` | `memoize-rows` | `boolean`                 | `false`      | Keeps rows that didn't change instead of re-rendering all of them. |
 
 See [Pagination](../pagination/) and [Virtualization](../virtualization/).
 
@@ -152,16 +141,15 @@ See [Appearance](../appearance/) and [Cell rendering](../cell-rendering/).
 
 ## Methods
 
-| Method                                                           | Description                                 |
-| ---------------------------------------------------------------- | ------------------------------------------- |
-| `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility.                   |
-| `setSorting(sorting)`                                            | Set the sort.                               |
-| `pinRow(id, position)`, `unpinRow(id)`, `setRowPinning(state)`   | Pin rows to the top or bottom of the table. |
-| `globalFilter(text)`                                             | Set the global filter text.                 |
-| `exportToCsv(filename?)`                                         | Download CSV.                               |
-| `reload()`                                                       | Re-run `loadData`.                          |
+| Method                                                           | Description                 |
+| ---------------------------------------------------------------- | --------------------------- |
+| `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility.   |
+| `setSorting(sorting)`                                            | Set the sort.               |
+| `globalFilter(text)`                                             | Set the global filter text. |
+| `exportToCsv(filename?)`                                         | Download CSV.               |
+| `reload()`                                                       | Re-run `loadData`.          |
 
-Read-only getters: `sorting`, `columnFilters`, `pagination`, `rowPinning`.
+Read-only getters: `sorting`, `columnFilters`, `pagination`.
 
 ## Events
 
@@ -174,7 +162,6 @@ All events bubble and are composed.
 | `forge-data-table-filter`             | `ColumnFiltersState`      | Column filters change (`manual` only reports).            |
 | `forge-data-table-global-filter`      | `string`                  | The global filter text changes.                           |
 | `forge-data-table-pagination`         | `{ pageIndex, pageSize }` | The page or page size really changes.                     |
-| `forge-data-table-row-pinning`        | `{ top, bottom }`         | The pinned rows change.                                   |
 | `forge-data-table-row-select`         | `RowSelectionState`       | Row selection changes.                                    |
 | `forge-data-table-row-click`          | `{ data, index }`         | A clickable row is clicked (`allowRowClick`).             |
 | `forge-data-table-column-visibility`  | `ColumnVisibilityState`   | Visibility changes.                                       |
@@ -197,7 +184,7 @@ All events bubble and are composed.
 
 **Shadow parts**
 
-`head-tr`, `head-cell`, `head-cell-container`, `head-cell-content`, `sort-index`, `body-tr`, `body-cell`, `body-cell-content`, `tfoot-tr`, `tfoot-cell`, `footer-cell-content`, `tr`, `cell`, `cell-content`, `empty-state`, `empty-state-tr`, `empty-state-cell`, `paginator`, `page-filler`, `skeleton`, `skeleton-tr`, `skeleton-cell`, and `pinned-tbody` and `pinned-tr` for pinned rows.
+`head-tr`, `head-cell`, `head-cell-container`, `head-cell-content`, `sort-index`, `body-tr`, `body-cell`, `body-cell-content`, `tfoot-tr`, `tfoot-cell`, `footer-cell-content`, `tr`, `cell`, `cell-content`, `empty-state`, `empty-state-tr`, `empty-state-cell`, `paginator`, `page-filler`, `skeleton`, `skeleton-tr`, `skeleton-cell`.
 
 **Tokens**
 

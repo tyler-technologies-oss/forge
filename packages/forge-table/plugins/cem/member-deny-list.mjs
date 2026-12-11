@@ -36,9 +36,11 @@ export default function forgeMemberDenyListPlugin() {
 
   const HIDDEN_EVENT_NAMES = [
     'forge-data-table-grouping',
+    'forge-data-table-row-pinning',
     'forge-data-table-column-order',
     'forge-data-table-column-rename',
     'EXPAND_EVENT',
+    'ROW_PINNING_EVENT',
     'COLUMN_ORDER_EVENT'
   ];
 

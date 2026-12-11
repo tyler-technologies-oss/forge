@@ -34,6 +34,7 @@
     "./features/grouping": null,
     "./features/ordering": null,
     "./features/resizing": null,
+    "./features/row-pinning": null,
     "./tool-panel": null,
     "./*": {
       "types": "./esm/*/index.d.ts",

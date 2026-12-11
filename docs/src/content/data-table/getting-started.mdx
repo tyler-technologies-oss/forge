@@ -50,7 +50,6 @@ If a table needs a feature nobody registered, it logs one `console.error` per fe
 | `@tylertech/forge-table/features/sizing`        | Fixed column widths, which pinning and virtualization use |
 | `@tylertech/forge-table/features/pinning`       | Column `pin`                                              |
 | `@tylertech/forge-table/features/row-selection` | `rowSelection`                                            |
-| `@tylertech/forge-table/features/row-pinning`   | `pinRow()`, `getRowCanPin`                                |
 | `@tylertech/forge-table/features/pagination`    | `paginate`                                                |
 
 To register every feature at once, import `@tylertech/forge-table/features`. That's convenient while prototyping, but it includes the code for features you may not use.
@@ -103,7 +102,7 @@ table.data = [...table.data, newRow];
 await table.updateComplete;
 ```
 
-Use `getRowId` to give each row a stable id. Row selection and pinned rows are kept by id, so without `getRowId` they follow a row's position instead.
+Use `getRowId` to give each row a stable id. Row selection is kept by id, so without `getRowId` it follows a row's position instead.
 
 ```ts
 table.getRowId = row => row.id;

@@ -20,7 +20,6 @@ const DATA_TABLE_FEATURE_PAGES = [
   { slug: 'filtering', label: 'Filtering' },
   { slug: 'search', label: 'Search' },
   { slug: 'row-selection', label: 'Row Selection' },
-  { slug: 'row-pinning', label: 'Row Pinning' },
   { slug: 'pagination', label: 'Pagination' },
   { slug: 'virtualization', label: 'Virtualization' },
   { slug: 'server-side-data', label: 'Server-Side Data' },

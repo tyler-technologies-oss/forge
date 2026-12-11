@@ -35,7 +35,6 @@ document.querySelector('#export-button')?.addEventListener('click', () => table.
 - **Columns**: the visible data columns in display order, so the output follows visibility, renames and pinning. Columns without a value to read, such as the selection and action columns, are skipped.
 - **Rows**: the sorted and filtered data rows.
 - **Values**: columns with a `format` (or a `Formatter` `cell`) export formatted text. `cell` functions are ignored.
-- **Pinned rows**: rows pinned to the top are listed first and rows pinned to the bottom last.
 - **Pagination and virtualization**: both ignore the page, so the file has every row.
 
 ## Server-side tables

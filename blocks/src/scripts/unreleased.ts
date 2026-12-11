@@ -5,6 +5,7 @@ const UNRELEASED_DATA_TABLE_BLOCKS = [
   'filtering-facets',
   'grouping',
   'grouping-single-column',
+  'row-pinning',
   'row-expansion',
   'row-expansion-sub-rows',
   'virtualization-columns'

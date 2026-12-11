@@ -62,26 +62,11 @@ A virtualized table is as wide as its columns, not its container. Every column h
 
 ## Configuring virtualization
 
-| Property            | Attribute             | Type      | Default | Description                                                |
-| ------------------- | --------------------- | --------- | ------- | ---------------------------------------------------------- |
-| `virtualized`       | `virtualized`         | `boolean` | `false` | Renders only the rows in view.                             |
-| `variableRowHeight` | `variable-row-height` | `boolean` | `false` | Measures rendered rows so they can have different heights. |
+| Property      | Attribute     | Type      | Default | Description                    |
+| ------------- | ------------- | --------- | ------- | ------------------------------ |
+| `virtualized` | `virtualized` | `boolean` | `false` | Renders only the rows in view. |
 
 Rows are rendered with an overscan of 5. A focused row stays rendered when it is scrolled out of view, so keyboard focus isn't lost.
-
-## Variable row height
-
-By default, virtualized rows have the fixed height of a normal or dense row. Set `variableRowHeight` to measure the rendered rows instead. A row is then as tall as its content, with a normal or dense row as the minimum.
-
-```html
-<div class="h-[420px]">
-  <forge-data-table virtualized variable-row-height></forge-data-table>
-</div>
-```
-
-- A row that grows or shrinks later, such as when content loads, moves the rows below it. The size measured for a row stays with it through sorting and filtering.
-- The height of the body is an estimate, using the height of a normal or dense row, for rows that haven't been rendered yet.
-- Cells of a virtualized row size to their content, so content only wraps in a column that has a width. A pinned column has one.
 
 ## Working with virtualized tables
 
@@ -96,4 +81,3 @@ Because some rows aren't in the DOM, a virtualized table sets `aria-rowcount` on
 ## Known limitations
 
 - The table container needs a constrained height to scroll.
-- Pinned rows are positioned at the constant row height when `virtualized`.

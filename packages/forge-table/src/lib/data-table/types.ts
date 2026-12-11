@@ -832,6 +832,7 @@ export interface DataTableDef<TData extends Row = Row> {
   memoizeRows?: boolean;
   /**
    * Whether a virtualized table measures its rows, so they can have different heights and show detail rows.
+   * @internal
    */
   variableRowHeight?: boolean;
   /**
@@ -850,6 +851,7 @@ export interface DataTableDef<TData extends Row = Row> {
   paginateExpandedRows?: boolean;
   /**
    * Whether pinned rows stay in the table when the filters or the page leave them out.
+   * @internal
    */
   keepPinnedRows?: boolean;
   /**
@@ -885,6 +887,7 @@ export interface DataTableDef<TData extends Row = Row> {
   getRowCanExpand?: (row: TData, index: number) => boolean;
   /**
    * Returns whether a row can be pinned to the top or bottom of the table. Rows can be pinned unless this returns `false`.
+   * @internal
    */
   getRowCanPin?: (row: TData, index: number) => boolean;
   /**
