@@ -1,0 +1,17 @@
+@use './core' as *;
+
+.forge-input {
+  @include pill;
+}
+
+.clear {
+  @include clear;
+}
+
+.search {
+  @include search;
+}
+
+.control {
+  @include control-native-adornments;
+}

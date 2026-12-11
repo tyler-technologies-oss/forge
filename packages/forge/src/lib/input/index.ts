@@ -10,6 +10,7 @@ export * from './file-input/index.js';
 export * from './number-input/index.js';
 export * from './number-range-input/index.js';
 export * from './password-input/index.js';
+export * from './search-input/index.js';
 export * from './select-input/index.js';
 export * from './text-input/index.js';
 export * from './textarea/index.js';

@@ -58,6 +58,7 @@ import {
   defineNumberInputComponent,
   defineNumberRangeInputComponent,
   definePasswordInputComponent,
+  defineSearchInputComponent,
   defineSelectInputComponent,
   defineTextareaComponent,
   defineTextInputComponent,
@@ -254,6 +255,7 @@ export function defineComponents(): void {
   defineNumberInputComponent();
   defineNumberRangeInputComponent();
   definePasswordInputComponent();
+  defineSearchInputComponent();
   defineSelectInputComponent();
   defineTextInputComponent();
   defineTextareaComponent();

@@ -1,0 +1,24 @@
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/utils';
+@use '../token-utils' as *;
+
+@mixin pill {
+  @include override(shape, utils.module-val(input, shape, shape.variable(full)), value);
+}
+
+@mixin clear {
+  flex: none;
+}
+
+@mixin search {
+  flex: none;
+  margin-inline-end: -4px;
+}
+
+@mixin control-native-adornments {
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    display: none;
+    appearance: none;
+  }
+}
