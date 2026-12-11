@@ -1,5 +1,15 @@
 # @tylertech/forge-mcp
 
+## 1.6.0
+
+### Features
+
+- e544152: **forge-mcp**: `plan_forge_ui` with `scope: "feature"` now ranks page-pattern blocks (detail page, table with filters, table with detail sidesheet) for phrases that ask for a page or view, and says to keep the body and drop the app shell
+
+### Bug Fixes
+
+- e544152: **forge-mcp**: include the readable script of JS-configured blocks (table columns, cell templates, data) in `get_forge_blocks` and `plan_forge_ui`, instead of a `<script src>` tag the model can't read
+
 ## 1.5.1
 
 ### Features

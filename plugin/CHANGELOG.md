@@ -1,5 +1,11 @@
 # @tylertech/forge-plugin
 
+## 1.10.0
+
+### Documentation
+
+- 320745f: **table**: add row navigation, search and filter placement, and toolbar back navigation guidance
+
 ## 1.9.0
 
 ### Documentation
