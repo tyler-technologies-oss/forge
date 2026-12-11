@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { defineAppLauncherComponent } from '@tylertech/forge/app-launcher';
 
-import { ForgeAppLauncherLinkModule } from '../app-launcher-link/app-launcher-link.module';
+import { ForgeAppLauncherLinkModule } from '@tylertech/forge-angular/app-launcher-link';
 import { AppLauncherComponent } from './app-launcher.component';
 
 @NgModule({

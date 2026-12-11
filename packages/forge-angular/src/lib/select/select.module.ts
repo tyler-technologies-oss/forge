@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 
-import { SignalFormsErrorStateDirective } from '../core/forms/signal-forms-error-state.directive';
+import { SignalFormsErrorStateDirective } from '@tylertech/forge-angular/core';
 import { SelectValueAccessor } from './select-value-accessor.directive';
 import { ForgeSelectProxyModule } from './select-proxy.module';
 

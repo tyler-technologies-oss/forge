@@ -11,7 +11,7 @@
         "build": {
           "builder": "@angular/build:ng-packagr",
           "options": {
-            "project": "ng-package.json"
+            "project": "src/lib/ng-package.json"
           },
           "configurations": {
             "production": {

@@ -137,6 +137,26 @@ If the component was wired in via the subpath-only path (tag-name collision stil
 
 Optionally run `npx storybook build --quiet` and check `storybook-static/assets/` for chunks matching the new story file names, then `rm -rf storybook-static` — build artifacts (`dist/`, `esm/`, `custom-elements.json`, `storybook-static/`) are gitignored; confirm with `git status --short` that nothing untracked leaked in.
 
+## Add the Angular adapter module
+
+Every migrated component also gets a `Forge<Name>Module` in `packages/forge-angular`, in the same PR. Each component folder there is its own ng-packagr entry point (`@tylertech/forge-angular/<name>`) that imports Forge from a subpath, so apps only bundle what they use. See `packages/forge-angular/CLAUDE.md` ("Entry points") for why.
+
+1. Build Forge first (`pnpm --filter @tylertech/forge build`). The generator reads `custom-elements.json`, and the proxy imports `@tylertech/forge/<dir>`, which needs `esm/<dir>/index.js` (see `SUBPATH_ONLY_ENTRIES` above for subpath-only components).
+2. If users always need a child element with this one (e.g. `forge-footer` → `forge-footer-item`), add it to `componentDependencies` in `packages/forge-angular/generate-proxies.json`. Don't add an `importPathOverrides` entry: the subpath now comes from the element's module path in the manifest.
+3. Run `pnpm --filter @tylertech/forge-angular generate-proxies`, then create `src/lib/<name>/index.ts`:
+   ```ts
+   export * from './<name>.component';
+   export * from './<name>.module';
+   ```
+   Then run `generate-proxies` again. It only writes the folder's `ng-package.json` once `index.ts` exists, and logs `Skipping ng-package.json for forge-<name>` until then. Run `npx prettier --write "src/lib/**/*.{ts,json}"` afterwards.
+4. Wire it into the root entry, alphabetical by folder:
+   - `src/public-api.ts`: `export * from '@tylertech/forge-angular/<name>';`
+   - `src/lib/forge-module/forge.module.ts`: import from `'@tylertech/forge-angular/<name>'` and add it to `exports`.
+5. Regenerating rewrites every proxy whose Forge API has drifted since the last regen, not just yours. Check `git status`, and `git restore` any other proxy files unless you mean to ship that drift.
+6. Hand-written files (value accessors, services) follow the same rules as the generated ones, and both lint and the build enforce them. Import Forge from subpaths (`@tylertech/forge/<dir>`), never the root, and import other forge-angular folders by entry name (`@tylertech/forge-angular/icon`), never `../icon/...`.
+7. Verify with `pnpm --filter @tylertech/forge-angular build` and `lint`. Then check that `dist/<name>/index.d.ts` and `dist/fesm2022/tylertech-forge-angular-<name>.mjs` exist.
+8. Add a `minor` changeset for `@tylertech/forge-angular`: `feat(<name>): add \`Forge<Name>Module\` for \`forge-<name>\``.
+
 ## Add a blocks gallery entry
 
 After the component migration itself is verified, invoke the **`forge-blocks-authoring`** skill to create one or more blocks for the newly migrated component, based on its stories in `forge-extended` (the ported `Demo` plus the extra showcase stories that were not ported) — don't invent a different composition than what the stories already document. This is a normal part of migrating a component out of `forge-extended`, not an optional extra; do it in the same pass unless the user says otherwise.

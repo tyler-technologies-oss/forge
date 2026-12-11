@@ -1,0 +1,93 @@
+{
+  "$schema": "../../node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "projects": {
+    "button": {
+      "projectType": "application",
+      "root": "button",
+      "sourceRoot": "button",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "dist/button"
+            },
+            "index": "index.html",
+            "browser": "button/main.ts",
+            "tsConfig": "tsconfig.json",
+            "conditions": ["module", "production"],
+            "outputHashing": "none",
+            "optimization": true,
+            "sourceMap": false,
+            "extractLicenses": false,
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumError": "250kb"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "many": {
+      "projectType": "application",
+      "root": "many",
+      "sourceRoot": "many",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "dist/many"
+            },
+            "index": "index.html",
+            "browser": "many/main.ts",
+            "tsConfig": "tsconfig.json",
+            "conditions": ["module", "production"],
+            "outputHashing": "none",
+            "optimization": true,
+            "sourceMap": false,
+            "extractLicenses": false,
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumError": "1500kb"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reference": {
+      "projectType": "application",
+      "root": "reference",
+      "sourceRoot": "reference",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "dist/reference"
+            },
+            "index": "index.html",
+            "browser": "reference/main.ts",
+            "tsConfig": "tsconfig.json",
+            "conditions": ["module", "production"],
+            "outputHashing": "none",
+            "optimization": true,
+            "sourceMap": false,
+            "extractLicenses": false
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": false,
+    "cache": {
+      "enabled": false
+    }
+  }
+}

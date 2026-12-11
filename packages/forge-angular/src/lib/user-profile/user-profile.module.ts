@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { defineUserProfileComponent } from '@tylertech/forge/user-profile';
 
-import { ForgeProfileLinkModule } from '../profile-link/profile-link.module';
+import { ForgeProfileLinkModule } from '@tylertech/forge-angular/profile-link';
 import { UserProfileComponent } from './user-profile.component';
 
 @NgModule({

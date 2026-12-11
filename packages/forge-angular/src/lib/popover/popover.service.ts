@@ -11,7 +11,7 @@ import {
   createEnvironmentInjector,
   inject
 } from '@angular/core';
-import { IPopoverComponent, definePopoverComponent } from '@tylertech/forge';
+import { type IPopoverComponent, definePopoverComponent } from '@tylertech/forge/popover';
 import { PopoverConfig } from './popover-config';
 import { PopoverRef } from './popover-ref';
 
