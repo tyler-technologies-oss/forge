@@ -135,4 +135,29 @@ describe('App Bar Menu Button', () => {
     expect(iconButtonEl.getAttribute('aria-haspopup')).toBe('dialog');
     expect(el.hasAttribute('aria-haspopup')).toBe(false);
   });
+
+  it('should use default tooltip text when tooltip-text is not set', async () => {
+    const screen = render(html`<forge-app-bar-menu-button></forge-app-bar-menu-button>`);
+    const el = screen.container.querySelector('forge-app-bar-menu-button') as IAppBarMenuButtonComponent;
+
+    expect(el.tooltipText).toBe('Menu');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Menu');
+  });
+
+  it('should set tooltip text when tooltip-text attribute is set', async () => {
+    const screen = render(html`<forge-app-bar-menu-button tooltip-text="Menú"></forge-app-bar-menu-button>`);
+    const el = screen.container.querySelector('forge-app-bar-menu-button') as IAppBarMenuButtonComponent;
+
+    expect(el.tooltipText).toBe('Menú');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Menú');
+  });
+
+  it('should update tooltip text when tooltipText property changes', async () => {
+    const screen = render(html`<forge-app-bar-menu-button></forge-app-bar-menu-button>`);
+    const el = screen.container.querySelector('forge-app-bar-menu-button') as IAppBarMenuButtonComponent;
+
+    el.tooltipText = 'Menú';
+
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Menú');
+  });
 });

@@ -252,6 +252,38 @@ describe('AppLayout', () => {
     expect(element.matches(':state(drawer-open)')).toBe(true);
   });
 
+  describe('labels', () => {
+    it('should use default labels for menu and close buttons when not set', async () => {
+      stubMatchMedia(false);
+      const element = await createFixture({ hasNavigation: true });
+
+      expect(element.closeAriaLabel).toBe('Close navigation drawer');
+      expect(element.menuTooltipText).toBe('Menu');
+      expect(menuButton(element)?.querySelector('forge-tooltip')?.textContent).toBe('Menu');
+      expect(getShadowElement(element, '.close-drawer-button').getAttribute('aria-label')).toBe('Close navigation drawer');
+    });
+
+    it('should set close button aria-label when close-aria-label attribute is set', async () => {
+      stubMatchMedia(false);
+      const element = await createFixture({ hasNavigation: true });
+      element.setAttribute('close-aria-label', 'Cerrar navegación');
+      await element.updateComplete;
+
+      expect(element.closeAriaLabel).toBe('Cerrar navegación');
+      expect(getShadowElement(element, '.close-drawer-button').getAttribute('aria-label')).toBe('Cerrar navegación');
+    });
+
+    it('should set menu button tooltip text when menu-tooltip-text attribute is set', async () => {
+      stubMatchMedia(false);
+      const element = await createFixture({ hasNavigation: true });
+      element.setAttribute('menu-tooltip-text', 'Menú');
+      await element.updateComplete;
+
+      expect(element.menuTooltipText).toBe('Menú');
+      expect(menuButton(element)?.querySelector('forge-tooltip')?.textContent).toBe('Menú');
+    });
+  });
+
   describe('closeDrawer', () => {
     it('should close the drawer when called on small screens', async () => {
       stubMatchMedia(false);
