@@ -1,6 +1,6 @@
 import { ElementRef } from '@angular/core';
 import { AsyncSubject, Observable, Subject } from 'rxjs';
-import { IBottomSheetComponent } from '@tylertech/forge';
+import type { IBottomSheetComponent } from '@tylertech/forge/bottom-sheet';
 
 export class BottomSheetRef<TComponent = any, TResult = any> {
   private readonly _elementRef: ElementRef<IBottomSheetComponent>;

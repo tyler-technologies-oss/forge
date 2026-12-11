@@ -1,0 +1,27 @@
+<!--
+  @block Table — Column Visibility
+  @type component
+  @description A columns button in the card's header toolbar opens a popover with a checkbox for each column, so users can show and hide table columns.
+  @tags table, column-visibility, hide-column, show-column, columns, popover, checkbox, component-example
+  @screenshot-click #column-visibility-btn
+  @screenshot-wait forge-popover[open]
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <forge-toolbar slot="header">
+        <h2 slot="start" id="inventory-title" class="text-heading3">Inventory</h2>
+        <forge-icon-button slot="end" id="column-visibility-btn" density="medium" aria-label="Show or hide columns">
+          <forge-icon name="view_column" external></forge-icon>
+        </forge-icon-button>
+      </forge-toolbar>
+      <forge-table slot="body" id="column-visibility-table"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+  <forge-popover anchor="column-visibility-btn" placement="bottom-end">
+    <div class="py-xsmall" role="group" aria-labelledby="column-visibility-heading">
+      <div id="column-visibility-heading" class="text-label1 text-medium px-medium py-xsmall">Columns</div>
+      <forge-list id="column-visibility-list"></forge-list>
+    </div>
+  </forge-popover>
+</div>

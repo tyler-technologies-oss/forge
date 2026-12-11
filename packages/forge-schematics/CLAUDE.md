@@ -27,9 +27,11 @@ constructor. `packages/forge-angular` is the primary consumer: its
   templates at runtime, not imported as modules.
 - `src/custom-elements/schema.json` — JSON schema describing the schematic's CLI options/prompts
   (`manifest`, `importPath`, `outDir`, `outDirExcludePrefix`, `exclude`, `modulePrefix`, `useDefineFunction`,
-  `componentDependencies`, or a `config` file path as a shorthand for all of the above).
+  `componentDependencies`, `importPathOverrides`, `importPathFromManifest`, `manifestModuleRoot`,
+  `entryPointPrefix`, or a `config` file path as a shorthand for all of the above).
 - `src/custom-elements/options.interface.ts` / `utils.ts` — supporting types and pure helper functions
-  (`getOutDir`, `toBaseName`, `moduleExists`, `toJsDocBlock`, `isCustomElement`).
+  (`getOutDir`, `getImportPath`, `getDependencyPath`, `toBaseName`, `moduleExists`, `toJsDocBlock`,
+  `isCustomElement`).
 
 ## Known wart (carried over, not fixed during migration)
 

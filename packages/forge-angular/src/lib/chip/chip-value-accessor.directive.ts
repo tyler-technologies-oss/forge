@@ -1,7 +1,7 @@
 import { Directive, Renderer2, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
 import { StaticProvider } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { IChipComponent, IChipSelectEventData } from '@tylertech/forge';
+import type { IChipComponent, IChipSelectEventData } from '@tylertech/forge/chips/chip';
 
 export const CHIP_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
@@ -10,7 +10,7 @@ export const CHIP_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-chip[value][formControlName],forge-chip[value][formControl],forge-chip[value][ngModel]',
+  selector: 'forge-chip[value][formControlName],forge-chip[value][formControl],forge-chip[value][ngModel],forge-chip[value][formField]',
   providers: [CHIP_VALUE_ACCESSOR],
   standalone: false
 })

@@ -5,6 +5,11 @@
       "version": "8.0.0",
       "description": "Flags usages of DynamicComponentService.create() that rely on APIs removed in @tylertech/forge-angular v8: the ComponentFactory overload and the moduleRef argument.",
       "factory": "./update-8-0-0/index"
+    },
+    "update-9-6-0": {
+      "version": "9.6.0",
+      "description": "Rewrites '@tylertech/forge' root imports to per-component subpath imports so apps only bundle the Forge components they use, and reports usages that still pull in all of Forge.",
+      "factory": "./update-9-6-0/index"
     }
   }
 }

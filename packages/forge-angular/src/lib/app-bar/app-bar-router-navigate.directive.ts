@@ -1,6 +1,6 @@
 import { Directive, ElementRef, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { IAppBarComponent } from '@tylertech/forge';
+import type { IAppBarComponent } from '@tylertech/forge/app-bar/app-bar';
 
 @Directive({
   selector: 'forge-app-bar[href]',

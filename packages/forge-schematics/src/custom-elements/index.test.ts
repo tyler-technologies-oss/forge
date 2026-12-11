@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Tree } from '@angular-devkit/schematics';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
 import * as path from 'path';
-import { IOptions } from './options.interface';
+import { ICliOptions, IOptions } from './options.interface';
+import { getImportPath } from './utils';
 
 const collectionPath = path.join(__dirname, '../../dist/collection.json');
 
@@ -266,5 +267,98 @@ describe('custom-elements', () => {
     expect(accordionComponentFile).toContain(`from '@tylertech/forge/accordion';`);
     expect(accordionModuleFile).toContain(`from '@tylertech/forge/accordion';`);
     expect(expansionPanelComponentFile).toContain(`from '@tylertech/forge';`);
+  });
+
+  it('should import each element from its manifest module directory when importPathFromManifest is set', async () => {
+    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const tree = await runner.runSchematic<IOptions>(
+      'custom-elements',
+      { ...defaultOptions(), useDefineFunction: true, importPathFromManifest: true },
+      Tree.empty()
+    );
+
+    expect(tree.readContent('/forge-accordion/accordion.component.ts')).toContain(`, defineAccordionComponent } from '@tylertech/forge/accordion';`);
+    expect(tree.readContent('/forge-accordion/accordion.module.ts')).toContain(`import { defineAccordionComponent } from '@tylertech/forge/accordion';`);
+    expect(tree.readContent('/forge-expansion-panel/expansion-panel.module.ts')).toContain(`from '@tylertech/forge/expansion-panel';`);
+  });
+
+  it('should prefer importPathOverrides over the manifest module directory when both apply', async () => {
+    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const tree = await runner.runSchematic<IOptions>(
+      'custom-elements',
+      { ...defaultOptions(), importPathFromManifest: true, importPathOverrides: { 'forge-accordion': '@tylertech/forge/custom-accordion' } },
+      Tree.empty()
+    );
+
+    expect(tree.readContent('/forge-accordion/accordion.module.ts')).toContain(`from '@tylertech/forge/custom-accordion';`);
+    expect(tree.readContent('/forge-expansion-panel/expansion-panel.module.ts')).toContain(`from '@tylertech/forge/expansion-panel';`);
+  });
+
+  it('should import dependency modules from their entry point and generate an ng-package.json per folder when entryPointPrefix is set', async () => {
+    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const startingTree = Tree.empty();
+    startingTree.create('accordion/index.ts', '');
+    startingTree.create('expansion-panel/index.ts', '');
+    const tree = await runner.runSchematic<IOptions>(
+      'custom-elements',
+      {
+        ...defaultOptions(),
+        outDirExcludePrefix: 'forge-',
+        componentDependencies: { 'forge-accordion': ['forge-expansion-panel'] },
+        entryPointPrefix: '@tylertech/forge-angular'
+      },
+      startingTree
+    );
+
+    expect(tree.readContent('/accordion/accordion.module.ts')).toContain(`import { ExpansionPanelModule } from '@tylertech/forge-angular/expansion-panel';`);
+    expect(tree.files).toEqual(expect.arrayContaining(['/accordion/ng-package.json', '/expansion-panel/ng-package.json']));
+    expect(JSON.parse(tree.readContent('/accordion/ng-package.json'))).toEqual({ lib: { entryFile: 'index.ts' } });
+  });
+
+  it('should skip the ng-package.json for a folder without an index.ts when entryPointPrefix is set', async () => {
+    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const startingTree = Tree.empty();
+    startingTree.create('accordion/index.ts', '');
+    const tree = await runner.runSchematic<IOptions>(
+      'custom-elements',
+      { ...defaultOptions(), outDirExcludePrefix: 'forge-', entryPointPrefix: '@tylertech/forge-angular' },
+      startingTree
+    );
+
+    expect(tree.files).toContain('/accordion/ng-package.json');
+    expect(tree.files).not.toContain('/expansion-panel/ng-package.json');
+  });
+
+  it('should not generate ng-package.json files when entryPointPrefix is not set', async () => {
+    const runner = new SchematicTestRunner('schematics', collectionPath);
+    const tree = await runner.runSchematic<IOptions>('custom-elements', defaultOptions(), Tree.empty());
+
+    expect(tree.files.some(file => file.endsWith('ng-package.json'))).toBe(false);
+  });
+});
+
+describe('getImportPath', () => {
+  const options = (overrides: Partial<ICliOptions> = {}): ICliOptions => ({ ...(defaultOptions() as ICliOptions), ...overrides });
+
+  it('should return importPath when importPathFromManifest is not set', () => {
+    expect(getImportPath(options(), 'forge-button', 'src/lib/button/button.ts')).toBe('@tylertech/forge');
+  });
+
+  it('should strip manifestModuleRoot from the module directory when the module is under it', () => {
+    const fromManifest = options({ importPathFromManifest: true, manifestModuleRoot: 'src/lib' });
+
+    expect(getImportPath(fromManifest, 'forge-button', 'src/lib/button/button.ts')).toBe('@tylertech/forge/button');
+    expect(getImportPath(fromManifest, 'forge-tab', 'src/lib/tabs/tab/tab.ts')).toBe('@tylertech/forge/tabs/tab');
+  });
+
+  it('should accept manifestModuleRoot and module paths with leading or trailing slashes', () => {
+    const fromManifest = options({ importPathFromManifest: true, manifestModuleRoot: './src/lib/' });
+
+    expect(getImportPath(fromManifest, 'forge-button', './src/lib/button/button.ts')).toBe('@tylertech/forge/button');
+  });
+
+  it('should return importPath when the module sits directly in manifestModuleRoot or at the manifest root', () => {
+    expect(getImportPath(options({ importPathFromManifest: true, manifestModuleRoot: 'src/lib' }), 'forge-x', 'src/lib/x.ts')).toBe('@tylertech/forge');
+    expect(getImportPath(options({ importPathFromManifest: true }), 'forge-x', 'x.ts')).toBe('@tylertech/forge');
   });
 });

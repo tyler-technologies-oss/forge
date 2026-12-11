@@ -1,6 +1,6 @@
 import { Observable, Subject } from 'rxjs';
 import { ComponentRef, ElementRef } from '@angular/core';
-import { IDialogBeforeCloseEventData, IDialogComponent } from '@tylertech/forge';
+import type { IDialogBeforeCloseEventData, IDialogComponent } from '@tylertech/forge/dialog';
 
 export class DialogRef<TComponent = any, TResult = any> {
   private readonly _elementRef: ElementRef<IDialogComponent>;
