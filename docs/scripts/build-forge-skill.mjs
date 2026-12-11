@@ -5,9 +5,11 @@
  *
  * - Live previews (<StorybookEmbed>, <ComponentHeader>, <Header>, <AnatomyDemo>) are dropped.
  * - Callouts (<InlineMessage>, <Blockquote>) are unwrapped; <table> becomes markdown.
+ * - <Tabs> become one heading per <TabItem>, so every tab's content is kept.
  * - Each <Example> becomes a `get_forge_blocks(blockId: "...")` pointer, and
- *   every block id is checked against the live block manifest. Ids derived
- *   for unpublished blocks only fail the build with --strict.
+ *   every block id is checked against the blocks in this repo (blocks/src/blocks), so a
+ *   block can land in the same PR as the docs that use it. Ids derived from a section
+ *   heading for blocks that don't exist yet only fail the build with --strict.
  *
  * The same references are published to the docs site under dist/skill/forge-design/, with
  * manifest.json (topic index), rules.md (top-level rules and workflow) and rules.json (data
@@ -24,10 +26,10 @@ import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 
-// Same catalogue get_forge_blocks reads (forge-MCP/src/services/blocks-manifest-service.ts).
-const BLOCKS_BASE_URL = "https://forge.tylerdev.io/blocks/v1";
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The source of the catalogue get_forge_blocks reads; Deploy Blocks publishes it before docs rebuild. */
+const BLOCKS_SRC_DIR = path.resolve(ROOT, "../blocks/src/blocks");
 const COMPONENTS_DIR = path.join(ROOT, "src/content/components");
 const DEVELOPMENT_DIR = path.join(ROOT, "src/content/developing");
 const DESIGN_DIR = path.join(ROOT, "src/content/designing");
@@ -418,6 +420,22 @@ export function rewriteSiteLink(url, ctx) {
   return `${relativeReference(ctx, `${referenceDir}/${slug}.md`)}${hash}`;
 }
 
+/**
+ * A `<Tabs>` group shows one `<TabItem>` at a time on the site. A text reader needs all of
+ * them, so each becomes a heading one level below the section it sits in, followed by its content.
+ */
+function unwrapTabs(node, ctx) {
+  const depth = Math.min((ctx.headingDepth ?? 1) + 1, 6);
+  return findChildElements(node, "TabItem").flatMap((item) => {
+    const labelAttr = getAttr(item, "label");
+    if (typeof labelAttr?.value !== "string" || !labelAttr.value.trim()) {
+      const where = `${ctx.file}:${(item.position?.start.line ?? 0) + ctx.lineOffset}`;
+      throw new BuildError(`${where}: <TabItem> needs a string label`);
+    }
+    return [{ type: "heading", depth, children: [{ type: "text", value: labelAttr.value }] }, ...item.children];
+  });
+}
+
 const LIVE_PREVIEW_ELEMENTS = new Set(["StorybookEmbed", "ComponentHeader", "Header", "AnatomyDemo"]);
 
 /** Post-order dispatcher: recurses into each node's children first, then rewrites or drops
@@ -427,11 +445,18 @@ function transformChildren(children, ctx) {
   const out = [];
   for (const child of children) {
     if (child.children) child.children = transformChildren(child.children, ctx);
-    if (child.type === "heading") ctx.heading = nodeToPlainText(child.children);
+    if (child.type === "heading") {
+      ctx.heading = nodeToPlainText(child.children);
+      ctx.headingDepth = child.depth;
+    }
     if (child.type === "link") child.url = rewriteSiteLink(child.url, ctx);
 
     if (isJsxElement(child)) {
       if (LIVE_PREVIEW_ELEMENTS.has(child.name)) continue;
+      if (child.name === "Tabs") {
+        out.push(...unwrapTabs(child, ctx));
+        continue;
+      }
       if (child.name === "Example") {
         out.push(exampleToPointer(child, ctx));
         continue;
@@ -483,6 +508,7 @@ function dropEmptySections(nodes) {
 function buildCleanTree(body, ctx) {
   const tree = mdxParser.parse(body);
   ctx.heading = null;
+  ctx.headingDepth = null;
   tree.children = dropEmptySections(transformChildren(tree.children.filter((node) => node.type !== "mdxjsEsm"), ctx));
   return tree;
 }
@@ -799,12 +825,21 @@ export function blockExists(manifest, blockId) {
   );
 }
 
-async function fetchManifest() {
-  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`);
-  if (!response.ok) {
-    throw new BuildError(`Could not fetch block manifest to validate examples: ${response.status} ${response.statusText}`);
+/**
+ * Lists the blocks in `dir` the way the blocks manifest does: every `.html` file whose first
+ * comment has an `@block` annotation, with `id` as its path minus `.html`.
+ */
+export async function readBlockCatalogue(dir = BLOCKS_SRC_DIR) {
+  const files = await readdir(dir, { recursive: true });
+  const blocks = [];
+  for (const file of files.filter((f) => f.endsWith(".html")).sort()) {
+    const content = await readFile(path.join(dir, file), "utf8");
+    const header = content.match(/<!--([\s\S]*?)-->/)?.[1] ?? "";
+    if (!/@block\s+\S/.test(header)) continue;
+    const posixPath = file.split(path.sep).join("/");
+    blocks.push({ id: posixPath.slice(0, -".html".length), file: posixPath });
   }
-  return response.json();
+  return { blocks };
 }
 
 /** Prints the summary + dangling report; returns true when the build should fail. */
@@ -824,7 +859,7 @@ function reportExamples(examples, manifest, strict) {
     pending.forEach((e) => console.warn(fmt(e)));
   }
   if (fatal.length) {
-    console.error(`\n${fatal.length} DANGLING block id(s) not in the block catalogue:`);
+    console.error(`\n${fatal.length} DANGLING block id(s) not in blocks/src/blocks:`);
     fatal.forEach((e) => console.error(fmt(e)));
   }
   return fatal.length > 0;
@@ -867,7 +902,7 @@ async function main() {
 async function run() {
   try {
     const examples = await main();
-    const manifest = await fetchManifest();
+    const manifest = await readBlockCatalogue();
     if (reportExamples(examples, manifest, process.argv.includes("--strict"))) process.exitCode = 1;
   } catch (e) {
     if (!(e instanceof BuildError)) throw e;

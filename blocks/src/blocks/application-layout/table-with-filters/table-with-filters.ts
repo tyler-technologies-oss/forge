@@ -38,11 +38,11 @@ const columnConfigurations: IColumnConfiguration[] = [
 
 table.columnConfigurations = columnConfigurations;
 
-function updateTable(): void {
-  const start = paginator.pageIndex * paginator.pageSize;
-  const end = start + paginator.pageSize;
-  table.data = allData.slice(start, end);
+function updateTable(pageIndex: number, pageSize: number): void {
+  const start = pageIndex * pageSize;
+  table.data = allData.slice(start, start + pageSize);
 }
 
-paginator.addEventListener('forge-paginator-change', updateTable);
-updateTable();
+// The paginator's own pageIndex/pageSize still hold the previous values while this event runs, so read the event detail.
+paginator.addEventListener('forge-paginator-change', ({ detail }) => updateTable(detail.pageIndex, detail.pageSize));
+updateTable(paginator.pageIndex, paginator.pageSize);

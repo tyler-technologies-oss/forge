@@ -1,5 +1,13 @@
 # v2.0.0 (Thu Jun 05 2025)
 
+## 2.2.0
+
+### Features
+
+- 5369fb7: **custom-elements**: add `importPathFromManifest`, `manifestModuleRoot` and `entryPointPrefix` options
+
+  `importPathFromManifest` imports each element from the subpath matching its module directory in the manifest. `entryPointPrefix` treats each generated folder as an ng-packagr secondary entry point: dependency modules are imported by entry point name and an `ng-package.json` is generated per folder. Both are off by default.
+
 ## 2.1.0
 
 ### Minor Changes

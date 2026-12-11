@@ -33,6 +33,14 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
@@ -41,4 +49,6 @@ jobs:
       - name: Sync main into next
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: .github/scripts/sync-main-into-next.sh
+        run: |
+          cp .github/scripts/sync-main-into-next.sh "$RUNNER_TEMP/sync-main-into-next.sh"
+          "$RUNNER_TEMP/sync-main-into-next.sh"

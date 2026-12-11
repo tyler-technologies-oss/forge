@@ -82,6 +82,55 @@ describe('Chip Field', () => {
       expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
     });
 
+    it('should cancel the enter keydown when a member is added', async () => {
+      const harness = await createFixture();
+      const keydownSpy = vi.fn((evt: KeyboardEvent) => evt.defaultPrevented);
+      harness.chipField.addEventListener('keydown', keydownSpy);
+
+      harness.inputElement.focus();
+      harness.inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(keydownSpy).toHaveLastReturnedWith(true);
+    });
+
+    it('should not cancel the enter keydown when the input is empty', async () => {
+      const harness = await createFixture();
+      const keydownSpy = vi.fn((evt: KeyboardEvent) => evt.defaultPrevented);
+      harness.chipField.addEventListener('keydown', keydownSpy);
+
+      harness.inputElement.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(keydownSpy).toHaveLastReturnedWith(false);
+    });
+
+    it('should not submit the parent form when enter adds a member', async () => {
+      const { form, chipField, inputElement } = createFormFixture();
+      const submitSpy = vi.fn((evt: SubmitEvent) => evt.preventDefault());
+      const memberAddedSpy = vi.fn();
+      form.addEventListener('submit', submitSpy);
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(submitSpy).not.toHaveBeenCalled();
+    });
+
+    it('should submit the parent form when enter is pressed with an empty input', async () => {
+      const { form, inputElement } = createFormFixture();
+      const submitSpy = vi.fn((evt: SubmitEvent) => evt.preventDefault());
+      form.addEventListener('submit', submitSpy);
+
+      inputElement.focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(submitSpy).toHaveBeenCalledOnce();
+    });
+
     it('should not dispatch member added event when pressing enter key if value does not exist', async () => {
       const harness = await createFixture();
       const memberAddedSpy = vi.fn();
@@ -613,6 +662,61 @@ describe('Chip Field', () => {
       await expect(el).toBeAccessible();
     });
 
+    it('should connect slotted label to input when the label is slotted before the input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(input);
+      await frame();
+
+      expect(input.id).not.toBe('');
+      expect(label.htmlFor).toBe(input.id);
+      await expect(el).toBeAccessible();
+    });
+
+    it('should connect slotted forge label to input when the label is slotted before the input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement(LABEL_CONSTANTS.elementName);
+      const input = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(input);
+      await frame();
+
+      expect(label.forElement).toBe(el);
+      expect(input.ariaLabel).toBe(label.textContent);
+      await expect(el).toBeAccessible();
+    });
+
+    it('should connect slotted label to an input that replaces the original input', async () => {
+      const screen = render(html`<forge-chip-field></forge-chip-field>`);
+      const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+      const label = document.createElement('label');
+      const oldInput = document.createElement('input');
+      label.textContent = 'Label';
+      label.slot = 'label';
+      el.append(label);
+      el.append(oldInput);
+      await frame();
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      expect(label.htmlFor).toBe(newInput.id);
+      expect(label.control).toBe(newInput);
+      await expect(el).toBeAccessible();
+    });
+
     it('should update input label when forge label text changes', async () => {
       const screen = render(html`<forge-chip-field></forge-chip-field>`);
       const el = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
@@ -681,6 +785,90 @@ describe('Chip Field', () => {
       await frame();
 
       expect(clickListener).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('late-slotted input', () => {
+    it('should dispatch member added event when pressing enter key in an input slotted after connecting', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(inputElement.value).toHaveLength(0);
+    });
+
+    it('should dispatch member added event on blur of an input slotted after connecting when addOnBlur is true', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture({ addOnBlur: true });
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+    });
+
+    it('should dispatch member added event on blur of an input slotted after connecting when addOnBlur is set later', async () => {
+      const { chipField, inputElement } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      chipField.addOnBlur = true;
+      inputElement.focus();
+      inputElement.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should stop handling keydown on an input that is replaced', async () => {
+      const { chipField, inputElement: oldInput } = await createLateSlottedFixture();
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      oldInput.value = 'Old Chip';
+      oldInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+      newInput.focus();
+      newInput.value = 'New Chip';
+      await userEvent.keyboard('{Enter}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(oldInput.value).toBe('Old Chip');
+    });
+
+    it('should stop handling blur on an input that is replaced when addOnBlur is true', async () => {
+      const { chipField, inputElement: oldInput } = await createLateSlottedFixture({ addOnBlur: true });
+      const memberAddedSpy = vi.fn();
+      chipField.addEventListener(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, memberAddedSpy);
+
+      const newInput = document.createElement('input');
+      oldInput.replaceWith(newInput);
+      await frame();
+
+      oldInput.value = 'Old Chip';
+      oldInput.dispatchEvent(new FocusEvent('blur'));
+
+      newInput.focus();
+      newInput.value = 'New Chip';
+      await userEvent.keyboard('{Tab}');
+
+      expect(memberAddedSpy).toHaveBeenCalledOnce();
+      expect(memberAddedSpy.mock.calls[0][0].detail).toBe('New Chip');
+      expect(oldInput.value).toBe('Old Chip');
     });
   });
 
@@ -785,4 +973,35 @@ async function createFixture({
   const labelElement = chipField.querySelector('label') as HTMLLabelElement;
 
   return new ChipFieldHarness(chipField, inputElement, labelElement);
+}
+
+function createFormFixture(): { form: HTMLFormElement; chipField: IChipFieldComponent; inputElement: HTMLInputElement } {
+  const screen = render(html`
+    <form>
+      <forge-chip-field>
+        <label slot="label" for="cf-form-input">Tags</label>
+        <input type="text" id="cf-form-input" />
+      </forge-chip-field>
+    </form>
+  `);
+
+  const form = screen.container.querySelector('form') as HTMLFormElement;
+  const chipField = form.querySelector('forge-chip-field') as IChipFieldComponent;
+  const inputElement = chipField.querySelector('input') as HTMLInputElement;
+
+  return { form, chipField, inputElement };
+}
+
+async function createLateSlottedFixture({ addOnBlur }: { addOnBlur?: boolean } = {}): Promise<{
+  chipField: IChipFieldComponent;
+  inputElement: HTMLInputElement;
+}> {
+  const screen = render(html`<forge-chip-field ?add-on-blur=${addOnBlur ?? nothing}></forge-chip-field>`);
+  const chipField = screen.container.querySelector('forge-chip-field') as IChipFieldComponent;
+
+  const inputElement = document.createElement('input');
+  chipField.append(inputElement);
+  await frame();
+
+  return { chipField, inputElement };
 }

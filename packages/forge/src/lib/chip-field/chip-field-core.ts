@@ -38,25 +38,32 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     this._adapter.addRootListener('mousedown', this._mouseDownListener, { capture: true });
     this._adapter.addRootListener('click', this._clickListener);
     this._adapter.addRootListener('keydown', this._rootKeyDownListener);
-    this._adapter.addInputListener('keydown', this._inputKeyDownListener);
     this._adapter.addRootListener('slotchange', this._slotChangeListener);
     this._adapter.addRootListener('input', this._inputListener);
     this._adapter.tryAddValueChangeListener(this, this._valueChangeListener);
-
-    if (this._addOnBlur) {
-      this._adapter.addInputListener('blur', this._blurListener);
-    }
+    this._addInputListeners();
   }
 
   public destroy(): void {
     this._adapter.removeRootListener('mousedown', this._mouseDownListener, { capture: true });
     this._adapter.removeRootListener('click', this._clickListener);
     this._adapter.removeRootListener('keydown', this._rootKeyDownListener);
-    this._adapter.removeInputListener('keydown', this._inputKeyDownListener);
     this._adapter.removeRootListener('slotchange', this._slotChangeListener);
     this._adapter.removeRootListener('input', this._inputListener);
-    this._adapter.removeInputListener('blur', this._blurListener);
     this._adapter.removeValueChangeListener();
+    this._removeInputListeners();
+  }
+
+  private _addInputListeners(): void {
+    this._adapter.addInputListener('keydown', this._inputKeyDownListener);
+    if (this._addOnBlur) {
+      this._adapter.addInputListener('blur', this._blurListener);
+    }
+  }
+
+  private _removeInputListeners(): void {
+    this._adapter.removeInputListener('keydown', this._inputKeyDownListener);
+    this._adapter.removeInputListener('blur', this._blurListener);
   }
 
   protected _onBlur(event: FocusEvent): void {
@@ -101,7 +108,7 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     const target = evt.target as HTMLSlotElement;
     switch (target.name) {
       case 'label':
-        this._adapter.tryConnectSlottedLabel(target);
+        this._adapter.tryConnectSlottedLabel();
         break;
       case 'member':
         this._adapter.toggleContainerClass(CHIP_FIELD_CONSTANTS.classes.HAS_MEMBERS, target.assignedElements().length > 0);
@@ -109,8 +116,11 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
         this._adapter.getSlottedMemberElements().forEach(x => (x.tabIndex = -1));
         break;
       case '':
+        this._removeInputListeners();
         this._adapter.handleDefaultSlotChange(target, this._inputAttributeListener);
+        this._addInputListeners();
         this._adapter.tryAddValueChangeListener(this, this._valueChangeListener);
+        this._adapter.tryConnectSlottedLabel();
         this._tryFloatLabel();
         break;
     }
@@ -146,11 +156,13 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     }
   }
 
-  private _onKeyDown({ target, key }: KeyboardEvent): void {
-    const input = target as HTMLInputElement;
-    switch (key) {
+  private _onKeyDown(evt: KeyboardEvent): void {
+    const input = evt.target as HTMLInputElement;
+    switch (evt.key) {
       case 'Enter':
-        this._addMember(input);
+        if (this._addMember(input)) {
+          evt.preventDefault();
+        }
         break;
       case 'Escape':
         input.value = '';
@@ -215,12 +227,14 @@ export class ChipFieldCore extends BaseFieldCore<IChipFieldAdapter> implements I
     return members.find(x => this._isMemberActive(x)) ?? null;
   }
 
-  private _addMember(input: HTMLInputElement): void {
+  private _addMember(input: HTMLInputElement): boolean {
     const cleanInputValue = input.value.trim();
-    if (cleanInputValue.length > 0) {
+    const isAdded = cleanInputValue.length > 0;
+    if (isAdded) {
       this._adapter.emitHostEvent(CHIP_FIELD_CONSTANTS.events.MEMBER_ADDED, cleanInputValue);
     }
     input.value = '';
+    return isAdded;
   }
 
   private _removeMember(): void {

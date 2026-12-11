@@ -11,7 +11,7 @@ import {
   createEnvironmentInjector,
   inject
 } from '@angular/core';
-import { IBottomSheetComponent, defineBottomSheetComponent } from '@tylertech/forge';
+import { type IBottomSheetComponent, defineBottomSheetComponent } from '@tylertech/forge/bottom-sheet';
 import { BottomSheetConfig } from './bottom-sheet-config';
 import { BottomSheetRef } from './bottom-sheet-ref';
 

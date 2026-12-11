@@ -1,5 +1,45 @@
 # @tylertech/forge-mcp
 
+## 1.5.1
+
+### Features
+
+- b48ce29: **forge-mcp**: suggest "detail page" as a `plan_forge_ui` layout, matching the new detail page block
+
+## 1.5.0
+
+### Features
+
+- fa30f2f: **forge-mcp**: cut the number of tool calls and the size of responses needed to build a page
+  - Adds `validate_markup`, which checks every `<forge-*>` tag, attribute, slot, event, component CSS custom property, and `<forge-icon name>` in a markup fragment in one call, with line and column and suggested fixes. Supports Angular, React, Vue, Svelte, and Lit template syntax.
+  - `validate_component_api` and `validate_markup` accept a `version` so results can be checked against a specific `@tylertech/forge` release, and say which version they checked.
+  - Fixes false positives in API validation: attributes that are declared as Lit properties but missing from the manifest (for example `forge-badge` `theme` and `strong`), `default` as an alias for the unnamed slot, and `name`/`form` on form-associated components.
+  - `validate_ui_plan` only rejects a page-title heading that is assigned inside a card, reports every problem in one response, and supports a `page_header` region. `generate_ui_plan` returns only a `main` region for `single-feature` pages.
+  - `get_forge_blocks` returns just the component markup by default (`format: "full"` restores the document), drops weak search matches, and returns the best match's code in the same call with `include_code`.
+  - `find_icons` accepts `queries` and `verify`, and only returns import snippets with `include_usage`.
+  - Passing validation responses are one line.
+- fa30f2f: **forge-mcp**: plan a page in one call and enforce the design rules in `validate_markup`
+  - Adds `plan_forge_ui`. Pass the scope, features, layout and icons, and it returns the matching blocks with their code, the docs' do/don't rules for every component in them, verified icons, and the imports, in one response. It replaces `generate_ui_plan` and `validate_ui_plan` (see ADR-0002).
+  - `validate_markup` also enforces the Forge design rules. It flags inline styles, card titles styled above `text-heading3`, typography classes used as headings, styled divs and native tables in place of Forge components, unknown typography styles, icon subpath imports, and missing subpath-only imports. It reports every problem at once, grouped by rule with the fix and a `get_forge_guidance` topic.
+  - `FORGE_MCP_LEGACY_TOOLS=false` hides the tools the new flow replaces (`generate_ui_plan`, `validate_ui_plan`, `list_components`, `validate_component_api`, `get_usage_guide`, and the `setup_*` tools). They stay registered by default for older plugins.
+  - Shorter tool descriptions: the default tool list is about 25% smaller in bytes, and the lean set about half.
+  - `FORGE_GUIDANCE_SOURCE=bundled` serves only the guidance bundled at build time. `build:staging` bundles a local docs build.
+- fa30f2f: **forge-mcp**: serve Forge rules and guidance live from the docs site
+
+  The server now sends the Forge rules and workflow as MCP `instructions`, and the new `get_forge_guidance` tool returns component, design, and developer guidance pages, all fetched from tylerforge.design so docs changes reach users without a release. The `forge_mode` prompt includes the rules, and `generate_ui_plan` reads the subpath-only component list from the docs site.
+
+- d6af4c4: **forge-mcp**: rate limit the hosted HTTP server
+
+  Each client may send 600 MCP requests a minute to the Streamable HTTP server (`dist/http.js`); past that it gets a `429` with `Retry-After`. Set `FORGE_MCP_RATE_LIMIT` to change the limit, or `0` to turn it off. On Heroku the client is read from `X-Forwarded-For`. The stdio server is unchanged.
+
+- 973ab56: **forge-mcp**: report tool errors the way the MCP spec expects and harden the hosted server
+  - Tool failures come back as `isError` results the model can read and correct, instead of `-32603` protocol errors. Arguments are validated against each tool's `inputSchema`, so `get_forge_blocks(limit: "abc")` is now an error, and the error shows how to call the tool. An unknown tool name is `-32602`.
+  - Every tool has a `title` and `readOnlyHint`, `idempotentHint` and `openWorldHint: false` annotations (the tools that fetch only reach Forge's own docs, CDN and npm packages). `validate_markup` no longer accepts `markup` as an alias for `html`. Legacy tools say "Deprecated: use …" in their description.
+  - The tool result cache is bounded (LRU, 5-minute TTL), skips `validate_markup`, and never caches error results.
+  - Concurrent icon lookups share one catalog request, so a failed load no longer reports real icons as missing. Blocks and icon fetches time out after 10s, and the blocks manifest refreshes every 5 minutes, serving the last good copy if a refresh fails.
+  - The server instructions fit under Claude Code's 4,096-character limit, which was cutting off their last line.
+  - HTTP: requests from a browser `Origin` that isn't loopback or listed in `FORGE_MCP_ALLOWED_ORIGINS` get a 403. CORS echoes the allowed origin and allows the `Authorization`, `Mcp-Method`, `Mcp-Name` and `Last-Event-ID` headers.
+
 ## 1.4.0
 
 ### Features

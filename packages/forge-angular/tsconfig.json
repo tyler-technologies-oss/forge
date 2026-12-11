@@ -20,7 +20,8 @@
     "lib": ["es2020", "dom"],
     "useDefineForClassFields": false,
     "paths": {
-      "@tylertech/forge-angular": ["./src/public-api.ts"]
+      "@tylertech/forge-angular": ["./src/public-api.ts"],
+      "@tylertech/forge-angular/*": ["./src/lib/*"]
     }
   },
   "angularCompilerOptions": {

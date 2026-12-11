@@ -1,0 +1,29 @@
+<!--
+  @block Table — Selection
+  @type component
+  @description Row selection with checkboxes and select all; a multi-select header replaces the card title with the selection count and bulk actions while rows are selected.
+  @tags table, selection, select, multiselect, select-key, multi-select-header, bulk-actions, component-example
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <div slot="header">
+        <forge-toolbar id="orders-title-toolbar">
+          <h2 slot="start" id="orders-title" class="text-heading3">Orders</h2>
+        </forge-toolbar>
+        <forge-multi-select-header id="orders-selection-header" class="hidden">
+          <forge-icon-button slot="actions" density="medium" aria-label="Export selected orders">
+            <forge-icon name="download"></forge-icon>
+          </forge-icon-button>
+          <forge-icon-button slot="actions" id="delete-selected-btn" density="medium" aria-label="Delete selected orders">
+            <forge-icon name="delete"></forge-icon>
+          </forge-icon-button>
+          <forge-icon-button slot="actions" id="clear-selection-btn" density="medium" aria-label="Clear selection">
+            <forge-icon name="close"></forge-icon>
+          </forge-icon-button>
+        </forge-multi-select-header>
+      </div>
+      <forge-table slot="body" id="selectable-table" select multiselect select-key="orderId"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

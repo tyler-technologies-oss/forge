@@ -175,6 +175,43 @@ describe('Listbox', () => {
     });
   });
 
+  describe('tabindex lifecycle', () => {
+    it('should keep tabindex at -1 when a disabled listbox is disconnected and reconnected', async () => {
+      const ctx = await createFixture();
+      ctx.element.disabled = true;
+      await ctx.element.updateComplete;
+
+      const parent = ctx.element.parentElement as HTMLElement;
+      ctx.element.remove();
+      parent.appendChild(ctx.element);
+      await ctx.element.updateComplete;
+
+      expect(ctx.element.tabIndex).toBe(-1);
+    });
+
+    it('should be focusable when created with document.createElement and connected', async () => {
+      const element = document.createElement('forge-listbox') as ListboxComponent;
+      expect(element.hasAttribute('tabindex')).toBe(false);
+
+      document.body.appendChild(element);
+      await element.updateComplete;
+
+      expect(element.tabIndex).toBe(0);
+      element.remove();
+    });
+
+    it('should not be focusable when created with document.createElement as disabled', async () => {
+      const element = document.createElement('forge-listbox') as ListboxComponent;
+      element.disabled = true;
+
+      document.body.appendChild(element);
+      await element.updateComplete;
+
+      expect(element.tabIndex).toBe(-1);
+      element.remove();
+    });
+  });
+
   describe('descendant options', () => {
     it('should disable descendant options when disabled', async () => {
       const ctx = await createFixture(html`
