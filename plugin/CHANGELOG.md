@@ -1,5 +1,19 @@
 # @tylertech/forge-plugin
 
+## 1.9.0
+
+### Documentation
+
+- 143e617: **layout**: place the detail page breadcrumb in the body header toolbar, above the page title
+- 87754a1: **expansion-panel**: recommend placing the trigger button and header outside the panel, linked with `trigger`, instead of the deprecated `header` slot
+- b48ce29: **layout**: add the detail page pattern, and end breadcrumb trails with the current page
+- 5369fb7: **angular**: recommend Forge subpath imports and `ng update` for smaller bundles
+- e928a5e: **landing-page-layout**: add landing page layout guidance
+- 64a4501: **table**: explain that the app sorts, filters, and pages the data, and add guidance for sorting, filtering, selection, cell templates, and server-side data
+- 19fb6a8: **expansion-panel**: document keyboard handling, `forge-ignore` scope and interactive content, with new header actions and interactive content block examples
+- ea278c9: **mcp-server**: move the Claude Code plugin to its own page and show client setup in tabs
+- ea278c9: **mcp-server**: recommend the hosted remote MCP server, with the plugin as the option for enforcing the Forge workflow in Claude Code
+
 ## 1.8.0
 
 ### Features

@@ -1,6 +1,6 @@
 {
   "name": "@tylertech/forge-labs",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Experimental Tyler Forge™ Web Components. Not stable: any release may contain breaking changes, so pin an exact version.",
   "author": "Tyler Technologies, Inc.",
   "license": "Apache-2.0",

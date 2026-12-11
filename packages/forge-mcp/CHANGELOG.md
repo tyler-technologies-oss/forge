@@ -1,5 +1,11 @@
 # @tylertech/forge-mcp
 
+## 1.5.1
+
+### Features
+
+- b48ce29: **forge-mcp**: suggest "detail page" as a `plan_forge_ui` layout, matching the new detail page block
+
 ## 1.5.0
 
 ### Features
@@ -21,9 +27,11 @@
 - fa30f2f: **forge-mcp**: serve Forge rules and guidance live from the docs site
 
   The server now sends the Forge rules and workflow as MCP `instructions`, and the new `get_forge_guidance` tool returns component, design, and developer guidance pages, all fetched from tylerforge.design so docs changes reach users without a release. The `forge_mode` prompt includes the rules, and `generate_ui_plan` reads the subpath-only component list from the docs site.
+
 - d6af4c4: **forge-mcp**: rate limit the hosted HTTP server
 
   Each client may send 600 MCP requests a minute to the Streamable HTTP server (`dist/http.js`); past that it gets a `429` with `Retry-After`. Set `FORGE_MCP_RATE_LIMIT` to change the limit, or `0` to turn it off. On Heroku the client is read from `X-Forwarded-For`. The stdio server is unchanged.
+
 - 973ab56: **forge-mcp**: report tool errors the way the MCP spec expects and harden the hosted server
   - Tool failures come back as `isError` results the model can read and correct, instead of `-32603` protocol errors. Arguments are validated against each tool's `inputSchema`, so `get_forge_blocks(limit: "abc")` is now an error, and the error shows how to call the tool. An unknown tool name is `-32602`.
   - Every tool has a `title` and `readOnlyHint`, `idempotentHint` and `openWorldHint: false` annotations (the tools that fetch only reach Forge's own docs, CDN and npm packages). `validate_markup` no longer accepts `markup` as an alias for `html`. Legacy tools say "Deprecated: use …" in their description.
