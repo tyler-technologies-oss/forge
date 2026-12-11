@@ -33,6 +33,7 @@ The toolbar is a horizontal container component that spans 100% width and provid
       "Set noDivider when the toolbar sits directly against another divider or border that already separates it from its neighbor.",
       "Set `inverted` on every footer toolbar (card, dialog, table, and page footers) so its divider separates it from the content above.",
       "Give toolbar titles a typography class: `forge-typography--heading4` for a page or dialog title, `forge-typography--heading3` for a card or drawer title.",
+      "Put back or parent navigation before the title: a `forge-breadcrumb` above the title in `start` (preferred for detail pages), or an `arrow_back` icon button in `start`.",
     ]}
   />
 
@@ -43,6 +44,7 @@ The toolbar is a horizontal container component that spans 100% width and provid
       "Don't use a toolbar as a substitute for an app bar at the top of a page — reserve it for a header/footer role inside another surface.",
       "Don't mix unrelated groups of actions into the same slot without a divider between them.",
       "Don’t stack unrelated elements vertically; toolbars are for horizontal organization.",
+      "Don't put back navigation, a breadcrumb, or an `arrow_back` button in `end` — `end` is for actions.",
     ]}
   />
 </Rules>
@@ -78,7 +80,15 @@ Page titles are `h2` styled with `forge-typography--heading4`, since the app bar
 </forge-toolbar>
 ```
 
-**Page header with back navigation**: a back icon button in `start`, before the title.
+**Page header with breadcrumb**: on a detail page, a `forge-breadcrumb` in `start`, directly above the title. This is the preferred way to show back or parent navigation.
+
+<Example
+  description="A detail page header with a breadcrumb to the parent list above the page title, and the page action in end."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/detail-page/detail-page.html"
+  height="480px"
+/>
+
+**Page header with back navigation**: a back icon button in `start`, before the title. Back navigation never goes in `end`.
 
 ```html
 <forge-toolbar>

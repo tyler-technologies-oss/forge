@@ -51,6 +51,8 @@ Until the new table is available, use `forge-table`, or a dedicated grid library
       "Use sentence case for column headers.",
       "Use the dense variant for data-dense applications where more rows need to fit on screen.",
       "Pair a table with a paginator when the data set is too large to show all at once.",
+      "When a row opens a detail view, end the row with a `forge-icon-button` holding a `chevron_right` icon, with an `aria-label` that names the row, like \"View details for Jordan Rivera\".",
+      "When a row has several actions, end the row with a `more_vert` icon button that opens a `forge-menu`, with an `aria-label` that names the row, like \"More actions for ORD-101\".",
     ]}
   />
 
@@ -62,6 +64,7 @@ Until the new table is available, use `forge-table`, or a dedicated grid library
       "Don't display more than two custom header actions inline — tuck the rest into an overflow menu.",
       "Avoid using excessive visual elements like unnecessary separators, row striping, shadows, or 3D effects.",
       "Don’t use ALL CAPS in table data — use sentence case for readability.",
+      "Don't open a row's detail view with a text button, like \"View\", or a text button with a chevron — use the `chevron_right` icon button alone.",
     ]}
   />
 </Rules>
@@ -180,6 +183,19 @@ A column's `template` callback builds the cell's content. It receives the row in
 - Give icon buttons and other interactive cell content an accessible label that names the row, like "More actions for ORD-101".
 - Right-align numeric columns with `align: CellAlign.Right`, so the digits line up.
 
+## Row actions
+
+End a row with one trailing icon button in its own column. When the row opens a detail view, like a side sheet or a detail page, use a `forge-icon-button` with a `chevron_right` icon. When the row has several actions, use a `more_vert` icon button that opens a `forge-menu`, as in the [cell templates](#cell-templates) example.
+
+<Example
+  description="A trailing chevron icon button on each row opens the row's details in a side sheet."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/table-with-detail-sidesheet/table-with-detail-sidesheet.html"
+  height="480px"
+/>
+
+- Give the icon button an `aria-label` that names the row, like "View details for Jordan Rivera", so screen reader users can tell the buttons apart.
+- Don't add a text label, like "View", or combine a text button with a chevron. The chevron alone is the pattern for opening a row.
+
 ## Long text
 
 Clamp long text, like a description, to a fixed number of lines so every row keeps an even height. Return the text from the column's `template` inside an element with the `line-clamp-2` utility class, and give the column a `width` so the text wraps instead of widening the table.
@@ -272,6 +288,22 @@ Place a table in a `forge-card no-padding` with a `forge-scaffold`, so it runs e
 <Example
   description="A table in a card, with the card title in a header toolbar."
   blockUrl="https://forge.tylerdev.io/blocks/v1/tables/simple/simple.html"
+/>
+
+## Search and filters
+
+Choose where search and filters go by how users narrow the rows.
+
+| Use | When | Where |
+| --- | --- | --- |
+| Header search | One free-text query across all rows | A search `forge-text-field` in the card header toolbar's `end` slot, as in the [server-side data](#server-side-data) example |
+| Column filters | Each column needs its own input | The table's `filter` row, with one input per column. See [Filtering](#filtering) |
+| Filter drawer | Many facets, or multi-select criteria | A side sheet that opens from a filter icon button in the card header, as in the example below |
+
+<Example
+  description="A paginated table in an app layout, with a filter icon button that opens a filter side sheet of facets."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/table-with-filters/table-with-filters.html"
+  height="480px"
 />
 
 ## Footer row

@@ -113,10 +113,10 @@ const columnConfigurations: IColumnConfiguration[] = [
   },
   {
     header: 'Actions',
-    template: rowIndex => {
+    template: (rowIndex, _div, rowData: IMachineAccount) => {
       const button = document.createElement('forge-icon-button');
       button.setAttribute('density', 'medium');
-      button.setAttribute('aria-label', 'View details');
+      button.setAttribute('aria-label', `View details for ${rowData.name}`);
       const icon = document.createElement('forge-icon');
       icon.setAttribute('name', 'chevron_right');
       button.appendChild(icon);
