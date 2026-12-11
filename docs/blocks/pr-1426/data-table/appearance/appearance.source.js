@@ -30,7 +30,6 @@ const bindSwitch = (id, apply) => {
 bindSwitch("striped-switch", (selected) => table.striped = selected);
 bindSwitch("hover-switch", (selected) => table.hover = selected);
 bindSwitch("dense-switch", (selected) => table.dense = selected);
-bindSwitch("bordered-switch", (selected) => table.bordered = selected);
 bindSwitch("sticky-header-switch", (selected) => table.stickyHeader = selected);
 bindSwitch("sticky-footer-switch", (selected) => table.stickyFooter = selected);
 bindSwitch("busy-switch", (selected) => table.busy = selected);

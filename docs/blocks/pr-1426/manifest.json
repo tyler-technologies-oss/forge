@@ -75,29 +75,6 @@
       "screenshot": "toolbars/simple/simple.webp"
     },
     {
-      "id": "toolbars/page-title/page-title",
-      "name": "Page Title",
-      "type": "pattern",
-      "description": "Toolbar with page title heading and action icon buttons for notifications, settings, and more options",
-      "tags": [
-        "toolbar",
-        "page-title",
-        "heading",
-        "actions",
-        "icon-buttons"
-      ],
-      "file": "toolbars/page-title/page-title.html",
-      "category": "Toolbars",
-      "componentsUsed": [
-        "forge-icon",
-        "forge-icon-button",
-        "forge-toolbar"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "toolbars/page-title/page-title.webp"
-    },
-    {
       "id": "toolbars/page-title-with-back-arrow/page-title-with-back-arrow",
       "name": "Page Title with Back Arrow",
       "type": "pattern",
@@ -123,33 +100,27 @@
       "screenshot": "toolbars/page-title-with-back-arrow/page-title-with-back-arrow.webp"
     },
     {
-      "id": "tables/table-with-icon-actions/table-with-icon-actions",
-      "name": "Table with Icon Actions",
+      "id": "toolbars/page-title/page-title",
+      "name": "Page Title",
       "type": "pattern",
-      "description": "Data table inside a card with a toolbar header featuring icon buttons for filtering, exporting, and additional options",
+      "description": "Toolbar with page title heading and action icon buttons for notifications, settings, and more options",
       "tags": [
-        "table",
-        "data",
-        "card",
         "toolbar",
-        "icons",
-        "actions"
+        "page-title",
+        "heading",
+        "actions",
+        "icon-buttons"
       ],
-      "file": "tables/table-with-icon-actions/table-with-icon-actions.html",
-      "category": "Tables",
+      "file": "toolbars/page-title/page-title.html",
+      "category": "Toolbars",
       "componentsUsed": [
-        "forge-card",
         "forge-icon",
         "forge-icon-button",
-        "forge-scaffold",
-        "forge-tab",
-        "forge-tab-bar",
-        "forge-table",
         "forge-toolbar"
       ],
-      "hasScript": true,
+      "hasScript": false,
       "responsive": false,
-      "screenshot": "tables/table-with-icon-actions/table-with-icon-actions.webp"
+      "screenshot": "toolbars/page-title/page-title.webp"
     },
     {
       "id": "tables/table-with-actions/table-with-actions",
@@ -237,42 +208,59 @@
       "screenshot": "tables/server-side/server-side.webp"
     },
     {
-      "id": "patterns/filter-facets/filter-facets",
-      "name": "Filter Facets",
+      "id": "tables/paginated/paginated",
+      "name": "Paginated Table",
       "type": "pattern",
-      "description": "Filter facets rendered inside a drawer with scaffold layout, demonstrating checkboxes for multi-select and radio buttons for single-select filtering. Uses partials for reusable facet patterns. Use as a reference for building filter sidesheets, filter panels within cards, data table filters, and other page filtering UI.",
+      "description": "Data table with client-side pagination inside a structured card, featuring header action buttons for filtering, exporting, and additional options, along with a paginator control for navigating through large datasets by page",
       "tags": [
-        "filter",
-        "facets",
-        "checkbox",
-        "radio",
-        "sidebar",
-        "sidesheet",
-        "drawer",
-        "scaffold",
-        "search",
-        "refinement",
-        "list",
-        "partials",
-        "data-table"
+        "table",
+        "data",
+        "paginator",
+        "pagination",
+        "structured-card",
+        "actions"
       ],
-      "file": "patterns/filter-facets/filter-facets.html",
-      "category": "Patterns",
+      "file": "tables/paginated/paginated.html",
+      "category": "Tables",
       "componentsUsed": [
-        "forge-button",
-        "forge-checkbox",
-        "forge-divider",
-        "forge-drawer",
-        "forge-list",
-        "forge-list-item",
-        "forge-radio",
-        "forge-radio-group",
+        "forge-icon",
+        "forge-icon-button",
+        "forge-paginator",
+        "forge-structured-card",
+        "forge-table"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "tables/paginated/paginated.webp"
+    },
+    {
+      "id": "tables/table-with-icon-actions/table-with-icon-actions",
+      "name": "Table with Icon Actions",
+      "type": "pattern",
+      "description": "Data table inside a card with a toolbar header featuring icon buttons for filtering, exporting, and additional options",
+      "tags": [
+        "table",
+        "data",
+        "card",
+        "toolbar",
+        "icons",
+        "actions"
+      ],
+      "file": "tables/table-with-icon-actions/table-with-icon-actions.html",
+      "category": "Tables",
+      "componentsUsed": [
+        "forge-card",
+        "forge-icon",
+        "forge-icon-button",
         "forge-scaffold",
+        "forge-tab",
+        "forge-tab-bar",
+        "forge-table",
         "forge-toolbar"
       ],
-      "hasScript": false,
+      "hasScript": true,
       "responsive": false,
-      "screenshot": "patterns/filter-facets/filter-facets.webp"
+      "screenshot": "tables/table-with-icon-actions/table-with-icon-actions.webp"
     },
     {
       "id": "scaffold-examples/simple-card/simple-card",
@@ -335,6 +323,44 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "scaffold-examples/sidesheet-card/sidesheet-card.webp"
+    },
+    {
+      "id": "patterns/filter-facets/filter-facets",
+      "name": "Filter Facets",
+      "type": "pattern",
+      "description": "Filter facets rendered inside a drawer with scaffold layout, demonstrating checkboxes for multi-select and radio buttons for single-select filtering. Uses partials for reusable facet patterns. Use as a reference for building filter sidesheets, filter panels within cards, data table filters, and other page filtering UI.",
+      "tags": [
+        "filter",
+        "facets",
+        "checkbox",
+        "radio",
+        "sidebar",
+        "sidesheet",
+        "drawer",
+        "scaffold",
+        "search",
+        "refinement",
+        "list",
+        "partials",
+        "data-table"
+      ],
+      "file": "patterns/filter-facets/filter-facets.html",
+      "category": "Patterns",
+      "componentsUsed": [
+        "forge-button",
+        "forge-checkbox",
+        "forge-divider",
+        "forge-drawer",
+        "forge-list",
+        "forge-list-item",
+        "forge-radio",
+        "forge-radio-group",
+        "forge-scaffold",
+        "forge-toolbar"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "patterns/filter-facets/filter-facets.webp"
     },
     {
       "id": "lists/list-management/list-management",
@@ -893,32 +919,6 @@
       "screenshot": "data-table/filtering/filtering.webp"
     },
     {
-      "id": "tables/paginated/paginated",
-      "name": "Paginated Table",
-      "type": "pattern",
-      "description": "Data table with client-side pagination inside a structured card, featuring header action buttons for filtering, exporting, and additional options, along with a paginator control for navigating through large datasets by page",
-      "tags": [
-        "table",
-        "data",
-        "paginator",
-        "pagination",
-        "structured-card",
-        "actions"
-      ],
-      "file": "tables/paginated/paginated.html",
-      "category": "Tables",
-      "componentsUsed": [
-        "forge-icon",
-        "forge-icon-button",
-        "forge-paginator",
-        "forge-structured-card",
-        "forge-table"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "tables/paginated/paginated.webp"
-    },
-    {
       "id": "data-table/export-and-print/export-and-print",
       "name": "Data Table — Export and Print",
       "type": "component",
@@ -994,34 +994,6 @@
       "screenshot": "data-table/cell-rendering/cell-rendering.webp"
     },
     {
-      "id": "data-table/appearance/appearance",
-      "name": "Data Table — Appearance",
-      "type": "component",
-      "description": "Data table with switches that toggle striped rows, hover highlighting, dense rows, borders, a sticky header and footer, the busy skeleton state and the empty state",
-      "tags": [
-        "data-table",
-        "appearance",
-        "striped",
-        "hover",
-        "dense",
-        "bordered",
-        "sticky-header",
-        "sticky-footer",
-        "busy",
-        "empty-state",
-        "component-example"
-      ],
-      "file": "data-table/appearance/appearance.html",
-      "category": "Data Table",
-      "componentsUsed": [
-        "forge-data-table",
-        "forge-switch"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "data-table/appearance/appearance.webp"
-    },
-    {
       "id": "data-table/basic/basic",
       "name": "Data Table — Basic",
       "type": "component",
@@ -1041,6 +1013,33 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "data-table/basic/basic.webp"
+    },
+    {
+      "id": "data-table/appearance/appearance",
+      "name": "Data Table — Appearance",
+      "type": "component",
+      "description": "Data table with switches that toggle striped rows, hover highlighting, dense rows, borders, a sticky header and footer, the busy skeleton state and the empty state",
+      "tags": [
+        "data-table",
+        "appearance",
+        "striped",
+        "hover",
+        "dense",
+        "sticky-header",
+        "sticky-footer",
+        "busy",
+        "empty-state",
+        "component-example"
+      ],
+      "file": "data-table/appearance/appearance.html",
+      "category": "Data Table",
+      "componentsUsed": [
+        "forge-data-table",
+        "forge-switch"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "data-table/appearance/appearance.webp"
     },
     {
       "id": "cards/tabbed-card/tabbed-card",
@@ -1074,6 +1073,28 @@
       "screenshot": "cards/tabbed-card/tabbed-card.webp"
     },
     {
+      "id": "cards/icon-card/icon-card",
+      "name": "Icon Card",
+      "type": "pattern",
+      "description": "Action card featuring an icon, title, and description for quick navigation or feature highlights",
+      "tags": [
+        "card",
+        "icon",
+        "navigation",
+        "action"
+      ],
+      "file": "cards/icon-card/icon-card.html",
+      "category": "Cards",
+      "componentsUsed": [
+        "forge-avatar",
+        "forge-card",
+        "forge-icon"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "cards/icon-card/icon-card.webp"
+    },
+    {
       "id": "cards/responsive-cards/responsive-cards",
       "name": "Responsive Cards",
       "type": "pattern",
@@ -1100,26 +1121,28 @@
       "screenshot": "cards/responsive-cards/responsive-cards.webp"
     },
     {
-      "id": "cards/icon-card/icon-card",
-      "name": "Icon Card",
+      "id": "cards/basic-card/basic-card",
+      "name": "Basic Card",
       "type": "pattern",
-      "description": "Action card featuring an icon, title, and description for quick navigation or feature highlights",
+      "description": "Structured card with header, header actions, body content area, and footer with action buttons",
       "tags": [
         "card",
-        "icon",
-        "navigation",
-        "action"
+        "structured-card",
+        "header",
+        "footer",
+        "actions"
       ],
-      "file": "cards/icon-card/icon-card.html",
+      "file": "cards/basic-card/basic-card.html",
       "category": "Cards",
       "componentsUsed": [
-        "forge-avatar",
-        "forge-card",
-        "forge-icon"
+        "forge-button",
+        "forge-icon",
+        "forge-icon-button",
+        "forge-structured-card"
       ],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "cards/icon-card/icon-card.webp"
+      "screenshot": "cards/basic-card/basic-card.webp"
     },
     {
       "id": "cards/cohort-status-card/cohort-status-card",
@@ -1150,30 +1173,6 @@
       "screenshot": "cards/cohort-status-card/cohort-status-card.webp"
     },
     {
-      "id": "cards/basic-card/basic-card",
-      "name": "Basic Card",
-      "type": "pattern",
-      "description": "Structured card with header, header actions, body content area, and footer with action buttons",
-      "tags": [
-        "card",
-        "structured-card",
-        "header",
-        "footer",
-        "actions"
-      ],
-      "file": "cards/basic-card/basic-card.html",
-      "category": "Cards",
-      "componentsUsed": [
-        "forge-button",
-        "forge-icon",
-        "forge-icon-button",
-        "forge-structured-card"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "cards/basic-card/basic-card.webp"
-    },
-    {
       "id": "cards/avatar-card/avatar-card",
       "name": "Avatar Card",
       "type": "pattern",
@@ -1200,37 +1199,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "cards/avatar-card/avatar-card.webp"
-    },
-    {
-      "id": "application-layout/three-panel/three-panel",
-      "name": "Three Panel Layout",
-      "type": "template",
-      "description": "Application layout demonstrating content in the left navigation drawer, main body area, and right drawer panel. Uses gray striped boxes as placeholder content. Reference this block for building layouts with sidebars, detail panels, or supplementary content areas.",
-      "tags": [
-        "layout",
-        "application",
-        "three-panel",
-        "left-drawer",
-        "right-drawer",
-        "navigation",
-        "body",
-        "panels"
-      ],
-      "file": "application-layout/three-panel/three-panel.html",
-      "category": "Application Layout",
-      "componentsUsed": [
-        "forge-app-layout",
-        "forge-card",
-        "forge-drawer",
-        "forge-icon",
-        "forge-icon-button",
-        "forge-profile-link",
-        "forge-toolbar",
-        "forge-user-profile"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "application-layout/three-panel/three-panel.webp"
     },
     {
       "id": "application-layout/table-with-filters/table-with-filters",
@@ -1273,6 +1241,37 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "application-layout/table-with-filters/table-with-filters.webp"
+    },
+    {
+      "id": "application-layout/three-panel/three-panel",
+      "name": "Three Panel Layout",
+      "type": "template",
+      "description": "Application layout demonstrating content in the left navigation drawer, main body area, and right drawer panel. Uses gray striped boxes as placeholder content. Reference this block for building layouts with sidebars, detail panels, or supplementary content areas.",
+      "tags": [
+        "layout",
+        "application",
+        "three-panel",
+        "left-drawer",
+        "right-drawer",
+        "navigation",
+        "body",
+        "panels"
+      ],
+      "file": "application-layout/three-panel/three-panel.html",
+      "category": "Application Layout",
+      "componentsUsed": [
+        "forge-app-layout",
+        "forge-card",
+        "forge-drawer",
+        "forge-icon",
+        "forge-icon-button",
+        "forge-profile-link",
+        "forge-toolbar",
+        "forge-user-profile"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "application-layout/three-panel/three-panel.webp"
     },
     {
       "id": "application-layout/table-with-detail-sidesheet/table-with-detail-sidesheet",
@@ -1341,6 +1340,35 @@
       "screenshot": "application-layout/mini-nav/mini-nav.webp"
     },
     {
+      "id": "application-layout/dual-scroll/dual-scroll",
+      "name": "Dual Scrolling Containers",
+      "type": "template",
+      "description": "Application layout demonstrating dual independent scrolling regions where the main content area and a fixed right-side drawer panel each scroll independently, useful for master-detail views or side-by-side content comparison layouts",
+      "tags": [
+        "layout",
+        "application",
+        "scroll",
+        "drawer",
+        "dual-panel",
+        "right-drawer"
+      ],
+      "file": "application-layout/dual-scroll/dual-scroll.html",
+      "category": "Application Layout",
+      "componentsUsed": [
+        "forge-app-layout",
+        "forge-card",
+        "forge-drawer",
+        "forge-icon",
+        "forge-icon-button",
+        "forge-list",
+        "forge-list-item",
+        "forge-toolbar"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "application-layout/dual-scroll/dual-scroll.webp"
+    },
+    {
       "id": "application-layout/landing-page/landing-page",
       "name": "Landing Page Application Layout",
       "type": "template",
@@ -1374,35 +1402,6 @@
       "hasScript": true,
       "responsive": true,
       "screenshot": "application-layout/landing-page/landing-page.webp"
-    },
-    {
-      "id": "application-layout/dual-scroll/dual-scroll",
-      "name": "Dual Scrolling Containers",
-      "type": "template",
-      "description": "Application layout demonstrating dual independent scrolling regions where the main content area and a fixed right-side drawer panel each scroll independently, useful for master-detail views or side-by-side content comparison layouts",
-      "tags": [
-        "layout",
-        "application",
-        "scroll",
-        "drawer",
-        "dual-panel",
-        "right-drawer"
-      ],
-      "file": "application-layout/dual-scroll/dual-scroll.html",
-      "category": "Application Layout",
-      "componentsUsed": [
-        "forge-app-layout",
-        "forge-card",
-        "forge-drawer",
-        "forge-icon",
-        "forge-icon-button",
-        "forge-list",
-        "forge-list-item",
-        "forge-toolbar"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "application-layout/dual-scroll/dual-scroll.webp"
     },
     {
       "id": "application-layout/detailed-context-switcher/detailed-context-switcher",
@@ -1682,25 +1681,25 @@
       "screenshot": "components/user-profile/demo/demo.webp"
     },
     {
-      "id": "components/tree/demo/demo",
-      "name": "Tree — Demo",
+      "id": "components/tooltip/type/type",
+      "name": "Tooltip — Type",
       "type": "component",
-      "description": "Demo usage example for the forge-tree component.",
+      "description": "Type usage example for the forge-tooltip component.",
       "tags": [
-        "tree",
-        "demo",
+        "tooltip",
+        "type",
         "storybook",
         "component-example"
       ],
-      "file": "components/tree/demo/demo.html",
+      "file": "components/tooltip/type/type.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-tree",
-        "forge-tree-item"
+        "forge-button",
+        "forge-tooltip"
       ],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "components/tree/demo/demo.webp"
+      "screenshot": "components/tooltip/type/type.webp"
     },
     {
       "id": "components/tooltip/trigger-type/trigger-type",
@@ -1745,27 +1744,6 @@
       "screenshot": "components/tooltip/placement/placement.webp"
     },
     {
-      "id": "components/tooltip/type/type",
-      "name": "Tooltip — Type",
-      "type": "component",
-      "description": "Type usage example for the forge-tooltip component.",
-      "tags": [
-        "tooltip",
-        "type",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/tooltip/type/type.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-tooltip"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/tooltip/type/type.webp"
-    },
-    {
       "id": "components/tooltip/demo/demo",
       "name": "Tooltip — Demo",
       "type": "component",
@@ -1785,6 +1763,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/tooltip/demo/demo.webp"
+    },
+    {
+      "id": "components/tree/demo/demo",
+      "name": "Tree — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-tree component.",
+      "tags": [
+        "tree",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/tree/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-tree",
+        "forge-tree-item"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/tree/demo/demo.webp"
     },
     {
       "id": "components/toolbar/inverted/inverted",
@@ -1845,26 +1844,6 @@
       "screenshot": "components/toolbar/css-only/css-only.webp"
     },
     {
-      "id": "components/toast/placement/placement",
-      "name": "Toast — Placement",
-      "type": "component",
-      "description": "Placement usage example for the forge-toast component.",
-      "tags": [
-        "toast",
-        "placement",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/toast/placement/placement.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-toast"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/toast/placement/placement.webp"
-    },
-    {
       "id": "components/toast/theme/theme",
       "name": "Toast — Theme",
       "type": "component",
@@ -1883,6 +1862,26 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/toast/theme/theme.webp"
+    },
+    {
+      "id": "components/toast/placement/placement",
+      "name": "Toast — Placement",
+      "type": "component",
+      "description": "Placement usage example for the forge-toast component.",
+      "tags": [
+        "toast",
+        "placement",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/toast/placement/placement.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-toast"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/toast/placement/placement.webp"
     },
     {
       "id": "components/toast/dismissible/dismissible",
@@ -2125,6 +2124,26 @@
       "screenshot": "components/timeline/demo/demo.webp"
     },
     {
+      "id": "components/theme-toggle/demo/demo",
+      "name": "Theme Toggle — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-theme-toggle component.",
+      "tags": [
+        "theme-toggle",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/theme-toggle/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-theme-toggle"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/theme-toggle/demo/demo.webp"
+    },
+    {
       "id": "components/time-picker/masking/masking",
       "name": "Time Picker — Masking",
       "type": "component",
@@ -2165,27 +2184,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/time-picker/shortcuts/shortcuts.webp"
-    },
-    {
-      "id": "components/time-picker/format/format",
-      "name": "Time Picker — Format",
-      "type": "component",
-      "description": "Format usage example for the forge-time-picker component.",
-      "tags": [
-        "time-picker",
-        "format",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/time-picker/format/format.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-text-field",
-        "forge-time-picker"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/time-picker/format/format.webp"
     },
     {
       "id": "components/time-picker/disabled/disabled",
@@ -2232,6 +2230,27 @@
       "screenshot": "components/time-picker/demo/demo.webp"
     },
     {
+      "id": "components/time-picker/format/format",
+      "name": "Time Picker — Format",
+      "type": "component",
+      "description": "Format usage example for the forge-time-picker component.",
+      "tags": [
+        "time-picker",
+        "format",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/time-picker/format/format.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-text-field",
+        "forge-time-picker"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/time-picker/format/format.webp"
+    },
+    {
       "id": "components/time-picker/constraints/constraints",
       "name": "Time Picker — Constraints",
       "type": "component",
@@ -2251,26 +2270,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/time-picker/constraints/constraints.webp"
-    },
-    {
-      "id": "components/theme-toggle/demo/demo",
-      "name": "Theme Toggle — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-theme-toggle component.",
-      "tags": [
-        "theme-toggle",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/theme-toggle/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-theme-toggle"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/theme-toggle/demo/demo.webp"
     },
     {
       "id": "components/text-field/variant/variant",
@@ -2433,6 +2432,28 @@
       "screenshot": "components/text-field/clear-button/clear-button.webp"
     },
     {
+      "id": "components/tabs/vertical/vertical",
+      "name": "Tabs — Vertical",
+      "type": "component",
+      "description": "Vertical usage example for the forge-tabs component.",
+      "tags": [
+        "tabs",
+        "vertical",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/tabs/vertical/vertical.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-tab",
+        "forge-tab-bar",
+        "forge-tab-panel"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/tabs/vertical/vertical.webp"
+    },
+    {
       "id": "components/tabs/with-icons/with-icons",
       "name": "Tabs — With Icons",
       "type": "component",
@@ -2454,28 +2475,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/tabs/with-icons/with-icons.webp"
-    },
-    {
-      "id": "components/tabs/vertical/vertical",
-      "name": "Tabs — Vertical",
-      "type": "component",
-      "description": "Vertical usage example for the forge-tabs component.",
-      "tags": [
-        "tabs",
-        "vertical",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/tabs/vertical/vertical.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-tab",
-        "forge-tab-bar",
-        "forge-tab-panel"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/tabs/vertical/vertical.webp"
     },
     {
       "id": "components/tabs/scrolling/scrolling",
@@ -2564,6 +2563,127 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/tabs/clustered/clustered.webp"
+    },
+    {
+      "id": "components/switch/label-position/label-position",
+      "name": "Switch — Label Position",
+      "type": "component",
+      "description": "Label Position usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "label-position",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/label-position/label-position.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-switch"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/switch/label-position/label-position.webp"
+    },
+    {
+      "id": "components/switch/icons/icons",
+      "name": "Switch — Icons",
+      "type": "component",
+      "description": "Icons usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "icons",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/icons/icons.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-icon",
+        "forge-switch"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/switch/icons/icons.webp"
+    },
+    {
+      "id": "components/switch/disabled-and-readonly/disabled-and-readonly",
+      "name": "Switch — Disabled And Readonly",
+      "type": "component",
+      "description": "Disabled And Readonly usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "disabled-and-readonly",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/disabled-and-readonly/disabled-and-readonly.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-switch"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/switch/disabled-and-readonly/disabled-and-readonly.webp"
+    },
+    {
+      "id": "components/switch/dense/dense",
+      "name": "Switch — Dense",
+      "type": "component",
+      "description": "Dense usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "dense",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/dense/dense.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-switch"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/switch/dense/dense.webp"
+    },
+    {
+      "id": "components/switch/demo/demo",
+      "name": "Switch — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-switch"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/switch/demo/demo.webp"
+    },
+    {
+      "id": "components/switch/css-only/css-only",
+      "name": "Switch — CSS Only",
+      "type": "component",
+      "description": "CSS Only usage example for the forge-switch component.",
+      "tags": [
+        "switch",
+        "css-only",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/switch/css-only/css-only.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-icon"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/switch/css-only/css-only.webp"
     },
     {
       "id": "components/table/sorting/sorting",
@@ -2790,127 +2910,6 @@
       "screenshot": "components/table/basic/basic.webp"
     },
     {
-      "id": "components/switch/label-position/label-position",
-      "name": "Switch — Label Position",
-      "type": "component",
-      "description": "Label Position usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "label-position",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/label-position/label-position.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-switch"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/switch/label-position/label-position.webp"
-    },
-    {
-      "id": "components/switch/icons/icons",
-      "name": "Switch — Icons",
-      "type": "component",
-      "description": "Icons usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "icons",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/icons/icons.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-icon",
-        "forge-switch"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/switch/icons/icons.webp"
-    },
-    {
-      "id": "components/switch/disabled-and-readonly/disabled-and-readonly",
-      "name": "Switch — Disabled And Readonly",
-      "type": "component",
-      "description": "Disabled And Readonly usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "disabled-and-readonly",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/disabled-and-readonly/disabled-and-readonly.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-switch"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/switch/disabled-and-readonly/disabled-and-readonly.webp"
-    },
-    {
-      "id": "components/switch/dense/dense",
-      "name": "Switch — Dense",
-      "type": "component",
-      "description": "Dense usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "dense",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/dense/dense.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-switch"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/switch/dense/dense.webp"
-    },
-    {
-      "id": "components/switch/demo/demo",
-      "name": "Switch — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-switch"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/switch/demo/demo.webp"
-    },
-    {
-      "id": "components/switch/css-only/css-only",
-      "name": "Switch — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-switch component.",
-      "tags": [
-        "switch",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/switch/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-icon"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/switch/css-only/css-only.webp"
-    },
-    {
       "id": "components/structured-card/with-table-and-start-buttons/with-table-and-start-buttons",
       "name": "Structured Card — With Table And Start Buttons",
       "type": "component",
@@ -3058,6 +3057,26 @@
       "screenshot": "components/structured-card/multiple-cards/multiple-cards.webp"
     },
     {
+      "id": "components/structured-card/demo/demo",
+      "name": "Structured Card — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-structured-card component.",
+      "tags": [
+        "structured-card",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/structured-card/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-structured-card"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/structured-card/demo/demo.webp"
+    },
+    {
       "id": "components/structured-card/header-icon-button/header-icon-button",
       "name": "Structured Card — Header Icon Button",
       "type": "component",
@@ -3080,26 +3099,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/structured-card/header-icon-button/header-icon-button.webp"
-    },
-    {
-      "id": "components/structured-card/demo/demo",
-      "name": "Structured Card — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-structured-card component.",
-      "tags": [
-        "structured-card",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/structured-card/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-structured-card"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/structured-card/demo/demo.webp"
     },
     {
       "id": "components/stepper/vertical/vertical",
@@ -3225,24 +3224,6 @@
       "screenshot": "components/stack/simple-vertical-form/simple-vertical-form.webp"
     },
     {
-      "id": "components/stack/css-only/css-only",
-      "name": "Stack — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-stack component.",
-      "tags": [
-        "stack",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/stack/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/stack/css-only/css-only.webp"
-    },
-    {
       "id": "components/stack/demo/demo",
       "name": "Stack — Demo",
       "type": "component",
@@ -3261,6 +3242,24 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/stack/demo/demo.webp"
+    },
+    {
+      "id": "components/stack/css-only/css-only",
+      "name": "Stack — CSS Only",
+      "type": "component",
+      "description": "CSS Only usage example for the forge-stack component.",
+      "tags": [
+        "stack",
+        "css-only",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/stack/css-only/css-only.html",
+      "category": "Components",
+      "componentsUsed": [],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/stack/css-only/css-only.webp"
     },
     {
       "id": "components/stack/complex-form/complex-form",
@@ -3510,124 +3509,6 @@
       "screenshot": "components/skip-link/demo/demo.webp"
     },
     {
-      "id": "components/skeleton/list/list",
-      "name": "Skeleton — List",
-      "type": "component",
-      "description": "List usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "list",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/list/list.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/list/list.webp"
-    },
-    {
-      "id": "components/skeleton/form-field/form-field",
-      "name": "Skeleton — Form Field",
-      "type": "component",
-      "description": "Form Field usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "form-field",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/form-field/form-field.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/form-field/form-field.webp"
-    },
-    {
-      "id": "components/skeleton/demo/demo",
-      "name": "Skeleton — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/demo/demo.webp"
-    },
-    {
-      "id": "components/skeleton/css-only/css-only",
-      "name": "Skeleton — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/css-only/css-only.webp"
-    },
-    {
-      "id": "components/skeleton/chips/chips",
-      "name": "Skeleton — Chips",
-      "type": "component",
-      "description": "Chips usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "chips",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/chips/chips.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/chips/chips.webp"
-    },
-    {
-      "id": "components/skeleton/buttons/buttons",
-      "name": "Skeleton — Buttons",
-      "type": "component",
-      "description": "Buttons usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "buttons",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/buttons/buttons.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/buttons/buttons.webp"
-    },
-    {
       "id": "components/select/select-dropdown/select-dropdown",
       "name": "Select — Select Dropdown",
       "type": "component",
@@ -3777,6 +3658,144 @@
       "screenshot": "components/select/demo/demo.webp"
     },
     {
+      "id": "components/skeleton/profile/profile",
+      "name": "Skeleton — Profile",
+      "type": "component",
+      "description": "Profile usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "profile",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/profile/profile.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/profile/profile.webp"
+    },
+    {
+      "id": "components/skeleton/list/list",
+      "name": "Skeleton — List",
+      "type": "component",
+      "description": "List usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "list",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/list/list.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/list/list.webp"
+    },
+    {
+      "id": "components/skeleton/form-field/form-field",
+      "name": "Skeleton — Form Field",
+      "type": "component",
+      "description": "Form Field usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "form-field",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/form-field/form-field.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/form-field/form-field.webp"
+    },
+    {
+      "id": "components/skeleton/demo/demo",
+      "name": "Skeleton — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/demo/demo.webp"
+    },
+    {
+      "id": "components/skeleton/css-only/css-only",
+      "name": "Skeleton — CSS Only",
+      "type": "component",
+      "description": "CSS Only usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "css-only",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/css-only/css-only.html",
+      "category": "Components",
+      "componentsUsed": [],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/css-only/css-only.webp"
+    },
+    {
+      "id": "components/skeleton/chips/chips",
+      "name": "Skeleton — Chips",
+      "type": "component",
+      "description": "Chips usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "chips",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/chips/chips.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/chips/chips.webp"
+    },
+    {
+      "id": "components/skeleton/buttons/buttons",
+      "name": "Skeleton — Buttons",
+      "type": "component",
+      "description": "Buttons usage example for the forge-skeleton component.",
+      "tags": [
+        "skeleton",
+        "buttons",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/skeleton/buttons/buttons.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-skeleton"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/skeleton/buttons/buttons.webp"
+    },
+    {
       "id": "components/secret/named-group/named-group",
       "name": "Secret — Named Group",
       "type": "component",
@@ -3878,6 +3897,68 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/secret/block/block.webp"
+    },
+    {
+      "id": "components/scaffold/full-page-layout/full-page-layout",
+      "name": "Scaffold — Full Page Layout",
+      "type": "component",
+      "description": "Full Page Layout usage example for the forge-scaffold component.",
+      "tags": [
+        "scaffold",
+        "full-page-layout",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/scaffold/full-page-layout/full-page-layout.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-app-bar",
+        "forge-drawer",
+        "forge-list",
+        "forge-list-item",
+        "forge-scaffold"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/scaffold/full-page-layout/full-page-layout.webp"
+    },
+    {
+      "id": "components/scaffold/demo/demo",
+      "name": "Scaffold — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-scaffold component.",
+      "tags": [
+        "scaffold",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/scaffold/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-scaffold"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/scaffold/demo/demo.webp"
+    },
+    {
+      "id": "components/scaffold/css-only/css-only",
+      "name": "Scaffold — CSS Only",
+      "type": "component",
+      "description": "CSS Only usage example for the forge-scaffold component.",
+      "tags": [
+        "scaffold",
+        "css-only",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/scaffold/css-only/css-only.html",
+      "category": "Components",
+      "componentsUsed": [],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/scaffold/css-only/css-only.webp"
     },
     {
       "id": "components/rich-text-editor/renderer/renderer",
@@ -4395,6 +4476,27 @@
       "screenshot": "components/process-stepper/disabled/disabled.webp"
     },
     {
+      "id": "components/process-stepper/demo/demo",
+      "name": "Process Stepper — Demo",
+      "type": "component",
+      "description": "Vertical process stepper tracking a record through completed, current, and upcoming steps.",
+      "tags": [
+        "process-stepper",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/process-stepper/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-process-step",
+        "forge-process-stepper"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/process-stepper/demo/demo.webp"
+    },
+    {
       "id": "components/popover/non-modal/non-modal",
       "name": "Popover — Non Modal",
       "type": "component",
@@ -4417,27 +4519,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/popover/non-modal/non-modal.webp"
-    },
-    {
-      "id": "components/process-stepper/demo/demo",
-      "name": "Process Stepper — Demo",
-      "type": "component",
-      "description": "Vertical process stepper tracking a record through completed, current, and upcoming steps.",
-      "tags": [
-        "process-stepper",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/process-stepper/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-process-step",
-        "forge-process-stepper"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/process-stepper/demo/demo.webp"
     },
     {
       "id": "components/popover/distinct/distinct",
@@ -4526,26 +4607,6 @@
       "screenshot": "components/paginator/alternative/alternative.webp"
     },
     {
-      "id": "components/skeleton/profile/profile",
-      "name": "Skeleton — Profile",
-      "type": "component",
-      "description": "Profile usage example for the forge-skeleton component.",
-      "tags": [
-        "skeleton",
-        "profile",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/skeleton/profile/profile.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-skeleton"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/skeleton/profile/profile.webp"
-    },
-    {
       "id": "components/page-state/demo/demo",
       "name": "Page State — Demo",
       "type": "component",
@@ -4565,6 +4626,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/page-state/demo/demo.webp"
+    },
+    {
+      "id": "components/overlay/demo/demo",
+      "name": "Overlay — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-overlay component.",
+      "tags": [
+        "overlay",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/overlay/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-button",
+        "forge-overlay"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/overlay/demo/demo.webp"
     },
     {
       "id": "components/page-state/css-only/css-only",
@@ -4603,89 +4685,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/overlay/context-menu/context-menu.webp"
-    },
-    {
-      "id": "components/overlay/demo/demo",
-      "name": "Overlay — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-overlay component.",
-      "tags": [
-        "overlay",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/overlay/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-overlay"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/overlay/demo/demo.webp"
-    },
-    {
-      "id": "components/scaffold/demo/demo",
-      "name": "Scaffold — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-scaffold component.",
-      "tags": [
-        "scaffold",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/scaffold/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-scaffold"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/scaffold/demo/demo.webp"
-    },
-    {
-      "id": "components/scaffold/css-only/css-only",
-      "name": "Scaffold — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-scaffold component.",
-      "tags": [
-        "scaffold",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/scaffold/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/scaffold/css-only/css-only.webp"
-    },
-    {
-      "id": "components/scaffold/full-page-layout/full-page-layout",
-      "name": "Scaffold — Full Page Layout",
-      "type": "component",
-      "description": "Full Page Layout usage example for the forge-scaffold component.",
-      "tags": [
-        "scaffold",
-        "full-page-layout",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/scaffold/full-page-layout/full-page-layout.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-app-bar",
-        "forge-drawer",
-        "forge-list",
-        "forge-list-item",
-        "forge-scaffold"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/scaffold/full-page-layout/full-page-layout.webp"
     },
     {
       "id": "components/open-icon/horizontal/horizontal",
@@ -4770,6 +4769,26 @@
       "screenshot": "components/multi-select-header/with-select-all-button/with-select-all-button.webp"
     },
     {
+      "id": "components/multi-select-header/with-custom-text/with-custom-text",
+      "name": "Multi Select Header — With Custom Text",
+      "type": "component",
+      "description": "With Custom Text usage example for the forge-multi-select-header component.",
+      "tags": [
+        "multi-select-header",
+        "with-custom-text",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/multi-select-header/with-custom-text/with-custom-text.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-multi-select-header"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/multi-select-header/with-custom-text/with-custom-text.webp"
+    },
+    {
       "id": "components/multi-select-header/demo/demo",
       "name": "Multi Select Header — Demo",
       "type": "component",
@@ -4791,26 +4810,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/multi-select-header/demo/demo.webp"
-    },
-    {
-      "id": "components/multi-select-header/with-custom-text/with-custom-text",
-      "name": "Multi Select Header — With Custom Text",
-      "type": "component",
-      "description": "With Custom Text usage example for the forge-multi-select-header component.",
-      "tags": [
-        "multi-select-header",
-        "with-custom-text",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/multi-select-header/with-custom-text/with-custom-text.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-multi-select-header"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/multi-select-header/with-custom-text/with-custom-text.webp"
     },
     {
       "id": "components/multi-select-header/basic-implementation/basic-implementation",
@@ -4835,6 +4834,26 @@
       "screenshot": "components/multi-select-header/basic-implementation/basic-implementation.webp"
     },
     {
+      "id": "components/meter/segmented/segmented",
+      "name": "Meter — Segmented",
+      "type": "component",
+      "description": "Segmented usage example for the forge-meter component.",
+      "tags": [
+        "meter",
+        "segmented",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/meter/segmented/segmented.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-meter"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/meter/segmented/segmented.webp"
+    },
+    {
       "id": "components/meter/tickmarks/tickmarks",
       "name": "Meter — Tickmarks",
       "type": "component",
@@ -4855,24 +4874,24 @@
       "screenshot": "components/meter/tickmarks/tickmarks.webp"
     },
     {
-      "id": "components/meter/segmented/segmented",
-      "name": "Meter — Segmented",
+      "id": "components/meter/demo/demo",
+      "name": "Meter — Demo",
       "type": "component",
-      "description": "Segmented usage example for the forge-meter component.",
+      "description": "Demo usage example for the forge-meter component.",
       "tags": [
         "meter",
-        "segmented",
+        "demo",
         "storybook",
         "component-example"
       ],
-      "file": "components/meter/segmented/segmented.html",
+      "file": "components/meter/demo/demo.html",
       "category": "Components",
       "componentsUsed": [
         "forge-meter"
       ],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "components/meter/segmented/segmented.webp"
+      "screenshot": "components/meter/demo/demo.webp"
     },
     {
       "id": "components/meter/grouped/grouped",
@@ -4898,24 +4917,25 @@
       "screenshot": "components/meter/grouped/grouped.webp"
     },
     {
-      "id": "components/meter/demo/demo",
-      "name": "Meter — Demo",
+      "id": "components/menu/demo/demo",
+      "name": "Menu — Demo",
       "type": "component",
-      "description": "Demo usage example for the forge-meter component.",
+      "description": "Demo usage example for the forge-menu component.",
       "tags": [
-        "meter",
+        "menu",
         "demo",
         "storybook",
         "component-example"
       ],
-      "file": "components/meter/demo/demo.html",
+      "file": "components/menu/demo/demo.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-meter"
+        "forge-button",
+        "forge-menu"
       ],
-      "hasScript": false,
+      "hasScript": true,
       "responsive": false,
-      "screenshot": "components/meter/demo/demo.webp"
+      "screenshot": "components/menu/demo/demo.webp"
     },
     {
       "id": "components/menu/grouped/grouped",
@@ -4939,25 +4959,26 @@
       "screenshot": "components/menu/grouped/grouped.webp"
     },
     {
-      "id": "components/menu/demo/demo",
-      "name": "Menu — Demo",
+      "id": "components/listbox/two-line/two-line",
+      "name": "Listbox — Two Line",
       "type": "component",
-      "description": "Demo usage example for the forge-menu component.",
+      "description": "A listbox with options that display secondary text on a second line.",
       "tags": [
-        "menu",
-        "demo",
+        "listbox",
+        "two-line",
+        "secondary-text",
         "storybook",
         "component-example"
       ],
-      "file": "components/menu/demo/demo.html",
+      "file": "components/listbox/two-line/two-line.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-button",
-        "forge-menu"
+        "forge-listbox",
+        "forge-option"
       ],
-      "hasScript": true,
+      "hasScript": false,
       "responsive": false,
-      "screenshot": "components/menu/demo/demo.webp"
+      "screenshot": "components/listbox/two-line/two-line.webp"
     },
     {
       "id": "components/menu/cascading/cascading",
@@ -4979,28 +5000,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/menu/cascading/cascading.webp"
-    },
-    {
-      "id": "components/listbox/two-line/two-line",
-      "name": "Listbox — Two Line",
-      "type": "component",
-      "description": "A listbox with options that display secondary text on a second line.",
-      "tags": [
-        "listbox",
-        "two-line",
-        "secondary-text",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/listbox/two-line/two-line.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-listbox",
-        "forge-option"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/listbox/two-line/two-line.webp"
     },
     {
       "id": "components/listbox/three-line/three-line",
@@ -5071,6 +5070,28 @@
       "screenshot": "components/listbox/option-groups/option-groups.webp"
     },
     {
+      "id": "components/listbox/multiple/multiple",
+      "name": "Listbox — Multiple",
+      "type": "component",
+      "description": "A listbox that allows selecting multiple options.",
+      "tags": [
+        "listbox",
+        "multiple",
+        "multi-select",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/listbox/multiple/multiple.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-listbox",
+        "forge-option"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/listbox/multiple/multiple.webp"
+    },
+    {
       "id": "components/listbox/leading-icons/leading-icons",
       "name": "Listbox — Leading Icons",
       "type": "component",
@@ -5092,28 +5113,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/listbox/leading-icons/leading-icons.webp"
-    },
-    {
-      "id": "components/listbox/multiple/multiple",
-      "name": "Listbox — Multiple",
-      "type": "component",
-      "description": "A listbox that allows selecting multiple options.",
-      "tags": [
-        "listbox",
-        "multiple",
-        "multi-select",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/listbox/multiple/multiple.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-listbox",
-        "forge-option"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/listbox/multiple/multiple.webp"
     },
     {
       "id": "components/listbox/dual-listbox/dual-listbox",
@@ -5205,27 +5204,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/listbox/demo/demo.webp"
-    },
-    {
-      "id": "components/list/with-anchor/with-anchor",
-      "name": "List — With Anchor",
-      "type": "component",
-      "description": "With Anchor usage example for the forge-list component.",
-      "tags": [
-        "list",
-        "with-anchor",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/list/with-anchor/with-anchor.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-list",
-        "forge-list-item"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/list/with-anchor/with-anchor.webp"
     },
     {
       "id": "components/list/navigation-menu/navigation-menu",
@@ -5603,6 +5581,26 @@
       "screenshot": "components/label-value/icon/icon.webp"
     },
     {
+      "id": "components/label-value/ellipsis/ellipsis",
+      "name": "Label Value — Ellipsis",
+      "type": "component",
+      "description": "Ellipsis usage example for the forge-label-value component.",
+      "tags": [
+        "label-value",
+        "ellipsis",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/label-value/ellipsis/ellipsis.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-label-value"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/label-value/ellipsis/ellipsis.webp"
+    },
+    {
       "id": "components/label-value/empty/empty",
       "name": "Label Value — Empty",
       "type": "component",
@@ -5623,24 +5621,25 @@
       "screenshot": "components/label-value/empty/empty.webp"
     },
     {
-      "id": "components/label-value/ellipsis/ellipsis",
-      "name": "Label Value — Ellipsis",
+      "id": "components/list/with-anchor/with-anchor",
+      "name": "List — With Anchor",
       "type": "component",
-      "description": "Ellipsis usage example for the forge-label-value component.",
+      "description": "With Anchor usage example for the forge-list component.",
       "tags": [
-        "label-value",
-        "ellipsis",
+        "list",
+        "with-anchor",
         "storybook",
         "component-example"
       ],
-      "file": "components/label-value/ellipsis/ellipsis.html",
+      "file": "components/list/with-anchor/with-anchor.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-label-value"
+        "forge-list",
+        "forge-list-item"
       ],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "components/label-value/ellipsis/ellipsis.webp"
+      "screenshot": "components/list/with-anchor/with-anchor.webp"
     },
     {
       "id": "components/label-value/demo/demo",
@@ -5679,27 +5678,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/label-value/css-only/css-only.webp"
-    },
-    {
-      "id": "components/keyboard-shortcut/demo/demo",
-      "name": "Keyboard Shortcut — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-keyboard-shortcut component.",
-      "tags": [
-        "keyboard-shortcut",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/keyboard-shortcut/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-keyboard-shortcut"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/keyboard-shortcut/demo/demo.webp"
     },
     {
       "id": "components/label/with-icon-button/with-icon-button",
@@ -5767,6 +5745,26 @@
       "screenshot": "components/label/legend/legend.webp"
     },
     {
+      "id": "components/label/css-only/css-only",
+      "name": "Label — CSS Only",
+      "type": "component",
+      "description": "CSS Only usage example for the forge-label component.",
+      "tags": [
+        "label",
+        "css-only",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/label/css-only/css-only.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-checkbox"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/label/css-only/css-only.webp"
+    },
+    {
       "id": "components/label/id-associated/id-associated",
       "name": "Label — ID Associated",
       "type": "component",
@@ -5788,26 +5786,6 @@
       "screenshot": "components/label/id-associated/id-associated.webp"
     },
     {
-      "id": "components/label/css-only/css-only",
-      "name": "Label — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-label component.",
-      "tags": [
-        "label",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/label/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-checkbox"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/label/css-only/css-only.webp"
-    },
-    {
       "id": "components/label/aligned-list/aligned-list",
       "name": "Label — Aligned List",
       "type": "component",
@@ -5827,6 +5805,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/label/aligned-list/aligned-list.webp"
+    },
+    {
+      "id": "components/keyboard-shortcut/demo/demo",
+      "name": "Keyboard Shortcut — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-keyboard-shortcut component.",
+      "tags": [
+        "keyboard-shortcut",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/keyboard-shortcut/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-button",
+        "forge-keyboard-shortcut"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/keyboard-shortcut/demo/demo.webp"
     },
     {
       "id": "components/key/demo/demo",
@@ -6071,27 +6070,6 @@
       "screenshot": "components/icon-button/with-label/with-label.webp"
     },
     {
-      "id": "components/icon-button/with-circular-progress/with-circular-progress",
-      "name": "Icon Button — With Circular Progress",
-      "type": "component",
-      "description": "With Circular Progress usage example for the forge-icon-button component.",
-      "tags": [
-        "icon-button",
-        "with-circular-progress",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/icon-button/with-circular-progress/with-circular-progress.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-circular-progress",
-        "forge-icon-button"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/icon-button/with-circular-progress/with-circular-progress.webp"
-    },
-    {
       "id": "components/icon-button/with-badge/with-badge",
       "name": "Icon Button — With Badge",
       "type": "component",
@@ -6112,6 +6090,27 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/icon-button/with-badge/with-badge.webp"
+    },
+    {
+      "id": "components/icon-button/with-circular-progress/with-circular-progress",
+      "name": "Icon Button — With Circular Progress",
+      "type": "component",
+      "description": "With Circular Progress usage example for the forge-icon-button component.",
+      "tags": [
+        "icon-button",
+        "with-circular-progress",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/icon-button/with-circular-progress/with-circular-progress.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-circular-progress",
+        "forge-icon-button"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/icon-button/with-circular-progress/with-circular-progress.webp"
     },
     {
       "id": "components/icon-button/variants/variants",
@@ -6257,26 +6256,6 @@
       "screenshot": "components/icon/lazy/lazy.webp"
     },
     {
-      "id": "components/icon/demo/demo",
-      "name": "Icon — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-icon component.",
-      "tags": [
-        "icon",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/icon/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-icon"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/icon/demo/demo.webp"
-    },
-    {
       "id": "components/icon/external/external",
       "name": "Icon — External",
       "type": "component",
@@ -6295,6 +6274,26 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/icon/external/external.webp"
+    },
+    {
+      "id": "components/icon/demo/demo",
+      "name": "Icon — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-icon component.",
+      "tags": [
+        "icon",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/icon/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-icon"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/icon/demo/demo.webp"
     },
     {
       "id": "components/icon/custom-svg/custom-svg",
@@ -6356,6 +6355,26 @@
       "screenshot": "components/footer/demo/demo.webp"
     },
     {
+      "id": "components/focus-indicator/demo/demo",
+      "name": "Focus Indicator — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-focus-indicator component.",
+      "tags": [
+        "focus-indicator",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/focus-indicator/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-focus-indicator"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/focus-indicator/demo/demo.webp"
+    },
+    {
       "id": "components/focus-indicator/with-card/with-card",
       "name": "Focus Indicator — With Card",
       "type": "component",
@@ -6375,26 +6394,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/focus-indicator/with-card/with-card.webp"
-    },
-    {
-      "id": "components/focus-indicator/demo/demo",
-      "name": "Focus Indicator — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-focus-indicator component.",
-      "tags": [
-        "focus-indicator",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/focus-indicator/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-focus-indicator"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/focus-indicator/demo/demo.webp"
     },
     {
       "id": "components/focus-indicator/css-only-with-sentinel/css-only-with-sentinel",
@@ -6454,27 +6453,6 @@
       "screenshot": "components/floating-action-button/with-anchor/with-anchor.webp"
     },
     {
-      "id": "components/floating-action-button/density/density",
-      "name": "Floating Action Button — Density",
-      "type": "component",
-      "description": "Density usage example for the forge-floating-action-button component.",
-      "tags": [
-        "floating-action-button",
-        "density",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/floating-action-button/density/density.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-fab",
-        "forge-icon"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/floating-action-button/density/density.webp"
-    },
-    {
       "id": "components/floating-action-button/extended/extended",
       "name": "Floating Action Button — Extended",
       "type": "component",
@@ -6494,6 +6472,27 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/floating-action-button/extended/extended.webp"
+    },
+    {
+      "id": "components/floating-action-button/density/density",
+      "name": "Floating Action Button — Density",
+      "type": "component",
+      "description": "Density usage example for the forge-floating-action-button component.",
+      "tags": [
+        "floating-action-button",
+        "density",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/floating-action-button/density/density.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-fab",
+        "forge-icon"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/floating-action-button/density/density.webp"
     },
     {
       "id": "components/floating-action-button/demo/demo",
@@ -6904,6 +6903,26 @@
       "screenshot": "components/drawer/css-only/css-only.webp"
     },
     {
+      "id": "components/divider/vertical/vertical",
+      "name": "Divider — Vertical",
+      "type": "component",
+      "description": "Vertical usage example for the forge-divider component.",
+      "tags": [
+        "divider",
+        "vertical",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/divider/vertical/vertical.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-divider"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/divider/vertical/vertical.webp"
+    },
+    {
       "id": "components/divider/demo/demo",
       "name": "Divider — Demo",
       "type": "component",
@@ -6942,24 +6961,29 @@
       "screenshot": "components/divider/css-only/css-only.webp"
     },
     {
-      "id": "components/divider/vertical/vertical",
-      "name": "Divider — Vertical",
+      "id": "components/dialog/right-sheet/right-sheet",
+      "name": "Dialog — Right Sheet",
       "type": "component",
-      "description": "Vertical usage example for the forge-divider component.",
+      "description": "Right Sheet usage example for the forge-dialog component.",
       "tags": [
-        "divider",
-        "vertical",
+        "dialog",
+        "right-sheet",
         "storybook",
         "component-example"
       ],
-      "file": "components/divider/vertical/vertical.html",
+      "file": "components/dialog/right-sheet/right-sheet.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-divider"
+        "forge-button",
+        "forge-dialog",
+        "forge-icon",
+        "forge-icon-button",
+        "forge-scaffold",
+        "forge-toolbar"
       ],
-      "hasScript": false,
+      "hasScript": true,
       "responsive": false,
-      "screenshot": "components/divider/vertical/vertical.webp"
+      "screenshot": "components/dialog/right-sheet/right-sheet.webp"
     },
     {
       "id": "components/dialog/top-sheet/top-sheet",
@@ -6985,31 +7009,6 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/dialog/top-sheet/top-sheet.webp"
-    },
-    {
-      "id": "components/dialog/right-sheet/right-sheet",
-      "name": "Dialog — Right Sheet",
-      "type": "component",
-      "description": "Right Sheet usage example for the forge-dialog component.",
-      "tags": [
-        "dialog",
-        "right-sheet",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/dialog/right-sheet/right-sheet.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-dialog",
-        "forge-icon",
-        "forge-icon-button",
-        "forge-scaffold",
-        "forge-toolbar"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/dialog/right-sheet/right-sheet.webp"
     },
     {
       "id": "components/dialog/left-sheet/left-sheet",
@@ -7087,6 +7086,31 @@
       "screenshot": "components/dialog/demo/demo.webp"
     },
     {
+      "id": "components/dialog/confirmation-dialog/confirmation-dialog",
+      "name": "Dialog — Confirmation Dialog",
+      "type": "component",
+      "description": "Usage example for the forge-confirmation-dialog component, a standalone pre-built modal for brief confirm/cancel decisions. It is not a forge-dialog: it renders its own title, message, and action buttons from the title, message, secondary-button-text, and primary-button-text slots, so no forge-scaffold or toolbars are needed. It requires its own side-effect import from the forge/confirmation-dialog subpath.",
+      "tags": [
+        "dialog",
+        "confirmation-dialog",
+        "forge-confirmation-dialog",
+        "confirm",
+        "alert",
+        "destructive-action",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/dialog/confirmation-dialog/confirmation-dialog.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-button",
+        "forge-confirmation-dialog"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/dialog/confirmation-dialog/confirmation-dialog.webp"
+    },
+    {
       "id": "components/dialog/css-only/css-only",
       "name": "Dialog — CSS Only",
       "type": "component",
@@ -7136,29 +7160,25 @@
       "screenshot": "components/dialog/bottom-sheet/bottom-sheet.webp"
     },
     {
-      "id": "components/dialog/confirmation-dialog/confirmation-dialog",
-      "name": "Dialog — Confirmation Dialog",
+      "id": "components/date-range-picker/masking/masking",
+      "name": "Date Range Picker — Masking",
       "type": "component",
-      "description": "Usage example for the forge-confirmation-dialog component, a standalone pre-built modal for brief confirm/cancel decisions. It is not a forge-dialog: it renders its own title, message, and action buttons from the title, message, secondary-button-text, and primary-button-text slots, so no forge-scaffold or toolbars are needed. It requires its own side-effect import from the forge/confirmation-dialog subpath.",
+      "description": "Masking usage example for the forge-date-range-picker component.",
       "tags": [
-        "dialog",
-        "confirmation-dialog",
-        "forge-confirmation-dialog",
-        "confirm",
-        "alert",
-        "destructive-action",
+        "date-range-picker",
+        "masking",
         "storybook",
         "component-example"
       ],
-      "file": "components/dialog/confirmation-dialog/confirmation-dialog.html",
+      "file": "components/date-range-picker/masking/masking.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-button",
-        "forge-confirmation-dialog"
+        "forge-date-range-picker",
+        "forge-text-field"
       ],
-      "hasScript": true,
+      "hasScript": false,
       "responsive": false,
-      "screenshot": "components/dialog/confirmation-dialog/confirmation-dialog.webp"
+      "screenshot": "components/date-range-picker/masking/masking.webp"
     },
     {
       "id": "components/date-range-picker/shortcuts/shortcuts",
@@ -7180,27 +7200,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/date-range-picker/shortcuts/shortcuts.webp"
-    },
-    {
-      "id": "components/date-range-picker/masking/masking",
-      "name": "Date Range Picker — Masking",
-      "type": "component",
-      "description": "Masking usage example for the forge-date-range-picker component.",
-      "tags": [
-        "date-range-picker",
-        "masking",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/date-range-picker/masking/masking.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-date-range-picker",
-        "forge-text-field"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/date-range-picker/masking/masking.webp"
     },
     {
       "id": "components/date-range-picker/disabled/disabled",
@@ -7266,6 +7265,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/date-range-picker/constraints/constraints.webp"
+    },
+    {
+      "id": "components/confirmation-dialog/demo/demo",
+      "name": "Confirmation Dialog — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-confirmation-dialog component.",
+      "tags": [
+        "confirmation-dialog",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/confirmation-dialog/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-button",
+        "forge-confirmation-dialog"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/confirmation-dialog/demo/demo.webp"
     },
     {
       "id": "components/date-picker/shortcuts/shortcuts",
@@ -7579,27 +7599,6 @@
       "screenshot": "components/count-card/additional-body-content/additional-body-content.webp"
     },
     {
-      "id": "components/confirmation-dialog/demo/demo",
-      "name": "Confirmation Dialog — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-confirmation-dialog component.",
-      "tags": [
-        "confirmation-dialog",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/confirmation-dialog/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-confirmation-dialog"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/confirmation-dialog/demo/demo.webp"
-    },
-    {
       "id": "components/color-picker/popover/popover",
       "name": "Color Picker — Popover",
       "type": "component",
@@ -7682,26 +7681,6 @@
       "screenshot": "components/color-picker/debounced-updates/debounced-updates.webp"
     },
     {
-      "id": "components/circular-progress/theme-and-track/theme-and-track",
-      "name": "Circular Progress — Theme And Track",
-      "type": "component",
-      "description": "Theme And Track usage example for the forge-circular-progress component.",
-      "tags": [
-        "circular-progress",
-        "theme-and-track",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/circular-progress/theme-and-track/theme-and-track.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-circular-progress"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/circular-progress/theme-and-track/theme-and-track.webp"
-    },
-    {
       "id": "components/circular-progress/determinate/determinate",
       "name": "Circular Progress — Determinate",
       "type": "component",
@@ -7720,6 +7699,26 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/circular-progress/determinate/determinate.webp"
+    },
+    {
+      "id": "components/circular-progress/theme-and-track/theme-and-track",
+      "name": "Circular Progress — Theme And Track",
+      "type": "component",
+      "description": "Theme And Track usage example for the forge-circular-progress component.",
+      "tags": [
+        "circular-progress",
+        "theme-and-track",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/circular-progress/theme-and-track/theme-and-track.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-circular-progress"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/circular-progress/theme-and-track/theme-and-track.webp"
     },
     {
       "id": "components/circular-progress/demo/demo",
@@ -7761,6 +7760,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/chips/removable/removable.webp"
+    },
+    {
+      "id": "components/chips/dense/dense",
+      "name": "Chips — Dense",
+      "type": "component",
+      "description": "Dense usage example for the forge-chips component.",
+      "tags": [
+        "chips",
+        "dense",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/chips/dense/dense.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-chip",
+        "forge-chip-set"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/chips/dense/dense.webp"
     },
     {
       "id": "components/chips/demo/demo",
@@ -7844,27 +7864,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/chips/avatar/avatar.webp"
-    },
-    {
-      "id": "components/chips/dense/dense",
-      "name": "Chips — Dense",
-      "type": "component",
-      "description": "Dense usage example for the forge-chips component.",
-      "tags": [
-        "chips",
-        "dense",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/chips/dense/dense.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-chip",
-        "forge-chip-set"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/chips/dense/dense.webp"
     },
     {
       "id": "components/chips/anchor/anchor",
@@ -8428,6 +8427,27 @@
       "screenshot": "components/button-area/as-a-link/as-a-link.webp"
     },
     {
+      "id": "components/button/with-circular-progress/with-circular-progress",
+      "name": "Button — With Circular Progress",
+      "type": "component",
+      "description": "With Circular Progress usage example for the forge-button component.",
+      "tags": [
+        "button",
+        "with-circular-progress",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/button/with-circular-progress/with-circular-progress.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-button",
+        "forge-circular-progress"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/button/with-circular-progress/with-circular-progress.webp"
+    },
+    {
       "id": "components/button/with-icon/with-icon",
       "name": "Button — With Icon",
       "type": "component",
@@ -8467,27 +8487,6 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/button/variants/variants.webp"
-    },
-    {
-      "id": "components/button/with-circular-progress/with-circular-progress",
-      "name": "Button — With Circular Progress",
-      "type": "component",
-      "description": "With Circular Progress usage example for the forge-button component.",
-      "tags": [
-        "button",
-        "with-circular-progress",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/button/with-circular-progress/with-circular-progress.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-button",
-        "forge-circular-progress"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/button/with-circular-progress/with-circular-progress.webp"
     },
     {
       "id": "components/button/themed/themed",
@@ -8550,24 +8549,6 @@
       "screenshot": "components/button/demo/demo.webp"
     },
     {
-      "id": "components/button/css-only/css-only",
-      "name": "Button — CSS Only",
-      "type": "component",
-      "description": "CSS Only usage example for the forge-button component.",
-      "tags": [
-        "button",
-        "css-only",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/button/css-only/css-only.html",
-      "category": "Components",
-      "componentsUsed": [],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/button/css-only/css-only.webp"
-    },
-    {
       "id": "components/button/anchor/anchor",
       "name": "Button — Anchor",
       "type": "component",
@@ -8589,46 +8570,22 @@
       "screenshot": "components/button/anchor/anchor.webp"
     },
     {
-      "id": "components/busy-indicator/inline/inline",
-      "name": "Busy Indicator — Inline",
+      "id": "components/button/css-only/css-only",
+      "name": "Button — CSS Only",
       "type": "component",
-      "description": "Inline usage example for the forge-busy-indicator component.",
+      "description": "CSS Only usage example for the forge-button component.",
       "tags": [
-        "busy-indicator",
-        "inline",
+        "button",
+        "css-only",
         "storybook",
         "component-example"
       ],
-      "file": "components/busy-indicator/inline/inline.html",
+      "file": "components/button/css-only/css-only.html",
       "category": "Components",
-      "componentsUsed": [
-        "forge-busy-indicator"
-      ],
+      "componentsUsed": [],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "components/busy-indicator/inline/inline.webp"
-    },
-    {
-      "id": "components/bottom-sheet/demo/demo",
-      "name": "Bottom Sheet — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-bottom-sheet component.",
-      "tags": [
-        "bottom-sheet",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/bottom-sheet/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-bottom-sheet",
-        "forge-button",
-        "forge-toolbar"
-      ],
-      "hasScript": false,
-      "responsive": false,
-      "screenshot": "components/bottom-sheet/demo/demo.webp"
+      "screenshot": "components/button/css-only/css-only.webp"
     },
     {
       "id": "components/busy-indicator/demo/demo",
@@ -8650,6 +8607,26 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/busy-indicator/demo/demo.webp"
+    },
+    {
+      "id": "components/busy-indicator/inline/inline",
+      "name": "Busy Indicator — Inline",
+      "type": "component",
+      "description": "Inline usage example for the forge-busy-indicator component.",
+      "tags": [
+        "busy-indicator",
+        "inline",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/busy-indicator/inline/inline.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-busy-indicator"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/busy-indicator/inline/inline.webp"
     },
     {
       "id": "components/breadcrumb/without-links/without-links",
@@ -8808,6 +8785,26 @@
       "screenshot": "components/banner/persistent/persistent.webp"
     },
     {
+      "id": "components/banner/themed/themed",
+      "name": "Banner — Themed",
+      "type": "component",
+      "description": "Themed usage example for the forge-banner component.",
+      "tags": [
+        "banner",
+        "themed",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/banner/themed/themed.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-banner"
+      ],
+      "hasScript": false,
+      "responsive": false,
+      "screenshot": "components/banner/themed/themed.webp"
+    },
+    {
       "id": "components/banner/default/default",
       "name": "Banner — Default",
       "type": "component",
@@ -8868,46 +8865,26 @@
       "screenshot": "components/banner/combined/combined.webp"
     },
     {
-      "id": "components/banner/themed/themed",
-      "name": "Banner — Themed",
+      "id": "components/bottom-sheet/demo/demo",
+      "name": "Bottom Sheet — Demo",
       "type": "component",
-      "description": "Themed usage example for the forge-banner component.",
+      "description": "Demo usage example for the forge-bottom-sheet component.",
       "tags": [
-        "banner",
-        "themed",
+        "bottom-sheet",
+        "demo",
         "storybook",
         "component-example"
       ],
-      "file": "components/banner/themed/themed.html",
+      "file": "components/bottom-sheet/demo/demo.html",
       "category": "Components",
       "componentsUsed": [
-        "forge-banner"
+        "forge-bottom-sheet",
+        "forge-button",
+        "forge-toolbar"
       ],
       "hasScript": false,
       "responsive": false,
-      "screenshot": "components/banner/themed/themed.webp"
-    },
-    {
-      "id": "components/badge/with-icon-button/with-icon-button",
-      "name": "Badge — With Icon Button",
-      "type": "component",
-      "description": "With Icon Button usage example for the forge-badge component.",
-      "tags": [
-        "badge",
-        "with-icon-button",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/badge/with-icon-button/with-icon-button.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-badge",
-        "forge-icon",
-        "forge-icon-button"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/badge/with-icon-button/with-icon-button.webp"
+      "screenshot": "components/bottom-sheet/demo/demo.webp"
     },
     {
       "id": "components/badge/with-icon/with-icon",
@@ -8949,6 +8926,28 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/badge/themed/themed.webp"
+    },
+    {
+      "id": "components/badge/with-icon-button/with-icon-button",
+      "name": "Badge — With Icon Button",
+      "type": "component",
+      "description": "With Icon Button usage example for the forge-badge component.",
+      "tags": [
+        "badge",
+        "with-icon-button",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/badge/with-icon-button/with-icon-button.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-badge",
+        "forge-icon",
+        "forge-icon-button"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/badge/with-icon-button/with-icon-button.webp"
     },
     {
       "id": "components/badge/strong/strong",
@@ -9071,27 +9070,6 @@
       "screenshot": "components/avatar/with-image/with-image.webp"
     },
     {
-      "id": "components/avatar/with-icon/with-icon",
-      "name": "Avatar — With Icon",
-      "type": "component",
-      "description": "With Icon usage example for the forge-avatar component.",
-      "tags": [
-        "avatar",
-        "with-icon",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/avatar/with-icon/with-icon.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-avatar",
-        "forge-icon"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/avatar/with-icon/with-icon.webp"
-    },
-    {
       "id": "components/avatar/with-icon-button/with-icon-button",
       "name": "Avatar — With Icon Button",
       "type": "component",
@@ -9111,6 +9089,27 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/avatar/with-icon-button/with-icon-button.webp"
+    },
+    {
+      "id": "components/avatar/with-icon/with-icon",
+      "name": "Avatar — With Icon",
+      "type": "component",
+      "description": "With Icon usage example for the forge-avatar component.",
+      "tags": [
+        "avatar",
+        "with-icon",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/avatar/with-icon/with-icon.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-avatar",
+        "forge-icon"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/avatar/with-icon/with-icon.webp"
     },
     {
       "id": "components/avatar/demo/demo",
@@ -9172,27 +9171,6 @@
       "screenshot": "components/autocomplete/multi-select/multi-select.webp"
     },
     {
-      "id": "components/autocomplete/infinite-scroll/infinite-scroll",
-      "name": "Autocomplete — Infinite Scroll",
-      "type": "component",
-      "description": "Infinite Scroll usage example for the forge-autocomplete component.",
-      "tags": [
-        "autocomplete",
-        "infinite-scroll",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/autocomplete/infinite-scroll/infinite-scroll.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-autocomplete",
-        "forge-text-field"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/autocomplete/infinite-scroll/infinite-scroll.webp"
-    },
-    {
       "id": "components/autocomplete/empty-state/empty-state",
       "name": "Autocomplete — Empty State",
       "type": "component",
@@ -9212,6 +9190,27 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/autocomplete/empty-state/empty-state.webp"
+    },
+    {
+      "id": "components/autocomplete/infinite-scroll/infinite-scroll",
+      "name": "Autocomplete — Infinite Scroll",
+      "type": "component",
+      "description": "Infinite Scroll usage example for the forge-autocomplete component.",
+      "tags": [
+        "autocomplete",
+        "infinite-scroll",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/autocomplete/infinite-scroll/infinite-scroll.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-autocomplete",
+        "forge-text-field"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/autocomplete/infinite-scroll/infinite-scroll.webp"
     },
     {
       "id": "components/autocomplete/demo/demo",
@@ -9279,28 +9278,6 @@
       "screenshot": "components/app-launcher/lazy-loading/lazy-loading.webp"
     },
     {
-      "id": "components/app-launcher/demo/demo",
-      "name": "App Launcher — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-app-launcher component.",
-      "tags": [
-        "app-launcher",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/app-launcher/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-app-bar",
-        "forge-app-launcher",
-        "forge-app-launcher-link"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/app-launcher/demo/demo.webp"
-    },
-    {
       "id": "components/app-launcher/empty-state/empty-state",
       "name": "App Launcher — Empty State",
       "type": "component",
@@ -9321,6 +9298,28 @@
       "hasScript": false,
       "responsive": false,
       "screenshot": "components/app-launcher/empty-state/empty-state.webp"
+    },
+    {
+      "id": "components/app-launcher/demo/demo",
+      "name": "App Launcher — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-app-launcher component.",
+      "tags": [
+        "app-launcher",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/app-launcher/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-app-bar",
+        "forge-app-launcher",
+        "forge-app-launcher-link"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/app-launcher/demo/demo.webp"
     },
     {
       "id": "components/app-bar/white-theme/white-theme",
@@ -9603,27 +9602,6 @@
       "screenshot": "components/app-bar/profile/demo/demo.webp"
     },
     {
-      "id": "components/app-bar/notifications/demo/demo",
-      "name": "Notifications — Demo",
-      "type": "component",
-      "description": "Demo usage example for the forge-notifications component.",
-      "tags": [
-        "notifications",
-        "demo",
-        "storybook",
-        "component-example"
-      ],
-      "file": "components/app-bar/notifications/demo/demo.html",
-      "category": "Components",
-      "componentsUsed": [
-        "forge-app-bar",
-        "forge-app-bar-notification-button"
-      ],
-      "hasScript": true,
-      "responsive": false,
-      "screenshot": "components/app-bar/notifications/demo/demo.webp"
-    },
-    {
       "id": "components/app-bar/menu-button/demo/demo",
       "name": "Menu Button — Demo",
       "type": "component",
@@ -9643,6 +9621,27 @@
       "hasScript": true,
       "responsive": false,
       "screenshot": "components/app-bar/menu-button/demo/demo.webp"
+    },
+    {
+      "id": "components/app-bar/notifications/demo/demo",
+      "name": "Notifications — Demo",
+      "type": "component",
+      "description": "Demo usage example for the forge-notifications component.",
+      "tags": [
+        "notifications",
+        "demo",
+        "storybook",
+        "component-example"
+      ],
+      "file": "components/app-bar/notifications/demo/demo.html",
+      "category": "Components",
+      "componentsUsed": [
+        "forge-app-bar",
+        "forge-app-bar-notification-button"
+      ],
+      "hasScript": true,
+      "responsive": false,
+      "screenshot": "components/app-bar/notifications/demo/demo.webp"
     },
     {
       "id": "components/app-bar/help-button/demo/demo",
@@ -9704,5 +9703,5 @@
       "name": "toolbars"
     }
   ],
-  "generatedAt": "2026-12-11T17:09:04.247Z"
+  "generatedAt": "2026-12-11T17:13:26.576Z"
 }
