@@ -1,0 +1,83 @@
+---
+title: Virtualization
+description: Render only the rows in view so tables with thousands of rows stay fast.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `virtualized` to render only the rows that are in view, plus a small overscan, instead of every row. Use it for tables with thousands of rows. The row count follows the row model, so sorting and filtering keep working.
+
+Virtualization asks the table for the `sizing` feature, because a virtualized table gives every column a fixed width. Import it once in your app, along with any other feature the table uses:
+
+```ts
+import '@tylertech/forge-table/features/sizing';
+```
+
+## Basic usage
+
+This table has 10,000 rows, but the browser only renders the ones in view. Scroll the table, or sort a column, and the header and rows stay aligned.
+
+<Example
+  title="Virtualized rows"
+  description="A table with 10,000 rows in a fixed height container."
+  height="480px"
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/virtualization/virtualization.html"
+/>
+
+```html
+<div class="h-[420px]">
+  <forge-data-table virtualized sortable dense></forge-data-table>
+</div>
+```
+
+```ts
+const table = document.querySelector<DataTableElement<Order>>('forge-data-table')!;
+
+table.getRowId = row => String(row.id);
+table.columns = [
+  { header: 'Order', accessor: 'id', dataType: 'number', width: 100 },
+  { header: 'Customer', accessor: 'customer', width: 220 },
+  { header: 'Total', accessor: 'total', dataType: 'number', align: 'end', width: 160 }
+];
+table.data = orders;
+```
+
+## Sizing the table
+
+A virtualized table fills the height of its parent, and its table container scrolls inside it. The table is only virtualized when its parent has a height, or when your app gives `forge-data-table` one. A table whose height is `auto` renders every row.
+
+```html
+<div class="h-[420px]">
+  <forge-data-table virtualized></forge-data-table>
+</div>
+```
+
+```css
+forge-data-table {
+  height: 420px;
+}
+```
+
+A virtualized table is as wide as its columns, not its container. Every column has a fixed width: its `width`. Give each column a `width` so the table lays out the way you intend.
+
+## Configuring virtualization
+
+| Property      | Attribute     | Type      | Default | Description                    |
+| ------------- | ------------- | --------- | ------- | ------------------------------ |
+| `virtualized` | `virtualized` | `boolean` | `false` | Renders only the rows in view. |
+
+Rows are rendered with an overscan of 5. A focused row stays rendered when it is scrolled out of view, so keyboard focus isn't lost.
+
+## Working with virtualized tables
+
+- **Export** uses every row and column. `exportToCsv()`, `getVisibleLeafColumns()` and the column tool panel also use every column.
+- **Slotted and templated cells**: cells of a `useTemplateSlot` column or a column with a template that scroll out of view remove their light DOM content, and it is created again when they come back.
+- **Server data**: a virtualized table only covers the rows that are loaded. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Accessibility
+
+Because some rows aren't in the DOM, a virtualized table sets `aria-rowcount` on its table and `aria-rowindex` on each row, so assistive technology reports each row's position in the whole table. Header rows are numbered first, then body rows, then footer rows.
+
+## Known limitations
+
+- The table container needs a constrained height to scroll.

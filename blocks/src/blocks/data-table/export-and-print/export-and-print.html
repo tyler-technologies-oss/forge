@@ -1,0 +1,15 @@
+<!--
+  @block Data Table — Export and Print
+  @type component
+  @description Data table with buttons that download the sorted and searched rows as a CSV file or print them as a static table
+  @tags data-table, export, csv, print, component-example
+-->
+
+<div class="p-medium">
+  <div class="mb-small flex items-center gap-small">
+    <forge-data-table-search table="export-table" class="w-64"></forge-data-table-search>
+    <forge-button id="export-button" variant="outlined">Export CSV</forge-button>
+    <forge-button id="print-button" variant="outlined">Print</forge-button>
+  </div>
+  <forge-data-table id="export-table" sortable></forge-data-table>
+</div>

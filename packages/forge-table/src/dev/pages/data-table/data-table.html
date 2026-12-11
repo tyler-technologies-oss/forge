@@ -1,0 +1,87 @@
+<%
+const section = title => ({
+  type: 'custom',
+  render: () => `<h3 class="forge-typography--overline option-section">${title}</h3>`
+});
+%>
+<%-
+include('./src/partials/page.ejs', {
+  page: {
+    title: 'Data table',
+    includePath: './pages/data-table/data-table.ejs',
+    options: [
+      { type: 'switch', label: 'Dense', id: 'opt-dense' },
+      { type: 'switch', label: 'Striped', id: 'opt-striped' },
+      { type: 'switch', label: 'Bordered', id: 'opt-bordered' },
+      { type: 'switch', label: 'Hover', id: 'opt-hover' },
+      { type: 'switch', label: 'Busy', id: 'opt-busy' },
+      section('Columns'),
+      { type: 'switch', label: 'Sortable', id: 'opt-sortable' },
+      { type: 'switch', label: 'Multi-column sort', id: 'opt-multi-sort' },
+      { type: 'switch', label: 'Resizable', id: 'opt-resizable' },
+      { type: 'switch', label: 'Hideable', id: 'opt-hideable', defaultValue: true },
+      { type: 'switch', label: 'Pinnable', id: 'opt-pinnable', defaultValue: true },
+      { type: 'switch', label: 'Groupable', id: 'opt-groupable' },
+      { type: 'switch', label: 'Renamable', id: 'opt-renamable' },
+      { type: 'switch', label: 'Reorderable', id: 'opt-reorderable', defaultValue: true },
+      { type: 'switch', label: 'Grouped columns', id: 'opt-grouped-columns' },
+      { type: 'switch', label: 'Single group column', id: 'opt-single-group-column' },
+      { type: 'switch', label: 'Custom cell template', id: 'opt-custom-cell-template' },
+      { type: 'switch', label: 'Show footer', id: 'opt-show-footer' },
+      {
+        type: 'select',
+        label: 'Column aggregation',
+        id: 'opt-aggregation',
+        defaultValue: 'off',
+        options: [
+          { label: 'Off', value: 'off' },
+          { label: 'Sum', value: 'sum' },
+          { label: 'Mean', value: 'mean' },
+          { label: 'Median', value: 'median' },
+          { label: 'Min', value: 'min' },
+          { label: 'Max', value: 'max' },
+          { label: 'Extent', value: 'extent' },
+          { label: 'Count', value: 'count' }
+        ]
+      },
+      section('Rows'),
+      { type: 'switch', label: 'Allow row click', id: 'opt-allow-row-click' },
+      { type: 'switch', label: 'Paginate', id: 'opt-paginate' },
+      { type: 'switch', label: 'Pin first and last rows', id: 'opt-pin-rows' },
+      { type: 'switch', label: 'Merge cells', id: 'opt-merge-cells' },
+      section('Virtualization'),
+      { type: 'switch', label: 'Virtualized rows', id: 'opt-virtualized' },
+      { type: 'switch', label: 'Variable row height', id: 'opt-variable-row-height' },
+      { type: 'switch', label: 'Virtualized columns', id: 'opt-virtualized-columns' },
+      section('Selection'),
+      { type: 'switch', label: 'Cell selection', id: 'opt-cell-selection' },   
+      {
+        type: 'select',
+        label: 'Row selection',
+        id: 'opt-row-selection',
+        defaultValue: 'off',
+        options: [
+          { label: 'Off', value: 'off' },
+          { label: 'Single', value: 'single' },
+          { label: 'Multiple', value: 'multiple' }
+        ]
+      },   
+      section('Server'),
+      { type: 'switch', label: 'Manual', id: 'opt-manual' },
+      { type: 'switch', label: 'Fake server', id: 'opt-server-mode' },
+      {
+        type: 'select',
+        label: 'Server latency',
+        id: 'opt-server-latency',
+        defaultValue: '500',
+        options: [
+          { label: 'None', value: '0' },
+          { label: '500 ms', value: '500' },
+          { label: '1.5 s', value: '1500' },
+          { label: '4 s', value: '4000' }
+        ]
+      }
+    ]
+  }
+})
+%>

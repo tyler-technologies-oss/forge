@@ -1,0 +1,14 @@
+<!--
+  @block Data Table — Cell Selection
+  @type component
+  @description Data table with spreadsheet-style cell selection by click, drag and keyboard, a live list of the selected values and a button that selects a range programmatically
+  @tags data-table, cell-selection, selection, clipboard, copy, grid, component-example
+-->
+
+<div class="flex flex-col gap-medium p-medium">
+  <div class="flex flex-wrap items-center justify-between gap-medium">
+    <span id="cell-summary" aria-live="polite">No cells selected</span>
+    <forge-button id="select-range" variant="outlined">Select Q2 and Q3 for North to West</forge-button>
+  </div>
+  <forge-data-table id="cell-table" cell-selection></forge-data-table>
+</div>

@@ -1,0 +1,128 @@
+---
+title: Appearance
+description: Change the density, borders, row backgrounds and sticky regions of the table, and learn how it looks while loading or empty.
+---
+
+import Example from '../../components/Example.astro';
+
+A handful of boolean properties change how the table looks. They don't change what it does, so they are safe to turn on and off at runtime. Anything beyond them is styled with CSS custom properties and shadow parts.
+
+## Basic usage
+
+Use the switches to try each option. The table below has a constrained height, so the sticky header and footer stay in view while the rows scroll. Turn on Busy to see the loading skeleton, or No rows to see the empty state.
+
+<Example
+  title="Appearance options"
+  description="Striped, hover, dense, sticky header and footer, busy and empty states."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/appearance/appearance.html"
+  height="520px"
+/>
+
+```html
+<forge-data-table striped hover dense sticky-header sticky-footer></forge-data-table>
+```
+
+## Layout options
+
+| Property       | Attribute       | Type      | Default | Description                         |
+| -------------- | --------------- | --------- | ------- | ----------------------------------- |
+| `striped`      | `striped`       | `boolean` | `false` | Alternating row backgrounds.        |
+| `hover`        | `hover`         | `boolean` | `false` | Highlight rows on hover.            |
+| `dense`        | `dense`         | `boolean` | `false` | Denser rows (32px instead of 48px). |
+| `stickyHeader` | `sticky-header` | `boolean` | `false` | Header stays in view.               |
+| `stickyFooter` | `sticky-footer` | `boolean` | `false` | Footer stays in view.               |
+
+### Sticky header and footer
+
+A sticky header or footer stays in view while the rows scroll inside the table, so the table needs a height of its own to scroll in. Make the host a flex column with a height, and the table fills it and scrolls vertically:
+
+```html
+<forge-data-table class="flex flex-col h-[320px]" sticky-header sticky-footer></forge-data-table>
+```
+
+A <a href={`${import.meta.env.BASE_URL}data-table/virtualization/`}>virtualized</a> table already fills the height of its parent, so it only needs a parent with a height.
+
+The footer shows the column footers set with `footer`.
+
+## Loading state
+
+Set `busy` while rows load. The rows are replaced by 10 skeleton rows, with the header, footer, column widths and pinned columns left as they are. The selection column stays empty in the skeleton rows.
+
+```ts
+table.busy = true;
+table.data = await fetchRows();
+table.busy = false;
+```
+
+| Property | Attribute | Type      | Default | Description                              |
+| -------- | --------- | --------- | ------- | ---------------------------------------- |
+| `busy`   | `busy`    | `boolean` | `false` | Shows skeleton rows instead of the rows. |
+
+While busy, the table sets `aria-busy` on its inner table and hides the empty state. When `busy` turns off, the table announces "Table finished loading" to assistive technology. Skeleton widths vary in browsers that support the CSS `random()` function and are full width in the rest. If you use `loadData`, the table sets `busy` for you. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+## Empty state
+
+A table with no rows shows an empty state instead of a blank body. Which message it shows depends on why there are no rows:
+
+- **No data**: "There are no rows to display".
+- **Filtered out**: "No rows match your filter", with a **Clear filters** button that clears the column filters and global filter.
+
+## Styling
+
+The table is styled through CSS custom properties and shadow parts, so it follows your theme without extra CSS. Each token has the form `--forge-data-table-<name>`.
+
+```css
+forge-data-table {
+  --forge-data-table-header-background: var(--forge-theme-surface-container);
+  --forge-data-table-striped-background: var(--forge-theme-surface-container-low);
+  --forge-data-table-dense-row-height: 28px;
+}
+```
+
+| Group             | Tokens                                                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Borders           | `border-color`, `border-width`                                                                                                                                             |
+| Header and footer | `header-background`, `header-color`, `header-padding-inline-end`, `sticky-header-background`, `footer-background`, `footer-color`                                          |
+| Rows              | `hover-background`, `striped-background`, `striped-hover-background`, `selected-background`, `selected-color`, `selected-hover-background`                                 |
+| Pinned            | `pinned-background`                                                                                                                                                        |
+| Dense             | `dense-row-height`, `dense-padding-inline`                                                                                                                                 |
+| Special columns   | `select-column-width`                                                                                                                                                      |
+| Paginator         | `paginator-background`, `paginator-padding-inline`                                                                                                                         |
+| Sorting           | `sort-icon-size`, `sort-icon-color`, `sort-icon-margin-inline-start`, `sort-index-background`, `sort-index-color`, `sort-index-hover-background`, `sort-index-hover-color` |
+| Renaming          | `rename-input-height`                                                                                                                                                      |
+| Empty state       | `empty-state-color`, `empty-state-gap`, `empty-state-padding`                                                                                                              |
+| Cell types        | `action-icon-color`, `rating-size`, `rating-color`, `rating-empty-color`                                                                                                   |
+
+The companion elements keep their own tokens, named `--forge-table-*`, for the toolbar, caption, search field and tool panel.
+
+### Shadow parts
+
+Style elements the tokens don't reach with `::part()`.
+
+| Part                                                               | Element                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `head-tr`, `head-cell`, `head-cell-container`, `head-cell-content` | Header rows and cells.                                                             |
+| `sort-index`                                                       | The sort position shown in a multi sort header.                                    |
+| `body-tr`, `body-cell`, `body-cell-content`                        | Body rows and cells.                                                               |
+| `tr`, `cell`, `cell-content`                                       | Every row and cell, in the header, body and footer.                                |
+| `tfoot-tr`, `tfoot-cell`, `footer-cell-content`                    | Footer rows and cells.                                                             |
+| `empty-state`, `empty-state-tr`, `empty-state-cell`                | The empty state.                                                                   |
+| `skeleton`, `skeleton-tr`, `skeleton-cell`                         | The busy skeleton.                                                                 |
+| `paginator`, `page-filler`                                         | The paginator area and the blank row that keeps a short last page the same height. |
+
+```css
+forge-data-table::part(head-cell) {
+  text-transform: uppercase;
+}
+```
+
+### Slots
+
+The table has three kinds of slots: `paginator` for a direct child `forge-paginator`, `col-<columnId>:row-<rowId>` for custom cell content, `col-<columnId>` and `col-<columnId>` for a `<template>` that is cloned into every cell of a column. See <a href={`${import.meta.env.BASE_URL}data-table/pagination/`}>Pagination</a>, and <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>.
+
+## Accessibility
+
+- Appearance options never change the table's semantics.
+- The default backgrounds come from the theme tokens. If you override a background token, check the text color against it in light and dark themes.
+- `busy` sets `aria-busy` on the table and announces when loading finishes.
+- Dense rows are 32px tall. Consider the target size of the controls in a cell, such as action buttons, before using them in a dense table.

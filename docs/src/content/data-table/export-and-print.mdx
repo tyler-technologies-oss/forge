@@ -1,0 +1,59 @@
+---
+title: Export
+description: Download the rows as a CSV file, following the current sort, filters and column layout.
+---
+
+import Example from '../../components/Example.astro';
+
+`exportToCsv()` downloads the table's data as a CSV file. It needs no feature entry point of its own, and does nothing before the table's first render.
+
+## Basic usage
+
+Search and sort the table, then choose **Export CSV**. The file follows what the table currently shows.
+
+<Example
+  title="Export button"
+  description="A button that calls exportToCsv() on a sorted, searchable table."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/export-and-print/export-and-print.html"
+  height="360px"
+/>
+
+```ts
+const table = document.querySelector<DataTableElement<Employee>>('#employees')!;
+
+document.querySelector('#export-button')?.addEventListener('click', () => table.exportToCsv('employees.csv'));
+```
+
+## Methods
+
+| Method                   | Description                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `exportToCsv(filename?)` | Downloads a UTF-8 CSV with a byte order mark. The filename defaults to `data-table.csv`. |
+
+## What is included
+
+- **Columns**: the visible data columns in display order, so the output follows visibility, renames and pinning. Columns without a value to read, such as the selection and action columns, are skipped.
+- **Rows**: the sorted and filtered data rows.
+- **Values**: columns with a `format` (or a `Formatter` `cell`) export formatted text. `cell` functions are ignored.
+- **Pagination and virtualization**: both ignore the page, so the file has every row.
+
+## Server-side tables
+
+With `manual` or `loadData`, `exportToCsv()` only covers the rows that are loaded, such as the current page. To export everything, have your app request the full result from the server and build the file itself.
+
+## Toolbar button
+
+The toolbar's `export` feature calls `exportToCsv()` for you. See <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a>.
+
+```html
+<forge-data-table-toolbar table="employees" features="export"></forge-data-table-toolbar>
+```
+
+## Accessibility
+
+The button that starts an export, whether yours or the toolbar's, needs an accessible name like any other button.
+
+## Limitations
+
+- Export only covers loaded rows.
+- `cell` functions are not exported. Use a `format`, or a function `accessor`, to control the text of a value.

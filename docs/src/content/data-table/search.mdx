@@ -1,0 +1,85 @@
+---
+title: Search
+description: Filter rows across every searchable column from one field with the global filter and the search element.
+---
+
+import Example from '../../components/Example.astro';
+
+The global filter matches one piece of text against every searchable column at once. Add `forge-data-table-search` for a ready-made search field, or call `globalFilter()` from your own control. The global filter combines with column filters, so a row must pass both to stay.
+
+Search needs the filtering feature entry point. Import it once in your app:
+
+```ts
+import '@tylertech/forge-table/features/filtering';
+```
+
+The global filter doesn't depend on `filterable`, so you can search without showing filter fields in the headers.
+
+## Basic usage
+
+Connect the search field to a table by setting `table` to the table's id. Type to filter.
+
+<Example
+  title="Search field"
+  description="A search field that filters every column."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/search/search.html"
+  height="360px"
+/>
+
+```html
+<forge-data-table-search table="employees"></forge-data-table-search> <forge-data-table id="employees"></forge-data-table>
+```
+
+## Search element
+
+`forge-data-table-search` is a `forge-text-field` with a search icon. Each `input` event calls the table's `globalFilter()` with the field's text. The field also follows the table, so it empties when the filter is cleared elsewhere, such as the empty state's **Clear filters** button.
+
+| Property       | Attribute    | Type               | Default | Description                                                                |
+| -------------- | ------------ | ------------------ | ------- | -------------------------------------------------------------------------- |
+| `table`        | `table`      | `string`           |         | Id of the data table, looked up in the same root as the search field.      |
+| `tableElement` | no attribute | `DataTableElement` | `null`  | The table element. Assign it directly instead of using `table`.            |
+| `debounce`     | `debounce`   | `number`           | `0`     | Milliseconds to wait after the last keystroke. Set it for `manual` tables. |
+
+The table has to be in the DOM when the search field first updates for the `table` id lookup to find it. If you create the table later, assign `tableElement`.
+
+```ts
+const search = document.querySelector('forge-data-table-search');
+search.tableElement = table;
+```
+
+## Global filter API
+
+| API                              | Description                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `globalFilter(value)`            | Filters rows by text across searchable columns. Pass `''` to clear. Works before the first render. |
+| `forge-data-table-global-filter` | Event. The detail is the text, `''` when cleared.                                                  |
+
+```ts
+table.globalFilter('austin');
+
+table.addEventListener('forge-data-table-global-filter', ({ detail }) => {
+  console.log(detail);
+});
+```
+
+There is no getter for the current text, so read it from the event. The text isn't trimmed.
+
+## Server-side search
+
+With `manual` or `loadData`, the table doesn't filter rows itself, and only the event fires. Set `debounce` on the search field so typing doesn't send a request per keystroke. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+```html
+<forge-data-table-search table="employees" debounce="300"></forge-data-table-search>
+```
+
+## Captions
+
+`forge-data-table-caption` shows a note beside the table and makes it the table's accessible description, which is useful for telling users how many rows a search matched or what the table contains. See <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a>.
+
+## Accessibility
+
+The search field contains a labelled native input. The empty state counts the global filter as an active filter and says "No rows match your filter" with a **Clear filters** button that clears column and global filters together.
+
+## Limitations
+
+- The toolbar's `search` feature is reserved and has no behavior yet. Use `forge-data-table-search` instead.
