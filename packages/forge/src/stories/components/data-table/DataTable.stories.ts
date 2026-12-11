@@ -12,6 +12,13 @@ import '@tylertech/forge/button';
 import '@tylertech/forge/paginator';
 import '@tylertech/forge-table';
 import '@tylertech/forge-table/features';
+import '@tylertech/forge-table/features/aggregation';
+import '@tylertech/forge-table/features/cell-selection';
+import '@tylertech/forge-table/features/cell-spanning';
+import '@tylertech/forge-table/features/expanding';
+import '@tylertech/forge-table/features/grouping';
+import '@tylertech/forge-table/features/ordering';
+import '@tylertech/forge-table/features/resizing';
 
 IconRegistry.define([tylIconBlock, tylIconCheckCircle, tylIconDelete, tylIconEdit, tylIconEmail, tylIconPauseCircle, tylIconVisibility]);
 
@@ -31,9 +38,15 @@ const groupingAction = action('forge-data-table-grouping');
 
 const actionCellClickAction = action('action-cell-click');
 
-const TOOLBAR_FEATURES = ['columns', 'export', 'filter', 'print', 'select'];
+const TOOLBAR_FEATURES = ['columns', 'export', 'filter', 'select'];
+
+// Stories of features that are not released yet (see `packages/forge-table/UNRELEASED_FEATURES.md`). They stay in the code so releasing a feature
+// is a matter of removing this tag, and they are hidden from the sidebar and the docs page until then.
+const UNRELEASED_STORY_TAGS = ['!dev', '!autodocs'];
 
 let tableCount = 0;
+
+const HIDDEN_ARG_TYPE = { control: false, table: { disable: true } } as const;
 
 const meta = {
   title: 'Components/Data Table',
@@ -65,7 +78,7 @@ const meta = {
           ?renamable=${args.renamable}
           ?striped=${args.striped}
           ?hover=${args.hover}
-          ?compact=${args.compact}
+          ?dense=${args.dense}
           ?bordered=${args.bordered}
           ?reorderable=${args.reorderable}
           ?always-show-expander-column=${args.alwaysShowExpanderColumn}
@@ -102,23 +115,23 @@ const meta = {
     columns: { control: 'object' },
     sortable: { control: 'boolean' },
     filterable: { control: 'boolean' },
-    resizable: { control: 'boolean' },
+    resizable: HIDDEN_ARG_TYPE,
     hideable: { control: 'boolean' },
     pinnable: { control: 'boolean' },
-    groupable: { control: 'boolean' },
-    renamable: { control: 'boolean' },
-    striped: { control: 'boolean' },
+    groupable: HIDDEN_ARG_TYPE,
+    renamable: HIDDEN_ARG_TYPE,
+    striped: HIDDEN_ARG_TYPE,
     hover: { control: 'boolean' },
-    compact: { control: 'boolean' },
-    bordered: { control: 'boolean' },
-    reorderable: { control: 'boolean' },
-    alwaysShowExpanderColumn: { control: 'boolean' },
-    getSubRows: { control: false },
-    getRowHasDetail: { control: false },
-    getRowDetail: { control: false },
-    expandedSlots: { control: false },
-    grouping: { control: 'object' },
-    singleGroupColumn: { control: 'boolean' },
+    dense: { control: 'boolean' },
+    bordered: HIDDEN_ARG_TYPE,
+    reorderable: HIDDEN_ARG_TYPE,
+    alwaysShowExpanderColumn: HIDDEN_ARG_TYPE,
+    getSubRows: HIDDEN_ARG_TYPE,
+    getRowHasDetail: HIDDEN_ARG_TYPE,
+    getRowDetail: HIDDEN_ARG_TYPE,
+    expandedSlots: HIDDEN_ARG_TYPE,
+    grouping: HIDDEN_ARG_TYPE,
+    singleGroupColumn: HIDDEN_ARG_TYPE,
     virtualized: { control: 'boolean' },
     stickyHeader: { control: 'boolean' },
     stickyFooter: { control: 'boolean' },
@@ -126,7 +139,7 @@ const meta = {
       control: 'select',
       options: ['off', 'single', 'multiple']
     },
-    cellSelection: { control: 'boolean' },
+    cellSelection: HIDDEN_ARG_TYPE,
     allowRowClick: { control: 'boolean' },
     manual: { control: 'boolean' },
     toolbar: { control: 'boolean' },
@@ -144,7 +157,7 @@ const meta = {
     renamable: false,
     striped: false,
     hover: false,
-    compact: false,
+    dense: false,
     bordered: false,
     reorderable: false,
     alwaysShowExpanderColumn: false,
@@ -180,14 +193,9 @@ export const Interactive: Story = {
   args: {
     sortable: true,
     filterable: true,
-    resizable: true,
     hideable: true,
     pinnable: true,
-    groupable: true,
-    renamable: true,
-    striped: true,
     hover: true,
-    reorderable: true,
     rowSelection: 'multiple',
     allowRowClick: true
   }
@@ -233,6 +241,7 @@ export const RowClickSelection: Story = {
 
 // Story with row clicking that expands the row
 export const RowClickExpansion: Story = {
+  tags: UNRELEASED_STORY_TAGS,
   args: {
     allowRowClick: true,
     getRowHasDetail: () => true
@@ -249,6 +258,7 @@ export const RowClickExpansion: Story = {
 
 // Story with cell selection
 export const CellSelection: Story = {
+  tags: UNRELEASED_STORY_TAGS,
   args: {
     cellSelection: true
   }
@@ -267,18 +277,17 @@ export const ColumnVisibility: Story = {
   }
 };
 
-// Story with compact and bordered styles
-export const CompactAndBordered: Story = {
+// Story with dense styles
+export const Dense: Story = {
   args: {
     columns: sampleDataColumns,
-    compact: true,
-    bordered: true,
-    striped: true
+    dense: true
   }
 };
 
 // Story with expandable rows
 export const ExpandableRows: Story = {
+  tags: UNRELEASED_STORY_TAGS,
   args: {
     getRowHasDetail: () => true
   }
@@ -555,17 +564,20 @@ const columns: ColumnDef<Employee>[] = [
 table.allowRowClick = true;`
 });
 
-export const EditableCell: Story = exampleStory({
-  description: 'Set `editable` on a column to render a text input that fills each cell. Editable cells are not selectable and do not trigger row clicks.',
-  args: {
-    columns: [employeeColumn('id', 'ID'), employeeColumn('name', 'Name', { editable: true }), employeeColumn('department', 'Department', { editable: true })]
-  },
-  code: `const columns: ColumnDef<Employee>[] = [
+export const EditableCell: Story = {
+  ...exampleStory({
+    description: 'Set `editable` on a column to render a text input that fills each cell. Editable cells are not selectable and do not trigger row clicks.',
+    args: {
+      columns: [employeeColumn('id', 'ID'), employeeColumn('name', 'Name', { editable: true }), employeeColumn('department', 'Department', { editable: true })]
+    },
+    code: `const columns: ColumnDef<Employee>[] = [
   { header: 'ID', accessor: 'id' },
   { header: 'Name', accessor: 'name', editable: true },
   { header: 'Department', accessor: 'department', editable: true }
 ];`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 export const CustomTemplate: Story = exampleStory({
   description:
@@ -714,22 +726,23 @@ table.columns = columns;`
 
 // Aggregation
 
-export const Aggregation: Story = exampleStory({
-  description:
-    'Set `aggregate` on a column to show the result in the footer. These columns use the numeric aggregations: `sum`, `mean`, `median`, `min`, `max` and `extent`. Aggregates are calculated over the filtered rows, so filter the table to see them update. A column with a `Formatter` aggregates the raw value, then formats the result.',
-  args: {
-    filterable: true,
-    columns: [
-      employeeColumn('name', 'Name', { footer: 'Totals' }),
-      employeeColumn('salary', 'Salary (sum)', { id: 'salary-sum', aggregate: 'sum', format: new CurrencyFormatter() }),
-      employeeColumn('salary', 'Salary (mean)', { id: 'salary-mean', aggregate: 'mean', format: new CurrencyFormatter() }),
-      employeeColumn('salary', 'Salary (median)', { id: 'salary-median', aggregate: 'median', format: new CurrencyFormatter() }),
-      employeeColumn('rating', 'Rating (min)', { id: 'rating-min', aggregate: 'min' }),
-      employeeColumn('rating', 'Rating (max)', { id: 'rating-max', aggregate: 'max' }),
-      employeeColumn('utilization', 'Utilization (extent)', { aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) })
-    ]
-  },
-  code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
+export const Aggregation: Story = {
+  ...exampleStory({
+    description:
+      'Set `aggregate` on a column to show the result in the footer. These columns use the numeric aggregations: `sum`, `mean`, `median`, `min`, `max` and `extent`. Aggregates are calculated over the filtered rows, so filter the table to see them update. A column with a `Formatter` aggregates the raw value, then formats the result.',
+    args: {
+      filterable: true,
+      columns: [
+        employeeColumn('name', 'Name', { footer: 'Totals' }),
+        employeeColumn('salary', 'Salary (sum)', { id: 'salary-sum', aggregate: 'sum', format: new CurrencyFormatter() }),
+        employeeColumn('salary', 'Salary (mean)', { id: 'salary-mean', aggregate: 'mean', format: new CurrencyFormatter() }),
+        employeeColumn('salary', 'Salary (median)', { id: 'salary-median', aggregate: 'median', format: new CurrencyFormatter() }),
+        employeeColumn('rating', 'Rating (min)', { id: 'rating-min', aggregate: 'min' }),
+        employeeColumn('rating', 'Rating (max)', { id: 'rating-max', aggregate: 'max' }),
+        employeeColumn('utilization', 'Utilization (extent)', { aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) })
+      ]
+    },
+    code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Employee>[] = [
   // A string footer is shown as-is
@@ -742,25 +755,28 @@ const columns: ColumnDef<Employee>[] = [
   // \`extent\` shows the range from the lowest to the highest value
   { header: 'Utilization (extent)', accessor: 'utilization', aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }
 ];`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 // Row grouping
 
-export const RowGrouping: Story = exampleStory({
-  description:
-    'Set `grouping` to the ids of the columns to group the rows by. Each group is a collapsed row with a toggle, the group name and the number of rows in it. The grouped column moves to the start of the table, and its cells are empty in the rows of the group. Set `groupable` on a column definition to add a **Group** action to its column menu, which groups or ungroups by that column and fires `forge-data-table-grouping`.',
-  args: {
-    sortable: true,
-    grouping: ['department'],
-    columns: [
-      employeeColumn('name', 'Name', { groupable: true }),
-      employeeColumn('department', 'Department', { groupable: true }),
-      employeeColumn('status', 'Status', { groupable: true }),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() }),
-      employeeColumn('hireDate', 'Hire date', { format: new DateFormatter(), groupable: true })
-    ]
-  },
-  code: `const columns: ColumnDef<Employee>[] = [
+export const RowGrouping: Story = {
+  ...exampleStory({
+    description:
+      'Set `grouping` to the ids of the columns to group the rows by. Each group is a collapsed row with a toggle, the group name and the number of rows in it. The grouped column moves to the start of the table, and its cells are empty in the rows of the group. Set `groupable` on a column definition to add a **Group** action to its column menu, which groups or ungroups by that column and fires `forge-data-table-grouping`.',
+    args: {
+      sortable: true,
+      grouping: ['department'],
+      columns: [
+        employeeColumn('name', 'Name', { groupable: true }),
+        employeeColumn('department', 'Department', { groupable: true }),
+        employeeColumn('status', 'Status', { groupable: true }),
+        employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() }),
+        employeeColumn('hireDate', 'Hire date', { format: new DateFormatter(), groupable: true })
+      ]
+    },
+    code: `const columns: ColumnDef<Employee>[] = [
   { header: 'Name', accessor: 'name', groupable: true },
   { header: 'Department', accessor: 'department', groupable: true },
   { header: 'Status', accessor: 'status', groupable: true },
@@ -774,22 +790,25 @@ table.grouping = ['department'];
 table.addEventListener('forge-data-table-grouping', ({ detail }) => {
   console.log(detail); // ['department']
 });`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
-export const NestedRowGrouping: Story = exampleStory({
-  description:
-    'Group by more than one column to nest the groups, in the order of the ids. With multiple row selection, a group row has a checkbox that selects every row in the group, including the rows of nested groups. It is indeterminate when only some of them are selected. Only columns that set `groupable` get the **Group** action.',
-  args: {
-    rowSelection: 'multiple',
-    grouping: ['department', 'status'],
-    columns: [
-      employeeColumn('name', 'Name', { groupable: true }),
-      employeeColumn('department', 'Department', { groupable: true }),
-      employeeColumn('status', 'Status', { groupable: true }),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
-    ]
-  },
-  code: `const columns: ColumnDef<Employee>[] = [
+export const NestedRowGrouping: Story = {
+  ...exampleStory({
+    description:
+      'Group by more than one column to nest the groups, in the order of the ids. With multiple row selection, a group row has a checkbox that selects every row in the group, including the rows of nested groups. It is indeterminate when only some of them are selected. Only columns that set `groupable` get the **Group** action.',
+    args: {
+      rowSelection: 'multiple',
+      grouping: ['department', 'status'],
+      columns: [
+        employeeColumn('name', 'Name', { groupable: true }),
+        employeeColumn('department', 'Department', { groupable: true }),
+        employeeColumn('status', 'Status', { groupable: true }),
+        employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
+      ]
+    },
+    code: `const columns: ColumnDef<Employee>[] = [
   { header: 'Name', accessor: 'name', groupable: true },
   { header: 'Department', accessor: 'department', groupable: true },
   { header: 'Status', accessor: 'status', groupable: true },
@@ -798,44 +817,50 @@ export const NestedRowGrouping: Story = exampleStory({
 
 table.rowSelection = 'multiple';
 table.grouping = ['department', 'status'];`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
-export const SingleGroupColumn: Story = exampleStory({
-  description:
-    'Set `singleGroupColumn` to show the grouped columns in one column labelled **Groups** instead of in their own columns. Each group row shows its toggle, label and row count there, nested groups are indented by depth, and the cells in data rows are empty. The column is not shown while nothing is grouped, and the export and print still include the grouped columns.',
-  args: {
-    singleGroupColumn: true,
-    rowSelection: 'multiple',
-    grouping: ['department', 'status'],
-    columns: [
-      employeeColumn('name', 'Name', { groupable: true }),
-      employeeColumn('department', 'Department', { groupable: true }),
-      employeeColumn('status', 'Status', { groupable: true }),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
-    ]
-  },
-  code: `table.singleGroupColumn = true;
+export const SingleGroupColumn: Story = {
+  ...exampleStory({
+    description:
+      'Set `singleGroupColumn` to show the grouped columns in one column labelled **Groups** instead of in their own columns. Each group row shows its toggle, label and row count there, nested groups are indented by depth, and the cells in data rows are empty. The column is not shown while nothing is grouped, and the export and print still include the grouped columns.',
+    args: {
+      singleGroupColumn: true,
+      rowSelection: 'multiple',
+      grouping: ['department', 'status'],
+      columns: [
+        employeeColumn('name', 'Name', { groupable: true }),
+        employeeColumn('department', 'Department', { groupable: true }),
+        employeeColumn('status', 'Status', { groupable: true }),
+        employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
+      ]
+    },
+    code: `table.singleGroupColumn = true;
 table.grouping = ['department', 'status'];`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 // Group aggregation
 
-export const GroupAggregation: Story = exampleStory({
-  description:
-    'A group row shows the aggregate of its rows in each column that sets `aggregate`, calculated with the same function as the footer, which still totals every row. Aggregates of nested groups combine their rows. A column with a `Formatter` aggregates the raw value, then formats the result.',
-  args: {
-    grouping: ['department'],
-    columns: [
-      employeeColumn('name', 'Name', { groupable: true }),
-      employeeColumn('department', 'Department', { footer: 'All employees', groupable: true }),
-      employeeColumn('salary', 'Salary (sum)', { id: 'salary-sum', aggregate: 'sum', format: new CurrencyFormatter() }),
-      employeeColumn('salary', 'Salary (mean)', { id: 'salary-mean', aggregate: 'mean', format: new CurrencyFormatter() }),
-      employeeColumn('rating', 'Rating (mean)', { aggregate: 'mean' }),
-      employeeColumn('utilization', 'Utilization (extent)', { aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }),
-      employeeColumn('status', 'Status', { aggregate: 'uniqueCount', groupable: true })
-    ]
-  },
-  code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
+export const GroupAggregation: Story = {
+  ...exampleStory({
+    description:
+      'A group row shows the aggregate of its rows in each column that sets `aggregate`, calculated with the same function as the footer, which still totals every row. Aggregates of nested groups combine their rows. A column with a `Formatter` aggregates the raw value, then formats the result.',
+    args: {
+      grouping: ['department'],
+      columns: [
+        employeeColumn('name', 'Name', { groupable: true }),
+        employeeColumn('department', 'Department', { footer: 'All employees', groupable: true }),
+        employeeColumn('salary', 'Salary (sum)', { id: 'salary-sum', aggregate: 'sum', format: new CurrencyFormatter() }),
+        employeeColumn('salary', 'Salary (mean)', { id: 'salary-mean', aggregate: 'mean', format: new CurrencyFormatter() }),
+        employeeColumn('rating', 'Rating (mean)', { aggregate: 'mean' }),
+        employeeColumn('utilization', 'Utilization (extent)', { aggregate: 'extent', format: new NumberFormatter({ maximumFractionDigits: 0 }) }),
+        employeeColumn('status', 'Status', { aggregate: 'uniqueCount', groupable: true })
+      ]
+    },
+    code: `import { CurrencyFormatter, NumberFormatter } from '@tylertech/forge-core';
 
 const columns: ColumnDef<Employee>[] = [
   { header: 'Name', accessor: 'name', groupable: true },
@@ -850,23 +875,26 @@ const columns: ColumnDef<Employee>[] = [
 ];
 
 table.grouping = ['department'];`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 // Column renaming
 
-export const ColumnRenaming: Story = exampleStory({
-  description:
-    'Set `renamable` on a column to let users rename its header. Choose **Rename** from the column menu, or double-click the header text. Press Enter or move focus away to save, or Escape to cancel. Renames do not change the `columns` you provide, and the table fires `forge-data-table-column-rename` for each one.',
-  args: {
-    columns: [
-      employeeColumn('id', 'ID'),
-      employeeColumn('name', 'Name', { renamable: true }),
-      employeeColumn('department', 'Department', { renamable: true }),
-      employeeColumn('status', 'Status', { renamable: true }),
-      employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
-    ]
-  },
-  code: `const columns: ColumnDef<Employee>[] = [
+export const ColumnRenaming: Story = {
+  ...exampleStory({
+    description:
+      'Set `renamable` on a column to let users rename its header. Choose **Rename** from the column menu, or double-click the header text. Press Enter or move focus away to save, or Escape to cancel. Renames do not change the `columns` you provide, and the table fires `forge-data-table-column-rename` for each one.',
+    args: {
+      columns: [
+        employeeColumn('id', 'ID'),
+        employeeColumn('name', 'Name', { renamable: true }),
+        employeeColumn('department', 'Department', { renamable: true }),
+        employeeColumn('status', 'Status', { renamable: true }),
+        employeeColumn('salary', 'Salary', { format: new CurrencyFormatter() })
+      ]
+    },
+    code: `const columns: ColumnDef<Employee>[] = [
   { header: 'ID', accessor: 'id' },
   { header: 'Name', accessor: 'name', renamable: true },
   { header: 'Department', accessor: 'department', renamable: true },
@@ -877,7 +905,9 @@ export const ColumnRenaming: Story = exampleStory({
 table.addEventListener('forge-data-table-column-rename', ({ detail }) => {
   console.log(detail.columnId, detail.header);
 });`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 // Expandable rows: sub rows and detail rows
 
@@ -910,68 +940,78 @@ const renderEmployeeDetail = (employee: EmployeeData): TemplateResult => html`
   <p style="margin: 0;">${employee.name} joined ${employee.department} on ${employee.hireDate} and can be reached at ${employee.email}.</p>
 `;
 
-export const SubRows: Story = exampleStory({
-  description:
-    'Set `getSubRows` to return the child rows of a row, or `undefined` when it has none. A row that has sub rows gets a toggle, and expanding it shows its sub rows as ordinary rows right after it. Rows without sub rows get no toggle.',
-  args: {
-    data: employeeHierarchy,
-    columns: expandableColumns,
-    getSubRows: (row: EmployeeWithReports) => row.reports
-  },
-  code: `interface Employee {
+export const SubRows: Story = {
+  ...exampleStory({
+    description:
+      'Set `getSubRows` to return the child rows of a row, or `undefined` when it has none. A row that has sub rows gets a toggle, and expanding it shows its sub rows as ordinary rows right after it. Rows without sub rows get no toggle.',
+    args: {
+      data: employeeHierarchy,
+      columns: expandableColumns,
+      getSubRows: (row: EmployeeWithReports) => row.reports
+    },
+    code: `interface Employee {
   name: string;
   // ...
   reports?: Employee[];
 }
 
 table.getSubRows = (row: Employee) => row.reports;`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
-export const DetailRows: Story = exampleStory({
-  description:
-    'Set `getRowHasDetail` to choose which rows have a detail row, and `getRowDetail` to create its content. The detail is a single full-width row below the expanded row. `getRowDetail` is called once when the row is expanded, and the element it returns is kept until the row is collapsed. Here, terminated employees have no detail and no toggle.',
-  args: {
-    columns: expandableColumns,
-    getRowHasDetail: (row: EmployeeData) => row.status !== 'Terminated',
-    getRowDetail: createEmployeeDetail
-  },
-  code: `table.getRowHasDetail = (row: Employee) => row.status !== 'Terminated';
+export const DetailRows: Story = {
+  ...exampleStory({
+    description:
+      'Set `getRowHasDetail` to choose which rows have a detail row, and `getRowDetail` to create its content. The detail is a single full-width row below the expanded row. `getRowDetail` is called once when the row is expanded, and the element it returns is kept until the row is collapsed. Here, terminated employees have no detail and no toggle.',
+    args: {
+      columns: expandableColumns,
+      getRowHasDetail: (row: EmployeeData) => row.status !== 'Terminated',
+      getRowDetail: createEmployeeDetail
+    },
+    code: `table.getRowHasDetail = (row: Employee) => row.status !== 'Terminated';
 table.getRowDetail = (row: Employee) => {
   const detail = document.createElement('p');
   detail.textContent = \`\${row.name} joined \${row.department} on \${row.hireDate}.\`;
   return detail;
 };`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
-export const DetailRowsSlots: Story = exampleStory({
-  description:
-    'Detail content can also be written as markup. Put an element in the `expanded:row-<id>` slot of the table, where `<id>` is the id of the row (the index of the row in the data, unless the table uses another row id). The element stays in your own DOM, so your styles, templates and event handlers apply to it. A row without slotted content does not expand unless `getRowHasDetail` returns `true` for it.',
-  args: {
-    columns: expandableColumns,
-    expandedSlots: Object.fromEntries(employeeData.map((employee, index) => [String(index), renderEmployeeDetail(employee)]))
-  },
-  language: 'html',
-  code: `<forge-data-table>
+export const DetailRowsSlots: Story = {
+  ...exampleStory({
+    description:
+      'Detail content can also be written as markup. Put an element in the `expanded:row-<id>` slot of the table, where `<id>` is the id of the row (the index of the row in the data, unless the table uses another row id). The element stays in your own DOM, so your styles, templates and event handlers apply to it. A row without slotted content does not expand unless `getRowHasDetail` returns `true` for it.',
+    args: {
+      columns: expandableColumns,
+      expandedSlots: Object.fromEntries(employeeData.map((employee, index) => [String(index), renderEmployeeDetail(employee)]))
+    },
+    language: 'html',
+    code: `<forge-data-table>
   <p slot="expanded:row-0">John Doe joined Engineering on 2019-03-11.</p>
   <p slot="expanded:row-1">Jane Smith joined Design on 2020-07-27.</p>
   <p slot="expanded:row-2">Bob Johnson joined Sales on 2017-11-02.</p>
 </forge-data-table>`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
-export const DetailRowsMixed: Story = exampleStory({
-  description:
-    'A row with content in its `expanded:row-<id>` slot can always expand, whatever `getRowHasDetail` returns for it, so the two ways of providing detail content can be combined. Here, `getRowHasDetail` and `getRowDetail` provide the detail of Engineering employees, and Jane Smith and Charlie Wilson have slotted content. Every other row has neither, so it does not expand. When a row has both, `getRowDetail` is used. The table notices slotted content being added or removed, so toggles appear and disappear with it.',
-  args: {
-    columns: expandableColumns,
-    getRowHasDetail: (row: EmployeeData) => row.department === 'Engineering',
-    getRowDetail: createEmployeeDetail,
-    expandedSlots: {
-      '1': renderEmployeeDetail(employeeData[1]),
-      '4': renderEmployeeDetail(employeeData[4])
-    }
-  },
-  language: 'html',
-  code: `<forge-data-table>
+export const DetailRowsMixed: Story = {
+  ...exampleStory({
+    description:
+      'A row with content in its `expanded:row-<id>` slot can always expand, whatever `getRowHasDetail` returns for it, so the two ways of providing detail content can be combined. Here, `getRowHasDetail` and `getRowDetail` provide the detail of Engineering employees, and Jane Smith and Charlie Wilson have slotted content. Every other row has neither, so it does not expand. When a row has both, `getRowDetail` is used. The table notices slotted content being added or removed, so toggles appear and disappear with it.',
+    args: {
+      columns: expandableColumns,
+      getRowHasDetail: (row: EmployeeData) => row.department === 'Engineering',
+      getRowDetail: createEmployeeDetail,
+      expandedSlots: {
+        '1': renderEmployeeDetail(employeeData[1]),
+        '4': renderEmployeeDetail(employeeData[4])
+      }
+    },
+    language: 'html',
+    code: `<forge-data-table>
   <p slot="expanded:row-1">Jane Smith joined Design on 2020-07-27.</p>
   <p slot="expanded:row-4">Charlie Wilson joined Support on 2022-05-09.</p>
 </forge-data-table>
@@ -985,7 +1025,9 @@ export const DetailRowsMixed: Story = exampleStory({
     return detail;
   };
 </script>`
-});
+  }),
+  tags: UNRELEASED_STORY_TAGS
+};
 
 // Server-side data
 
@@ -1005,9 +1047,9 @@ interface ServerQuery {
   pageSize: number;
 }
 
-const serverColumns: ColumnDef<ServerRow>[] = sampleDataColumns.map(column => (column.accessor === 'age' ? { ...column, aggregate: 'mean' } : column));
+const serverColumns: ColumnDef<ServerRow>[] = sampleDataColumns;
 
-const queryServer = async ({ sorting, globalFilter, pageIndex, pageSize }: ServerQuery): Promise<{ rows: ServerRow[]; total: number; averageAge: number }> => {
+const queryServer = async ({ sorting, globalFilter, pageIndex, pageSize }: ServerQuery): Promise<{ rows: ServerRow[]; total: number }> => {
   await new Promise(resolve => setTimeout(resolve, SERVER_LATENCY_MS));
   const text = globalFilter.toLowerCase();
   const matches = serverRows.filter(row => !text || [row.name, row.email, row.status].some(value => value.toLowerCase().includes(text)));
@@ -1024,14 +1066,13 @@ const queryServer = async ({ sorting, globalFilter, pageIndex, pageSize }: Serve
     return 0;
   });
   const start = pageIndex * pageSize;
-  const averageAge = matches.reduce((total, row) => total + row.age, 0) / (matches.length || 1);
-  return { rows: sorted.slice(start, start + pageSize), total: matches.length, averageAge };
+  return { rows: sorted.slice(start, start + pageSize), total: matches.length };
 };
 
 const loadServerData: LoadDataFn<ServerRow> = async ({ sorting, globalFilter, pagination, signal }) => {
-  const { rows, total, averageAge } = await queryServer({ sorting, globalFilter, ...pagination });
+  const { rows, total } = await queryServer({ sorting, globalFilter, ...pagination });
   signal.throwIfAborted();
-  return { data: rows, rowCount: total, aggregates: { age: averageAge } };
+  return { data: rows, rowCount: total };
 };
 
 export const ServerSide: Story = {
@@ -1041,14 +1082,7 @@ export const ServerSide: Story = {
     return html`
       <div class="forge-data-table-container">
         <forge-data-table-search table=${tableId} debounce=${SERVER_SEARCH_DEBOUNCE_MS}></forge-data-table-search>
-        <forge-data-table
-          id=${tableId}
-          sortable
-          striped
-          paginate
-          .loadData=${loadServerData}
-          .columns=${serverColumns}
-          .getRowId=${(row: ServerRow) => String(row.id)}>
+        <forge-data-table id=${tableId} sortable paginate .loadData=${loadServerData} .columns=${serverColumns} .getRowId=${(row: ServerRow) => String(row.id)}>
           <forge-paginator slot="paginator" page-size=${SERVER_PAGE_SIZE}></forge-paginator>
         </forge-data-table>
       </div>
@@ -1058,15 +1092,15 @@ export const ServerSide: Story = {
     docs: {
       description: {
         story:
-          "Set `loadData` to let the table ask for its rows. It is called when the table first has it and whenever the sorting, filters or page change, with the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose, and returns (or resolves with) the rows as `data`, and optionally `rowCount`, `aggregates` and `facetSource`. The table becomes manual, sets `busy` while it waits, ignores a result that a newer call replaced (and aborts that call's `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it fails. Changes made in the same task, such as a sort and the return to the first page, are one call. Set `getRowId` so selection and expansion survive a new page, and `debounce` on the search so it does not load on every keystroke. Call `reload()` to load again. The sort, filter and pagination events are still dispatched, for apps that prefer to fetch themselves."
+          "Set `loadData` to let the table ask for its rows. It is called when the table first has it and whenever the sorting, filters or page change, with the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose, and returns (or resolves with) the rows as `data`, and optionally `rowCount`. The table becomes manual, sets `busy` while it waits, ignores a result that a newer call replaced (and aborts that call's `signal`), and dispatches `forge-data-table-load-error` and keeps its rows when it fails. Changes made in the same task, such as a sort and the return to the first page, are one call. Set `getRowId` so selection and expansion survive a new page, and `debounce` on the search so it does not load on every keystroke. Call `reload()` to load again. The sort, filter and pagination events are still dispatched, for apps that prefer to fetch themselves."
       },
       source: {
         language: 'ts',
         code: `table.getRowId = (row: User) => String(row.id);
 table.loadData = async ({ sorting, columnFilters, globalFilter, pagination, signal }) => {
   const response = await fetch(\`/api/users?\${toQueryString({ sorting, columnFilters, globalFilter, pagination })}\`, { signal });
-  const { rows, total, averageAge } = await response.json();
-  return { data: rows, rowCount: total, aggregates: { age: averageAge } };
+  const { rows, total } = await response.json();
+  return { data: rows, rowCount: total };
 };`
       }
     }

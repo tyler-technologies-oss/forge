@@ -7,25 +7,20 @@ import * as DataTableStories from './DataTable.stories';
 <Title />
 
 The Data Table component provides a powerful and flexible way to display and interact with tabular data.
-It supports features such as sorting, filtering, column resizing and reordering, row selection, and more.
+It supports features such as sorting, filtering, row selection, pagination, server-side data, and more.
 
 ## Features
 
 - **Sorting**: Click on column headers to sort data
 - **Filtering**: Apply filters to columns to narrow down displayed data
-- **Resizing**: Adjust column widths by dragging column dividers
-- **Reordering**: Drag and drop columns to rearrange them
 - **Row Selection**: Select single or multiple rows
-- **Row Clicking**: Click anywhere on a row to select it, expand it, or run its default action
-- **Toolbar**: Show and hide columns, export to CSV, print, and toggle filtering or row selection
-- **Column Menu**: Right-click a header, or use its menu button, for the actions the table offers for that column: sort, move, pin, group, hide, fit content and rename. Each is opt-in: `sortable` and `reorderable` on the table, and `hideable`, `pinnable`, `groupable`, `renamable` and `resizable` on the table for every column or on a column (a column's own setting wins). A column with nothing to offer has no menu
+- **Row Clicking**: Click anywhere on a row to select it or run its default action
+- **Toolbar**: Show and hide columns, export to CSV, and toggle filtering or row selection
+- **Column Menu**: Right-click a header, or use its menu button, for the actions the table offers for that column: sort, pin and hide. Each is opt-in: `sortable` on the table, and `hideable` and `pinnable` on the table for every column or on a column (a column's own setting wins). A column with nothing to offer has no menu
 - **Column Visibility**: Hide and show columns from the column menu or the toolbar, or control visibility programmatically
 - **Cell Templates**: Render badges, links, meters, ratings, action buttons, inputs, or your own content in a cell
-- **Aggregation**: Show sums, averages, counts, ranges, or custom results in a footer
-- **Row Grouping**: Group rows by one or more columns, with group totals and a checkbox that selects a whole group
-- **Column Renaming**: Let users rename column headers
 - **Formatters**: Format numbers, currency, and dates, or transform values with a function accessor
-- **Styling Options**: Apply various styling options like striped rows, hover effects, and more
+- **Styling Options**: Apply various styling options like hover effects, dense rows, and more
 - **Virtualization**: Efficiently handle large datasets with row virtualization for improved performance
 - **Fixed Headers**: Keep column headers visible while scrolling through large datasets
 
@@ -35,7 +30,7 @@ It supports features such as sorting, filtering, column resizing and reordering,
 
 ## Interactive Table
 
-This example showcases a fully interactive table with sorting, filtering, resizing, and row selection enabled:
+This example showcases an interactive table with sorting, filtering, column visibility, pinning, and row selection enabled:
 
 <Canvas of={DataTableStories.Interactive} />
 
@@ -43,7 +38,7 @@ This example showcases a fully interactive table with sorting, filtering, resizi
 
 Add a `forge-data-table-toolbar` above the table and connect it by setting `table` to the id of the data table.
 The `features` attribute picks the icon buttons to show: `columns` (show and hide columns), `export` (download as CSV),
-`filter` (toggle column filters), `print`, and `select` (toggle row selection). Use the `title` slot for the table's title.
+`filter` (toggle column filters), and `select` (toggle row selection). Use the `title` slot for the table's title.
 
 <Canvas of={DataTableStories.Toolbar} />
 
@@ -61,31 +56,27 @@ Enable row selection with checkbox column:
 
 ## Row Clicking
 
-Set `allow-row-click` to let users click anywhere on a row instead of aiming for a checkbox, a toggle or a button. A row is only clickable when
+Set `allow-row-click` to let users click anywhere on a row instead of aiming for a checkbox or a button. A row is only clickable when
 there is something for the click to do, so it only gets the clickable styles and click handling when it:
 
 1. contains an element with a `forge-default-action` attribute,
-2. can be selected (`rowSelection` is `single` or `multiple`), or
-3. can be expanded (it has sub rows, a detail or slotted detail content).
+2. can be selected (`rowSelection` is `single` or `multiple`).
 
 Clicking a clickable row dispatches `forge-data-table-row-click` (detail: `data` and `index`), then does the first of these that applies:
 
 1. Clicks the element with `forge-default-action`.
 2. Selects the row, or deselects it when it is already selected.
-3. Expands the row, or collapses it when it is already expanded.
 
-Rows that match none of the above, and group rows, get no pointer cursor, no state layer and no event.
+Rows that match none of the above get no pointer cursor, no state layer and no event.
 Clickable rows show a Forge state layer, which is CSS only, when hovered or pressed.
 
 <Canvas of={DataTableStories.RowClickSelection} />
-
-<Canvas of={DataTableStories.RowClickExpansion} />
 
 ### Default action
 
 Add a `forge-default-action` attribute to the element in a row that should run when the row is clicked, such as a link to the record or an edit button.
 It can be in a `cell` function's content or in content slotted into a cell with `useTemplateSlot`. If a row has more than one, the first one is used.
-It takes precedence over selecting and expanding the row.
+It takes precedence over selecting the row.
 
 ```ts
 const columns: ColumnDef<Employee>[] = [
@@ -104,7 +95,7 @@ For action buttons, set `defaultAction` on a button config of `actionCell()` ins
 ### Accessibility
 
 A clicked row is a convenience for pointer users. The row itself is not focusable and has no role, so every action it triggers must also be reachable
-by keyboard and screen reader: the selection checkbox, the expand toggle, and the element with `forge-default-action`. Make sure that element is a
+by keyboard and screen reader: the selection checkbox and the element with `forge-default-action`. Make sure that element is a
 real control, such as a link or a button, with an accessible name.
 
 Clicks that land on interactive content in a row (links, buttons, form controls, checkboxes) are left to that content and do not trigger the row click.
@@ -116,49 +107,11 @@ Right-click any column header to open the column visibility menu. This example h
 
 <Canvas of={DataTableStories.ColumnVisibility} />
 
-## Compact and Bordered Table
+## Dense Table
 
-Apply compact and bordered styling for a denser, more defined table:
+Set `dense` for shorter rows and tighter cell padding:
 
-<Canvas of={DataTableStories.CompactAndBordered} />
-
-## Expandable Rows
-
-A toggle column is added while at least one loaded row can expand. Set `always-show-expander-column` to keep the column when none of the loaded rows can, so the table layout does not shift as data loads. Expanding a row shows its content in a full-width row below it. A row can expand when:
-
-- `getSubRows` returns sub rows for it. It expands to show them.
-- `getRowHasDetail` returns `true` for it. It expands to show its detail, which is the element returned by `getRowDetail`, or, when `getRowDetail` is not set, the content in the row's slot.
-- It has content in its `expanded:row-<id>` slot, whatever `getRowHasDetail` returns for it.
-
-Rows that cannot expand have no toggle. Double-clicking a row that can expand, or clicking it when `allowRowClick` is set, toggles it too.
-
-<Canvas of={DataTableStories.ExpandableRows} />
-
-### Sub rows
-
-Set `getSubRows` to return the child rows of a row, or `undefined` when it has none. The sub rows are rendered as ordinary rows, right after their parent.
-
-<Canvas of={DataTableStories.SubRows} />
-
-### Detail rows
-
-Set `getRowHasDetail` to choose which rows have a detail, and `getRowDetail` to create its content. `getRowDetail` returns an element, and is called once each time the row is expanded rather than on every render.
-
-<Canvas of={DataTableStories.DetailRows} />
-
-A row can have both sub rows and a detail. The detail row comes first, followed by the sub rows.
-
-### Detail rows in slots
-
-To write the content as markup instead, put it in the `expanded:row-<id>` slot of the table. `<id>` is the id of the row, which is its index in the data unless the table uses another row id. The slotted element stays in your own DOM, so your styles, templates and event listeners apply to it.
-
-<Canvas of={DataTableStories.DetailRowsSlots} />
-
-Slotted content and `getRowDetail` can be combined. A row with slotted content expands even when `getRowHasDetail` is `false` for it, or when it does not have one at all, and the table adds and removes toggles as slotted content comes and goes. When a row has both, `getRowDetail` wins.
-
-<Canvas of={DataTableStories.DetailRowsMixed} />
-
-Detail rows are not rendered when `virtualized` is set.
+<Canvas of={DataTableStories.Dense} />
 
 ## Slotted Cells
 
@@ -170,7 +123,7 @@ To write the content of a cell as markup, put an element in the `col-<id>:row-<i
 </forge-data-table>
 ```
 
-A cell with slotted content shows it instead of its value, and shows its value again when the content is removed. Slotted content also takes precedence over what the column renders, including columns that set `useTemplateSlot` or a `cell` function. Group rows do not show slotted cells.
+A cell with slotted content shows it instead of its value, and shows its value again when the content is removed. Slotted content also takes precedence over what the column renders, including columns that set `useTemplateSlot` or a `cell` function.
 
 ## Virtualized Table
 
@@ -227,17 +180,13 @@ that create common cell functions, and you can write your own. Each example belo
 
 With `defaultAction`, a click on the row runs the same `onClick` as a click on the button. See [Row Clicking](#row-clicking).
 
-### Editable
-
-<Canvas of={DataTableStories.EditableCell} />
-
 ### Custom
 
 <Canvas of={DataTableStories.CustomTemplate} />
 
 ## Formatters
 
-Set a column's `format` to a Forge `Formatter` to transform the value that is displayed, sorted, filtered, exported and printed, without changing the underlying data. To build a value from the whole row, use a function `accessor`.
+Set a column's `format` to a Forge `Formatter` to transform the value that is displayed, sorted, filtered and exported, without changing the underlying data. To build a value from the whole row, use a function `accessor`.
 
 <Canvas of={DataTableStories.Formatters} />
 
@@ -249,51 +198,19 @@ A table with no rows shows a message. When a filter is what removed the rows, th
 
 <Canvas of={DataTableStories.EmptyStateFiltered} />
 
-## Aggregation
-
-Set a column's `aggregate` to show a calculated value in the footer. The built-in aggregations are `sum`, `mean`, `median`, `min`,
-`max`, `extent`, `count`, `uniqueCount`, `unique`, `first` and `last`. The aggregates are calculated over the filtered rows.
-
-<Canvas of={DataTableStories.Aggregation} />
-
-## Row Grouping
-
-Set `grouping` to the ids of the columns to group the rows by, or set `groupable` on a column to let users group by it from the column menu. Groups are collapsed until
-they are expanded, and the grouped columns move to the start of the table, after the selection column.
-
-<Canvas of={DataTableStories.RowGrouping} />
-
-### Nested groups and selection
-
-<Canvas of={DataTableStories.NestedRowGrouping} />
-
-### Group aggregation
-
-Group rows show the `aggregate` of each column that sets one, calculated over the rows in the group.
-
-<Canvas of={DataTableStories.GroupAggregation} />
-
-## Column Renaming
-
-<Canvas of={DataTableStories.ColumnRenaming} />
-
 ## Server-side Data
 
-The table works in two modes. In client mode (the default) you pass every row as `data` and the table sorts, filters, groups and paginates them itself.
-In server mode you pass only the rows to display and the table does none of that: set `manual`, `rowCount` for the total number of rows, and `getRowId` so selected and expanded rows are remembered across pages.
+The table works in two modes. In client mode (the default) you pass every row as `data` and the table sorts, filters and paginates them itself.
+In server mode you pass only the rows to display and the table does none of that: set `manual`, `rowCount` for the total number of rows, and `getRowId` so selected rows are remembered across pages.
 
-Set `loadData` to an async function that receives the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose and returns the rows (and optionally `rowCount`, `aggregates` and `facetSource`). It is called when the table first has it and whenever those change, makes the table manual, sets `busy`, ignores stale calls and dispatches `forge-data-table-load-error` when it fails.
+Set `loadData` to an async function that receives the `sorting`, `columnFilters`, `globalFilter` and `pagination` the user chose and returns the rows (and optionally `rowCount`). It is called when the table first has it and whenever those change, makes the table manual, sets `busy`, ignores stale calls and dispatches `forge-data-table-load-error` when it fails.
 
 Without `loadData` the table never fetches. It reports what the user asked for through `forge-data-table-sort`, `forge-data-table-filter`, `forge-data-table-global-filter` and
 `forge-data-table-pagination`, and exposes it through `sorting`, `columnFilters` and `pagination`. Request the data, ignore stale responses, set `busy` and assign the
 result to `data`. Changing the sort or the filters returns the table to the first page, and its events are dispatched in the same task, so wait a microtask or debounce
 before fetching.
 
-Things the table cannot work out from one page come from you: `aggregates` for the footers, `facetSource` for facets and the `options` of select filters. A
-`forge-data-table-filter-fn-change` event tells you which of a column's filter functions the user chose, and `fuzzyFilter` and `fuzzySort` only work in client mode.
-
-Everything that works from the rows only covers the loaded ones: grouping, the select all checkbox in the header, Ctrl/Cmd+A cell selection, virtualization, CSV export and
-printing. The cell selection is also cleared when `data` changes.
+Everything that works from the rows only covers the loaded ones: the select all checkbox in the header, virtualization and CSV export.
 
 <Canvas of={DataTableStories.ServerSide} />
 

@@ -60,7 +60,23 @@ const config: StorybookConfig = {
             find: '@tylertech/forge-rich-text-editor',
             replacement: fileURLToPath(new URL('../../forge-rich-text-editor/esm/index.js', import.meta.url))
           },
+          // The built `esm/` of the packages below imports `@tylertech/forge`, which outside this package's tsconfig resolves to forge's
+          // built output in a production build. The stories import forge from source, so the page would load two copies of every
+          // forge element and fail with "Cannot define multiple custom elements with the same tag name". Resolve every importer to source.
+          {
+            find: /^@tylertech\/forge$/,
+            replacement: fileURLToPath(new URL('../src/lib/index.ts', import.meta.url))
+          },
+          {
+            find: /^@tylertech\/forge\/(?!sass\/|dist\/|esm\/|custom-elements|design-tokens|package\.json)(.+)$/,
+            replacement: `${fileURLToPath(new URL('../src/lib/', import.meta.url))}$1`
+          },
           // The data table ships as its own package for the same reason, and resolves to its built `esm/` output too.
+          // Entry points that are not released are mapped to `null` in the package exports, so the stories reach them through the build output.
+          {
+            find: /^@tylertech\/forge-table\/features\/(.+)$/,
+            replacement: `${fileURLToPath(new URL('../../forge-table/esm/features/', import.meta.url))}$1/index.js`
+          },
           {
             find: '@tylertech/forge-table/features',
             replacement: fileURLToPath(new URL('../../forge-table/esm/features/index.js', import.meta.url))
