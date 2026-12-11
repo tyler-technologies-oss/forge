@@ -51,14 +51,18 @@ import {
   defineColorInputComponent,
   defineDatalistComponent,
   defineDateInputComponent,
+  defineDateRangeInputComponent,
   defineDatetimeInputComponent,
+  defineDatetimeRangeInputComponent,
   defineFileInputComponent,
   defineNumberInputComponent,
+  defineNumberRangeInputComponent,
   definePasswordInputComponent,
   defineSelectInputComponent,
   defineTextareaComponent,
   defineTextInputComponent,
-  defineTimeInputComponent
+  defineTimeInputComponent,
+  defineTimeRangeInputComponent
 } from './input/index.js';
 import { defineKbdComponent } from './kbd/index.js';
 import { defineKeyComponent, defineKeyItemComponent } from './key/index.js';
@@ -243,14 +247,18 @@ export function defineComponents(): void {
   defineColorInputComponent();
   defineDatalistComponent();
   defineDateInputComponent();
+  defineDateRangeInputComponent();
   defineDatetimeInputComponent();
+  defineDatetimeRangeInputComponent();
   defineFileInputComponent();
   defineNumberInputComponent();
+  defineNumberRangeInputComponent();
   definePasswordInputComponent();
   defineSelectInputComponent();
   defineTextInputComponent();
   defineTextareaComponent();
   defineTimeInputComponent();
+  defineTimeRangeInputComponent();
   defineKbdComponent();
   defineKeyComponent();
   defineKeyboardShortcutComponent();

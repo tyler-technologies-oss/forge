@@ -190,3 +190,10 @@ $densities: (
   flex: none;
   margin-inline-end: -4px;
 }
+
+@mixin range-label {
+  @include typography.style(heading1);
+
+  margin-block-end: 4px;
+  color: #{theme.variable(text-medium)};
+}

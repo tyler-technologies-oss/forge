@@ -1,0 +1,60 @@
+@use 'sass:map';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '../core' as *;
+
+:host {
+  @include host;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.forge-range-input {
+  @include tokens;
+  @include root;
+}
+
+.label {
+  @include range-label;
+
+  &.required {
+    @include required;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.inputs {
+  display: flex;
+  align-items: flex-start;
+  gap: #{token(gap)};
+
+  &.vertical {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+::slotted(*) {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.vertical ::slotted(*) {
+  flex: none;
+}
+
+.support-text {
+  @include support-text;
+
+  &.invalid {
+    @include support-text-invalid;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}

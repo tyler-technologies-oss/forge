@@ -1,3 +1,4 @@
+import { consume, ContextRoot } from '@lit/context';
 import { tylIconArrowDropDown, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -18,6 +19,7 @@ import {
   INPUT_SUPPORT_TEXT_ID,
   InputAriaReferenceAttribute
 } from './base-input-constants.js';
+import { RANGE_INPUT_CONTEXT, RANGE_INPUT_TAG_SUFFIX, RangeInputState } from './base-range-input-constants.js';
 
 import '../../icon/index.js';
 
@@ -103,6 +105,9 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public static override shadowRootOptions: ShadowRootInit = { ...BaseLitElement.shadowRootOptions, delegatesFocus: true };
 
   public static override styles: CSSResultGroup = unsafeCSS(styles);
+
+  /** Lets an input that upgrades before its range input still receive the range's context. */
+  private static readonly _rangeContextRoot = new ContextRoot();
 
   public static override get observedAttributes(): string[] {
     return [...super.observedAttributes, ...INPUT_FORWARDED_ARIA_ATTRIBUTES, ...INPUT_ARIA_REFERENCE_ATTRIBUTES];
@@ -224,6 +229,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   @state() private _hasSupportTextSlot = false;
 
   readonly #internals: ElementInternals;
+  readonly #rangeOriginals = new Map<keyof RangeInputState, unknown>();
   #formDisabled = false;
   #interacted = false;
   #renderedMessage = '';
@@ -236,6 +242,12 @@ export abstract class BaseInputComponent extends BaseLitElement {
     super();
     this.#internals = this.attachInternals();
     this.addEventListener('invalid', this.#onInvalid);
+  }
+
+  /** @ignore Applies the properties of a parent range input. Properties that this input does not have are ignored. */
+  @consume({ context: RANGE_INPUT_CONTEXT, subscribe: true })
+  private set _rangeState(rangeState: RangeInputState | undefined) {
+    this.#applyRangeState(rangeState ?? {});
   }
 
   /** The form that the input is associated with. */
@@ -297,6 +309,9 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   /** @ignore */
   public override connectedCallback(): void {
+    if (this.parentElement?.localName.endsWith(RANGE_INPUT_TAG_SUFFIX)) {
+      BaseInputComponent._rangeContextRoot.attach(this.parentElement);
+    }
     super.connectedCallback();
     if (this.hasUpdated) {
       this.requestUpdate();
@@ -491,6 +506,25 @@ export abstract class BaseInputComponent extends BaseLitElement {
     }
     const expanded = this.#datalist?.getInputState(this).expanded ?? false;
     return html`<forge-icon class=${classMap({ 'list-icon': true, expanded })} part="list-icon" name="arrow_drop_down" aria-hidden="true"></forge-icon>`;
+  }
+
+  #applyRangeState(rangeState: RangeInputState): void {
+    const target = this as unknown as Record<string, unknown>;
+    for (const key of this.#rangeOriginals.keys()) {
+      if (!(key in rangeState)) {
+        target[key] = this.#rangeOriginals.get(key);
+        this.#rangeOriginals.delete(key);
+      }
+    }
+    for (const [key, value] of Object.entries(rangeState) as Array<[keyof RangeInputState, unknown]>) {
+      if (!(key in this)) {
+        continue;
+      }
+      if (!this.#rangeOriginals.has(key)) {
+        this.#rangeOriginals.set(key, target[key]);
+      }
+      target[key] = value;
+    }
   }
 
   #getAccessibleName(): string | undefined {

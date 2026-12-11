@@ -277,6 +277,50 @@
 </section>
 
 <section>
+  <h3 class="forge-typography--heading2">Range inputs (horizontal)</h3>
+  <div class="input-grid">
+    <forge-number-range-input label="Number range" min="0" max="100" step="5" support-text="Between 0 and 100">
+      <forge-number-input slot="min" label="Minimum" value="10"></forge-number-input>
+      <forge-number-input slot="max" label="Maximum" value="50"></forge-number-input>
+    </forge-number-range-input>
+    <forge-date-range-input label="Date range">
+      <forge-date-input slot="min" label="Start date"></forge-date-input>
+      <forge-date-input slot="max" label="End date"></forge-date-input>
+    </forge-date-range-input>
+    <forge-time-range-input label="Time range" format="HH:mm">
+      <forge-time-input slot="min" label="Start time"></forge-time-input>
+      <forge-time-input slot="max" label="End time"></forge-time-input>
+    </forge-time-range-input>
+    <forge-datetime-range-input label="Datetime range">
+      <forge-datetime-input slot="min" label="Start"></forge-datetime-input>
+      <forge-datetime-input slot="max" label="End"></forge-datetime-input>
+    </forge-datetime-range-input>
+  </div>
+</section>
+
+<section>
+  <h3 class="forge-typography--heading2">Range inputs (vertical)</h3>
+  <div class="input-grid">
+    <forge-number-range-input label="Number range" min="0" max="100" step="5" support-text="Between 0 and 100" orientation="vertical">
+      <forge-number-input slot="min" label="Minimum" value="10"></forge-number-input>
+      <forge-number-input slot="max" label="Maximum" value="50"></forge-number-input>
+    </forge-number-range-input>
+    <forge-date-range-input label="Date range" orientation="vertical">
+      <forge-date-input slot="min" label="Start date"></forge-date-input>
+      <forge-date-input slot="max" label="End date"></forge-date-input>
+    </forge-date-range-input>
+    <forge-time-range-input label="Time range" format="HH:mm" orientation="vertical">
+      <forge-time-input slot="min" label="Start time"></forge-time-input>
+      <forge-time-input slot="max" label="End time"></forge-time-input>
+    </forge-time-range-input>
+    <forge-datetime-range-input label="Datetime range" orientation="vertical">
+      <forge-datetime-input slot="min" label="Start"></forge-datetime-input>
+      <forge-datetime-input slot="max" label="End"></forge-datetime-input>
+    </forge-datetime-range-input>
+  </div>
+</section>
+
+<section>
   <h3 class="forge-typography--heading2">Slots</h3>
   <div class="input-grid">
     <forge-text-input><span slot="label">Label</span></forge-text-input>
