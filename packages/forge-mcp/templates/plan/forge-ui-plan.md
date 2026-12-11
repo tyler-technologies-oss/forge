@@ -10,10 +10,15 @@ To swap a block for an alternative, call get_forge_blocks(blockId: "...").
 ## Blocks
 {{#each planned}}
 ### {{{this.role}}}: {{{this.name}}} (`{{this.id}}`)
-{{#if this.code}}```html
+{{#if this.pagePattern}}A page pattern shown in a full app. In an existing app, keep the `body-header` toolbar, the body, and any right drawer, and drop the `forge-app-layout` shell, app bar and navigation.
+{{/if}}{{#if this.code}}```html
 {{{this.code}}}
 ```
-{{else}}Code left out to keep this response small: get_forge_blocks(blockId: "{{this.id}}").
+{{#if this.script}}Its script sets what the markup can't, such as table columns, cell templates and data. Port it with the markup.
+```js
+{{{this.script}}}
+```
+{{/if}}{{else}}Code left out to keep this response small: get_forge_blocks(blockId: "{{this.id}}").
 {{/if}}{{/each}}
 {{#if componentRules.length}}
 ## Component rules

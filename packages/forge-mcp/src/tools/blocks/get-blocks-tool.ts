@@ -7,6 +7,7 @@ import {
   filterBlocksByCategory,
   getBlocksManifest,
   getBlockContent,
+  getBlockScript,
   searchBlocks
 } from '../../services/blocks-manifest-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';
@@ -118,9 +119,9 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
   }
 
   private async _renderBlock(block: BlockInfo, format: BlockFormat): Promise<string> {
-    const html = (await getBlockContent(block.file)).trim();
-    const content = format === 'fragment' ? extractBlockFragment(html) : html;
-    return await this._templateEngine.render('blocks/block-content.md', { block, content });
+    const [html, script] = await Promise.all([getBlockContent(block.file), block.hasScript ? getBlockScript(block.file) : undefined]);
+    const content = format === 'fragment' ? extractBlockFragment(html) : html.trim();
+    return await this._templateEngine.render('blocks/block-content.md', { block, content, script });
   }
 
   private async _listBlocks(
