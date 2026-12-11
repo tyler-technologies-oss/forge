@@ -1,1 +1,1 @@
-import{Nr as e,ei as t,i as n,ir as r,tt as i}from"../../../chunks/icon-W3HjBU53.js";n.define([i,r,e,t]);var a=document.querySelector(`forge-menu`);a&&(a.options=[{label:`View details`,value:`details`},{label:`Export data`,value:`export`},{label:`Remove card`,value:`remove`}]);
+import{Nr as e,ei as t,i as n,ir as r,tt as i}from"../../../chunks/icon-CjVYJ_1Y.js";n.define([i,r,e,t]);var a=document.querySelector(`forge-menu`);a&&(a.options=[{label:`View details`,value:`details`},{label:`Export data`,value:`export`},{label:`Remove card`,value:`remove`}]);
