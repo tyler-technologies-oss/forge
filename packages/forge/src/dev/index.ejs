@@ -1,11 +1,14 @@
-<!-- Filter field-->
-<forge-text-field show-clear id="search-field">
-  <forge-icon slot="leading" name="search"></forge-icon>
-  <input type="text" placeholder="Filter..." />
-</forge-text-field>
+<!-- Grid view -->
+<div class="component-view" data-view="grid">
+  <p class="component-grid__empty" id="component-grid-empty" hidden>No components match your search.</p>
+  <%- include('./src/partials/component-grid.ejs'); %>
+</div>
 
-<!-- Component list -->
-<forge-list id="component-list"></forge-list>
+<!-- List view -->
+<div class="component-view component-view--list" data-view="list" hidden>
+  <forge-list id="component-list"></forge-list>
+</div>
 
 <script type="module" src="src/index.ts"></script>
+<script type="module" src="src/component-grid.ts"></script>
 <script type="module" src="src/component-list.ts"></script>

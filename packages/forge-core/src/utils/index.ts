@@ -1,4 +1,5 @@
 export * from './a11y.js';
+export * from './animation-utils.js';
 export * from './clipboard.js';
 export * from './date-utils.js';
 export * from './dom-utils.js';

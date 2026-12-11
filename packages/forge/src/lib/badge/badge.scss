@@ -187,3 +187,9 @@ $_hues: 'gray' 'gold' 'bronze' 'brown' 'yellow' 'amber' 'orange' 'tomato' 'red' 
     @include strong;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .forge-badge {
+    transition-property: opacity;
+  }
+}
