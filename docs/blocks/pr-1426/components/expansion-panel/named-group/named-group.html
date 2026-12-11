@@ -1,8 +1,8 @@
 <!--
   @block Expansion Panel — Named Group
   @type component
-  @description Named Group usage example for the forge-expansion-panel component.
-  @tags expansion-panel, named-group, storybook, component-example
+  @description Three expansion panels sharing a name, each toggled by its own button, so opening one closes the others.
+  @tags expansion-panel, named-group, trigger, storybook, component-example
 -->
 <!doctype html>
 <html lang="en">
@@ -30,25 +30,25 @@
     <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
   </head>
   <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
-    <forge-expansion-panel name="panel-group" orientation="vertical" animation-type="default" trigger open-icon>
-  <button slot="header">Panel 1</button>
-  <p id="forge-expansion-panel-content-6mo6i">
-    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla
-    quod corporis similique consequuntur facere laborum veniam error eius.
+    <button type="button" id="named-group-toggle-1">Panel 1</button>
+<forge-expansion-panel name="panel-group" trigger="named-group-toggle-1">
+  <p role="group">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+    corporis similique consequuntur facere laborum veniam error eius.
   </p>
 </forge-expansion-panel>
-<forge-expansion-panel name="panel-group" orientation="vertical" animation-type="default" trigger open-icon>
-  <button slot="header">Panel 2</button>
-  <p id="forge-expansion-panel-content-vyl5g">
-    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla
-    quod corporis similique consequuntur facere laborum veniam error eius.
+<button type="button" id="named-group-toggle-2">Panel 2</button>
+<forge-expansion-panel name="panel-group" trigger="named-group-toggle-2">
+  <p role="group">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+    corporis similique consequuntur facere laborum veniam error eius.
   </p>
 </forge-expansion-panel>
-<forge-expansion-panel name="panel-group" orientation="vertical" animation-type="default" trigger open-icon>
-  <button slot="header">Panel 3</button>
-  <p id="forge-expansion-panel-content-1395g">
-    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla
-    quod corporis similique consequuntur facere laborum veniam error eius.
+<button type="button" id="named-group-toggle-3">Panel 3</button>
+<forge-expansion-panel name="panel-group" trigger="named-group-toggle-3">
+  <p role="group">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+    corporis similique consequuntur facere laborum veniam error eius.
   </p>
 </forge-expansion-panel>
   </body>

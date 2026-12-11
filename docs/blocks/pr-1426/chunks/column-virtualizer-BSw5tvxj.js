@@ -1,0 +1,1 @@
+import{n as e,t}from"./esm-Da1hNyWM.js";function n(n,{getScrollElement:r,estimateSize:i,getKeptIndexes:a}){return new t(n,{horizontal:!0,getScrollElement:()=>r(),estimateSize:i,overscan:2,rangeExtractor:t=>{let n=e(t),r=a().filter(e=>e<t.count&&!n.includes(e));return r.length?[...n,...r].sort((e,t)=>e-t):n},count:0})}export{n as createColumnVirtualizerController};

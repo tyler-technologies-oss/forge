@@ -1,0 +1,1 @@
+import{n as e,t}from"./esm-Da1hNyWM.js";function n(n,{getScrollElement:r,getRowHeight:i,getFocusedRowIndex:a,rowCount:o}){return new t(n,{getScrollElement:()=>r(),estimateSize:i,overscan:5,rangeExtractor:t=>{let n=e(t),r=a();return r===void 0||r>=t.count||n.includes(r)?n:[...n,r].sort((e,t)=>e-t)},count:o})}export{n as createRowVirtualizerController};

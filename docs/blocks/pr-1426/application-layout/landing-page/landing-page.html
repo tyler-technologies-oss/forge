@@ -1,0 +1,221 @@
+<!--
+  @block Landing Page Application Layout
+  @type template
+  @responsive
+  @description Citizen-facing landing page inside an application shell: an app bar with notification and help actions, a navigation drawer, and a landing page layout with a photo header, announcement card, conditions row, trail and activity cards, and a multi-column page footer.
+  @tags layout, application, landing-page, landing-page-layout, app-bar, navigation, background-image, announcements, footer
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Landing Page Application Layout</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class="h-dvh overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-app-layout app-title="Mountain Resort">
+    <forge-icon-button slot="app-bar-end" aria-label="Notifications" theme="app-bar">
+      <forge-icon name="notifications"></forge-icon>
+    </forge-icon-button>
+    <forge-icon-button slot="app-bar-end" aria-label="Help" theme="app-bar">
+      <forge-icon name="help_outline"></forge-icon>
+    </forge-icon-button>
+
+    <forge-list navlist slot="navigation" data-forge-app-layout-close>
+      <forge-list-item selected>
+        <forge-icon slot="start" name="home"></forge-icon>
+        <a href="javascript: void(0);">Home</a>
+      </forge-list-item>
+      <forge-list-item>
+        <forge-icon slot="start" name="map"></forge-icon>
+        <a href="javascript: void(0);">Trail map</a>
+      </forge-list-item>
+      <forge-list-item>
+        <forge-icon slot="start" name="ticket"></forge-icon>
+        <a href="javascript: void(0);">Tickets &amp; passes</a>
+      </forge-list-item>
+      <forge-list-item>
+        <forge-icon slot="start" name="calendar"></forge-icon>
+        <a href="javascript: void(0);">Lessons</a>
+      </forge-list-item>
+      <forge-list-item>
+        <forge-icon slot="start" name="star"></forge-icon>
+        <a href="javascript: void(0);">Favorites</a>
+      </forge-list-item>
+    </forge-list>
+
+    <forge-landing-page-layout
+      slot="body"
+      image-url-large="components/landing-page-layout/with-background-image/snowboarding-bg.webp"
+      image-url-small="components/landing-page-layout/with-background-image/snowboarding-bg.webp">
+      <span slot="secondary-title">Winter is here</span>
+      <h2 slot="main-title">Hit the slopes this season</h2>
+      <forge-button class="on-image" slot="action" variant="filled">
+        Explore trails
+        <forge-icon slot="end" name="forward"></forge-icon>
+      </forge-button>
+      <forge-button class="on-image" slot="action" variant="outlined">Buy a pass</forge-button>
+
+      <forge-card slot="announcements">
+        <h3 class="m-0 mb-xsmall text-heading3">Season passes on sale</h3>
+        <p class="m-0 text-body1">Lock in early-bird pricing through November 15th and save 20% on every tier.</p>
+        <div class="mt-medium flex gap-small">
+          <forge-button variant="tonal">Learn more</forge-button>
+          <forge-button variant="text">Dismiss</forge-button>
+        </div>
+      </forge-card>
+
+      <forge-card slot="top">
+        <div class="grid grid-cols-1 gap-medium p-medium md:grid-cols-3">
+          <div class="flex flex-col items-center gap-xxsmall text-center">
+            <forge-icon name="snowflake" class="text-tertiary [--forge-icon-font-size:32px]"></forge-icon>
+            <p class="m-0 text-heading4">18"</p>
+            <p class="m-0 text-body2 text-medium">Fresh powder</p>
+          </div>
+          <div class="flex flex-col items-center gap-xxsmall text-center">
+            <forge-icon name="thermostat" class="text-tertiary [--forge-icon-font-size:32px]"></forge-icon>
+            <p class="m-0 text-heading4">22°F</p>
+            <p class="m-0 text-body2 text-medium">Base temperature</p>
+          </div>
+          <div class="flex flex-col items-center gap-xxsmall text-center">
+            <forge-icon name="terrain" class="text-tertiary [--forge-icon-font-size:32px]"></forge-icon>
+            <p class="m-0 text-heading4">42 / 48</p>
+            <p class="m-0 text-body2 text-medium">Trails open</p>
+          </div>
+        </div>
+      </forge-card>
+
+      <forge-structured-card slot="left" heading-level="3" body-spacing="none">
+        <div slot="title" class="text-heading3">Popular trails</div>
+        <forge-icon-button slot="after-header-actions" aria-label="Open trail map">
+          <forge-icon name="map"></forge-icon>
+        </forge-icon-button>
+        <forge-list slot="body" three-line>
+          <forge-list-item>
+            <forge-icon slot="start" name="ski"></forge-icon>
+            <a href="javascript: void(0);">Powder Ridge</a>
+            <span slot="secondary-text">Advanced · 2.4 mi run</span>
+            <span slot="tertiary-text">Chair 4 · Backside</span>
+            <div slot="end" class="flex items-center gap-xsmall">
+              <forge-badge theme="success">Open</forge-badge>
+              <forge-icon name="chevron_right"></forge-icon>
+            </div>
+          </forge-list-item>
+          <forge-list-item>
+            <forge-icon slot="start" name="ski"></forge-icon>
+            <a href="javascript: void(0);">Blue Sky Bowl</a>
+            <span slot="secondary-text">Intermediate · 1.8 mi run</span>
+            <span slot="tertiary-text">Chair 2 · Summit</span>
+            <div slot="end" class="flex items-center gap-xsmall">
+              <forge-badge theme="success">Open</forge-badge>
+              <forge-icon name="chevron_right"></forge-icon>
+            </div>
+          </forge-list-item>
+          <forge-list-item>
+            <forge-icon slot="start" name="ski"></forge-icon>
+            <a href="javascript: void(0);">Cedar Glade</a>
+            <span slot="secondary-text">Beginner · 0.9 mi run</span>
+            <span slot="tertiary-text">Magic Carpet · Base area</span>
+            <div slot="end" class="flex items-center gap-xsmall">
+              <forge-badge theme="success">Open</forge-badge>
+              <forge-icon name="chevron_right"></forge-icon>
+            </div>
+          </forge-list-item>
+          <forge-list-item>
+            <forge-icon slot="start" name="ski"></forge-icon>
+            <a href="javascript: void(0);">Timberline Traverse</a>
+            <span slot="secondary-text">Expert · 3.1 mi run</span>
+            <span slot="tertiary-text">Chair 6 · Peak</span>
+            <div slot="end" class="flex items-center gap-xsmall">
+              <forge-badge theme="warning">Grooming</forge-badge>
+              <forge-icon name="chevron_right"></forge-icon>
+            </div>
+          </forge-list-item>
+        </forge-list>
+      </forge-structured-card>
+
+      <forge-structured-card slot="right" heading-level="3" body-spacing="none">
+        <div slot="title" class="text-heading3">Recent activity</div>
+        <forge-list slot="body" two-line>
+          <forge-list-item noninteractive>
+            <forge-icon slot="start" name="ticket"></forge-icon>
+            <span>Season pass renewed</span>
+            <span slot="secondary-text">2 hours ago</span>
+          </forge-list-item>
+          <forge-list-item noninteractive>
+            <forge-icon slot="start" name="calendar"></forge-icon>
+            <span>Group lesson booked · Sat 10:00 AM</span>
+            <span slot="secondary-text">Yesterday</span>
+          </forge-list-item>
+          <forge-list-item noninteractive>
+            <forge-icon slot="start" name="place"></forge-icon>
+            <span>Checked in at Chair 4</span>
+            <span slot="secondary-text">3 days ago</span>
+          </forge-list-item>
+          <forge-list-item noninteractive>
+            <forge-icon slot="start" name="clock"></forge-icon>
+            <span>Rental gear returned</span>
+            <span slot="secondary-text">Last week</span>
+          </forge-list-item>
+        </forge-list>
+      </forge-structured-card>
+
+      <footer slot="footer">
+        <div class="grid grid-cols-1 gap-large py-large md:grid-cols-3 md:gap-xlarge">
+          <nav aria-labelledby="footer-mountain">
+            <h2 id="footer-mountain" class="m-0 mb-small text-heading3 text-high-inverse">The mountain</h2>
+            <ul class="m-0 flex list-none flex-col gap-xsmall p-0 text-body2">
+              <li><a class="text-high-inverse" href="javascript: void(0);">Trail map</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Conditions</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Lift status</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Snow report</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-visit">
+            <h2 id="footer-visit" class="m-0 mb-small text-heading3 text-high-inverse">Plan your visit</h2>
+            <ul class="m-0 flex list-none flex-col gap-xsmall p-0 text-body2">
+              <li><a class="text-high-inverse" href="javascript: void(0);">Lift tickets</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Season passes</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Lessons</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Rentals</a></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="footer-support">
+            <h2 id="footer-support" class="m-0 mb-small text-heading3 text-high-inverse">Support</h2>
+            <ul class="m-0 flex list-none flex-col gap-xsmall p-0 text-body2">
+              <li><a class="text-high-inverse" href="javascript: void(0);">Contact us</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Directions</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">Accessibility</a></li>
+              <li><a class="text-high-inverse" href="javascript: void(0);">FAQ</a></li>
+            </ul>
+          </nav>
+        </div>
+        <forge-divider></forge-divider>
+        <div class="flex items-center justify-between py-medium text-body2">
+          <span>© 2026 Mountain Resort</span>
+          <span>Privacy · Terms</span>
+        </div>
+      </footer>
+    </forge-landing-page-layout>
+  </forge-app-layout>
+<script type="module" src="/blocks/pr-1426/application-layout/landing-page/landing-page.js"></script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+<!--
+  @block Landing Page Layout — With Top Content
+  @type component
+  @description A row of highlight cards in the full-width top slot, above the two-thirds body columns.
+  @tags landing-page-layout, with-top-content, top, highlights, cards, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1426/" />
+    <title>Landing Page Layout — With Top Content</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1426/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1426/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1426/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1426/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1426/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1426/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class="p-0 overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-landing-page-layout>
+    <span slot="secondary-title">Overview</span>
+    <h1 slot="main-title">Featured highlights above the fold</h1>
+    <forge-button slot="action" variant="filled">Get started</forge-button>
+
+    <div slot="top" class="grid grid-cols-1 gap-medium p-medium md:grid-cols-3">
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">120+</p>
+        <p class="m-0 text-body2">Services online</p>
+      </forge-card>
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">24/7</p>
+        <p class="m-0 text-body2">Self-service portal</p>
+      </forge-card>
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">98%</p>
+        <p class="m-0 text-body2">Satisfaction rating</p>
+      </forge-card>
+    </div>
+
+    <div
+      slot="left"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Left column
+    </div>
+    <div
+      slot="right"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Right column
+    </div>
+
+    <div slot="footer" class="my-large p-large text-center text-body2 border-2 border-dashed border-(--forge-theme-on-surface-inverse)">Footer</div>
+  </forge-landing-page-layout>
+  </body>
+</html>
