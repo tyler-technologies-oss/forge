@@ -43,6 +43,7 @@ const KNOWN_DRIFT = new Set([
   'lists/list-management/list-management.html',
   // These data table blocks use features that are not released yet, so the forge-table manifest does not list them.
   'data-table/cell-selection/cell-selection.html',
+  'data-table/cell-spanning/cell-spanning.html',
   'data-table/columns/columns.html',
   'data-table/grouping/grouping.html',
   'data-table/grouping-single-column/grouping-single-column.html',

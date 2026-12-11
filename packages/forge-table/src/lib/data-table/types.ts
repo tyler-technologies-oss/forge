@@ -771,6 +771,7 @@ export interface DataTableDef<TData extends Row = Row> {
   dense?: boolean;
   /**
    * Whether cells have borders.
+   * @internal
    */
   bordered?: boolean;
   /**

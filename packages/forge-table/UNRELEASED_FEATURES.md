@@ -1,6 +1,6 @@
 # Unreleased features: how they are hidden and how to release them
 
-Eighteen features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
+Nineteen features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
 
 Hidden means hidden from **typings and metadata**, not disabled. Attributes, JavaScript and the feature entry modules still work for anyone who knows the name, and the tests exercise all of them.
 
@@ -26,6 +26,7 @@ Hidden means hidden from **typings and metadata**, not disabled. Attributes, Jav
 | 16  | Tool panel                | none (element `forge-data-table-tool-panel`) |
 | 17  | Cell selection            | `cell-selection`                             |
 | 18  | Column virtualization     | none                                         |
+| 19  | Cell borders              | none                                         |
 
 ## How the hiding works
 
@@ -208,3 +209,9 @@ From `blocks`: `pnpm run generate-manifest` and `pnpm exec vite build --outDir /
 - No entry point and no docs page. It asks for the `sizing` feature itself, like `virtualized`.
 - Docs/blocks: the Virtualized columns section, the `virtualizedColumns` row and the limitations of `virtualization.mdx`, the row in `api.mdx` and the `column-spacer` part in `appearance.mdx` were removed; restore them. Block `virtualization-columns` is in `unreleased.ts`, and in `KNOWN_DRIFT` of the forge-mcp `block-catalog.test.ts` (remove it there when the feature is released).
 - `column-spacer` is still a shadow part of the table, and `ColumnVirtualization` (`features/column-virtualization.ts`) is not hidden: it is internal code with no public API of its own.
+
+### 19. Cell borders
+
+- Tags: `bordered` (element / Def).
+- No entry point and no docs page. The styles stay in `data-table.scss`.
+- Docs/blocks: the `bordered` row of `appearance.mdx` and `api.mdx`, the word in the appearance description and example, and the Bordered switch of the `appearance` block were removed; restore them. The `cell-spanning` block still sets `bordered`, and is in `KNOWN_DRIFT` of the forge-mcp `block-catalog.test.ts` while the feature is hidden (remove it there when it is released).

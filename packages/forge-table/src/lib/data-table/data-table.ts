@@ -476,6 +476,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
 
   /**
    * Use bordered styling around rows and cells.
+   * @internal
    */
   @property({ type: Boolean })
   public bordered = false;
