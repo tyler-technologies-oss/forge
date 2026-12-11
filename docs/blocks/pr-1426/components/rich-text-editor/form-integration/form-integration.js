@@ -1,3 +1,3 @@
-import"../../../chunks/esm-D9_HrilN.js";import"../../../chunks/features-CJiXZ877.js";var e=document.getElementById(`form-integration-form`),t=document.getElementById(`form-integration-editor`),n=document.getElementById(`form-integration-output`);e.addEventListener(`submit`,r=>{r.preventDefault(),n.textContent=[`title:    ${new FormData(e).get(`title`)}`,`toHTML(): ${t.toHTML()}`,`toJSON(): ${JSON.stringify(t.toJSON())}`].join(`
+import"../../../chunks/esm-D9_HrilN.js";import"../../../chunks/features-otFouL_Y.js";var e=document.getElementById(`form-integration-form`),t=document.getElementById(`form-integration-editor`),n=document.getElementById(`form-integration-output`);e.addEventListener(`submit`,r=>{r.preventDefault(),n.textContent=[`title:    ${new FormData(e).get(`title`)}`,`toHTML(): ${t.toHTML()}`,`toJSON(): ${JSON.stringify(t.toJSON())}`].join(`
 
 `)}),e.addEventListener(`reset`,()=>{t.content=``,n.textContent=`Submit to see the extracted values.`});
