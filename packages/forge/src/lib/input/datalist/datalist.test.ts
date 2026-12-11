@@ -1,14 +1,26 @@
 import { html } from 'lit';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import { userEvent } from 'vitest/browser';
 import type { TextInputComponent } from '../text-input/text-input.js';
 import type { DatalistComponent } from './datalist.js';
 
+import '../../calendar/calendar.js';
+import '../chip-input/chip-input.js';
+import '../color-input/color-input.js';
+import '../date-input/date-input.js';
+import '../datetime-input/datetime-input.js';
+import '../file-input/file-input.js';
+import '../number-input/number-input.js';
 import '../password-input/password-input.js';
+import '../select-input/select-input.js';
+import '../time-input/time-input.js';
 import '../text-input/text-input.js';
 import '../textarea/textarea.js';
 import './datalist.js';
+
+type SuggestedInput = HTMLElement & { value: string; updateComplete: Promise<boolean> };
 
 const FRUIT_OPTIONS = html`
   <forge-option value="apple">Apple</forge-option>
@@ -285,10 +297,14 @@ describe('Datalist', () => {
     });
 
     it('should not render a dropdown icon for inputs that do not support a list', async () => {
-      const screen = render(html`<forge-textarea list="fruit"></forge-textarea><forge-password-input list="fruit"></forge-password-input>`);
+      const screen = render(html`
+        <forge-textarea list="fruit"></forge-textarea>
+        <forge-password-input list="fruit"></forge-password-input>
+        <forge-file-input list="fruit"></forge-file-input>
+      `);
       const inputs = Array.from(screen.container.children) as HTMLElement[];
       await Promise.all(inputs.map(input => (input as TextInputComponent).updateComplete));
-      expect(inputs.map(getListIcon)).toEqual([null, null]);
+      expect(inputs.map(getListIcon)).toEqual([null, null, null]);
     });
 
     it('should rotate the icon while the list is open', async () => {
@@ -518,5 +534,100 @@ describe('Datalist', () => {
     datalist.innerHTML = '<forge-option value="a">A</forge-option>';
     screen.container.append(datalist);
     await vi.waitFor(() => expect(getControl(input).getAttribute('role')).toBe('combobox'));
+  });
+
+  describe('supported inputs', () => {
+    const SIMPLE_OPTIONS = html`
+      <forge-option value="01/02/2026">One</forge-option>
+      <forge-option value="two">Two</forge-option>
+    `;
+
+    const setupInput = async (tag: string, options = SIMPLE_OPTIONS, children = html``): Promise<{ input: SuggestedInput; datalist: DatalistComponent }> => {
+      const tagName = unsafeStatic(tag);
+      const screen = render(staticHtml`
+        <${tagName} label="Field" list="list">${children}</${tagName}>
+        <forge-datalist id="list">${options}</forge-datalist>
+      `);
+      const input = screen.container.querySelector(tag) as SuggestedInput;
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await input.updateComplete;
+      await datalist.updateComplete;
+      return { input, datalist };
+    };
+
+    const focusControl = (input: HTMLElement): HTMLInputElement => {
+      const control = input.shadowRoot?.querySelector('input') as HTMLInputElement;
+      control.focus();
+      return control;
+    };
+
+    it.each(['forge-number-input', 'forge-date-input', 'forge-time-input', 'forge-datetime-input', 'forge-color-input', 'forge-chip-input'])(
+      'should render the dropdown icon and open when %s is focused',
+      async tag => {
+        const { input, datalist } = await setupInput(tag);
+        expect(getListIcon(input)).not.toBeNull();
+        focusControl(input);
+        await vi.waitFor(() => expect(datalist.open).toBe(true));
+      }
+    );
+
+    it.each(['forge-number-input', 'forge-date-input', 'forge-time-input', 'forge-datetime-input', 'forge-color-input'])(
+      'should set the value of %s when an option is clicked',
+      async tag => {
+        const { input, datalist } = await setupInput(tag, html`<forge-option value="1">One</forge-option>`);
+        focusControl(input);
+        await vi.waitFor(() => expect(datalist.open).toBe(true));
+        (datalist.querySelector('forge-option') as HTMLElement).click();
+        await vi.waitFor(() => expect(input.value).toBe('1'));
+        expect(datalist.open).toBe(false);
+      }
+    );
+
+    it('should open the datalist instead of the picker when the arrow down key is pressed', async () => {
+      const { input, datalist } = await setupInput('forge-date-input', SIMPLE_OPTIONS, html`<forge-calendar slot="picker"></forge-calendar>`);
+      const popover = input.shadowRoot?.querySelector('forge-popover') as HTMLElement & { open: boolean };
+      await userEvent.click(focusControl(input));
+      await userEvent.keyboard('{ArrowDown}');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(popover.open).toBe(false);
+    });
+
+    it('should not reopen the datalist when focus moves into the picker', async () => {
+      const { input, datalist } = await setupInput('forge-date-input', SIMPLE_OPTIONS, html`<forge-calendar slot="picker"></forge-calendar>`);
+      focusControl(input);
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      (input as unknown as { showPicker(): void }).showPicker();
+      await vi.waitFor(() => expect(datalist.open).toBe(false));
+      await new Promise(resolve => setTimeout(resolve, 50));
+      expect(datalist.open).toBe(false);
+    });
+
+    describe('chip input', () => {
+      type ChipInput = SuggestedInput & { values: string[] };
+
+      it('should add a chip when an option is clicked', async () => {
+        const { input, datalist } = await setupInput('forge-chip-input', html`<forge-option value="apple">Apple</forge-option>`);
+        focusControl(input);
+        await vi.waitFor(() => expect(datalist.open).toBe(true));
+        (datalist.querySelector('forge-option') as HTMLElement).click();
+        await vi.waitFor(() => expect((input as ChipInput).values).toEqual(['apple']));
+        expect((input as ChipInput).value).toBe('');
+      });
+
+      it('should add a single chip when an active option is selected with the enter key', async () => {
+        const { input, datalist } = await setupInput('forge-chip-input', html`<forge-option value="apple">Apple</forge-option>`);
+        await userEvent.click(focusControl(input));
+        await userEvent.keyboard('app{ArrowDown}{Enter}');
+        await vi.waitFor(() => expect((input as ChipInput).values).toEqual(['apple']));
+        expect(datalist.open).toBe(false);
+      });
+
+      it('should keep the typed text as a chip when no option is active', async () => {
+        const { input } = await setupInput('forge-chip-input', html`<forge-option value="apple">Apple</forge-option>`);
+        await userEvent.click(focusControl(input));
+        await userEvent.keyboard('app{Enter}');
+        await vi.waitFor(() => expect((input as ChipInput).values).toEqual(['app']));
+      });
+    });
   });
 });

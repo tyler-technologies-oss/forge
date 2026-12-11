@@ -106,10 +106,6 @@ export abstract class BasePickerInputComponent extends BaseInputComponent {
     this.renderRoot.querySelector<HTMLElement>(`#${INPUT_CONTROL_ID}`)?.focus();
   }
 
-  protected override _supportsList(): boolean {
-    return false;
-  }
-
   protected override _getInputAccessory(): TemplateResult {
     return html`
       ${this._hasPicker ? this._renderPickerButton() : nothing}

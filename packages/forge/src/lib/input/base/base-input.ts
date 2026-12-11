@@ -210,7 +210,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   /**
    * The `id` of a `<forge-datalist>` that suggests values for the input. The datalist is looked up in the same root as the input.
-   * Adds a dropdown icon to the input. Not supported by multi-line or password inputs.
+   * Adds a dropdown icon to the input. Not supported by the textarea, password, select or file inputs. On a chip input a selected option becomes a chip, and on an input with a picker the down arrow key opens the datalist instead of the picker.
    * @default ''
    * @attribute
    */
@@ -396,6 +396,16 @@ export abstract class BaseInputComponent extends BaseLitElement {
   /** The value submitted with the form. Override when the submitted value is not the string `value`. */
   protected _getFormValue(): File | FormData | string | null {
     return this.value;
+  }
+
+  /**
+   * @ignore
+   * Applies the value of a datalist option that the user selected, or the empty value when a datalist rejects the current value.
+   */
+  public applyListValue(value: string): void {
+    this.value = value;
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   /** Whether the input can be associated with a datalist through `list`. */

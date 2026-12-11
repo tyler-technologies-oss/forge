@@ -100,8 +100,11 @@ export class ChipInputComponent extends BaseInputComponent {
     }
   }
 
-  protected override _supportsList(): boolean {
-    return false;
+  /** @ignore */
+  public override applyListValue(value: string): void {
+    this.value = value;
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.#commit();
   }
 
   protected override _getFormValue(): FormData | null {
@@ -194,7 +197,7 @@ export class ChipInputComponent extends BaseInputComponent {
   }
 
   readonly #onControlKeydown = (event: KeyboardEvent): void => {
-    if (event.isComposing) {
+    if (event.isComposing || event.defaultPrevented) {
       return;
     }
     const control = event.currentTarget as HTMLInputElement;

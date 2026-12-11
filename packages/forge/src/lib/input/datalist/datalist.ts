@@ -6,6 +6,7 @@ import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { OptionComponent } from '../../option/option/option.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import type { BaseInputComponent } from '../base/base-input.js';
+import { INPUT_CONTROL_ID } from '../base/base-input-constants.js';
 import { DATALIST_TAG_NAME, DatalistInputState, DatalistOptionConfig, DatalistOptionsCallback } from './datalist-constants.js';
 
 import styles from './datalist.scss';
@@ -37,7 +38,8 @@ const OPTION_TAG_NAME = 'forge-option';
  * Set `exclusive` to restrict the input to the values of the options. The first option is active when the suggestions open, and a value
  * that matches no option is cleared when the input loses focus or Enter is pressed.
  *
- * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input.
+ * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input. A chip input adds the
+ * suggestion as a chip instead. A datalist works with every input except the textarea, password, select and file inputs.
  *
  * @dependency forge-option
  * @dependency forge-popover
@@ -169,7 +171,7 @@ export class DatalistComponent extends BaseLitElement {
 
   #listen(input: BaseInputComponent): void {
     input.addEventListener('input', this.#onInput);
-    input.addEventListener('keydown', this.#onKeydown);
+    input.addEventListener('keydown', this.#onKeydown, true);
     input.addEventListener('focusin', this.#onFocusIn);
     input.addEventListener('focusout', this.#onFocusOut);
   }
@@ -177,8 +179,12 @@ export class DatalistComponent extends BaseLitElement {
   #unlisten(input: BaseInputComponent): void {
     input.removeEventListener('focusin', this.#onFocusIn);
     input.removeEventListener('input', this.#onInput);
-    input.removeEventListener('keydown', this.#onKeydown);
+    input.removeEventListener('keydown', this.#onKeydown, true);
     input.removeEventListener('focusout', this.#onFocusOut);
+  }
+
+  #isFromControl(event: Event): boolean {
+    return (event.composedPath()[0] as Element | undefined)?.id === INPUT_CONTROL_ID;
   }
 
   #requestInputUpdates(): void {
@@ -337,9 +343,7 @@ export class DatalistComponent extends BaseLitElement {
 
   #setInputValue(input: BaseInputComponent, value: string): void {
     this.#selecting = true;
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.applyListValue(value);
     this.#selecting = false;
   }
 
@@ -388,13 +392,16 @@ export class DatalistComponent extends BaseLitElement {
   };
 
   readonly #onInput = (event: Event): void => {
-    if (this.#selecting) {
+    if (this.#selecting || !this.#isFromControl(event)) {
       return;
     }
     this.#show(event.currentTarget as BaseInputComponent);
   };
 
   readonly #onKeydown = (event: KeyboardEvent): void => {
+    if (!this.#isFromControl(event)) {
+      return;
+    }
     const input = event.currentTarget as BaseInputComponent;
     const isActiveInput = this.#open && this.#activeInput === input;
 
@@ -422,6 +429,9 @@ export class DatalistComponent extends BaseLitElement {
   };
 
   readonly #onFocusIn = (event: FocusEvent): void => {
+    if (!this.#isFromControl(event)) {
+      return;
+    }
     const input = event.currentTarget as BaseInputComponent;
     if (this.#open && this.#activeInput === input) {
       return;

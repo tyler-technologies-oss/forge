@@ -400,9 +400,9 @@ describe('DateInput', () => {
       expect(getPopover(el).open).toBe(false);
     });
 
-    it('should not allow a datalist', async () => {
+    it('should render the list icon when it has a list', async () => {
       const { el } = await setup(html`<forge-date-input list="options"></forge-date-input>`);
-      expect(el.shadowRoot?.querySelector('[part="list-icon"]')).toBeNull();
+      expect(el.shadowRoot?.querySelector('[part="list-icon"]')).not.toBeNull();
     });
 
     it('should render the picker button when a calendar is slotted later', async () => {
