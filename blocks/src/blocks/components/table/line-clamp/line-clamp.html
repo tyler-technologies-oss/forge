@@ -1,0 +1,14 @@
+<!--
+  @block Table — Line Clamp
+  @type component
+  @description A description column whose cell template clamps long text to two lines, so rows keep an even height, with a tooltip showing the full text of clamped cells.
+  @tags table, line-clamp, truncate, long-text, description, tooltip, cell-templates, component-example
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      {{> card-header title="Inventory"}}
+      <forge-table slot="body" id="line-clamp-table"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

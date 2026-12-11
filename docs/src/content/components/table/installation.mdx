@@ -1,0 +1,46 @@
+import Blockquote from "../../../components/docs/Blockquote.astro";
+
+## Registration
+
+Import the table's entry point to register `forge-table`, along with the elements it renders internally: checkboxes, icons, tooltips, and expansion panels.
+
+```ts
+import '@tylertech/forge/table';
+```
+
+Elements that you render yourself, in a cell template or a filter delegate, are not registered for you. Import their entry points too.
+
+```ts
+import '@tylertech/forge/table';
+import '@tylertech/forge/text-field';
+import '@tylertech/forge/select';
+import '@tylertech/forge/badge';
+```
+
+## Stylesheet
+
+`forge-table` renders its rows into a native `<table>` in the light DOM, so its styles can't be encapsulated in the component like other Forge elements. They live in a global stylesheet instead.
+
+If your app loads the global `forge.css` stylesheet, as the <a href={`${import.meta.env.BASE_URL}developing/installation/`}>installation guide</a> sets up, the table styles are already included and there's nothing more to do.
+
+If you load individual Forge stylesheets instead of `forge.css`, add the table stylesheet once, globally:
+
+```css
+@use '@tylertech/forge/dist/table/forge-table';
+```
+
+If you aren't using Sass, import the compiled CSS from your JavaScript entry point instead (`import '@tylertech/forge/dist/table/forge-table.css';`), or link it from your HTML. Without one of these stylesheets, the table renders as an unstyled native table.
+
+<Blockquote>
+  **Important:** in Angular, a component's styles are scoped to that component by default, so if you load the table stylesheet from a component's styles, it won't reach the table. Load it from your global styles (`styles.scss`), or wrap the import in `::ng-deep`.
+</Blockquote>
+
+## Types
+
+Everything the table's API uses is exported from the package root and from `@tylertech/forge/table`: `ITableComponent`, `IColumnConfiguration`, the event detail types (`ITableSortEventData`, `ITableFilterEventData`, `ITableSelectEventData`, and others), and the `SortDirection` and `CellAlign` enums.
+
+```ts
+import { CellAlign, SortDirection, type IColumnConfiguration, type ITableComponent } from '@tylertech/forge';
+```
+
+The filter delegates are exported with the elements they build, `TextFieldComponentDelegate` from `@tylertech/forge/text-field` and `SelectComponentDelegate` from `@tylertech/forge/select`, as well as from the package root.

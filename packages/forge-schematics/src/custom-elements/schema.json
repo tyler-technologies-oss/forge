@@ -68,6 +68,18 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "importPathFromManifest": {
+          "type": "boolean",
+          "description": "import each element from a subpath of importPath matching its module directory in the manifest (e.g. @tylertech/forge/button)"
+        },
+        "manifestModuleRoot": {
+          "type": "string",
+          "description": "path prefix stripped from manifest module paths when importPathFromManifest is set (e.g. src/lib)"
+        },
+        "entryPointPrefix": {
+          "type": "string",
+          "description": "package name that generated folders are published under as ng-packagr secondary entry points; dependency modules import from it and an ng-package.json is generated per folder"
         }
       },
       "required": ["manifest", "importPath"]

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve",
+    "lib": ["es2022", "dom"],
+    "useDefineForClassFields": false,
+    "types": []
+  },
+  "files": ["button/main.ts", "many/main.ts", "reference/main.ts"],
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  }
+}

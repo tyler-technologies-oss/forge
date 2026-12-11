@@ -1,5 +1,21 @@
 # @tylertech/forge
 
+## 3.29.0
+
+### Features
+
+- 4078203: **internal**: add a `@tylertech/forge/internal` entry that shares a few internals with first-party Forge packages such as `@tylertech/forge-labs`. It is not public API, so application code should not import from it. Its exports stay stable within a forge major so first-party packages can peer on `^`. `hideWhenEmpty` now also works when applied directly to a `<slot>` element, which it previously always hid.
+- e928a5e: **landing-page-layout**: migrate landing page layout component from forge-extended
+
+  Import it from its own subpath: `import '@tylertech/forge/landing-page-layout';`
+- ad86a6f: **table**: add `label`, `labelledby`, `describedby`, `labelledByElements`, and `describedByElements` to `forge-table`, applied to its rendered `<table>`, so apps can name and describe a table without reaching into its markup
+
+### Bug Fixes
+
+- 19fb6a8: **expansion-panel**: let Enter and Space activate interactive elements nested in the trigger instead of toggling the panel, and stop a `forge-button` trigger from toggling twice on Space
+- 5c27bac: **listbox**: set `tabindex` when connected instead of during construction
+- 72d5cfe: **icon**: apply icons during the Lit update instead of queuing a `setTimeout` per icon, so rendering many icons no longer floods the task queue with zero-delay timers
+
 ## 3.28.0
 
 ### Features
@@ -7,9 +23,11 @@
 - 024be8b: **app-launcher**: add `loaded` to show an empty state when there are no apps
 
   Empty `relatedApps` and `allApps` still show the loading skeleton by default. Set `loaded` once your request finishes, and if both lists are empty the launcher shows "No applications found" (the `empty-state-text` slot) instead of loading forever.
+
 - db8aac5: list the allowed values of attributes and properties in the custom elements manifest
 
   Attributes and properties typed with a type alias, such as `forge-stepper`'s `layout-mode` (`StepperLayoutMode`), now include a `parsedType` with the values it allows (`'fixed' | 'clustered'`). `vscode.html-custom-data.json` uses these to suggest attribute values in VS Code instead of the type name. The existing `type` field is unchanged.
+
 - 8dcca2e: **tree**: add `dense` to render tree items with a reduced height and smaller text
 - 8dcca2e: **tree**: add `reorderable` to let users move items within the tree, including into other parents, by dragging or with Alt + Arrow keys
 

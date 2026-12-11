@@ -1,0 +1,29 @@
+## Landmarks
+
+The landing page layout is a visual layout. It doesn't add landmark roles, so give the page its structure through the elements you slot in:
+
+- Use a `<footer slot="footer">` element so the page footer is exposed as the `contentinfo` landmark, and wrap each group of footer links in a `<nav>` with an accessible name.
+- When the layout fills the whole page, wrap it in a `<main>` element. In an app layout, put it in the app layout's `body` slot, which is already the main content.
+
+## Heading structure
+
+The layout styles the `secondary-title` and `main-title` slots but doesn't set their roles or levels. Slot the page's main heading into `main-title` and keep the levels in order below it: card titles in the announcements and body columns sit one level below the main title. In an app layout, the app title is the page's top heading, so the main title moves one level down. Keep `secondary-title` as plain text, not a heading, so it doesn't add an extra level to the outline.
+
+## Reading and tab order
+
+Content is read and focused in the layout's order, not the order you write the slots in: the header titles, actions, and announcements, then `top`, `left`, `center`, `right`, `body-footer`, and finally `footer`. The same order applies when the columns stack on tablets and phones.
+
+| Key         | Action                                                         |
+| ----------- | -------------------------------------------------------------- |
+| Tab         | Moves focus to the next interactive element in the layout.     |
+| Shift + Tab | Moves focus to the previous interactive element in the layout. |
+
+## Background image
+
+The header background is hidden from assistive technology, and the image the layout renders from `image-url-large` and `image-url-small` has empty `alt` text, so it's treated as decoration. If the photo carries meaning, describe it in the page content instead. An image slotted into the `image` slot is hidden too.
+
+## Color and contrast
+
+The default header pairs white text with a dark gradient, and darkens background images with an overlay, so the title meets contrast requirements in every theme. When you change `--forge-landing-page-layout-header-gradient-start`, `--forge-landing-page-layout-header-gradient-end`, `--forge-landing-page-layout-header-color`, or the overlay colors, check that the header text and actions still meet a 4.5:1 contrast ratio. Add the `on-image` class to buttons in the `action` slot when the header has a background image, since the default button colors don't contrast with a photo.
+
+In forced colors mode, such as Windows High Contrast, the layout hides the background image and overlay, draws the header on the system background color, and adds a border under the header so the header text stays legible.

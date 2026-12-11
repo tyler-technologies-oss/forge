@@ -1,7 +1,7 @@
 import { Directive, Renderer2, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
 import { StaticProvider } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ITimePickerComponent } from '@tylertech/forge';
+import type { ITimePickerComponent } from '@tylertech/forge/time-picker';
 
 export const TIME_PICKER_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
@@ -10,7 +10,7 @@ export const TIME_PICKER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-time-picker[formControlName],forge-time-picker[formControl],forge-time-picker[ngModel]',
+  selector: 'forge-time-picker[formControlName],forge-time-picker[formControl],forge-time-picker[ngModel],forge-time-picker[formField]',
   providers: [TIME_PICKER_VALUE_ACCESSOR],
   standalone: false
 })

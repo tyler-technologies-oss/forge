@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { defineFooterComponent } from '@tylertech/forge/footer';
 
-import { ForgeFooterItemModule } from '../footer-item/footer-item.module';
+import { ForgeFooterItemModule } from '@tylertech/forge-angular/footer-item';
 import { FooterComponent } from './footer.component';
 
 @NgModule({

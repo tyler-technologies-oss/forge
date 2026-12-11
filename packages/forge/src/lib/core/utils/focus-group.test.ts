@@ -624,6 +624,53 @@ describe('BaseFocusGroup', () => {
       document.body.removeChild(activeDescendantContainer);
       document.body.removeChild(externalButton);
     });
+
+    it('should not set tabindex on the root element until connected', () => {
+      const root = document.createElement('div');
+      new BaseFocusGroup(root, { selector: 'button', useActiveDescendant: true });
+
+      expect(root.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('should set tabindex on the root element when connected', () => {
+      const root = document.createElement('div');
+      const instance = new BaseFocusGroup(root, { selector: 'button', useActiveDescendant: true });
+      instance.connect();
+
+      expect(root.tabIndex).toBe(0);
+
+      instance.disconnect();
+    });
+
+    it('should not override a changed tabindex on the root element when reconnected', () => {
+      const root = document.createElement('div');
+      const instance = new BaseFocusGroup(root, { selector: 'button', useActiveDescendant: true });
+      instance.connect();
+      root.tabIndex = -1;
+      instance.disconnect();
+      instance.connect();
+
+      expect(root.tabIndex).toBe(-1);
+
+      instance.disconnect();
+    });
+
+    it('should not throw when a custom element creates the controller in its constructor', () => {
+      @customElement({ name: 'test-focus-group-active-descendant' })
+      class TestActiveDescendantElement extends BaseLitElement {
+        public focusGroup = new FocusGroupController(this, { selector: 'button', useActiveDescendant: true });
+      }
+
+      let element: TestActiveDescendantElement | undefined;
+      expect(() => {
+        element = document.createElement('test-focus-group-active-descendant') as TestActiveDescendantElement;
+      }).not.toThrow();
+      expect(element?.hasAttribute('tabindex')).toBe(false);
+
+      document.body.appendChild(element as TestActiveDescendantElement);
+      expect(element?.tabIndex).toBe(0);
+      element?.remove();
+    });
   });
 });
 

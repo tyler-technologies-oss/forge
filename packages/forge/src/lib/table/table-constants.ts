@@ -82,6 +82,9 @@ const attributes = {
   TOOLTIP_SELECT: 'tooltip-select',
   TOOLTIP_SELECT_ALL: 'tooltip-select-all',
   INCLUDE_FOOTER: 'include-footer',
+  LABEL: 'label',
+  LABELLEDBY: 'labelledby',
+  DESCRIBEDBY: 'describedby',
   // Internal
   CHECKBOX_TYPE: 'forge-checkbox-type',
   CUSTOM_CELL_TEMPLATE: 'data-cell-template',

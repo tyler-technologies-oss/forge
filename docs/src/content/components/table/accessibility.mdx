@@ -1,11 +1,54 @@
+import Example from "../../../components/Example.astro";
+
+## Give the table a name
+
+A name tells screen reader users what a table holds before they start reading its cells, and lets them pick it out of a page's list of tables. `forge-table` renders its own `<table>` element, so `aria-label` on `forge-table` doesn't reach it. Set `aria-labelledby` on the rendered `<table>` instead, pointing at the visible title. The table keeps the same `<table>` element when `data` changes, so this only needs to be set once.
+
+```ts
+table.columnConfigurations = columnConfigurations;
+table.data = data;
+table.querySelector("table")?.setAttribute("aria-labelledby", "orders-title");
+```
+
 ## Don't use a table for layout
 
 Reserve `forge-table` for actual tabular data — using it to lay out unrelated content makes the page harder to parse for screen reader users, who rely on table semantics to mean an actual data grid.
 
+## Keyboard
+
+`forge-table` is a static data table, not a grid, so it has no arrow key navigation. Tab moves through its interactive elements in document order: the select all checkbox and sortable headers, then each row's checkbox and any interactive content in its cells.
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Moves focus to the next or previous sortable header, checkbox, or interactive cell content. |
+| Enter / Space | On a sortable header, sorts by that column, or reverses or clears the sort. |
+| Space | On a checkbox, selects or deselects the row, or every row from the header. |
+
+## Sorting
+
+Each sortable header is a real `<button>` inside a `<th scope="col">`, so it's announced as a button with the column name. The table sets `aria-sort` on the sorted column's header to `ascending` or `descending`, and removes it when the column is unsorted, so screen readers announce the sort state when users reach the header. Keep header text short and descriptive, because it becomes the button's name.
+
 ## Row selection
 
-The selection checkbox in each row automatically receives an `aria-label="Select row"`, so no extra labeling is needed there.
+Every row checkbox is named "Select row" by default, and the header checkbox "Select all rows". On their own, those labels don't say which row a checkbox selects. Set `tooltipSelect` to a callback that names the row. The table uses the text as both the checkbox's tooltip and its accessible name.
+
+```ts
+table.tooltipSelect = (rowIndex, row) => `Select ${row.orderId}`;
+```
+
+<Example
+  description="Selection whose checkboxes are named after each order, in a table named after the card title. Tab to a row checkbox and press Space to select it."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/selection/selection.html"
+/>
+
+## Filters
+
+Each filter input is named by its delegate's label, so give every filter delegate one: `options.label` for `TextFieldComponentDelegate`, or `props.label` for `SelectComponentDelegate`. Don't use a placeholder in its place. A placeholder disappears once the user types and isn't a reliable accessible name.
 
 ## Interactive cell content
 
-If a column renders an interactive control (a button, a link, a form field), make sure it's reachable and operable by keyboard, the same as it would be with a mouse.
+If a column renders an interactive control (a button, a link, a form field), make sure it's reachable and operable by keyboard, the same as it would be with a mouse. Give icon buttons an accessible label that names their row, like "More actions for ORD-101", because every row's button would otherwise have the same name.
+
+## Clamped and long text
+
+Line clamping only hides text visually, so screen readers still read all of it. For sighted keyboard users, make clamped cells focusable and add a tooltip with the full text that opens on focus, as shown in the usage page's <a href={`${import.meta.env.BASE_URL}components/table/usage/#long-text`}>Long text</a> section. Keep the tooltip's default `presentation` type so screen readers don't read the text twice.
