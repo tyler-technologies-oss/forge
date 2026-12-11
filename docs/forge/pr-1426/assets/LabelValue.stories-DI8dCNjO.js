@@ -1,0 +1,6 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t}from"./lit-html-SpIZ5SkX.js";import{v as n}from"./iframe-DMAqwQee.js";import{l as r,m as i,s as a}from"./utils-DZKhKlzV.js";import{r as o,t as s}from"./style-map-C_WKUe4Y.js";import{t as c}from"./label-value-PWTwOYQ-.js";var l,u,d,f;function p(){return(p=e((()=>{n(),i(),s(),c(),l=`forge-label-value`,u={title:`Components/Label Value`,render:e=>{let n=r(e),i=o({...n,width:e.ellipsis?`100px`:null});return t`
+      <forge-label-value .empty=${e.empty} .ellipsis=${e.ellipsis} .inline=${e.inline} style=${i}>
+        <span slot="label">Label</span>
+        ${e.empty?t`<span slot="value">n/a</span>`:t`<span slot="value">A simple value</span>`}
+      </forge-label-value>
+    `},component:l,parameters:{actions:{disable:!0}},argTypes:{...a({tagName:l,exclude:[`dense`]})},args:{empty:!1,ellipsis:!1,inline:!1}},d={},d.parameters={...d.parameters,docs:{...d.parameters?.docs,source:{originalSource:`{}`,...d.parameters?.docs?.source}}},f=[`Demo`]})))()}p();export{d as Demo,f as __namedExportsOrder,u as default};
