@@ -193,6 +193,11 @@ export function buildNavigation(components: CollectionEntry<'components'>[] = []
                   id: 'dev-mcp-server',
                   label: 'Forge MCP Server',
                   href: '/developing/mcp-server/'
+                },
+                {
+                  id: 'dev-claude-code-plugin',
+                  label: 'Claude Code Plugin',
+                  href: '/developing/claude-code-plugin/'
                 }
               ]
             }

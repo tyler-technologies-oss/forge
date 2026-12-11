@@ -54,3 +54,6 @@ jobs:
 
       - name: Test
         run: pnpm run test
+
+      - name: Check forge-angular bundle size
+        run: pnpm --filter @tylertech/forge-angular run test:bundle-size

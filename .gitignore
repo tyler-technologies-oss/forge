@@ -11,3 +11,6 @@ storybook-static/
 blocks/manifest.json
 .heroku-deploy/
 .astro/
+
+# Claude Code local worktrees
+.claude/worktrees/

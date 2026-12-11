@@ -59,6 +59,7 @@ export const ForgeKey = createElementProxy('forge-key');
 export const ForgeKeyboardShortcut = createElementProxy('forge-keyboard-shortcut');
 export const ForgeKeyItem = createElementProxy('forge-key-item');
 export const ForgeLabel = createElementProxy('forge-label');
+export const ForgeLandingPageLayout = createElementProxy('forge-landing-page-layout');
 export const ForgeLabelValue = createElementProxy('forge-label-value');
 export const ForgeLinearProgress = createElementProxy('forge-linear-progress');
 export const ForgeList = createElementProxy('forge-list');

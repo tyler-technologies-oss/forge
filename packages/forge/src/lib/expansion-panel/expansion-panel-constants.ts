@@ -27,6 +27,7 @@ const selectors = {
   HEADER_SLOT: 'slot[name=header]',
   DEFAULT_SLOT: 'slot:not([name])',
   IGNORE: ':is([data-forge-ignore],[forge-ignore])',
+  ROLE_BUTTON: '[role=button]',
   OPEN_ICON: `:is([slot=header] ${OPEN_ICON_CONSTANTS.elementName}, ${OPEN_ICON_CONSTANTS.elementName}[slot^=header])`
 };
 

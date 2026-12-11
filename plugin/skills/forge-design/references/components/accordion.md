@@ -31,7 +31,7 @@ Accordions are vertically grouped sections with headers and associated expandabl
 
 ## Basic usage
 
-Give each panel a `header`-slotted button; opening one panel automatically closes any other open panel in the same accordion.
+Place a toggle button before each panel and link it with the panel's `trigger`; opening one panel automatically closes any other open panel in the same accordion.
 
 Example (An accordion wrapping three panels, only one open at a time.): `get_forge_blocks(blockId: "components/accordion/demo/demo")`
 
@@ -40,7 +40,7 @@ Example (An accordion wrapping three panels, only one open at a time.): `get_for
 ### Keyboard interaction
 
 - Every panel in the accordion should be reachable by keyboard navigation, with a visible focus cue.
-- Pressing Space or Enter on a focused panel should toggle it open or closed the same way a click would.
+- Pressing Space or Enter on a panel's focused trigger button should toggle it open or closed the same way a click would.
 
 ### Nested interactive content
 

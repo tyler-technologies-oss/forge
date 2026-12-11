@@ -18,6 +18,7 @@ import { ConfirmationDialogDemo } from './demos/confirmation-dialog/Confirmation
 import { ContentScaffoldDemo } from './demos/content-scaffold/ContentScaffoldDemo';
 import { CountCardDemo } from './demos/count-card/CountCardDemo';
 import { FooterDemo } from './demos/footer/FooterDemo';
+import { LandingPageLayoutDemo } from './demos/landing-page-layout/LandingPageLayoutDemo';
 import { MultiSelectHeaderDemo } from './demos/multi-select-header/MultiSelectHeaderDemo';
 import { QuantityFieldDemo } from './demos/quantity-field/QuantityFieldDemo';
 import { ResponsiveToolbarDemo } from './demos/responsive-toolbar/ResponsiveToolbarDemo';
@@ -53,6 +54,7 @@ const routes: IAppRoute[] = [
       { path: '/count-card', component: CountCardDemo, text: 'Count card' },
       { path: '/dialog', component: DialogDemo, text: 'Dialog' },
       { path: '/footer', component: FooterDemo, text: 'Footer' },
+      { path: '/landing-page-layout', component: LandingPageLayoutDemo, text: 'Landing page layout' },
       { path: '/multi-select-header', component: MultiSelectHeaderDemo, text: 'Multi select header' },
       { path: '/popover', component: PopoverDemo, text: 'Popover' },
       { path: '/quantity-field', component: QuantityFieldDemo, text: 'Quantity field' },

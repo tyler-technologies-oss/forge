@@ -25,6 +25,23 @@ export default defineConfig([
     }
   },
   {
+    name: 'Library imports Forge from subpaths so apps only bundle the components they use',
+    files: ['src/lib/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@tylertech/forge',
+              message: "Import from a Forge subpath instead (e.g. '@tylertech/forge/button'). The root entry pulls in every Forge component."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
     name: 'Generated proxy files',
     files: ['src/lib/**/*.component.ts', 'src/lib/**/*.module.ts', 'src/lib/**/*-value-accessor.directive.ts'],
     rules: {

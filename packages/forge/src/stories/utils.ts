@@ -3,13 +3,17 @@ import { type ControlType } from '@storybook/addon-docs/blocks';
 import cem from '../../custom-elements.json' with { type: 'json' };
 import rteCem from '../../../forge-rich-text-editor/custom-elements.json' with { type: 'json' };
 import tableCem from '../../../forge-table/custom-elements.json' with { type: 'json' };
+import labsCem from '../../../forge-labs/custom-elements.json' with { type: 'json' };
 
-// The rich text editor and the data table each ship in their own package with their own manifest, so
+// The rich text editor, the data table and the lab package each ship in their own package with their own manifest, so
 // tag lookups have to span all of them or their docs pages resolve no declaration. Read relatively for
 // the same reason the Vite aliases in `.storybook/main.ts` reach into those packages directly: this
 // package does not depend on them, and the storybook turbo tasks already depend on their builds.
-const cemModules: any[] = [...cem.modules, ...rteCem.modules, ...tableCem.modules];
-const cemForgeTypes = { ...cem.forgeTypes, ...rteCem.forgeTypes, ...tableCem.forgeTypes } as Record<string, { path: string; lineNumber: number }>;
+const cemModules: any[] = [...cem.modules, ...rteCem.modules, ...tableCem.modules, ...labsCem.modules];
+const cemForgeTypes = { ...cem.forgeTypes, ...rteCem.forgeTypes, ...tableCem.forgeTypes, ...labsCem.forgeTypes } as Record<
+  string,
+  { path: string; lineNumber: number }
+>;
 
 /** Global theme options for components that support a `theme` attribute. */
 export const GLOBAL_THEME_OPTIONS = ['primary', 'secondary', 'tertiary', 'success', 'warning', 'error', 'info'];
@@ -180,7 +184,7 @@ export function generateCustomElementArgTypes({
 function generateArgTypesFrom(items: TagItem[], category: string, controlType?: ControlType): Record<string, unknown> {
   return items.reduce((acc: Record<string, unknown>, property: any) => {
     acc[property.name] = {
-      control: controlType ?? getControlFromType(property.type.text),
+      control: controlType ?? getControlFromType(property.type?.text),
       defaultValue: property.default,
       table: { category }
     };
@@ -212,8 +216,8 @@ export function htmlEncode(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function getControlFromType(type: string): ControlType {
-  return CONTROL_TYPE_MAP[type] ?? 'text';
+function getControlFromType(type: string | undefined): ControlType {
+  return (type && CONTROL_TYPE_MAP[type]) ?? 'text';
 }
 
 /** Removes inline style tags from a string of HTML. */

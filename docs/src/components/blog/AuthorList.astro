@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  authors: CollectionEntry<"authors">[];
+  /** Shows each author's job title under their name. */
+  showTitle?: boolean;
+}
+
+const { authors, showTitle = false } = Astro.props;
+---
+
+<ul class="flex flex-wrap gap-medium list-none m-0 p-0">
+  {
+    authors.map(({ data: { name, title, url, imageUrl } }) => (
+      <li class="flex items-center gap-xsmall m-0">
+        <forge-avatar text={name} image-url={imageUrl} aria-hidden="true" />
+        <div class="flex flex-col">
+          {url ? <a href={url} class="text-label2">{name}</a> : <span class="text-label2">{name}</span>}
+          {showTitle && <span class="text-label1 text-medium">{title}</span>}
+        </div>
+      </li>
+    ))
+  }
+</ul>

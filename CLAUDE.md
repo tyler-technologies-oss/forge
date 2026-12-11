@@ -70,6 +70,7 @@ DO NOT add comments unless code is complex. Defer to configs.
 - `packages/forge-angular` - Angular adapter library (see its CLAUDE.md)
 - `packages/forge-schematics` - Angular Schematics for generating custom element proxies (see its CLAUDE.md)
 - `packages/forge-rich-text-editor` - Rich text editor Web Components, built on Tiptap (see its CLAUDE.md)
+- `packages/forge-labs` - Experimental components (the lab tier), never stable; reaches forge internals through `@tylertech/forge/internal` (see its CLAUDE.md)
 - `packages/forge-rich-text-editor-react` - React adapter for the rich text editor (see its CLAUDE.md)
 - `packages/forge-rich-text-editor-angular` - Angular adapter for the rich text editor (see its CLAUDE.md)
 - `packages/forge-table` - Data table Web Component, built on TanStack Table (see its CLAUDE.md)

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
 import svelte from '@astrojs/svelte';
 
@@ -57,7 +58,7 @@ function pagefindDevIndex() {
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [mdx(), svelte()],
+  integrations: [mdx(), svelte(), sitemap()],
   site: 'https://tylerforge.design',
   base: '/',
   trailingSlash: 'always',
