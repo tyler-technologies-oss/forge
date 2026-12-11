@@ -111,27 +111,6 @@ Set `filter` on the table to add a filter row under the headers, then set `filte
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/filtering/filtering.html"
 />
 
-```ts
-import { SelectComponentDelegate, TextFieldComponentDelegate, type IColumnConfiguration } from "@tylertech/forge";
-
-const columnConfigurations: IColumnConfiguration[] = [
-  {
-    property: "item",
-    header: "Item",
-    filter: true,
-    filterDelegate: () => new TextFieldComponentDelegate({ options: { label: "Filter items" }, props: { showClear: true } }),
-  },
-  {
-    property: "status",
-    header: "Status",
-    filter: true,
-    filterDebounceTime: 0,
-    filterDelegate: () =>
-      new SelectComponentDelegate({ props: { label: "Status", options: [{ label: "All", value: "" }, ...statusOptions] } }),
-  },
-];
-```
-
 - `TextFieldComponentDelegate` and `SelectComponentDelegate` cover most filters. For another input, extend `FormFieldComponentDelegate` or `BaseComponentDelegate`. A delegate is a consistent interface for getting and setting a value, and for toggling `invalid`, `disabled`, and `required` on the element it wraps.
 - Give every filter input a `label`, so each one has an accessible name.
 - The table waits 750ms after the last change before it emits `forge-table-filter`. That suits typing, but feels slow for a select, so set `filterDebounceTime: 0` on select columns.
@@ -157,24 +136,6 @@ A column's `template` callback builds the cell's content. It receives the row in
   description="Templates that render an avatar with a name, a link, a status badge, and a row actions button, plus transforms that format dates and currency."
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/cell-templates/cell-templates.html"
 />
-
-```ts
-{
-  property: "status",
-  header: "Status",
-  template: (rowIndex, div, rowData) => {
-    const badge = document.createElement("forge-badge");
-    badge.textContent = rowData.status;
-    return badge;
-  },
-},
-{
-  property: "total",
-  header: "Total",
-  align: CellAlign.Right,
-  transform: (value) => currencyFormatter.format(value),
-},
-```
 
 - A string returned from `template` is inserted as HTML. Build elements and set `textContent` for anything that comes from user data.
 - Give icon buttons and other interactive cell content an accessible label that names the row, like "More actions for ORD-101".
@@ -235,16 +196,6 @@ Let users choose which columns they see. Put an icon button in the card's header
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/column-visibility/column-visibility.html"
   height="420px"
 />
-
-```ts
-checkbox.addEventListener("change", () => {
-  if (checkbox.checked) {
-    table.showColumn(columnIndex);
-  } else {
-    table.hideColumn(columnIndex);
-  }
-});
-```
 
 - Set `hidden: true` on a column to hide it on first render, and use `isColumnHidden()` to set each checkbox's starting state.
 - Keep at least one column visible by disabling the checkbox of the last visible column.

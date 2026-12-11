@@ -81,27 +81,6 @@ Set `filter` on the table to add a filter row under the headers, then set `filte
 
 Example (A filter row with a text field and two selects. The forge-table-filter handler filters the rows.): `get_forge_blocks(blockId: "components/table/filtering/filtering")`
 
-```ts
-import { SelectComponentDelegate, TextFieldComponentDelegate, type IColumnConfiguration } from "@tylertech/forge";
-
-const columnConfigurations: IColumnConfiguration[] = [
-  {
-    property: "item",
-    header: "Item",
-    filter: true,
-    filterDelegate: () => new TextFieldComponentDelegate({ options: { label: "Filter items" }, props: { showClear: true } }),
-  },
-  {
-    property: "status",
-    header: "Status",
-    filter: true,
-    filterDebounceTime: 0,
-    filterDelegate: () =>
-      new SelectComponentDelegate({ props: { label: "Status", options: [{ label: "All", value: "" }, ...statusOptions] } }),
-  },
-];
-```
-
 - `TextFieldComponentDelegate` and `SelectComponentDelegate` cover most filters. For another input, extend `FormFieldComponentDelegate` or `BaseComponentDelegate`. A delegate is a consistent interface for getting and setting a value, and for toggling `invalid`, `disabled`, and `required` on the element it wraps.
 - Give every filter input a `label`, so each one has an accessible name.
 - The table waits 750ms after the last change before it emits `forge-table-filter`. That suits typing, but feels slow for a select, so set `filterDebounceTime: 0` on select columns.
@@ -121,24 +100,6 @@ Example (Row selection with select all. A multi-select header shows the count an
 A column's `template` callback builds the cell's content. It receives the row index, the cell's container element, and the row data, and returns an element, an HTML string, or a promise of either. Use it for badges, links, avatars, and row actions. For plain text formatting, like dates or currency, use `transform` instead: it maps the raw value to the text that's displayed, without changing `data`.
 
 Example (Templates that render an avatar with a name, a link, a status badge, and a row actions button, plus transforms that format dates and currency.): `get_forge_blocks(blockId: "components/table/cell-templates/cell-templates")`
-
-```ts
-{
-  property: "status",
-  header: "Status",
-  template: (rowIndex, div, rowData) => {
-    const badge = document.createElement("forge-badge");
-    badge.textContent = rowData.status;
-    return badge;
-  },
-},
-{
-  property: "total",
-  header: "Total",
-  align: CellAlign.Right,
-  transform: (value) => currencyFormatter.format(value),
-},
-```
 
 - A string returned from `template` is inserted as HTML. Build elements and set `textContent` for anything that comes from user data.
 - Give icon buttons and other interactive cell content an accessible label that names the row, like "More actions for ORD-101".
@@ -192,16 +153,6 @@ const addTooltipWhenClamped = (text: HTMLElement, fullText: string): void => {
 Let users choose which columns they see. Put an icon button in the card's header toolbar that opens a `forge-popover` with a checkbox for each column, then call `hideColumn()` and `showColumn()` with the column's index in `columnConfigurations` when a checkbox changes.
 
 Example (A columns button in the header toolbar opens a popover with a checkbox for each column.): `get_forge_blocks(blockId: "components/table/column-visibility/column-visibility")`
-
-```ts
-checkbox.addEventListener("change", () => {
-  if (checkbox.checked) {
-    table.showColumn(columnIndex);
-  } else {
-    table.hideColumn(columnIndex);
-  }
-});
-```
 
 - Set `hidden: true` on a column to hide it on first render, and use `isColumnHidden()` to set each checkbox's starting state.
 - Keep at least one column visible by disabling the checkbox of the last visible column.
@@ -330,12 +281,40 @@ The filter delegates are exported with the elements they build, `TextFieldCompon
 
 ### Give the table a name
 
-A name tells screen reader users what a table holds before they start reading its cells, and lets them pick it out of a page's list of tables. `forge-table` renders its own `<table>` element, so `aria-label` on `forge-table` doesn't reach it. Set `aria-labelledby` on the rendered `<table>` instead, pointing at the visible title. The table keeps the same `<table>` element when `data` changes, so this only needs to be set once.
+A name tells screen reader users what a table holds before they start reading its cells, and lets them pick it out of a page's list of tables. `forge-table` renders its own `<table>` element, so `aria-label` or `aria-labelledby` on `<forge-table>` doesn't reach it. Use `labelledby` instead: the id (or space-separated ids) of the visible title, such as the heading in the card's header toolbar. The table applies it to its `<table>` as `aria-labelledby` and keeps it there when `data` changes. Note there's no `aria-` prefix.
+
+```html
+<forge-toolbar>
+  <h2 slot="start" id="orders-title" class="text-heading3">Orders</h2>
+</forge-toolbar>
+<forge-table labelledby="orders-title"></forge-table>
+```
+
+For a table without a visible title, set `label` to a plain-text name instead. When both are set, `labelledby` takes precedence. When a visible title exists, point `labelledby` at it rather than copying its text into `label`, so the name stays in sync with what sighted users see.
+
+```html
+<forge-table label="Recent orders"></forge-table>
+```
+
+`label`, `labelledby`, and `describedby` were added in Forge 3.29.0. On earlier versions, set `aria-labelledby` on the rendered `<table>` with `table.querySelector("table")` after the table first renders.
+
+### Describe the table
+
+Use `describedby` to point at text that explains what the table shows, such as which records it includes or how it's sorted. Screen readers read the description after the name, so keep it to a sentence.
+
+```html
+<h2 id="orders-title" class="text-heading3">Orders</h2>
+<p id="orders-summary">Orders placed in the last 30 days, newest first.</p>
+<forge-table labelledby="orders-title" describedby="orders-summary"></forge-table>
+```
+
+### Element references
+
+When the title or description has no id, such as an element you hold as a framework ref, set the `labelledByElements` and `describedByElements` properties to the elements themselves. They take precedence over `labelledby` and `describedby`.
 
 ```ts
-table.columnConfigurations = columnConfigurations;
-table.data = data;
-table.querySelector("table")?.setAttribute("aria-labelledby", "orders-title");
+table.labelledByElements = [titleElement];
+table.describedByElements = [summaryElement];
 ```
 
 ### Don't use a table for layout

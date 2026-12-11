@@ -61,6 +61,3 @@ table.columnConfigurations = columnConfigurations;
 table.data = data;
 table.selectRows([data[1], data[4]]);
 updateHeader();
-
-// The table renders its own <table> element, so name it there, after the card title.
-table.querySelector('table')?.setAttribute('aria-labelledby', 'orders-title');

@@ -50,7 +50,7 @@
   <!-- Body header with borderless toolbar and tab bar -->
   <div slot="body-header">
     <forge-toolbar no-border>
-      <h2 slot="start" class="text-heading4">Machine Accounts</h2>
+      <h2 slot="start" id="machine-accounts-title" class="text-heading4">Machine Accounts</h2>
     </forge-toolbar>
     <div class="bg-surface">
       <forge-tab-bar active-tab="3" clustered>
@@ -65,7 +65,7 @@
   <!-- Main content -->
   <main class="p-medium bg-surface-dim" slot="body">
     <forge-card no-padding>
-      <forge-table id="machine-accounts-table"></forge-table>
+      <forge-table id="machine-accounts-table" labelledby="machine-accounts-title"></forge-table>
     </forge-card>
   </main>
 
