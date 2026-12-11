@@ -1,0 +1,14 @@
+<!--
+  @block Table — Sorting
+  @type component
+  @description Sortable columns with an initial sort; the table shows the sort indicator and emits forge-table-sort, and the app re-sorts the data.
+  @tags table, sorting, sortable, initial-sort, forge-table-sort, component-example
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      {{> card-header title="Inventory"}}
+      <forge-table slot="body" id="sortable-table"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

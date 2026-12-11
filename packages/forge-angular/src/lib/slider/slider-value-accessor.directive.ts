@@ -1,7 +1,7 @@
 import { Directive, Renderer2, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
 import { StaticProvider } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ISliderChangeEventData, ISliderRangeChangeEventData } from '@tylertech/forge';
+import type { ISliderChangeEventData, ISliderRangeChangeEventData } from '@tylertech/forge/slider';
 
 export const SLIDER_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,

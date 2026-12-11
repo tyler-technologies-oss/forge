@@ -6,6 +6,9 @@
   "outDirExcludePrefix": "forge-",
   "modulePrefix": "Forge",
   "useDefineFunction": true,
+  "importPathFromManifest": true,
+  "manifestModuleRoot": "src/lib",
+  "entryPointPrefix": "@tylertech/forge-angular",
   "componentDependencies": {
     "forge-accordion": ["forge-expansion-panel"],
     "forge-app-launcher": ["forge-app-launcher-link"],
@@ -30,24 +33,5 @@
     "forge-tree": ["forge-tree-item"],
     "forge-user-profile": ["forge-profile-link"],
     "forge-view-switcher": ["forge-view"]
-  },
-  "importPathOverrides": {
-    "forge-app-launcher": "@tylertech/forge/app-launcher",
-    "forge-app-launcher-link": "@tylertech/forge/app-launcher/app-launcher-link",
-    "forge-app-layout": "@tylertech/forge/app-layout",
-    "forge-busy-indicator": "@tylertech/forge/busy-indicator",
-    "forge-confirmation-dialog": "@tylertech/forge/confirmation-dialog",
-    "forge-content-scaffold": "@tylertech/forge/content-scaffold",
-    "forge-count-card": "@tylertech/forge/count-card",
-    "forge-footer": "@tylertech/forge/footer",
-    "forge-footer-item": "@tylertech/forge/footer/footer-item",
-    "forge-landing-page-layout": "@tylertech/forge/landing-page-layout",
-    "forge-multi-select-header": "@tylertech/forge/multi-select-header",
-    "forge-profile-link": "@tylertech/forge/user-profile/profile-link",
-    "forge-quantity-field": "@tylertech/forge/quantity-field",
-    "forge-responsive-toolbar": "@tylertech/forge/responsive-toolbar",
-    "forge-structured-card": "@tylertech/forge/structured-card",
-    "forge-theme-toggle": "@tylertech/forge/theme-toggle",
-    "forge-user-profile": "@tylertech/forge/user-profile"
   }
 }

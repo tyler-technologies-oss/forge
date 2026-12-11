@@ -48,6 +48,11 @@ export interface ITableComponent extends IBaseComponent {
   selectCheckboxAlignment: `${CellAlign}`;
   tooltipSelect: string | TableSelectTooltipCallback;
   tooltipSelectAll: string;
+  label: string;
+  labelledBy: string | string[] | null;
+  describedBy: string | string[] | null;
+  labelledByElements: Element[] | null;
+  describedByElements: Element[] | null;
   rowCreated: TableRowCreatedCallback;
   cellCreated: TableCellCreatedCallback;
   hideColumn(columnIndex: number): void;
@@ -136,7 +141,10 @@ export class TableComponent extends BaseComponent implements ITableComponent {
       TABLE_CONSTANTS.attributes.SELECT_CHECKBOX_ALIGNMENT,
       TABLE_CONSTANTS.attributes.TOOLTIP_SELECT,
       TABLE_CONSTANTS.attributes.TOOLTIP_SELECT_ALL,
-      TABLE_CONSTANTS.attributes.INCLUDE_FOOTER
+      TABLE_CONSTANTS.attributes.INCLUDE_FOOTER,
+      TABLE_CONSTANTS.attributes.LABEL,
+      TABLE_CONSTANTS.attributes.LABELLEDBY,
+      TABLE_CONSTANTS.attributes.DESCRIBEDBY
     ];
   }
 
@@ -212,6 +220,15 @@ export class TableComponent extends BaseComponent implements ITableComponent {
         break;
       case TABLE_CONSTANTS.attributes.INCLUDE_FOOTER:
         this.includeFooter = coerceBoolean(newValue);
+        break;
+      case TABLE_CONSTANTS.attributes.LABEL:
+        this.label = newValue;
+        break;
+      case TABLE_CONSTANTS.attributes.LABELLEDBY:
+        this.labelledBy = newValue;
+        break;
+      case TABLE_CONSTANTS.attributes.DESCRIBEDBY:
+        this.describedBy = newValue;
         break;
     }
   }
@@ -455,6 +472,44 @@ export class TableComponent extends BaseComponent implements ITableComponent {
    */
   @coreProperty()
   declare public includeFooter: boolean;
+
+  /**
+   * The accessible label of the table, applied to the rendered `<table>` as `aria-label`.
+   * @default ''
+   * @attribute
+   */
+  @coreProperty()
+  declare public label: string;
+
+  /**
+   * The id or ids of elements that label the table, applied to the rendered `<table>` as `aria-labelledby`. Takes precedence over `label`.
+   * @default null
+   * @attribute labelledby
+   */
+  @coreProperty()
+  declare public labelledBy: string | string[] | null;
+
+  /**
+   * The id or ids of elements that describe the table, applied to the rendered `<table>` as `aria-describedby`.
+   * @default null
+   * @attribute describedby
+   */
+  @coreProperty()
+  declare public describedBy: string | string[] | null;
+
+  /**
+   * The elements that label the table. Takes precedence over `labelledBy` and `label`.
+   * @default null
+   */
+  @coreProperty()
+  declare public labelledByElements: Element[] | null;
+
+  /**
+   * The elements that describe the table. Takes precedence over `describedBy`.
+   * @default null
+   */
+  @coreProperty()
+  declare public describedByElements: Element[] | null;
 
   /**
    * Controls whether the columns are resizable or not.

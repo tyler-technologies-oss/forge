@@ -1,0 +1,49 @@
+---
+/**
+ * CheckboxListItem - One row of a checklist in a blog post (ported from the
+ * Docusaurus blog's upgrade guide). The checkbox only tracks the reader's own
+ * progress; nothing is saved. Child content, when given, goes in an expansion
+ * panel toggled by its own button so checking the box never opens it.
+ */
+import { marked } from "marked";
+
+interface Props {
+  heading: string;
+  description?: string;
+}
+
+const { heading, description } = Astro.props;
+const descriptionHtml = description ? marked.parseInline(description) : undefined;
+const hasDetails = Astro.slots.has("default");
+const toggleId = `checklist-${crypto.randomUUID()}`;
+---
+
+<div class="border-b border-outline-low py-xsmall">
+  {
+    hasDetails ? (
+      <forge-expansion-panel trigger={toggleId}>
+        <div slot="header">
+          <div class="flex items-center gap-xsmall">
+            <forge-checkbox forge-ignore><span class="text-body2 font-bold">{heading}</span></forge-checkbox>
+            <button
+              type="button"
+              id={toggleId}
+              aria-label={`${heading} details`}
+              class="ms-auto flex items-center p-0 border-0 bg-transparent text-inherit cursor-pointer">
+              <forge-open-icon orientation="vertical" rotation="full" />
+            </button>
+          </div>
+          {descriptionHtml && <p class="ps-xxlarge mt-0 mb-xsmall" set:html={descriptionHtml} />}
+        </div>
+        <div class="ps-xxlarge pb-small">
+          <slot />
+        </div>
+      </forge-expansion-panel>
+    ) : (
+      <>
+        <forge-checkbox><span class="text-body2 font-bold">{heading}</span></forge-checkbox>
+        {descriptionHtml && <p class="ps-xxlarge mt-0 mb-xsmall" set:html={descriptionHtml} />}
+      </>
+    )
+  }
+</div>

@@ -1,6 +1,6 @@
 import { Directive, ElementRef, HostListener, Renderer2, StaticProvider, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { IRadioComponent } from '@tylertech/forge';
+import type { IRadioComponent } from '@tylertech/forge/radio/radio';
 
 export const RADIO_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
