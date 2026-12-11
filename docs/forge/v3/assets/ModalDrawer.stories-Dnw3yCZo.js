@@ -1,0 +1,65 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,t as n}from"./lit-html-SpIZ5SkX.js";import{g as r}from"./iframe-Cnmt8W6g.js";import{m as i,s as a}from"./utils-2iWbaMDm.js";import{at as o,p as s,t as c,u as l,v as u}from"./dist-CPhmYI86.js";import{i as d}from"./icon-JcSejjqV.js";import{Ft as f,I as ee,j as te,lt as ne,t as p}from"./tyler-icons-CVLe9PRD.js";import{n as m,p as h}from"./constants-jVWZdget.js";import{t as re}from"./decorate-2OK4V6AF.js";import{t as ie}from"./icon-BBzDsI3P.js";import{t as g}from"./menu-button-BQn4TS2N.js";import{t as _}from"./app-bar-Dz4xmBun.js";import{t as v}from"./list-C70c6xKN.js";import{t as y}from"./toolbar-DacBQ3Qt.js";import{t as b}from"./card-C_mwAeUP.js";import{i as x,n as S,t as C}from"./backdrop-6p7wFSjY.js";import{i as w,n as T,o as E,t as D}from"./base-W6iypsQB.js";import{t as ae}from"./scaffold-NUY7AQ8t.js";import{i as oe,n as O,t as se}from"./ref-Dgtsfh3P.js";var k;function A(){return(A=e((()=>{c(),C(),D(),k=class extends E{constructor(e){super(e),this._component=e,this._backdropElement=u(this._component,x.elementName)}setBackdropCloseListener(e){this._backdropElement.addEventListener(`click`,e)}setBackdropVisibility(e,{immediate:t}){return this._backdropElement.toggleAttribute(`hidden`,!e),!this._backdropElement.fadeIn||!this._backdropElement.fadeOut?(t&&this._backdropElement.toggleAttribute(x.attributes.VISIBLE,e),Promise.resolve()):t?Promise.resolve(e?this._backdropElement.show():this._backdropElement.hide()):e?this._backdropElement.fadeIn():this._backdropElement.fadeOut()}toggleBackdropClass(e,t){o(this._backdropElement,e,t)}}})))()}var j,M,N,P;function F(){return(F=e((()=>{h(),j=`${m}modal-drawer`,M={DISPLAY_NONE:`display-none`,SCRIM_CLOSED:`closed`},N={CLOSE:`${j}-close`},P={elementName:j,classes:M,events:N}})))()}var I;function L(){return(L=e((()=>{D(),F(),I=class extends w{constructor(e){super(e),this._adapter=e,this._open=!1,this._backdropClickListener=this._onBackdropClick.bind(this)}initialize(){super.initialize(),this._adapter.setBackdropCloseListener(this._backdropClickListener),this._setBackdrop(this._open,{immediate:!0})}async _triggerDrawerOpen(){super._triggerDrawerOpen(),this._setBackdrop(!0)}async _triggerDrawerClose(){super._triggerDrawerClose(),this._setBackdrop(!1)}_onBackdropClick(e){this._adapter.emitHostEvent(P.events.CLOSE,void 0,!0,!0)&&(this.open=!1)}async _setBackdrop(e,{immediate:t=!1}={}){e?(this._adapter.toggleBackdropClass(!1,P.classes.SCRIM_CLOSED),this._adapter.setBackdropVisibility(!0,{immediate:t})):this._adapter.isConnected&&(await this._adapter.setBackdropVisibility(!1,{immediate:t}),this._open||this._adapter.toggleBackdropClass(!0,P.classes.SCRIM_CLOSED))}}})))()}var R;function z(){return(z=e((()=>{R=`<template>
+  <forge-backdrop class="scrim" hidden exportparts="root:backdrop"></forge-backdrop>
+  <div class="forge-drawer modal" part="root">
+    <slot name="header"></slot>
+    <div class="content" part="content">
+      <slot></slot>
+    </div>
+    <slot name="footer"></slot>
+  </div>
+</template>
+`})))()}var B;function V(){return(V=e((()=>{B=`:host{--forge-divider-margin:4px 0}.forge-drawer{--_drawer-background:var(--forge-drawer-background,var(--forge-theme-surface,#fff));--_drawer-border-color:var(--forge-drawer-border-color,var(--forge-theme-outline,#e0e0e0));--_drawer-width:var(--forge-drawer-width,256px);--_drawer-border-width:var(--forge-drawer-border-width,var(--forge-border-thin,1px));--_drawer-transition-duration:var(--forge-drawer-transition-duration,var(--forge-animation-duration-medium1,.25s));--_drawer-transition-easing:var(--forge-drawer-transition-easing,var(--forge-animation-easing-standard,cubic-bezier(.2, 0, 0, 1)));--_drawer-transition-duration-close:var(--forge-drawer-transition-duration-close,var(--forge-animation-duration-short4,.2s));width:var(--_drawer-width);box-sizing:border-box;background-color:var(--_drawer-background);border-color:var(--_drawer-border-color);height:100%;transition-property:transform;transition-duration:var(--_drawer-transition-duration);transition-timing-function:var(--_drawer-transition-easing);grid-template-rows:auto 1fr auto;grid-template-columns:1fr;display:grid;overflow:hidden}.forge-drawer ::slotted([slot=header]){grid-row:1}.forge-drawer ::slotted([slot=footer]){grid-row:3}.forge-drawer .content::-webkit-scrollbar{height:var(--forge-scrollbar-height,16px);width:var(--forge-scrollbar-width,16px)}.forge-drawer .content::-webkit-scrollbar-track{background-color:var(--forge-scrollbar-track-container,var(--forge-theme-surface-container-low,#ebebeb))}.forge-drawer .content::-webkit-scrollbar-track:hover{background-color:var(--forge-scrollbar-track-container-hover,var(--forge-theme-surface-container-low,#ebebeb))}.forge-drawer .content::-webkit-scrollbar-corner{background-color:var(--forge-scrollbar-track-container,var(--forge-theme-surface-container-low,#ebebeb))}.forge-drawer .content::-webkit-scrollbar-thumb{height:var(--forge-scrollbar-thumb-min-height,32px);width:var(--forge-scrollbar-thumb-min-width,32px);border-radius:var(--forge-scrollbar-border-radius,calc(var(--forge-shape-full,9999px) * var(--forge-shape-factor,1)));border-width:var(--forge-scrollbar-border-width,3px);background-color:var(--forge-scrollbar-thumb-container,var(--forge-theme-surface-container-medium,#c2c2c2));background-clip:content-box;border-style:solid;border-color:#0000}.forge-drawer .content::-webkit-scrollbar-thumb:hover{background-color:var(--forge-scrollbar-thumb-container-hover,var(--forge-theme-surface-container-high,#9e9e9e))}.forge-drawer .content{-webkit-overflow-scrolling:"touch";flex-direction:column;grid-row:2;display:flex;overflow-x:auto}.forge-drawer.left{border-right-width:var(--_drawer-border-width);border-right-style:solid}.forge-drawer.right{border-left-width:var(--_drawer-border-width);border-left-style:solid}.forge-drawer.right.closing{z-index:var(--forge-z-index-surface,1);transition-duration:var(--_drawer-transition-duration-close);position:absolute;top:0;left:auto;right:0;transform:translate(100%)}.forge-drawer.right.closed{border:none;width:0;left:auto;right:0;transform:translate(100%)}.forge-drawer.closing{z-index:var(--forge-z-index-surface,1);transition-duration:var(--_drawer-transition-duration-close);position:absolute;top:0;left:0;right:0;transform:translate(-100%)}.forge-drawer.closed{border:none;width:0;left:0;transform:translate(-100%)}.forge-drawer.no-transition{transition:none!important}.forge-drawer.modal{z-index:var(--forge-z-index-dialog,8);box-shadow:var(--forge-modal-drawer-elevation,0 0 0 var(--forge-border-thin,1px) color-mix(in srgb, var(--forge-theme-outline-low,#9e9e9e) 20%, transparent), 0px 11px 15px -7px #0003, 0px 24px 38px 3px #00000024, 0px 9px 46px 8px #0000001f);max-width:80%;position:absolute;top:0}.forge-drawer.modal.closing,.forge-drawer.modal.closed{box-shadow:none}.forge-drawer.modal.closing.right{transform:translate(100%)}.forge-drawer.right{right:0}.forge-drawer.display-none{display:none!important}.scrim{z-index:var(--forge-z-index-dialog,8)}.scrim.closed{display:none}`})))()}var H;function U(){return(U=e((()=>{c(),C(),D(),A(),F(),L(),z(),V(),H=class extends T{constructor(){super(),s(this,R,B),this._core=new I(new k(this))}},H=re([l({name:P.elementName,dependencies:[S]})],H)})))()}function W(){return(W=e((()=>{c(),U(),A(),F(),L()})))()}var G,K,q,J,Y,X,Z,Q;function $(){return($=e((()=>{r(),i(),p(),ie(),se(),W(),v(),y(),ae(),b(),_(),g(),{action:G}=__STORYBOOK_MODULE_ACTIONS__,K=`forge-modal-drawer`,q=G(`forge-modal-drawer-close`),J=G(`forge-drawer-after-open`),Y=G(`forge-drawer-after-close`),d.define([ne,f,te,ee]),X={title:`Components/Drawer/Modal Drawer`,render:e=>{let r=O();function i(){let e=r.value;e.open=!e.open}let a=e.showHeader?t`
+          <forge-toolbar slot="header">
+            <div>Header</div>
+          </forge-toolbar>
+        `:n,o=e.showFooter?t`
+          <forge-toolbar inverted slot="footer">
+            <div>Footer</div>
+          </forge-toolbar>
+        `:n;return t`
+      <forge-scaffold style="--forge-scaffold-height: 300px;">
+        <forge-app-bar slot="header" title-text="Modal Drawer Demo">
+          <forge-app-bar-menu-button slot="start" @click=${i}></forge-app-bar-menu-button>
+        </forge-app-bar>
+        <forge-modal-drawer
+          ${oe(r)}
+          slot=${e.direction}
+          .open=${e.open}
+          .direction=${e.direction}
+          @forge-modal-drawer-close=${q}
+          @forge-drawer-after-open=${J}
+          @forge-drawer-after-close=${Y}>
+          ${a}
+          <aside>
+            <forge-list navlist>
+              <forge-list-item selected>
+                <forge-icon slot="start" name="inbox"></forge-icon>
+                <a href="javascript: void(0)">Inbox</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="send"></forge-icon>
+                <a href="javascript: void(0)">Outgoing</a>
+              </forge-list-item>
+              <forge-list-item indented>
+                <a href="javascript: void(0)">Pending</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="drafts"></forge-icon>
+                <a href="javascript: void(0)">Drafts</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="send"></forge-icon>
+                <a href="javascript: void(0)">Sent</a>
+              </forge-list-item>
+            </forge-list>
+          </aside>
+          ${o}
+        </forge-modal-drawer>
+
+        <main slot="body">
+          <forge-card>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          </forge-card>
+        </main>
+      </forge-scaffold>
+    `},component:K,argTypes:{...a({tagName:K,controls:{direction:{control:`select`,options:[`left`,`right`]}}}),showHeader:{control:{type:`boolean`}},showFooter:{control:{type:`boolean`}}},args:{showHeader:!1,showFooter:!1,open:!0,direction:`left`}},Z={},Z.parameters={...Z.parameters,docs:{...Z.parameters?.docs,source:{originalSource:`{}`,...Z.parameters?.docs?.source}}},Q=[`Demo`]})))()}$();export{Z as Demo,Q as __namedExportsOrder,X as default};
