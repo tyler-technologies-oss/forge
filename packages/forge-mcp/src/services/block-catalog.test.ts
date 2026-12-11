@@ -46,7 +46,8 @@ const KNOWN_DRIFT = new Set([
   'data-table/columns/columns.html',
   'data-table/grouping/grouping.html',
   'data-table/grouping-single-column/grouping-single-column.html',
-  'data-table/toolbar-and-tools/toolbar-and-tools.html'
+  'data-table/toolbar-and-tools/toolbar-and-tools.html',
+  'data-table/virtualization-columns/virtualization-columns.html'
 ]);
 
 // Blocks that break the design rules in markup-rules.ts (mostly inline styles). Models copy blocks, so these produce

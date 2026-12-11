@@ -36,13 +36,12 @@ Property names are camelCase. Where an attribute exists it's the kebab-case name
 
 ### Columns
 
-| Property             | Attribute             | Type                      | Default | Description                                                                 |
-| -------------------- | --------------------- | ------------------------- | ------- | --------------------------------------------------------------------------- |
-| `columnVisibility`   | no attribute          | `Record<string, boolean>` | `{}`    | Visibility by column id.                                                    |
-| `hideable`           | `hideable`            | `boolean`                 | `false` | Offers hide actions for every column. A column's `hideable` wins.           |
-| `pinnable`           | `pinnable`            | `boolean`                 | `false` | Offers pin actions for every column. A column's `pinnable` wins.            |
-| `renamable`          | `renamable`           | `boolean`                 | `false` | Lets users rename string headers. A column's `renamable` wins.              |
-| `virtualizedColumns` | `virtualized-columns` | `boolean`                 | `false` | Renders only the columns in view. See [Virtualization](../virtualization/). |
+| Property           | Attribute    | Type                      | Default | Description                                                       |
+| ------------------ | ------------ | ------------------------- | ------- | ----------------------------------------------------------------- |
+| `columnVisibility` | no attribute | `Record<string, boolean>` | `{}`    | Visibility by column id.                                          |
+| `hideable`         | `hideable`   | `boolean`                 | `false` | Offers hide actions for every column. A column's `hideable` wins. |
+| `pinnable`         | `pinnable`   | `boolean`                 | `false` | Offers pin actions for every column. A column's `pinnable` wins.  |
+| `renamable`        | `renamable`  | `boolean`                 | `false` | Lets users rename string headers. A column's `renamable` wins.    |
 
 ### Sorting
 
@@ -247,4 +246,3 @@ Filter helpers: `registerFilterFns`, `constructFilterFn` and the `filterFn_*` fu
 
 - The tool panel's `filters` tab and the toolbar's `search` feature have no behavior yet.
 - `fuzzyFilter` and `fuzzySort` work only in client mode.
-- `virtualizedColumns` needs a fixed width for every column.

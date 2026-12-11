@@ -1,6 +1,6 @@
 ---
 title: Virtualization
-description: Render only the rows and columns in view so tables with thousands of rows or dozens of columns stay fast.
+description: Render only the rows in view so tables with thousands of rows stay fast.
 ---
 
 import Example from '../../components/Example.astro';
@@ -62,11 +62,10 @@ A virtualized table is as wide as its columns, not its container. Every column h
 
 ## Configuring virtualization
 
-| Property             | Attribute             | Type      | Default | Description                                                         |
-| -------------------- | --------------------- | --------- | ------- | ------------------------------------------------------------------- |
-| `virtualized`        | `virtualized`         | `boolean` | `false` | Renders only the rows in view.                                      |
-| `variableRowHeight`  | `variable-row-height` | `boolean` | `false` | Measures rendered rows so they can have different heights.          |
-| `virtualizedColumns` | `virtualized-columns` | `boolean` | `false` | Renders only the columns in view, with or without virtualized rows. |
+| Property            | Attribute             | Type      | Default | Description                                                |
+| ------------------- | --------------------- | --------- | ------- | ---------------------------------------------------------- |
+| `virtualized`       | `virtualized`         | `boolean` | `false` | Renders only the rows in view.                             |
+| `variableRowHeight` | `variable-row-height` | `boolean` | `false` | Measures rendered rows so they can have different heights. |
 
 Rows are rendered with an overscan of 5. A focused row stays rendered when it is scrolled out of view, so keyboard focus isn't lost.
 
@@ -84,35 +83,6 @@ By default, virtualized rows have the fixed height of a normal or dense row. Set
 - The height of the body is an estimate, using the height of a normal or dense row, for rows that haven't been rendered yet.
 - Cells of a virtualized row size to their content, so content only wraps in a column that has a width. A pinned column has one.
 
-## Virtualized columns
-
-Set `virtualizedColumns` for tables with many columns. The table renders only the columns in view, plus two on either side, and a spacer cell of their combined width stands in for each run of columns it skips. It works with or without `virtualized` rows.
-
-<Example
-  title="Virtualized rows and columns"
-  description="A table with 2,000 rows and 60 sensor columns, with the first column pinned."
-  height="480px"
-  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/virtualization-columns/virtualization-columns.html"
-/>
-
-```ts
-import '@tylertech/forge-table/features/pinning';
-import '@tylertech/forge-table/features/sizing';
-
-table.virtualized = true;
-table.virtualizedColumns = true;
-table.columns = [
-  { id: 'id', header: 'Reading', accessor: 'id', dataType: 'number', width: 100, pin: 'start' },
-  ...sensorKeys.map(key => ({ id: key, header: key, accessor: key, dataType: 'number', width: 120 }))
-];
-```
-
-- Every column has a fixed width: its `width` (172px by default), because the table has to know where the columns it doesn't render are. Columns can't size to their content.
-- Always rendered: pinned columns, the row selection column and the column that has focus.
-- `aria-colcount` and `aria-colindex` are set, so assistive technology reports each column's position among all of them.
-- Column group headers are clipped to the columns in view.
-- The table container needs a constrained width to scroll.
-
 ## Working with virtualized tables
 
 - **Export** uses every row and column. `exportToCsv()`, `getVisibleLeafColumns()` and the column tool panel also use every column.
@@ -125,6 +95,5 @@ Because some rows aren't in the DOM, a virtualized table sets `aria-rowcount` on
 
 ## Known limitations
 
-- The table container needs a constrained height to scroll, and a constrained width with `virtualizedColumns`.
+- The table container needs a constrained height to scroll.
 - Pinned rows are positioned at the constant row height when `virtualized`.
-- `virtualizedColumns` needs a fixed width for every column. Its skeleton body and empty state aren't windowed.

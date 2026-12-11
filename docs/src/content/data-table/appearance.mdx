@@ -100,17 +100,16 @@ The companion elements keep their own tokens, named `--forge-table-*`, for the t
 
 Style elements the tokens don't reach with `::part()`.
 
-| Part                                                               | Element                                                                                   |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| `head-tr`, `head-cell`, `head-cell-container`, `head-cell-content` | Header rows and cells.                                                                    |
-| `sort-index`                                                       | The sort position shown in a multi sort header.                                           |
-| `body-tr`, `body-cell`, `body-cell-content`                        | Body rows and cells.                                                                      |
-| `tr`, `cell`, `cell-content`                                       | Every row and cell, in the header, body and footer.                                       |
-| `tfoot-tr`, `tfoot-cell`, `footer-cell-content`                    | Footer rows and cells.                                                                    |
-| `empty-state`, `empty-state-tr`, `empty-state-cell`                | The empty state.                                                                          |
-| `skeleton`, `skeleton-tr`, `skeleton-cell`                         | The busy skeleton.                                                                        |
-| `paginator`, `page-filler`                                         | The paginator area and the blank row that keeps a short last page the same height.        |
-| `column-spacer`                                                    | The placeholder cell that stands in for columns that `virtualizedColumns` doesn't render. |
+| Part                                                               | Element                                                                            |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `head-tr`, `head-cell`, `head-cell-container`, `head-cell-content` | Header rows and cells.                                                             |
+| `sort-index`                                                       | The sort position shown in a multi sort header.                                    |
+| `body-tr`, `body-cell`, `body-cell-content`                        | Body rows and cells.                                                               |
+| `tr`, `cell`, `cell-content`                                       | Every row and cell, in the header, body and footer.                                |
+| `tfoot-tr`, `tfoot-cell`, `footer-cell-content`                    | Footer rows and cells.                                                             |
+| `empty-state`, `empty-state-tr`, `empty-state-cell`                | The empty state.                                                                   |
+| `skeleton`, `skeleton-tr`, `skeleton-cell`                         | The busy skeleton.                                                                 |
+| `paginator`, `page-filler`                                         | The paginator area and the blank row that keeps a short last page the same height. |
 
 ```css
 forge-data-table::part(head-cell) {

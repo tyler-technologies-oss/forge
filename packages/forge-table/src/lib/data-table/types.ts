@@ -835,6 +835,7 @@ export interface DataTableDef<TData extends Row = Row> {
   variableRowHeight?: boolean;
   /**
    * Whether only the columns in view are rendered, to keep tables with many columns fast.
+   * @internal
    */
   virtualizedColumns?: boolean;
   /**

@@ -602,6 +602,7 @@ export class DataTableElement<TData extends Row = Row> extends LitElement {
    * render are. The columns pinned to either side, the row selection column, the expander column and the groups column are always rendered, and so is the
    * column that has focus. A cell scrolled out of view is not in the DOM, so `aria-colindex` and `aria-colcount` are set. The table container needs a
    * constrained width to scroll. `exportToCsv()` and `print()` still use every column.
+   * @internal
    */
   @property({ type: Boolean, attribute: 'virtualized-columns' })
   public virtualizedColumns = false;

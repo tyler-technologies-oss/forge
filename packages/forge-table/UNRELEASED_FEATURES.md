@@ -1,6 +1,6 @@
 # Unreleased features: how they are hidden and how to release them
 
-Seventeen features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
+Eighteen features of `@tylertech/forge-table` (the list the maintainers chose; "multiple filter functions" is feature 7) are implemented, tested and still in the source, but hidden from the public API (typings, `custom-elements.json`, the feature entry points, the docs site and the blocks gallery). This file records every place that hides them, so that releasing one is a checklist instead of a search.
 
 Hidden means hidden from **typings and metadata**, not disabled. Attributes, JavaScript and the feature entry modules still work for anyone who knows the name, and the tests exercise all of them.
 
@@ -25,6 +25,7 @@ Hidden means hidden from **typings and metadata**, not disabled. Attributes, Jav
 | 15  | Cell spanning             | `cell-spanning`                              |
 | 16  | Tool panel                | none (element `forge-data-table-tool-panel`) |
 | 17  | Cell selection            | `cell-selection`                             |
+| 18  | Column virtualization     | none                                         |
 
 ## How the hiding works
 
@@ -34,7 +35,7 @@ Five mechanisms. Releasing a feature means undoing the ones it uses (the per-fea
 2. **The `@internal` re-export groups in data-table.ts.** The public type exports at the top of `data-table.ts` are split in two. Types of hidden features are in two `/** @internal */ export type { ... }` statements (one from `features/faceting.js`, one from `types.js`). To release a type, move its name into the plain `export type { ... } from './types.js'` statement below them. The declarations themselves in `types.ts` and `features/faceting.ts` are not tagged.
 3. **Feature entry points.** `src/lib/features/index.ts` imports only the released features. `src/lib/features/all.ts` imports every entry and is what `vitest.setup.ts` and the dev page (`@tylertech/forge-table/features/all`) use. `package.json` `exports` maps `./features/{aggregation,cell-selection,cell-spanning,expanding,grouping,ordering,resizing}` and `./tool-panel` to `null`, so a consumer cannot import them. A table that needs an unregistered feature still renders without it and logs one `console.error` naming the import.
 4. **Manifest plugins.** [plugins/cem/filter-ignored.mjs](plugins/cem/filter-ignored.mjs) has `'**/tool-panel/**/*'` in `IGNORED`, which removes the tool panel modules from `custom-elements.json` and the VS Code data files (the class-level tag alone did not). [plugins/cem/member-deny-list.mjs](plugins/cem/member-deny-list.mjs) has `HIDDEN_EVENT_NAMES`, which removes events the analyzer finds in `dispatchEvent` calls (a tag does not hide those).
-5. **Docs and blocks.** `docs/src/content.config.ts` excludes five pages from the `pages` collection, `docs/src/config/navigation.ts` has their nav entries commented out, and `blocks/src/scripts/unreleased.ts` lists eight blocks that the blocks scripts skip (build, manifest, vite inputs).
+5. **Docs and blocks.** `docs/src/content.config.ts` excludes five pages from the `pages` collection, `docs/src/config/navigation.ts` has their nav entries commented out, and `blocks/src/scripts/unreleased.ts` lists nine blocks that the blocks scripts skip (build, manifest, vite inputs).
 
 Related edits that are not switches, and that you will want to review when releasing:
 
@@ -200,3 +201,10 @@ pnpm exec eslint src plugins
 ```
 
 From `blocks`: `pnpm run generate-manifest` and `pnpm exec vite build --outDir /tmp/blocks-out` (the second fails with `is not exported under the conditions` if an entry still maps to `null`). The docs build needs Node 22.23.4 or later.
+
+### 18. Column virtualization
+
+- Tags: `virtualizedColumns` (element / Def).
+- No entry point and no docs page. It asks for the `sizing` feature itself, like `virtualized`.
+- Docs/blocks: the Virtualized columns section, the `virtualizedColumns` row and the limitations of `virtualization.mdx`, the row in `api.mdx` and the `column-spacer` part in `appearance.mdx` were removed; restore them. Block `virtualization-columns` is in `unreleased.ts`, and in `KNOWN_DRIFT` of the forge-mcp `block-catalog.test.ts` (remove it there when the feature is released).
+- `column-spacer` is still a shadow part of the table, and `ColumnVirtualization` (`features/column-virtualization.ts`) is not hidden: it is internal code with no public API of its own.
