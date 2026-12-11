@@ -460,6 +460,8 @@ table tbody.skeleton-tbody {
     --forge-skeleton-width: #{$skeleton-min-width};
     --forge-skeleton-margin: 0;
 
+    min-width: #{$skeleton-min-width};
+
     @supports (width: #{$skeleton-random-width}) {
       --forge-skeleton-width: #{$skeleton-random-width};
     }

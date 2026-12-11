@@ -154,19 +154,19 @@ describe('ColumnMenu', () => {
   it('should list all column actions when opened', async () => {
     const element = await renderMenu(createTestTable(), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual(['Ascending', 'Descending', 'Unsort', 'Move left', 'Move right', 'Pin', 'Hide', 'Fit content']);
   });
 
-  it('should list the move actions in the move submenu', async () => {
+  it('should list the move actions after the sort actions', async () => {
     const element = await renderMenu(createTestTable(), 'name');
 
-    expect(getLabels(await openSubmenu(element, 'Move'))).toEqual(['Move left', 'Move right']);
+    expect(getLabels(await openMenu(element)).filter(label => label?.startsWith('Move'))).toEqual(['Move left', 'Move right']);
   });
 
-  it('should list the sort directions in the sort submenu', async () => {
+  it('should list the sort directions first', async () => {
     const element = await renderMenu(createTestTable(), 'name');
 
-    expect(getLabels(await openSubmenu(element, 'Sort'))).toEqual(['Ascending', 'Descending', 'Unsort']);
+    expect(getLabels(await openMenu(element)).slice(0, 3)).toEqual(['Ascending', 'Descending', 'Unsort']);
   });
 
   it('should list the pin actions in the pin submenu', async () => {
@@ -179,7 +179,7 @@ describe('ColumnMenu', () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'age');
 
-    await chooseInSubmenu(element, 'Sort', 'Ascending');
+    await choose(element, 'Ascending');
 
     expect(table.atoms.sorting.get()).toEqual([{ id: 'age', desc: false }]);
   });
@@ -188,7 +188,7 @@ describe('ColumnMenu', () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'age');
 
-    await chooseInSubmenu(element, 'Sort', 'Descending');
+    await choose(element, 'Descending');
 
     expect(table.atoms.sorting.get()).toEqual([{ id: 'age', desc: true }]);
   });
@@ -196,7 +196,7 @@ describe('ColumnMenu', () => {
   it('should not check a sort direction when the column is not sorted', async () => {
     const element = await renderMenu(createTestTable(), 'age');
 
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(false);
     expect(getItem(items, 'Descending').checked).toBe(false);
@@ -207,7 +207,7 @@ describe('ColumnMenu', () => {
     table.getColumn('age')?.toggleSorting(false);
     const element = await renderMenu(table, 'age');
 
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(true);
     expect(getItem(items, 'Descending').checked).toBe(false);
@@ -218,7 +218,7 @@ describe('ColumnMenu', () => {
     table.getColumn('age')?.toggleSorting(true);
     const element = await renderMenu(table, 'age');
 
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(false);
     expect(getItem(items, 'Descending').checked).toBe(true);
@@ -230,7 +230,7 @@ describe('ColumnMenu', () => {
     table.getColumn('age')?.toggleSorting(false, true);
     const element = await renderMenu(table, 'age');
 
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(true);
     expect(getItem(items, 'Descending').checked).toBe(false);
@@ -239,11 +239,11 @@ describe('ColumnMenu', () => {
   it('should reflect sorting that changed while the menu was closed', async () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'age');
-    await openSubmenu(element, 'Sort');
+    await openMenu(element);
     await closeMenu(element);
 
     table.getColumn('age')?.toggleSorting(true);
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(false);
     expect(getItem(items, 'Descending').checked).toBe(true);
@@ -252,12 +252,12 @@ describe('ColumnMenu', () => {
 
   it('should check only the chosen direction when the direction is changed', async () => {
     const element = await renderMenu(createTestTable(), 'age');
-    await chooseInSubmenu(element, 'Sort', 'Ascending');
+    await choose(element, 'Ascending');
     await waitForMenuClosed(element);
 
-    await chooseInSubmenu(element, 'Sort', 'Descending');
+    await choose(element, 'Descending');
     await waitForMenuClosed(element);
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(false);
     expect(getItem(items, 'Descending').checked).toBe(true);
@@ -267,10 +267,10 @@ describe('ColumnMenu', () => {
     const table = createTestTable();
     table.getColumn('age')?.toggleSorting(false);
     const element = await renderMenu(table, 'age');
-    await chooseInSubmenu(element, 'Sort', 'Unsort');
+    await choose(element, 'Unsort');
     await waitForMenuClosed(element);
 
-    const items = await openSubmenu(element, 'Sort');
+    const items = await openMenu(element);
 
     expect(getItem(items, 'Ascending').checked).toBe(false);
     expect(getItem(items, 'Descending').checked).toBe(false);
@@ -281,7 +281,7 @@ describe('ColumnMenu', () => {
     table.getColumn('age')?.toggleSorting(false);
     const element = await renderMenu(table, 'age');
 
-    await chooseInSubmenu(element, 'Sort', 'Unsort');
+    await choose(element, 'Unsort');
 
     expect(table.atoms.sorting.get()).toEqual([]);
   });
@@ -292,7 +292,7 @@ describe('ColumnMenu', () => {
     table.getColumn('name')?.toggleSorting(false, true);
     const element = await renderMenu(table, 'age');
 
-    await chooseInSubmenu(element, 'Sort', 'Unsort');
+    await choose(element, 'Unsort');
 
     expect(table.atoms.sorting.get()).toEqual([{ id: 'name', desc: false }]);
   });
@@ -300,7 +300,7 @@ describe('ColumnMenu', () => {
   it('should disable unsort when the column is not sorted', async () => {
     const element = await renderMenu(createTestTable(), 'age');
 
-    expect(getItem(await openSubmenu(element, 'Sort'), 'Unsort').disabled).toBe(true);
+    expect(getItem(await openMenu(element), 'Unsort').disabled).toBe(true);
   });
 
   it('should enable unsort when the column is sorted', async () => {
@@ -308,13 +308,13 @@ describe('ColumnMenu', () => {
     table.getColumn('age')?.toggleSorting(true);
     const element = await renderMenu(table, 'age');
 
-    expect(getItem(await openSubmenu(element, 'Sort'), 'Unsort').disabled).toBe(false);
+    expect(getItem(await openMenu(element), 'Unsort').disabled).toBe(false);
   });
 
   it('should list the group action when the table allows grouping', async () => {
     const element = await renderMenu(createTestTable({ enableGrouping: true }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Group', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual(['Ascending', 'Descending', 'Unsort', 'Move left', 'Move right', 'Pin', 'Group', 'Hide', 'Fit content']);
   });
 
   it('should group the rows by the column when group is chosen', async () => {
@@ -365,26 +365,36 @@ describe('ColumnMenu', () => {
   it('should omit sort actions when the table does not allow sorting', async () => {
     const element = await renderMenu(createTestTable({ enableSorting: false }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move left', 'Move right', 'Pin', 'Hide', 'Fit content']);
   });
 
   it('should omit sort actions when the column does not allow sorting', async () => {
     const columns = COLUMNS.map(column => (column.id === 'name' ? { ...column, enableSorting: false } : column));
     const element = await renderMenu(createTestTable({ columns }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual(['Move left', 'Move right', 'Pin', 'Hide', 'Fit content']);
   });
 
   it('should omit move actions when the table does not allow reordering', async () => {
     const element = await renderMenu(createTestTable(), 'name', false);
 
-    expect(getLabels(await openMenu(element))).toEqual(['Sort', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual(['Ascending', 'Descending', 'Unsort', 'Pin', 'Hide', 'Fit content']);
   });
 
-  it('should offer the rename action before hide when the column is renamable', async () => {
+  it('should offer the rename action when the column is renamable', async () => {
     const element = await renderMenu(createTestTable({ columns: RENAMABLE_COLUMNS }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Rename', 'Hide', 'Pin', 'Fit content']);
+    expect(getLabels(await openMenu(element))).toEqual([
+      'Ascending',
+      'Descending',
+      'Unsort',
+      'Move left',
+      'Move right',
+      'Pin',
+      'Hide',
+      'Fit content',
+      'Rename'
+    ]);
   });
 
   it('should dispatch an action event without changing the table when Rename is chosen', async () => {
@@ -403,7 +413,7 @@ describe('ColumnMenu', () => {
   it('should omit the fit content action when the table does not allow resizing', async () => {
     const element = await renderMenu(createTestTable({ enableColumnResizing: false }), 'name');
 
-    expect(getLabels(await openMenu(element))).toEqual(['Move', 'Sort', 'Hide', 'Pin']);
+    expect(getLabels(await openMenu(element))).toEqual(['Ascending', 'Descending', 'Unsort', 'Move left', 'Move right', 'Pin', 'Hide']);
   });
 
   it('should dispatch an action event without changing the table when Fit content is chosen', async () => {
@@ -430,7 +440,7 @@ describe('ColumnMenu', () => {
     table.setOptions(prev => ({ ...prev, enableSorting: false, enableColumnResizing: false }));
     await element.updateComplete;
 
-    expect(getLabels(await openMenu(element))).toEqual(['Hide', 'Pin']);
+    expect(getLabels(await openMenu(element))).toEqual(['Pin', 'Hide']);
   });
 
   it('should hide the column when hide is chosen', async () => {
@@ -452,7 +462,7 @@ describe('ColumnMenu', () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'name');
 
-    await chooseInSubmenu(element, 'Move', 'Move left');
+    await choose(element, 'Move left');
 
     expect(table.getAllLeafColumns().map(c => c.id)).toEqual(['name', 'id', 'age']);
   });
@@ -461,7 +471,7 @@ describe('ColumnMenu', () => {
     const table = createTestTable();
     const element = await renderMenu(table, 'name');
 
-    await chooseInSubmenu(element, 'Move', 'Move right');
+    await choose(element, 'Move right');
 
     expect(table.getAllLeafColumns().map(c => c.id)).toEqual(['id', 'age', 'name']);
   });
@@ -469,13 +479,13 @@ describe('ColumnMenu', () => {
   it('should disable move left for the first column', async () => {
     const element = await renderMenu(createTestTable(), 'id');
 
-    expect(getItem(await openSubmenu(element, 'Move'), 'Move left').disabled).toBe(true);
+    expect(getItem(await openMenu(element), 'Move left').disabled).toBe(true);
   });
 
   it('should disable move right for the last column', async () => {
     const element = await renderMenu(createTestTable(), 'age');
 
-    expect(getItem(await openSubmenu(element, 'Move'), 'Move right').disabled).toBe(true);
+    expect(getItem(await openMenu(element), 'Move right').disabled).toBe(true);
   });
 
   it('should pin the column to the start when start is chosen', async () => {

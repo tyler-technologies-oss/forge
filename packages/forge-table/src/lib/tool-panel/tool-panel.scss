@@ -52,8 +52,8 @@ forge-card {
 }
 
 .select-all {
-  --forge-checkbox-width: 13.5px;
-  --forge-checkbox-height: 13.5px;
+  --forge-checkbox-width: #{token(checkbox-size)};
+  --forge-checkbox-height: #{token(checkbox-size)};
   --forge-checkbox-dense-gap: 0;
 
   flex: none;
