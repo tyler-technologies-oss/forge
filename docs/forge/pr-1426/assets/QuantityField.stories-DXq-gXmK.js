@@ -1,0 +1,31 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t}from"./lit-html-SpIZ5SkX.js";import{D as n,v as r}from"./iframe-s2FRB1hL.js";import{M as i,N as a,j as o,t as s}from"./dist-CFa9tBi6.js";import{Bt as c,Qt as l,c as u,i as d,n as f,t as p}from"./icon-DG1rrujG.js";import{p as m}from"./constants-DvoRZrQD.js";import{p as h,r as g,s as _}from"./async-directive-K4IQaTk_.js";import{n as v,t as y}from"./base-lit-element-D1ibeFAk.js";import{s as b,x}from"./utils-B2Tk8obI.js";import{t as S}from"./decorate-2OK4V6AF.js";import{t as C}from"./icon-CDMLJ8zR.js";import{n as w,t as T}from"./icon-button-Ky_jaJsB.js";import{n as E}from"./icon-button-BCc3tOdB.js";import{a as D,i as O,t as k}from"./text-field-CuggPbA_.js";var A;function j(){return(j=e((()=>{A=`:host{display:inline-block}.container,.inner{gap:var(--forge-spacing-xxsmall,4px);display:flex}.container{flex-direction:column}.inner{align-items:center}::slotted(:is([slot=label],[slot=support-text])){-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;font-family:var(--forge-typography-label1-font-family,var(--forge-typography-font-family,"Roboto", sans-serif));font-size:var(--forge-typography-label1-font-size,calc(var(--forge-typography-font-size,1rem) * var(--forge-typography-label-font-size-scale,.75)));font-weight:var(--forge-typography-label1-font-weight,400);line-height:var(--forge-typography-label1-line-height,calc(var(--forge-typography-font-size,1rem) * var(--forge-typography-label-line-height-scale,1.25)));letter-spacing:var(--forge-typography-label1-letter-spacing,.0357143em);text-transform:var(--forge-typography-label1-text-transform,inherit);-webkit-text-decoration:var(--forge-typography-label1-text-decoration,inherit);text-decoration:var(--forge-typography-label1-text-decoration,inherit)}::slotted([slot=label]){color:var(--forge-theme-text-high,#000000de)}::slotted([slot=support-text]){color:var(--forge-theme-text-medium,#0009)}:host(:state(required)) ::slotted([slot=label]):before{content:"*";color:var(--forge-theme-error,#b00020);margin-inline-end:var(--forge-spacing-xxsmall,4px)}:host(:state(invalid)) ::slotted(:where([slot=label],[slot=support-text])){color:var(--forge-theme-error,#b00020)}:host(:state(invalid)) forge-icon-button{color:var(--forge-theme-error,#b00020);--forge-icon-button-focus-indicator-color:var(--forge-theme-error,#b00020)}`})))()}var M,N;function P(){return(P=e((()=>{r(),g(),s(),u(),v(),b(),E(),C(),k(),w(),f(),D(),j(),M=`forge-quantity-field`,N=class extends y{static{this[a]=M}static{this[i]=[T,p,O]}static{d.define([c,l])}static{this.styles=n(A)}#e;constructor(){super(),this.invalid=!1,this.required=!1,this.decrementLabel=`Decrement`,this.incrementLabel=`Increment`,this.#e=this.attachInternals()}willUpdate(e){e.has(`required`)&&x(this.#e,`required`,this.required),e.has(`invalid`)&&x(this.#e,`invalid`,this.invalid)}render(){return t`
+      <div class="container">
+        <slot name="label"></slot>
+        <div class="inner">
+          <slot name="decrement-button" @click=${this.#n}>
+            <forge-icon-button shape="squared" aria-label=${this.decrementLabel}>
+              <slot name="decrement-icon">
+                <forge-icon name="minus"></forge-icon>
+              </slot>
+            </forge-icon-button>
+          </slot>
+          <forge-text-field .invalid=${this.invalid} .required=${this.required}>
+            <slot></slot>
+          </forge-text-field>
+          <slot name="increment-button" @click=${this.#r}>
+            <forge-icon-button shape="squared" aria-label=${this.incrementLabel}>
+              <slot name="increment-icon">
+                <forge-icon name="plus"></forge-icon>
+              </slot>
+            </forge-icon-button>
+          </slot>
+        </div>
+        <slot name="support-text"></slot>
+      </div>
+    `}#t(){return this._defaultSlotElements.find(e=>e.tagName===`INPUT`)}#n(){let e=this.#t();e?.stepDown(),e?.dispatchEvent(new Event(`input`,{bubbles:!0,composed:!0})),e?.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))}#r(){let e=this.#t();e?.stepUp(),e?.dispatchEvent(new Event(`input`,{bubbles:!0,composed:!0})),e?.dispatchEvent(new Event(`change`,{bubbles:!0,composed:!0}))}},S([h({type:Boolean})],N.prototype,`invalid`,void 0),S([h({type:Boolean})],N.prototype,`required`,void 0),S([h({attribute:`decrement-label`})],N.prototype,`decrementLabel`,void 0),S([h({attribute:`increment-label`})],N.prototype,`incrementLabel`,void 0),S([_()],N.prototype,`_defaultSlotElements`,void 0),o(M,N)})))()}function F(){return(F=e((()=>{m()})))()}function I(){return(I=e((()=>{s(),P(),F()})))()}var L,R,z,B,V,H,U;function W(){return(W=e((()=>{r(),I(),{action:L}=__STORYBOOK_MODULE_ACTIONS__,R=`forge-quantity-field`,z=L(`change`),B=L(`input`),V={title:`Components/Quantity Field`,component:R,render:e=>t`
+    <forge-quantity-field .invalid=${e.invalid} .required=${e.required}>
+      <label slot="label" for="quantity">Quantity</label>
+      <input id="quantity" type="number" value="1" aria-label="Set a quantity" step="2" @change=${z} @input=${B} />
+      <span slot="support-text">Enter a quantity</span>
+    </forge-quantity-field>
+  `,argTypes:{invalid:{control:`boolean`},required:{control:`boolean`}},args:{invalid:!1,required:!1}},H={},H.parameters={...H.parameters,docs:{...H.parameters?.docs,source:{originalSource:`{}`,...H.parameters?.docs?.source}}},U=[`Demo`]})))()}W();export{H as Demo,U as __namedExportsOrder,V as default};
