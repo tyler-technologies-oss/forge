@@ -1,13 +1,6 @@
 import { CallToolResult, Tool } from '@modelcontextprotocol/sdk/types.js';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
-import {
-  BlockInfo,
-  extractBlockFragment,
-  filterBlocksByCategory,
-  getBlockContent,
-  getBlocksManifest,
-  searchBlocks
-} from '../../services/blocks-manifest-service.js';
+import { BlockInfo, filterBlocksByCategory, getBlockCode, getBlocksManifest, searchBlocks } from '../../services/blocks-manifest-service.js';
 import { ComponentRules, getGuidanceManifest, getGuidanceRules, GuidanceRules } from '../../services/guidance-service.js';
 import { convertToEsmImportName, getIconSearchService } from '../../services/icon-search-service.js';
 import { getComponentSource } from '../../services/component-source.js';
@@ -49,12 +42,20 @@ const FRAMEWORK_TOPICS: Partial<Record<PlanFramework, string>> = {
 const CALL_SHAPE =
   'plan_forge_ui(scope: "app" | "feature", features: ["one short phrase per part of the UI"], layout?: "shell you want (app scope)", icons?: ["names or keywords"])';
 const ICON_ELEMENT_NAME = /<forge-icon\b[^>]*\sname=["']([a-z0-9_]+)["']/g;
+const SCRIPT_ELEMENT_TAG = /createElement\(\s*["'](forge-[a-z0-9-]+)["']/g;
+/** Tags an application-layout block whose body is a whole page (a detail page, a table with filters), not just the shell. */
+const PAGE_PATTERN_TAG = 'page-pattern';
+const PAGE_FEATURE = /\b(page|view|screen)s?\b/i;
+/** Lifts a page pattern over component blocks that match a page phrase ("detail view") on more words. */
+const PAGE_PATTERN_BONUS = 60;
 
 interface PlannedBlock {
   role: string;
   block: BlockInfo;
   alternatives: string[];
+  pagePattern?: boolean;
   code?: string;
+  script?: string;
 }
 
 interface UnmatchedFeature {
@@ -221,25 +222,33 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
     }
 
     const featurePool = request.scope === 'app' ? blocks.filter(block => !layoutBlocks.includes(block)) : blocks;
+    const pagePatterns = request.scope === 'feature' ? layoutBlocks.filter(block => block.tags.includes(PAGE_PATTERN_TAG)) : [];
     for (const feature of request.features) {
-      const ranked = searchBlocks(featurePool, feature).map(({ block }) => block);
+      const scored = searchBlocks(featurePool, feature);
+      if (PAGE_FEATURE.test(feature)) {
+        scored.push(...searchBlocks(pagePatterns, feature).map(({ block, score }) => ({ block, score: score + PAGE_PATTERN_BONUS })));
+      }
+      const ranked = [...new Set(scored.sort((a, b) => b.score - a.score).map(({ block }) => block))];
       if (!choose(feature, ranked)) {
         unmatched.push({ feature, query: feature.split(/\s+/).slice(-2).join(' ') });
       }
     }
+    planned.filter(entry => pagePatterns.includes(entry.block)).forEach(entry => (entry.pagePattern = true));
 
     return { planned, unmatched, invalidIds };
   }
 
-  /** Fetches each block's code in order until the size cap; later blocks keep only their id. */
+  /** Fetches each block's markup and script in order until the size cap; later blocks keep only their id. */
   private async _attachCode(planned: PlannedBlock[]): Promise<void> {
-    const codes = await Promise.all(planned.map(entry => getBlockContent(entry.block.file).then(extractBlockFragment, () => undefined)));
+    const codes = await Promise.all(planned.map(entry => getBlockCode(entry.block).catch(() => undefined)));
     let budget = MAX_PLAN_CODE_CHARS;
     planned.forEach((entry, index) => {
       const code = codes[index];
-      if (code && code.length <= budget) {
-        entry.code = code;
-        budget -= code.length;
+      const size = (code?.markup.length ?? 0) + (code?.script?.length ?? 0);
+      if (code && size <= budget) {
+        entry.code = code.markup;
+        entry.script = code.script;
+        budget -= size;
       }
     });
   }
@@ -247,7 +256,9 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
   private _collectTags(planned: PlannedBlock[]): string[] {
     const tags = new Set<string>();
     for (const entry of planned) {
-      const fromCode = entry.code ? parseMarkup(entry.code).map(element => element.tag) : (entry.block.componentsUsed ?? []);
+      const fromCode = entry.code
+        ? [...parseMarkup(entry.code).map(element => element.tag), ...[...(entry.script ?? '').matchAll(SCRIPT_ELEMENT_TAG)].map(match => match[1])]
+        : (entry.block.componentsUsed ?? []);
       fromCode.filter(tag => tag.startsWith('forge-')).forEach(tag => tags.add(tag));
     }
     return [...tags].sort();
