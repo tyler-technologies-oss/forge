@@ -110,6 +110,8 @@ For overlays that only appear after a click (e.g. dialogs), add optional screens
 
 If the click doesn't open anything, a warning is logged and a plain screenshot is captured instead.
 
+Tag an `application-layout` block `page-pattern` when its body is a whole page (a detail page, a table with filters) rather than just the shell. The Forge MCP's `plan_forge_ui` offers these blocks for "page" or "view" requests in an existing app, and tells the model to keep the body and drop the shell.
+
 Blocks verified to work at tablet (768px) and phone (375px) widths can add a bare `@responsive` flag (no value). It is written to the manifest as `responsive: true`, and the docs block viewer only shows its desktop/tablet/phone toggles for flagged blocks. Run `pnpm check-responsive` to check every flagged block for horizontal overflow at those widths (`--filter <name>` narrows it; `--all` checks unflagged blocks too, to find candidates), and confirm by eye that the layout is usable.
 
 ### 3. Add block content
