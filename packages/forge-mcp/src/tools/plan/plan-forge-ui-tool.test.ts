@@ -4,13 +4,14 @@ import { _resetBlocksManifestCacheForTests } from '../../services/blocks-manifes
 import { _resetIconSearchServiceForTests } from '../../services/icon-search-service.js';
 import { _resetGuidanceCacheForTests } from '../../services/guidance-service.js';
 
-const block = (id: string, name: string, description: string, tags: string[], category: string): object => ({
+const block = (id: string, name: string, description: string, tags: string[], category: string, extra: object = {}): object => ({
   id,
   name,
   description,
   tags,
   category,
-  file: `${id}.html`
+  file: `${id}.html`,
+  ...extra
 });
 
 const manifest = {
@@ -23,10 +24,19 @@ const manifest = {
       'Application Layout'
     ),
     block('application-layout/mini-nav/mini-nav', 'Mini Nav Layout', 'App shell with a mini navigation drawer', ['layout', 'navigation'], 'Application Layout'),
+    block(
+      'application-layout/detail-page/detail-page',
+      'Detail Page',
+      'Application shell for a single record detail page',
+      ['layout', 'detail', 'page-pattern'],
+      'Application Layout'
+    ),
+    block('dialogs/quick-view/quick-view', 'Quick View Dialog', 'A dialog that shows a record in a quick view', ['dialog', 'detail'], 'Dialogs'),
     block('cards/basic-card/basic-card', 'Basic Card', 'A summary card with a title and content', ['card', 'summary'], 'Cards'),
     block('tables/paginated/paginated', 'Paginated Table', 'A data table with pagination', ['table', 'pagination'], 'Tables'),
     block('forms/login/login', 'Login Form', 'A login form with username and password', ['form', 'login'], 'Forms'),
     block('forms/huge/huge', 'Huge Form', 'A huge registration form', ['form', 'registration'], 'Forms'),
+    block('tables/row-actions/row-actions', 'Row Actions', 'Order rows that end with a row actions button', ['row-actions'], 'Tables', { hasScript: true }),
     block(
       'components/page-state/demo/demo',
       'Page State — Demo',
@@ -43,6 +53,14 @@ const page = (body: string): string => `<!doctype html><html><head></head><body>
 const blockCode: Record<string, string> = {
   'application-layout/basic/basic.html': page('<forge-app-layout><forge-icon slot="app-bar-logo" name="home"></forge-icon></forge-app-layout>'),
   'application-layout/mini-nav/mini-nav.html': page('<forge-app-layout></forge-app-layout>'),
+  'application-layout/detail-page/detail-page.html': page(
+    '<forge-app-layout><div slot="body-header"><forge-breadcrumb></forge-breadcrumb></div></forge-app-layout>'
+  ),
+  'dialogs/quick-view/quick-view.html': page('<forge-dialog></forge-dialog>'),
+  'tables/row-actions/row-actions.html': page(
+    '<forge-table id="orders"></forge-table>\n<script type="module" src="/blocks/v1/tables/row-actions/row-actions.js"></script>'
+  ),
+  'tables/row-actions/row-actions.source.js': "const button = document.createElement('forge-icon-button');\nbutton.setAttribute('aria-label', 'View details');",
   'cards/basic-card/basic-card.html': page(
     '<forge-card><forge-scaffold><forge-toolbar slot="header"><h2 slot="start" class="text-heading3">Title</h2></forge-toolbar></forge-scaffold></forge-card>'
   ),
@@ -64,6 +82,7 @@ const rules = {
   componentRules: {
     'forge-card': { do: ['Keep one topic per card.'], dont: ['Nest cards.'] },
     'forge-table': { do: ['Use a paginator for long tables.'], dont: [] },
+    'forge-icon-button': { do: ['Give every icon button an aria-label.'], dont: [] },
     'forge-dialog': { do: ['Unused rule.'], dont: [] }
   }
 };
@@ -189,6 +208,29 @@ describe('PlanForgeUITool', () => {
     const text = textOf(await tool.execute({ scope: 'feature', features: ['no results message'] }));
 
     expect(text).toContain('→ Page State — Demo (`components/page-state/demo/demo`)');
+  });
+
+  it('should inline the script of a block configured in JS and include rules for the elements it creates', async () => {
+    const text = textOf(await tool.execute({ scope: 'feature', features: ['row actions'] }));
+
+    expect(text).toContain('<forge-table id="orders"></forge-table>');
+    expect(text).not.toContain('row-actions.js"></script>');
+    expect(text).toContain("```js\nconst button = document.createElement('forge-icon-button');");
+    expect(text).toContain('**forge-icon-button**\n- Give every icon button an aria-label.');
+  });
+
+  it('should rank a page pattern first when a feature-scope phrase asks for a page, and say to drop its shell', async () => {
+    const text = textOf(await tool.execute({ scope: 'feature', features: ['quick detail page'] }));
+
+    expect(text).toContain('- quick detail page → Detail Page (`application-layout/detail-page/detail-page`)');
+    expect(text).toContain('drop the `forge-app-layout` shell');
+  });
+
+  it('should not lift page patterns for a feature-scope phrase that does not ask for a page', async () => {
+    const text = textOf(await tool.execute({ scope: 'feature', features: ['quick detail'] }));
+
+    expect(text).toContain('- quick detail → Quick View Dialog (`dialogs/quick-view/quick-view`)');
+    expect(text).not.toContain('drop the `forge-app-layout` shell');
   });
 
   it('should show the call shape when scope or features are missing', async () => {
