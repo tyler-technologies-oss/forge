@@ -1,0 +1,66 @@
+<!--
+  @block List — Status Items
+  @type pattern
+  @description List of records with a status icon, title, details, description and a trailing action. Use for incidents, alerts, notifications, activity feeds and similar multi-line rows.
+  @tags list, incidents, alerts, notifications, activity, feed, status, badge, description, multi-line, three-line, secondary-text, tertiary-text
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/v1/" />
+    <title>List — Status Items</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="/blocks/v1/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/v1/forge-register.js"></script>
+    <script type="module" src="/blocks/v1/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/v1/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/v1/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/v1/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <div class="p-medium max-w-[640px]">
+  <forge-card no-padding>
+    <forge-scaffold>
+      <forge-toolbar slot="header">
+        <h2 slot="start" class="text-heading3">Active incidents</h2>
+      </forge-toolbar>
+      <forge-list slot="body">
+        <forge-list-item three-line value="inc-2047">
+          <forge-icon slot="start" name="error"></forge-icon>
+          <span>Replication lag on primary orders database</span>
+          <span slot="secondary-text">INC-2047 · Mitigating · Updated 4m ago</span>
+          <span slot="tertiary-text">Read replicas are behind by 146 seconds. Traffic is being shifted to the standby.</span>
+          <forge-badge slot="end" theme="error">Critical</forge-badge>
+        </forge-list-item>
+        <forge-list-item three-line value="inc-2045">
+          <forge-icon slot="start" name="warning"></forge-icon>
+          <span>Webhook TLS handshake failures in us-west-2</span>
+          <span slot="secondary-text">INC-2045 · Investigating · Updated 19m ago</span>
+          <span slot="tertiary-text">Outbound partner webhooks are failing intermittently after a certificate rotation.</span>
+          <forge-badge slot="end" theme="warning">Warning</forge-badge>
+        </forge-list-item>
+        <forge-list-item two-line value="inc-2042">
+          <forge-icon slot="start" name="warning"></forge-icon>
+          <span>Session cluster memory above 85%</span>
+          <span slot="secondary-text">INC-2042 · Monitoring · Updated 1h ago</span>
+          <forge-badge slot="end" theme="warning">Warning</forge-badge>
+        </forge-list-item>
+      </forge-list>
+    </forge-scaffold>
+  </forge-card>
+</div>
+<script type="module" src="/blocks/v1/lists/status-list/status-list.js"></script>
+  </body>
+</html>
