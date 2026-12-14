@@ -357,7 +357,7 @@ describe('ForgeAiTooltipComponent', () => {
       await userEvent.hover(firstAnchor);
       await vi.waitFor(() => expect(first.open).toBe(true));
       await settle(first);
-      expect(tooltipAnimationName(first)).not.toBe('none');
+      await vi.waitFor(() => expect(tooltipAnimationName(first)).not.toBe('none'));
 
       await userEvent.hover(secondAnchor);
       await settle(second);

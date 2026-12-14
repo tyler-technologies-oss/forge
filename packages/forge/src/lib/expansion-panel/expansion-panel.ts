@@ -60,6 +60,8 @@ export class ExpansionPanelComponent extends BaseLitElement implements IExpansio
   public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [];
 
   #internals: ElementInternals;
+  #clickToggleTimeStamp = Number.NEGATIVE_INFINITY;
+  #activationKeyDownTimeStamp = 0;
 
   // TODO: remove attribute reflection
 
@@ -118,6 +120,8 @@ export class ExpansionPanelComponent extends BaseLitElement implements IExpansio
   @state() private _isAnimating = false;
 
   @queryAssignedElements() private _slottedContentElements!: HTMLElement[];
+
+  @queryAssignedElements({ slot: 'header', flatten: true }) private _slottedHeaderElements!: HTMLElement[];
 
   get #slottedOpenIconElement(): IOpenIconComponent | null {
     return this.querySelector(OPEN_ICON_CONSTANTS.elementName);
@@ -243,32 +247,58 @@ export class ExpansionPanelComponent extends BaseLitElement implements IExpansio
   //
 
   #handleClick(evt: PointerEvent): void {
-    this.#tryToggle(evt);
+    if (this.#tryToggle(evt)) {
+      this.#clickToggleTimeStamp = evt.timeStamp;
+    }
   }
 
   #handleKeyDown(evt: KeyboardEvent): void {
-    if (evt.key === 'Enter' || evt.key === ' ') {
+    if (this.#isTriggerActivationKey(evt)) {
       evt.preventDefault();
+      this.#activationKeyDownTimeStamp = evt.timeStamp;
     }
   }
 
   #handleKeyUp(evt: KeyboardEvent): void {
-    if (evt.key === 'Enter' || evt.key === ' ') {
-      this.#tryToggle(evt);
+    if (!this.#isTriggerActivationKey(evt)) {
+      return;
     }
+    // Some triggers (e.g. `forge-button` on Space) dispatch their own click during keydown, which already toggled the panel
+    if (this.#clickToggleTimeStamp >= this.#activationKeyDownTimeStamp) {
+      return;
+    }
+    this.#tryToggle(evt);
+  }
+
+  /**
+   * Whether the event is an Enter or Space key press on the trigger itself, or on a `role="button"`
+   * element inside it (which has no native key activation of its own). Key presses on other focusable
+   * descendants are left to those elements, which toggle the panel only through the native click they
+   * dispatch (and only when not marked with `forge-ignore`).
+   */
+  #isTriggerActivationKey(evt: KeyboardEvent): boolean {
+    if (evt.key !== 'Enter' && evt.key !== ' ') {
+      return false;
+    }
+    if (this.#canIgnoreEvent(evt)) {
+      return false;
+    }
+    const target = evt.target as HTMLElement;
+    return target === evt.currentTarget || this._slottedHeaderElements.includes(target) || target.matches(EXPANSION_PANEL_CONSTANTS.selectors.ROLE_BUTTON);
   }
 
   #handleBeforeMatch(): void {
     this[emulateUserToggle](true);
   }
 
-  #tryToggle(evt: Event): void {
+  #tryToggle(evt: Event): boolean {
     if (this.#canIgnoreEvent(evt)) {
-      return;
+      return false;
     }
     evt.stopPropagation();
     this.toggle();
     this.#dispatchToggleEvent();
+    return true;
   }
 
   #canIgnoreEvent(evt: Event): boolean {

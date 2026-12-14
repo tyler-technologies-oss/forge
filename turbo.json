@@ -19,17 +19,17 @@
       "outputs": []
     },
     "build:storybook": {
-      "dependsOn": ["^build", "build", "@tylertech/forge-rich-text-editor#build"],
+      "dependsOn": ["^build", "build", "@tylertech/forge-rich-text-editor#build", "@tylertech/forge-labs#build"],
       "outputs": ["storybook-static/**"],
       "cache": false
     },
     "dev": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "@tylertech/forge-labs#build"],
       "persistent": true,
       "cache": false
     },
     "storybook": {
-      "dependsOn": ["^build", "@tylertech/forge-rich-text-editor#build"],
+      "dependsOn": ["^build", "@tylertech/forge-rich-text-editor#build", "@tylertech/forge-labs#build"],
       "persistent": true,
       "cache": false
     }

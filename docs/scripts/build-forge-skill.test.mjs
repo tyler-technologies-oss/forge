@@ -115,6 +115,34 @@ test("cleanMdxBody: keeps a heading whose content is a deeper subsection", () =>
   assert.match(out, /^## Layout\n\n### Headings/);
 });
 
+test("cleanMdxBody: should turn each <TabItem> into a heading below its section when the page uses <Tabs>", () => {
+  const body = [
+    'import Tabs from "../../components/docs/Tabs.astro";',
+    "",
+    "## Quick setup",
+    "",
+    '<Tabs syncKey="mcp-client">',
+    '  <TabItem label="Claude Code">',
+    "",
+    "Run `claude mcp add`.",
+    "",
+    "  </TabItem>",
+    '  <TabItem label="VS Code" value="vs-code">',
+    "",
+    "See [theming](/developing/theming/).",
+    "",
+    "  </TabItem>",
+    "</Tabs>",
+  ].join("\n");
+  const out = cleanMdxBody(body, { file: "test.mdx", slug: null, outDir: "development", lineOffset: 0, examples: [] });
+  assert.equal(out, "## Quick setup\n\n### Claude Code\n\nRun `claude mcp add`.\n\n### VS Code\n\nSee [theming](./theming.md).");
+});
+
+test("cleanMdxBody: should fail when a <TabItem> has no label", () => {
+  const body = "## Setup\n\n<Tabs>\n  <TabItem>\n\nCopy.\n\n  </TabItem>\n</Tabs>";
+  assert.throws(() => cleanMdxBody(body, { file: "test.mdx", slug: null, lineOffset: 0, examples: [] }), /test\.mdx:4: <TabItem> needs a string label/);
+});
+
 test("cleanMdxBody: renders backtick spans in <Rule> strings as inline code", () => {
   const body = '<Rules>\n  <Rule variant="do" rules={["Set `no-padding` on the card."]} />\n</Rules>';
   const out = cleanMdxBody(body, { file: "test.mdx", slug: "card", lineOffset: 0, examples: [] });

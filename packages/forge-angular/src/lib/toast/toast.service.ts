@@ -9,7 +9,7 @@ import {
   createEnvironmentInjector,
   inject
 } from '@angular/core';
-import { IToastComponent, IToastPresentConfiguration, TOAST_CONSTANTS, ToastComponent, defineToastComponent } from '@tylertech/forge';
+import { type IToastComponent, type IToastPresentConfiguration, TOAST_CONSTANTS, ToastComponent, defineToastComponent } from '@tylertech/forge/toast';
 import { ToastConfig } from './toast-config';
 
 export interface IToastConfig<T = any> extends Partial<IToastPresentConfiguration> {

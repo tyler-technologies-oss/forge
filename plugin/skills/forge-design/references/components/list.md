@@ -46,12 +46,13 @@ Example (A navigation-styled list inside a drawer.): `get_forge_blocks(blockId: 
 
 ## Expandable items
 
-Nest an [expansion panel](./expansion-panel.md) inside a list item to show or hide additional content or a sub-list. Put that content in an element with `slot="additional-content"` — that's required for it to be visually and structurally separated from the item's main content, and announced correctly by screen readers.
+Nest an [expansion panel](./expansion-panel.md) inside a list item to show or hide additional content or a sub-list. Put that content in an element with `slot="additional-content"` — that's required for it to be visually and structurally separated from the item's main content, and announced correctly by screen readers. The panel holds only that content; link it to the item's button with `trigger`, and to an open icon in the item's `end` slot with `open-icon`.
 
 ```html
 <forge-list-item>
-  Item with more detail
-  <forge-expansion-panel slot="additional-content">
+  <button type="button" id="item-toggle">Item with more detail</button>
+  <forge-open-icon slot="end" id="item-open-icon"></forge-open-icon>
+  <forge-expansion-panel slot="additional-content" trigger="item-toggle" open-icon="item-open-icon">
     <p>Additional detail shown when expanded.</p>
   </forge-expansion-panel>
 </forge-list-item>

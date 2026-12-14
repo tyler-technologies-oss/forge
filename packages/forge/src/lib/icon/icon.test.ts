@@ -586,5 +586,170 @@ describe('Icon', () => {
 
       setTimeoutSpy.mockRestore();
     });
+
+    it('should not queue setTimeout when name is set on a lazy icon', async () => {
+      const screen = render(html`<forge-icon lazy></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+
+      el.name = ICON_NAME;
+      await el.updateComplete;
+
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+      setTimeoutSpy.mockRestore();
+
+      expect(await waitForIconRender(el)).toBeTruthy();
+    });
+
+    it('should not queue setTimeout when name is set to an icon that is not yet registered', async () => {
+      const name = 'unregistered-no-timeout';
+      const screen = render(html`<forge-icon></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const setTimeoutSpy = vi.spyOn(window, 'setTimeout');
+
+      el.name = name;
+      await el.updateComplete;
+
+      expect(setTimeoutSpy).not.toHaveBeenCalled();
+      setTimeoutSpy.mockRestore();
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+
+      expect(el.shadowRoot?.querySelector('svg')).toBeTruthy();
+    });
+  });
+
+  describe('reconnection and cleanup', () => {
+    it('should render lazy icon when moved in the DOM after updating', async () => {
+      const screen = render(html`<forge-icon lazy name=${ICON_NAME}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const target = document.createElement('div');
+      screen.container.appendChild(target);
+      target.appendChild(el);
+
+      expect(await waitForIconRender(el)).toBeTruthy();
+    });
+
+    it('should render icon when moved in the DOM before icon is registered', async () => {
+      const name = 'moved-before-define';
+      const screen = render(html`<forge-icon name=${name}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      const target = document.createElement('div');
+      screen.container.appendChild(target);
+      target.appendChild(el);
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+
+      expect(el.shadowRoot?.querySelector('svg')).toBeTruthy();
+    });
+
+    it('should render icon when reconnected after being removed before its first update', async () => {
+      const el = document.createElement('forge-icon') as IconComponent;
+      el.name = ICON_NAME;
+      document.body.appendChild(el);
+      el.remove();
+      await el.updateComplete;
+
+      expect(el.shadowRoot?.querySelector('svg')).toBeNull();
+
+      document.body.appendChild(el);
+
+      try {
+        expect(el.shadowRoot?.querySelector('svg')).toBeTruthy();
+      } finally {
+        el.remove();
+      }
+    });
+
+    it('should render new icon when reconnected after name changed while removed', async () => {
+      const name = 'renamed-while-removed';
+      IconRegistry.define({ name, data: tylIcon360.data });
+      const screen = render(html`<forge-icon name=${ICON_NAME}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+      const originalSvg = el.shadowRoot?.querySelector('svg')?.outerHTML;
+
+      el.remove();
+      el.name = name;
+      await el.updateComplete;
+      screen.container.appendChild(el);
+
+      const svg = el.shadowRoot?.querySelector('svg');
+      expect(svg).toBeTruthy();
+      expect(svg?.outerHTML).not.toBe(originalSvg);
+    });
+
+    it('should not re-render when icon is registered again or reconnected after its pending render completes', async () => {
+      const name = 'registered-twice';
+      const screen = render(html`<forge-icon name=${name}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+      const renderedSvg = el.shadowRoot?.querySelector('svg');
+      expect(renderedSvg).toBeTruthy();
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+      expect(el.shadowRoot?.querySelector('svg')).toBe(renderedSvg);
+
+      el.remove();
+      screen.container.appendChild(el);
+      expect(el.shadowRoot?.querySelector('svg')).toBe(renderedSvg);
+    });
+
+    it('should not render into removed icon when icon is registered after repeated layouts', async () => {
+      const name = 'removed-after-layout';
+      const screen = render(html`<forge-icon name=${name}></forge-icon>`);
+      const el = screen.container.querySelector('forge-icon') as IconComponent;
+      await el.updateComplete;
+
+      el.layout();
+      el.layout();
+      el.remove();
+
+      IconRegistry.define({ name, data: tylIcon360.data });
+
+      expect(el.shadowRoot?.querySelector('svg')).toBeNull();
+    });
+
+    it('should disconnect every visibility observer when lazy icon is laid out repeatedly and removed', async () => {
+      const created: IntersectionObserver[] = [];
+      const disconnected = new Set<IntersectionObserver>();
+      class TrackingObserver extends window.IntersectionObserver {
+        constructor(...args: ConstructorParameters<typeof IntersectionObserver>) {
+          super(...args);
+          created.push(this);
+        }
+
+        public override disconnect(): void {
+          disconnected.add(this);
+          super.disconnect();
+        }
+      }
+      vi.stubGlobal('IntersectionObserver', TrackingObserver);
+
+      try {
+        const screen = render(html`<forge-icon style="display: none;" lazy name=${ICON_NAME}></forge-icon>`);
+        const el = screen.container.querySelector('forge-icon') as IconComponent;
+        await el.updateComplete;
+
+        el.layout();
+        el.layout();
+        el.remove();
+
+        expect(created.length).toBeGreaterThan(1);
+        expect(created.every(observer => disconnected.has(observer))).toBe(true);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
   });
 });

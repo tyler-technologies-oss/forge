@@ -93,6 +93,19 @@ Always use the Angular wrapper modules from `@tylertech/forge-angular` rather th
 
 Components that are only available through their own subpath import (such as `user-profile`, which isn't included in the root `@tylertech/forge` import) have Angular modules too, for example `ForgeUserProfileModule`.
 
+### Bundle size
+
+Each component module is its own entry point, so your app only bundles the Forge components it imports. Importing from `@tylertech/forge-angular` is fine. Importing anything from the `@tylertech/forge` root, even a single symbol, pulls in every Forge component. Import Forge symbols from their component's subpath instead:
+
+```typescript
+import { IconRegistry } from '@tylertech/forge/icon';
+import type { IColumnConfiguration } from '@tylertech/forge/table';
+```
+
+`ForgeModule` and `defineComponents()` register every component, so avoid them in apps.
+
+When you upgrade, run `ng update @tylertech/forge-angular`. It rewrites `@tylertech/forge` root imports in your app to subpath imports, and lists the usages it can't rewrite.
+
 ## Importing Styles
 
 Forge does not require any global styles (with one exception noted below) because the custom elements encapsulate their styles.
@@ -205,7 +218,7 @@ export class MyModule {}
 Icons are defined within the Forge `IconRegistry`:
 
 ```typescript
-import { IconRegistry } from '@tylertech/forge';
+import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconPerson } from '@tylertech/tyler-icons';
 
 @Component({

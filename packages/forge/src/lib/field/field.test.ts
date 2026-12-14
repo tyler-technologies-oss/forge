@@ -579,12 +579,12 @@ describe('Field', () => {
         it(`should render the same as a non-readonly field when no readonly colors are set in the ${variant} variant with the ${theme} theme`, async () => {
           const readonlyHarness = await createFixture({ readonly: true, variant, theme });
           const editableHarness = await createFixture({ variant, theme });
-          expect(readonlyHarness.outlineColor).toBe(editableHarness.outlineColor);
-          expect(readonlyHarness.backgroundColor).toBe(editableHarness.backgroundColor);
-          await userEvent.hover(readonlyHarness.containerElement);
-          const readonlyHoverOutline = readonlyHarness.outlineColor;
+          await vi.waitFor(() => expect(readonlyHarness.outlineColor).toBe(editableHarness.outlineColor));
+          await vi.waitFor(() => expect(readonlyHarness.backgroundColor).toBe(editableHarness.backgroundColor));
           await userEvent.hover(editableHarness.containerElement);
-          expect(readonlyHoverOutline).toBe(editableHarness.outlineColor);
+          const editableHoverOutline = await settledOutlineColor(editableHarness);
+          await userEvent.hover(readonlyHarness.containerElement);
+          await vi.waitFor(() => expect(readonlyHarness.outlineColor).toBe(editableHoverOutline));
         });
       }
     }
@@ -789,6 +789,17 @@ async function createFixture({
   `);
   const el = screen.container.querySelector('forge-field') as IFieldComponent;
   return new FieldHarness(el);
+}
+
+async function settledOutlineColor(harness: FieldHarness): Promise<string> {
+  let previous = harness.outlineColor;
+  await vi.waitFor(() => {
+    const current = harness.outlineColor;
+    const isSettled = current === previous;
+    previous = current;
+    expect(isSettled).toBe(true);
+  });
+  return previous;
 }
 
 async function createDefaultFixture(): Promise<FieldHarness> {

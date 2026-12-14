@@ -1,7 +1,7 @@
 import { Directive, Renderer2, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
 import { StaticProvider } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { ISelectComponent } from '@tylertech/forge';
+import type { ISelectComponent } from '@tylertech/forge/select/select';
 
 export const SELECT_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
@@ -10,7 +10,7 @@ export const SELECT_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-select[formControlName],forge-select[formControl],forge-select[ngModel]',
+  selector: 'forge-select[formControlName],forge-select[formControl],forge-select[ngModel],forge-select[formField]',
   providers: [SELECT_VALUE_ACCESSOR],
   standalone: false
 })

@@ -15,9 +15,59 @@ Access Tyler Forge™ web component documentation directly in AI clients. Discov
 
 ## Setup
 
-### Claude Code Plugin (Recommended)
+Full setup steps for every client are on the [Forge docs site](https://tylerforge.design/developing/mcp-server/).
 
-The plugin bundles the MCP server with a `/forge-design` skill for expert UI guidance.
+### Hosted server (Recommended)
+
+The recommended way to use Forge MCP is the hosted server. Point your client at this URL; no sign-in is required:
+
+```
+https://forge-mcp-6ea25f585a82.herokuapp.com/mcp
+```
+
+- **Nothing to install**: no Node.js, npm or `npx`, and no local process to start
+- **Always up to date**: new tools, blocks, rules and fixes reach every client as soon as they're deployed
+- **Faster to start**: the server is already running, with component data and guidance loaded
+- **Works in every client**, including Claude.ai, which only connects to MCP servers by URL
+
+The hosted server answers from the latest published `@tylertech/forge`, since it can't read your project's `node_modules`. If your project is on an older version, use the [local server](#local-server-stdio).
+
+**Claude Code:**
+```bash
+claude mcp add --transport http -s [scope] forge https://forge-mcp-6ea25f585a82.herokuapp.com/mcp
+```
+
+> `[scope]` must be `user`, `project`, or `local`. See [Claude Code MCP docs](https://docs.claude.com/en/docs/claude-code/mcp).
+
+**Claude.ai and Claude Desktop:** Customize → Connectors → Add → Add custom connector, paste the URL, and choose **No sign in**.
+
+**VS Code** (`.vscode/mcp.json`):
+```json
+{
+  "servers": {
+    "forge": {
+      "type": "http",
+      "url": "https://forge-mcp-6ea25f585a82.herokuapp.com/mcp"
+    }
+  }
+}
+```
+
+**Codex CLI:**
+```bash
+codex mcp add forge --url https://forge-mcp-6ea25f585a82.herokuapp.com/mcp
+```
+
+**Gemini CLI:**
+```bash
+gemini mcp add --transport http -s [scope] forge https://forge-mcp-6ea25f585a82.herokuapp.com/mcp
+```
+
+Any other client that supports Streamable HTTP can use the same URL.
+
+### Claude Code Plugin
+
+The plugin adds a `/forge-design` skill and enforcement hooks on top of the MCP server, so Claude Code can't write Forge markup before planning from blocks, or finish before validating it. Most people don't need it, because the server already sends Forge's rules and workflow to the client. The plugin runs its own local copy of the server with `npx`, so don't add the hosted server as well. See the [plugin docs](https://tylerforge.design/developing/claude-code-plugin/) for auto-update and troubleshooting.
 
 **Install:**
 ```bash
@@ -49,17 +99,16 @@ claude plugin install forge@tyler-forge
 claude --plugin-dir /path/to/forge/plugin
 ```
 
-### Claude Code (MCP Only)
+### Local server (stdio)
 
+Run the server on your own machine when your project is on an older Forge version (it reads your `node_modules`), when you work offline, or for custom agents that only run local servers. Requires Node.js >=20.10.
+
+**Claude Code:**
 ```bash
 claude mcp add -t stdio -s [scope] forge -- npx -y @tylertech/forge-mcp@latest
 ```
 
-> `[scope]` must be `user`, `project`, or `local`. See [Claude Code MCP docs](https://docs.claude.com/en/docs/claude-code/mcp).
-
-### Codex CLI
-
-Add to `~/.codex/config.toml`:
+**Codex CLI** (`~/.codex/config.toml`):
 
 ```toml
 [mcp_servers.forge]
@@ -67,15 +116,12 @@ command = "npx"
 args = ["-y", "@tylertech/forge-mcp@latest"]
 ```
 
-### Gemini CLI
-
+**Gemini CLI:**
 ```bash
 gemini mcp add -t stdio -s [scope] forge npx -y @tylertech/forge-mcp@latest
 ```
 
-### VS Code
-
-Add to `.vscode/mcp.json`:
+**VS Code** (`.vscode/mcp.json`), or Command Palette → `MCP: Add Server...` → `Command (stdio)` → enter `npx -y @tylertech/forge-mcp@latest`:
 
 ```json
 {
@@ -89,11 +135,7 @@ Add to `.vscode/mcp.json`:
 }
 ```
 
-Or use Command Palette → `MCP: Add Server...` → `Command (stdio)` → enter `npx -y @tylertech/forge-mcp@latest`.
-
-### Claude Desktop
-
-Edit `claude_desktop_config.json` (Settings → Developer → Edit Config):
+**Claude Desktop** (Settings → Developer → Edit Config, `claude_desktop_config.json`):
 
 ```json
 {
@@ -106,9 +148,9 @@ Edit `claude_desktop_config.json` (Settings → Developer → Edit Config):
 }
 ```
 
-### Remote (Streamable HTTP)
+### Self-hosting (Streamable HTTP)
 
-For a centrally-hosted deployment that any MCP-compatible client (Claude.ai, third-party tools, etc.) can reach over a URL instead of spawning the server locally via `npx`, run the Streamable HTTP entrypoint:
+The hosted server above runs this entrypoint. To run your own instance that MCP clients reach by URL, build and start it:
 
 ```bash
 pnpm run build

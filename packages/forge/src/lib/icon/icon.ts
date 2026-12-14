@@ -125,13 +125,22 @@ export class IconComponent extends BaseLitElement implements IIconComponent {
   @property({ reflect: true })
   public theme?: IconTheme;
 
-  #applyTimer?: number;
   #visibilityObserver?: IntersectionObserver;
   #registrationListener?: () => void;
+  #reapplyOnConnect = false;
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.#reapplyOnConnect) {
+      this.#reapplyOnConnect = false;
+      this.#applyIcon();
+    }
+  }
 
   public disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.#visibilityObserver?.disconnect();
+    this.#reapplyOnConnect = !!this.#visibilityObserver || !!this.#registrationListener;
+    this.#destroyVisibilityObserver();
     this.#tryRemoveRegistrationListener(this.name);
   }
 
@@ -174,47 +183,10 @@ export class IconComponent extends BaseLitElement implements IIconComponent {
 
   #safeApplyIcon(): void {
     if (!this.isConnected) {
+      this.#reapplyOnConnect = true;
       return;
     }
-
-    this.#clearIconQueue();
-
-    // Apply immediately for synchronous cases
-    if (this.#canApplyIconSynchronously()) {
-      this.#applyIcon();
-    } else {
-      this.#queueIconUpdate();
-    }
-  }
-
-  #canApplyIconSynchronously(): boolean {
-    // Direct SVG source provided, or no icon to render
-    if (this.src || !this.name) {
-      return true;
-    }
-
-    // Lazy loading requires IntersectionObserver setup
-    if (this.lazy) {
-      return false;
-    }
-
-    // Check if icon is already cached with a node, or requires fetching.
-    const descriptor = this.#tryGetIcon(this.name);
-    return descriptor?.node != null;
-  }
-
-  #clearIconQueue(): void {
-    if (this.#applyTimer) {
-      clearTimeout(this.#applyTimer);
-      this.#applyTimer = undefined;
-    }
-  }
-
-  #queueIconUpdate(): void {
-    this.#applyTimer = window.setTimeout(() => {
-      this.#applyTimer = undefined;
-      this.#applyIcon();
-    });
+    this.#applyIcon();
   }
 
   async #loadIcon(): Promise<void> {
@@ -237,7 +209,11 @@ export class IconComponent extends BaseLitElement implements IIconComponent {
         if (!descriptor) {
           if (!this.external) {
             // We attach a listener to the registry to let us know when the icon is registered
-            this.#registrationListener = () => this.#applyIcon();
+            this.#tryRemoveRegistrationListener(this.name);
+            this.#registrationListener = () => {
+              this.#registrationListener = undefined;
+              this.#applyIcon();
+            };
             awaitIconDefinition(this.name, this.#registrationListener);
 
             // For now, we render nothing...
@@ -310,6 +286,7 @@ export class IconComponent extends BaseLitElement implements IIconComponent {
   //
 
   #initVisibilityObserver(): void {
+    this.#destroyVisibilityObserver();
     this.#visibilityObserver = new IntersectionObserver(
       entries => {
         if (entries.some(entry => entry.isIntersecting)) {
