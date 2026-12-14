@@ -16,6 +16,7 @@ Lists display groups of related items in a vertical arrangement, making content 
 
 - Sort list items in a logical order that makes the content easy to scan.
 - Use icons in the start slot consistently — either every item has one, or none does.
+- Set `two-line`, `three-line` or `wrap` on any item that shows more than one line of text, and put the extra lines in the `secondary-text` and `tertiary-text` slots.
 - Use navlist styling when a list is functioning as navigation, such as inside a drawer.
 - Use a `forge-divider` between sections of a list.
 - Set `indented` on a nested list so its items sit inset from the parent list's items.
@@ -25,6 +26,7 @@ Lists display groups of related items in a vertical arrangement, making content 
 - Don't use a list for content that isn't primarily text — a card handles imagery better.
 - Don't use a list when users need to sort or compare across three or more dimensions — use a table instead.
 - Don't mix single-line and multi-line items in the same list without a good reason.
+- Don't put a stack of your own `div`s in a list item's default slot without `two-line`, `three-line` or `wrap`. The row stays one line tall, so the content overflows and overlaps the rows around it.
 
 ## Basic usage
 
@@ -37,6 +39,24 @@ Example (A basic list of plain text items.): `get_forge_blocks(blockId: "compone
 Slot a real `<button>` or `<a>` inside a list item and it automatically picks up hover and focus states.
 
 Example (List items wrapping interactive buttons.): `get_forge_blocks(blockId: "components/list/interactive/interactive")`
+
+## Multi-line items
+
+A list item is one line tall (48px) until you tell it otherwise. Content that is taller than the row, such as a title with details and a description, overflows it and overlaps the items above and below. Choose the height that matches the lines you show:
+
+| Attribute    | Use it for                                                   | Put the extra lines in                         |
+| ------------ | ------------------------------------------------------------ | ---------------------------------------------- |
+| `two-line`   | A title and one supporting line                              | the `secondary-text` slot                      |
+| `three-line` | A title and two supporting lines                             | the `secondary-text` and `tertiary-text` slots |
+| `wrap`       | Text of unknown length that should wrap rather than truncate | the default slot                               |
+
+Setting `two-line`, `three-line` or `wrap` on `forge-list` applies it to every item. Set it on an item to size that row alone, though a list reads best when its rows match.
+
+Example (Two-line, three-line and wrapping items.): `get_forge_blocks(blockId: "components/list/multi-line/multi-line")`
+
+Supporting lines truncate with an ellipsis. When the full text must stay visible, use `wrap`, or move the detail into a card or table. For a record with a status, details and a description, such as an incident or an alert, use a three-line item with a badge in the `end` slot.
+
+Example (A list of incidents with a status icon, details, description and a trailing badge.): `get_forge_blocks(blockId: "lists/status-list/status-list")`
 
 ## As navigation
 

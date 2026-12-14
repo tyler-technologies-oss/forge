@@ -57,17 +57,17 @@ declare global {
  * @attribute {unknown} value - The unique value of the list item.
  * @attribute {boolean} [dense=false] - Applies the dense state to the list item.
  * @attribute {boolean} [indented=false] - Applies the indented state by adding margin to the start of the list item.
- * @attribute {boolean} [two-line=false] - Sets the list item height to support at least two lines of text.
- * @attribute {boolean} [three-line=false] - Sets the list item height to support at least three lines of text.
- * @attribute {boolean} [wrap=false] - Sets the list item to wrap its text content.
+ * @attribute {boolean} [two-line=false] - Sets the list item height to support at least two lines of text. Set it whenever the item uses the `secondary-text` slot; otherwise the row stays one line tall and the extra text overflows.
+ * @attribute {boolean} [three-line=false] - Sets the list item height to support at least three lines of text. Set it whenever the item uses the `secondary-text` and `tertiary-text` slots.
+ * @attribute {boolean} [wrap=false] - Sets the list item to wrap its text content. Use it for text of unknown length instead of two-line or three-line.
  * @attribute {boolean} [noninteractive=false] - Controls whether the list item will automatically attach itself to interactive slotted elements or not.
  * @attribute {boolean} [focus-propagation="allow"] - Controls whether the interactive element will receive focus if a non-interactive element is clicked within the list item.
  *
  * @event {CustomEvent<IListItemSelectEventData>} forge-list-item-select - Fires when the list item is selected.
  *
  * @slot - The primary text.
- * @slot secondary-text - The secondary text.
- * @slot tertiary-text - The tertiary text.
+ * @slot secondary-text - The secondary text. Pair with the `two-line` or `three-line` attribute so the row is tall enough.
+ * @slot tertiary-text - The tertiary text. Pair with the `three-line` attribute so the row is tall enough.
  * @slot start - The start content.
  * @slot end - The end element.
  * @slot additional-content - Additional content that appears below the main list item interactive area.
