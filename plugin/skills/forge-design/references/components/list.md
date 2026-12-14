@@ -8,7 +8,30 @@ Lists display groups of related items in a vertical arrangement, making content 
 
 ## Usage
 
-`forge-list` groups `forge-list-item` children through `dense`, `indented`, `twoLine`/`threeLine`, `wrap`, `multicolumn`, and `navlist`, while each item carries its own `selected`, `value`, and `start`/`end` slots. The `start` slot holds a leading icon or avatar; the `end` slot holds trailing content like icons, badges, or actions. Use a list for related, primarily textual items; for content with three or more sortable dimensions, use a [table](./table.md) instead, and for content built around imagery or non-homogeneous data, use a [card](./card.md) instead.
+A list is built from two elements: `forge-list` is the container, and each `forge-list-item` inside it is one row. Use a list for related, primarily textual items; for content with three or more sortable dimensions, use a [table](./table.md) instead, and for content built around imagery or non-homogeneous data, use a [card](./card.md) instead.
+
+### The list
+
+`forge-list` sets defaults for every item it holds and controls the overall layout:
+
+- `dense`, `indented`, `two-line`, `three-line`, `wrap` and `noninteractive` apply to every item, so you don't repeat them on each one.
+- `navlist` styles the list as navigation, and `multicolumn` lays the items out in a responsive grid.
+- `selected-value` (`selectedValue`) selects the items whose `value` matches. Set it to an array to select more than one.
+
+### The list item
+
+`forge-list-item` holds the row's content in slots, carries its own `value` to identify it, and marks itself selected with `selected`. Any of the list's defaults can also be set on a single item to change that row alone.
+
+## List item anatomy
+
+A list item has six slots:
+
+- `start`: a leading icon, avatar, checkbox or radio.
+- Default: the primary text. Slot a `<button>` or `<a>` here to make the whole row interactive.
+- `secondary-text`: a supporting line, shown when the item is `two-line`, `three-line` or `wrap`.
+- `tertiary-text`: a second supporting line, shown when the item is `three-line` or `wrap`.
+- `end`: trailing content, like a badge, icon, icon button or switch.
+- `additional-content`: content below the row, like an expansion panel (see [Expandable items](#expandable-items)).
 
 ## Rules
 
@@ -39,6 +62,29 @@ Example (A basic list of plain text items.): `get_forge_blocks(blockId: "compone
 Slot a real `<button>` or `<a>` inside a list item and it automatically picks up hover and focus states.
 
 Example (List items wrapping interactive buttons.): `get_forge_blocks(blockId: "components/list/interactive/interactive")`
+
+## Selection
+
+Selecting an item doesn't change its state on its own. When a user clicks an interactive item or presses Enter or Space on it, the item fires `forge-list-item-select`, which bubbles, with the item's `value` in `event.detail.value`. Listen for it on the list and update the selection yourself: set `selectedValue` on the list, or `selected` on the item.
+
+```js
+const list = document.querySelector('forge-list');
+
+list.addEventListener('forge-list-item-select', ({ detail }) => {
+  list.selectedValue = detail.value;
+});
+```
+
+## Display-only items
+
+Set `noninteractive` on an item, or on the list for every item, when a row shouldn't act as a single control, such as a read-only row with its own icon button in the `end` slot. The item no longer attaches itself to the button or link inside it: it doesn't fire `forge-list-item-select`, and the slotted control works on its own.
+
+## Driving a list from another element
+
+When focus stays in another element while the user moves through a list, such as a search field above a list of results:
+
+- Set `active` on the item the user has moved to. It shows the item's focus style without moving focus to it.
+- Set `focus-propagation="off"` on the items so clicking one runs its action without moving focus out of the field. The default, `allow`, moves focus to the item's button or link.
 
 ## Multi-line items
 
