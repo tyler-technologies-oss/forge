@@ -22,16 +22,7 @@ A list is built from two elements: `forge-list` is the container, and each `forg
 
 `forge-list-item` holds the row's content in slots, carries its own `value` to identify it, and marks itself selected with `selected`. Any of the list's defaults can also be set on a single item to change that row alone.
 
-## List item anatomy
-
-A list item has six slots:
-
-- `start`: a leading icon, avatar, checkbox or radio.
-- Default: the primary text. Slot a `<button>` or `<a>` here to make the whole row interactive.
-- `secondary-text`: a supporting line, shown when the item is `two-line`, `three-line` or `wrap`.
-- `tertiary-text`: a second supporting line, shown when the item is `three-line` or `wrap`.
-- `end`: trailing content, like a badge, icon, icon button or switch.
-- `additional-content`: content below the row, like an expansion panel (see [Expandable items](#expandable-items)).
+The default slot holds the primary text, or the button or link that makes the row interactive. The `start` slot holds a leading icon, avatar, checkbox or radio, and the `end` slot holds trailing content like a badge, icon button or switch.
 
 ## Rules
 
