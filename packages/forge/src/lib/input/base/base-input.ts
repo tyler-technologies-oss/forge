@@ -534,7 +534,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
       return nothing;
     }
     return html`
-      <forge-icon-button class="clear" part="clear" density="small" aria-label=${this._getClearLabel()} @click=${this.#onClearClick}>
+      <forge-icon-button class="clear" part="clear" density="small" shape="squared" aria-label=${this._getClearLabel()} @click=${this.#onClearClick}>
         <forge-icon name="close"></forge-icon>
       </forge-icon-button>
     `;
