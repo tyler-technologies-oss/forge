@@ -60,6 +60,17 @@ export class TreeComponent {
     return this.nativeElement.selectionFollowsFocus;
   }
 
+  /** Whether to render items with a reduced height. */
+  @Input({ transform: booleanAttribute })
+  public set dense(value: TreeComponentCustomElement['dense']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.dense = value;
+    });
+  }
+  public get dense(): TreeComponentCustomElement['dense'] {
+    return this.nativeElement.dense;
+  }
+
   /** Whether selecting items is disabled. */
   @Input({ transform: booleanAttribute })
   public set disabled(value: TreeComponentCustomElement['disabled']) {
@@ -69,6 +80,20 @@ export class TreeComponent {
   }
   public get disabled(): TreeComponentCustomElement['disabled'] {
     return this.nativeElement.disabled;
+  }
+
+  /**
+   * Whether items can be moved within the tree, including into other parents, by dragging their
+   * drag handle or by pressing Alt + Arrow Up or Alt + Arrow Down.
+   */
+  @Input({ transform: booleanAttribute })
+  public set reorderable(value: TreeComponentCustomElement['reorderable']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.reorderable = value;
+    });
+  }
+  public get reorderable(): TreeComponentCustomElement['reorderable'] {
+    return this.nativeElement.reorderable;
   }
 
   /** The value of all selected items. */

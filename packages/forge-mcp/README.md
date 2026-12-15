@@ -115,6 +115,10 @@ pnpm run build
 pnpm run start:http   # listens on PORT (default 3000), serving POST /mcp
 ```
 
+Requests from a browser must come from an allowed `Origin`, to guard against DNS rebinding. Requests with no `Origin` (non-browser clients) and loopback origins such as the MCP Inspector are always allowed. Set `FORGE_MCP_ALLOWED_ORIGINS` to a comma-separated list to allow more, or `*` to allow any.
+
+Each client may send 600 MCP requests a minute; past that it gets a `429` with `Retry-After`. Set `FORGE_MCP_RATE_LIMIT` to another number of requests per minute, or `0` to turn the limit off. The limit is held in memory per process, so each Heroku dyno counts separately. On Heroku (where `DYNO` is set) or with `FORGE_MCP_TRUST_PROXY=true`, the client is the last `X-Forwarded-For` address; otherwise it's the socket address.
+
 To deploy to Heroku, build and push a small deploy artifact (`dist/`, `templates/`, runtime dependencies, and a `Procfile`) instead of the whole monorepo:
 
 ```bash
@@ -122,7 +126,7 @@ node scripts/deploy-heroku.js                        # build and assemble .herok
 node scripts/deploy-heroku.js --push --app forge-mcp # also force-push it to the Heroku app
 ```
 
-Pushing requires the Heroku CLI to be logged in with access to the app.
+Pushing requires the Heroku CLI to be logged in with access to the app. The apps live in the `forge-mcp` pipeline on the `tyler-forge-prototyping` team: `forge-mcp-next` is staging, for testing a branch before release, and `forge-mcp` is production. Deploy a branch to staging with `--app forge-mcp-next`, then promote it with `heroku pipelines:promote -a forge-mcp-next` once it's tested and merged.
 
 The server is stateless (no `Mcp-Session-Id` is issued; a fresh server/transport pair handles each request), so it scales horizontally with no session affinity required. `GET /healthz` returns `200 ok` for platform health checks.
 
@@ -185,19 +189,18 @@ get_component_docs(componentName: "forge-dialog", format: "summary")
 
 For HTML usage examples, use `get_forge_blocks(component: "forge-dialog")` instead—every component has a dedicated block demonstrating its usage.
 
-### UI Plans
+### Planning a page
 
-For anything larger than a single component, generate a machine-checkable plan—scaffold block, regions, typography roles, icons—and validate it before any `<forge-*>` markup is written.
+For a page or feature, call `plan_forge_ui` once with what you intend to build. The server searches the blocks, then returns the chosen blocks' code, the docs' do/don't rules for every component in them, verified icons and the imports. Then write the markup and check it once with `validate_markup`.
 
 ```
-# Get the plan template and schema/enums to fill in
-generate_ui_plan(description: "customer dashboard with a data table and a summary sidebar")
+plan_forge_ui(scope: "app", layout: "sidenav with app bar", features: ["summary cards", "recent applications table"], icons: ["search"])
 
-# Validate the composed plan (page_type, regions, block IDs, typography roles, icons, spacing)
-validate_ui_plan(plan: { ... })
+# Check every Forge tag, attribute, slot, event and icon, plus the design rules (inline styles, heading styles, Forge components over styled divs)
+validate_markup(html: "<forge-app-layout>…")
 ```
 
-`validate_ui_plan` catches structural mistakes early—illegal typography roles, non-token spacing, block IDs that don't exist, composition rules like "no page_title inside a card"—before you've written any code.
+See [ADR-0002](docs/adr/0002-plan-forge-ui-server-does-lookups.md) for why the server does the lookups.
 
 ## Capabilities
 
@@ -205,20 +208,25 @@ validate_ui_plan(plan: { ... })
 
 | Tool | Description |
 |------|-------------|
-| `get_forge_blocks` | Search and retrieve pre-built UI patterns (use FIRST before generating UI code) |
-| `get_component_docs` | Get component API documentation (full or summary) |
-| `list_components` | Browse all available components |
-| `find_components` | Search components by name or functionality |
-| `generate_ui_plan` | Get the plan template/schema for composition-scale UI (regions, typography roles, icons) |
-| `validate_ui_plan` | Validate a composed UI plan before any markup is written |
-| `validate_component_api` | Validate component API usage in generated code |
-| `get_design_tokens` | Get design tokens (colors, spacing, typography, etc.) |
-| `setup_typography` | Typography setup and usage guidelines |
-| `setup_icons` | Icon system installation and usage |
-| `find_icons` | Search icons by name or keywords |
-| `setup_framework` | Framework-specific setup (Angular, React, Vue, Svelte, Lit) |
+| `plan_forge_ui` | Blocks with code, component rules, verified icons and imports for a page or feature in one call (call first) |
+| `get_forge_blocks` | Fetch one block by id, or search blocks by functionality, component or category |
+| `validate_markup` | Check a whole page: component API (tags, attributes, slots, events, icons) and the Forge design rules |
+| `find_components` | Search components by name or functionality, or list them all |
+| `get_component_docs` | One component's API documentation (full or summary) |
+| `find_icons` | Search icons and verify icon names |
+| `get_forge_guidance` | Component, design and developer guidance from the docs site (no topic lists every page) |
+| `get_design_tokens` | Design tokens (colors, spacing, typography, etc.) |
 | `get_version_migration_guide` | Migration guides between Forge versions |
-| `get_usage_guide` | General usage patterns and best practices |
+
+#### Legacy tools
+
+`generate_ui_plan`, `validate_ui_plan`, `list_components`, `validate_component_api`, `get_usage_guide`, `setup_framework`, `setup_icons` and `setup_typography` are replaced by the tools above and `get_forge_guidance` topics. They're still registered so older Forge plugins keep working. Set `FORGE_MCP_LEGACY_TOOLS=false` to hide them; the current plugin does.
+
+### Instructions and guidance
+
+The server sends the Forge rules and workflow as MCP server `instructions`, so every client gets them when it connects. They, and the pages `get_forge_guidance` returns, are fetched from the docs site (`https://tylerforge.design/skill/forge-design`) and cached for five minutes, so a docs change reaches users without a server release. If the site is unreachable the rules and page index fall back to a copy bundled at build time.
+
+Set `FORGE_GUIDANCE_URL` to serve guidance from somewhere else, such as a docs preview deploy, or `FORGE_GUIDANCE_SOURCE=bundled` to serve only the copy bundled at build time (used on staging to test a branch's guidance).
 
 ### Resources
 
@@ -241,10 +249,9 @@ validate_ui_plan(plan: { ... })
 
 ## Recommended Workflow
 
-1. **Search blocks first** — Before writing any Forge UI code, call `get_forge_blocks` to find pre-built patterns and component-specific usage examples
-2. **Check component API** — Use `get_component_docs` for full API details when needed
-3. **Plan larger UIs** — For anything bigger than a single component, call `generate_ui_plan` then `validate_ui_plan`; only write markup once the plan validates
-4. **Validate before finalizing** — Call `validate_component_api` to verify your code uses correct APIs
+1. **Plan** — Call `plan_forge_ui` with the scope, features and icons (or `get_forge_blocks` for a single component)
+2. **Write** — Adapt the returned blocks; check `get_component_docs` only for an API the blocks don't show
+3. **Validate** — Call `validate_markup` once with the whole page and fix everything it reports in one edit
 
 ## Development
 

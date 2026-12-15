@@ -1,5 +1,23 @@
 # v9.1.0 (Tue Jul 28 2026)
 
+## 10.0.0-next.0
+
+### Breaking Changes
+
+- da34707: require @tylertech/forge 4
+
+### Dependencies
+
+- Updated dependencies [da34707, b9084b7]
+  - @tylertech/forge@4.0.0-next.0
+
+## 9.5.0
+
+### Features
+
+- 024be8b: **app-launcher**: add `loaded` input to `AppLauncherComponent`
+- 8dcca2e: **tree**: add `dense` and `reorderable` inputs to `TreeComponent`
+
 ## 9.4.0
 
 ### Features

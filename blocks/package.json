@@ -10,12 +10,14 @@
     "build:assets": "vite build",
     "clean": "rimraf dist",
     "screenshots": "pnpm generate-screenshots",
+    "check-responsive": "tsx src/scripts/check-responsive.ts",
     "generate-manifest": "tsx src/scripts/generate-manifest.ts",
     "generate-screenshots": "tsx src/scripts/generate-screenshots.ts"
   },
   "dependencies": {
     "@tylertech/forge": "workspace:*",
     "@tylertech/forge-extended": "^1.6.2",
+    "@tylertech/forge-rich-text-editor": "workspace:*",
     "@tylertech/forge-tailwind": "workspace:*",
     "@tylertech/tyler-icons": "catalog:"
   },

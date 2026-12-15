@@ -1,0 +1,33 @@
+<!--
+  @block Rich Text Editor — Form Integration
+  @type component
+  @description A form that reads the editor's value on submit with toHTML() and toJSON(), since the editor isn't a native form control.
+  @tags rich-text-editor, form-integration, form, submit, storybook, component-example
+-->
+<form id="form-integration-form" class="flex flex-col gap-medium max-w-[800px]">
+  <forge-text-field>
+    <label slot="label" for="form-integration-title">Document title</label>
+    <input type="text" id="form-integration-title" name="title" required />
+  </forge-text-field>
+
+  <div class="flex flex-col gap-xsmall">
+    <span class="forge-typography--label2">Content</span>
+    <forge-rich-text-editor id="form-integration-editor" max-length="1000" show-character-count>
+      <forge-rte-standard-tools></forge-rte-standard-tools>
+      <forge-rte-divider></forge-rte-divider>
+      <forge-rte-code></forge-rte-code>
+      <forge-rte-link></forge-rte-link>
+    </forge-rich-text-editor>
+  </div>
+
+  <div class="flex justify-end gap-small">
+    <forge-button type="reset" variant="outlined">Reset</forge-button>
+    <forge-button type="submit" variant="raised">Submit</forge-button>
+  </div>
+
+  <pre
+    id="form-integration-output"
+    class="m-0 p-small rounded-lg border border-outline bg-surface-container-low font-mono text-xs whitespace-pre-wrap break-words">
+Submit to see the extracted values.</pre
+  >
+</form>

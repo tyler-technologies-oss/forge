@@ -1,11 +1,12 @@
 import { consume } from '@lit/context';
 import { tryDefine } from '@tylertech/forge-core';
-import { tylIconCheckBox, tylIconCheckBoxOutlineBlank, tylIconIndeterminateCheckBox } from '@tylertech/tyler-icons';
+import { tylIconCheckBox, tylIconCheckBoxOutlineBlank, tylIconDragHorizontal, tylIconIndeterminateCheckBox } from '@tylertech/tyler-icons';
 import { LitElement, PropertyValues, TemplateResult, html, nothing, unsafeCSS } from 'lit';
 import { property, queryAssignedNodes, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
+import { hideWhenEmpty } from '../../core/utils/lit-utils.js';
 import { toggleState } from '../../core/utils/utils.js';
 import { IconRegistry } from '../../icon/index.js';
 import { ITreeContext, TREE_CONTEXT } from '../tree/index.js';
@@ -15,6 +16,8 @@ import '../../icon/index.js';
 import '../../open-icon/index.js';
 
 import styles from './tree-item.scss';
+
+const REORDER_KEY_SHORTCUTS = 'Alt+ArrowUp Alt+ArrowDown';
 
 export type TreeItemCheckboxIcon = 'check_box_outline_blank' | 'check_box' | 'indeterminate_check_box';
 export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed' | 'selected';
@@ -29,6 +32,15 @@ export type TreeItemUpdateReason = 'added' | 'deselected' | 'opened' | 'removed'
  * @event {CustomEvent<unknown>} forge-tree-item-select - Dispatched when the user selects a tree item.
  * @event {CustomEvent<void>} forge-tree-item-open - Dispatched when the user opens a tree item.
  * @event {CustomEvent<void>} forge-tree-item-close - Dispatched when the user closes a tree item.
+ *
+ * @csspart drag-handle - The drag handle icon shown when the tree is reorderable.
+ *
+ * @cssproperty --forge-tree-item-dense-font-size - The font size of the item header when the tree is dense.
+ * @cssproperty --forge-tree-item-dense-icon-size - The size of the icons and open icon when the tree is dense.
+ * @cssproperty --forge-tree-item-dense-min-block-size - The minimum block size of the item header when the tree is dense.
+ * @cssproperty --forge-tree-item-drag-handle-color - The color of the drag handle icon.
+ * @cssproperty --forge-tree-item-drop-indicator-color - The color of the line shown where a dragged item will be dropped.
+ * @cssproperty --forge-tree-item-drop-indicator-size - The thickness of the drop indicator line.
  */
 export class TreeItemComponent extends LitElement {
   public static styles = unsafeCSS(styles);
@@ -118,7 +130,7 @@ export class TreeItemComponent extends LitElement {
   @state() private _hasSlottedCollapseIcon = false;
   @state() private _checkboxIcon: TreeItemCheckboxIcon = 'check_box_outline_blank';
 
-  @queryAssignedNodes({ slot: 'children', flatten: true }) private _children: NodeListOf<HTMLElement>;
+  @queryAssignedNodes({ slot: 'children', flatten: true }) private _children!: NodeListOf<HTMLElement>;
 
   private _internals: ElementInternals;
 
@@ -128,7 +140,7 @@ export class TreeItemComponent extends LitElement {
   constructor() {
     super();
     this._internals = this.attachInternals();
-    IconRegistry.define([tylIconCheckBox, tylIconCheckBoxOutlineBlank, tylIconIndeterminateCheckBox]);
+    IconRegistry.define([tylIconCheckBox, tylIconCheckBoxOutlineBlank, tylIconDragHorizontal, tylIconIndeterminateCheckBox]);
   }
 
   public connectedCallback(): void {
@@ -183,7 +195,11 @@ export class TreeItemComponent extends LitElement {
     const rootDisabledChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.disabled !== this._treeContext?.disabled;
     const rootExpandIconChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.expandIcon !== this._treeContext?.expandIcon;
     const rootCollapseIconChanged = changedProperties.has(contextKey) && changedProperties.get(contextKey)?.collapseIcon !== this._treeContext?.collapseIcon;
+    const rootReorderableChanged = changedProperties.has(contextKey) && !!changedProperties.get(contextKey)?.reorderable !== !!this._treeContext?.reorderable;
 
+    if (rootReorderableChanged) {
+      this._setKeyShortcuts();
+    }
     if (modeChanged) {
       this._setDisabled();
       this._setMode();
@@ -220,20 +236,28 @@ export class TreeItemComponent extends LitElement {
     return html`
       <div
         part="root"
-        class=${classMap({ 'forge-tree-item': true, interactive, disabled, 'open-disabled': this.openDisabled })}
+        class=${classMap({ 'forge-tree-item': true, interactive, disabled, dense: !!this._treeContext?.dense, 'open-disabled': this.openDisabled })}
         style=${styleMap({ '--_tree-item-level': this.level })}>
         <div part="header" class="header">
           ${!this._leaf ? this._expandIconTemplate() : html`<span class="leaf-spacer"></span>`}
           ${this._treeContext?.mode === 'multiple'
             ? html`<forge-icon id="checkbox" class="checkbox" part="checkbox" .name="${this._checkboxIcon}"></forge-icon>`
             : nothing}
-          <div class="start">
+          ${this._treeContext?.reorderable
+            ? html`<forge-icon
+                class="drag-handle"
+                part="drag-handle"
+                name="drag_horizontal"
+                aria-hidden="true"
+                draggable=${disabled ? 'false' : 'true'}></forge-icon>`
+            : nothing}
+          <div class="start" ${hideWhenEmpty()}>
             <slot name="start"></slot>
           </div>
           <div class="content" part="content">
             <slot></slot>
           </div>
-          <div class="end">
+          <div class="end" ${hideWhenEmpty()}>
             <slot name="end"></slot>
           </div>
           ${hideHeaderStateLayer ? nothing : html`<forge-state-layer></forge-state-layer>`}
@@ -301,6 +325,8 @@ export class TreeItemComponent extends LitElement {
     const parent = this.parentElement;
     if (parent?.tagName.toLowerCase() === 'forge-tree-item') {
       this.slot = 'children';
+    } else if (this.slot === 'children') {
+      this.removeAttribute('slot');
     }
   }
 
@@ -341,6 +367,12 @@ export class TreeItemComponent extends LitElement {
     const disabled = this.disabled || !!this._treeContext?.disabled;
     setDefaultAria(this, this._internals, { ariaDisabled: disabled ? 'true' : 'false' });
     toggleState(this._internals, 'disabled', disabled);
+    this._setKeyShortcuts();
+  }
+
+  private _setKeyShortcuts(): void {
+    const reorderable = !!this._treeContext?.reorderable && !this.disabled && !this._treeContext?.disabled;
+    setDefaultAria(this, this._internals, { ariaKeyShortcuts: reorderable ? REORDER_KEY_SHORTCUTS : null });
   }
 
   private _setLoading(): void {

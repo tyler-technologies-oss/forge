@@ -1,15 +1,12 @@
 import { html } from 'lit';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
-import { generateCustomElementArgTypes, standaloneStoryParams } from '../../utils.js';
-import { AutocompleteFilterCallback, AutocompleteOptionBuilder, IAutocompleteComponent } from '@tylertech/forge/autocomplete';
-import { IOption } from '@tylertech/forge/select';
-import { createRef, ref } from 'lit/directives/ref.js';
+import { generateCustomElementArgTypes } from '../../utils.js';
+import { AutocompleteFilterCallback } from '@tylertech/forge/autocomplete';
 import { storyStyles } from '../../decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import '@tylertech/forge/autocomplete';
-import '@tylertech/forge/avatar';
 
 const component = 'forge-autocomplete';
 
@@ -164,76 +161,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const CustomOptions: Story = {
-  ...standaloneStoryParams,
-  render: () => {
-    const filterCb: AutocompleteFilterCallback = filterText => states.filter(state => state.label.toLowerCase().includes(filterText.toLowerCase()));
-
-    const optionBuilder: AutocompleteOptionBuilder = option => {
-      const container = document.createElement('div');
-      container.style.display = 'flex';
-      container.style.gap = '16px';
-      container.style.alignItems = 'center';
-
-      const avatar = document.createElement('forge-avatar');
-      avatar.text = option.value.split('').join(' ');
-      avatar.letterCount = 2;
-      container.appendChild(avatar);
-
-      const text = document.createElement('span');
-      text.textContent = option.label;
-      container.appendChild(text);
-
-      return container;
-    };
-
-    return html`
-      <forge-autocomplete .filter=${filterCb} .optionBuilder=${optionBuilder}>
-        <forge-text-field show-clear popover-icon>
-          <input type="text" id="state" />
-          <label for="state" aria-label="choose state">Choose state</label>
-        </forge-text-field>
-      </forge-autocomplete>
-    `;
-  }
-};
-
-export const InfiniteScroll: Story = {
-  ...standaloneStoryParams,
-  render: () => {
-    const autocompleteRef = createRef<IAutocompleteComponent>();
-    let currentOptions: IOption[] = [];
-
-    const filterCb: AutocompleteFilterCallback = filterText => {
-      currentOptions = states.filter(state => state.label.toLowerCase().includes(filterText.toLowerCase())).slice(0, 5);
-      return currentOptions;
-    };
-
-    const onScrolledBottom = (): void => {
-      const currentLength = currentOptions.length;
-      const nextOptions = states.slice(currentLength, currentLength + 5);
-      currentOptions = [...currentOptions, ...nextOptions];
-      autocompleteRef.value?.appendOptions(nextOptions);
-    };
-
-    const beforeClose = (): void => {
-      // Reset the current options when the autocomplete is closed for demo purposes
-      currentOptions = [];
-    };
-
-    return html`
-      <forge-autocomplete
-        ${ref(autocompleteRef)}
-        observe-scroll
-        .filter=${filterCb}
-        @forge-autocomplete-scrolled-bottom=${onScrolledBottom}
-        .beforeCloseCallback=${beforeClose}>
-        <forge-text-field popover-icon>
-          <input type="text" id="state" />
-          <label for="state" aria-label="choose state">Choose state</label>
-        </forge-text-field>
-      </forge-autocomplete>
-    `;
-  }
-};

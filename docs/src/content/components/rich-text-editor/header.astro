@@ -1,0 +1,13 @@
+---
+import ComponentHeader from "../../../components/ComponentHeader.astro";
+
+const { thumbnail = false } = Astro.props;
+---
+
+<ComponentHeader {thumbnail}>
+  <forge-rich-text-editor
+    class="w-full max-w-[560px]"
+    content="<h2>Meeting notes</h2><p>Agree the <strong>launch date</strong> and share the <em>final agenda</em> with the team.</p><ul><li><p>Confirm the venue</p></li><li><p>Send the invitations</p></li></ul>">
+    <forge-rte-standard-tools></forge-rte-standard-tools>
+  </forge-rich-text-editor>
+</ComponentHeader>

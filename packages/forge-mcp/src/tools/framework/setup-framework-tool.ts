@@ -25,6 +25,7 @@ export class FrameworkSetupTool extends BaseToolHandler<FrameworkSetupInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Set up a framework',
       description: this.description,
       inputSchema: {
         type: 'object',

@@ -1,14 +1,10 @@
 import { html, nothing } from 'lit';
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
-import { generateCustomElementArgTypes, getCssVariableArgs, standaloneStoryParams } from '../../utils.js';
-import { tylIconPerson } from '@tylertech/tyler-icons';
-import { IconRegistry } from '@tylertech/forge/icon';
+import { generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { AVATAR_CONSTANTS } from '@tylertech/forge/avatar';
 
 import '@tylertech/forge/avatar';
-import '@tylertech/forge/icon-button';
-import '@tylertech/forge/icon';
 
 const component = 'forge-avatar';
 
@@ -41,45 +37,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const WithImage: Story = {
-  parameters: {
-    controls: { include: /^--|imageUrl/ }
-  },
-  args: {
-    imageUrl: './ruby.jpg'
-  },
-  render: ({ imageUrl }) => html` <forge-avatar image-url=${imageUrl}></forge-avatar> `
-};
-
-export const WithIcon: Story = {
-  parameters: {
-    controls: { include: /^--/ }
-  },
-  render: () => {
-    IconRegistry.define(tylIconPerson);
-    return html`
-      <forge-avatar>
-        <forge-icon name="person"></forge-icon>
-      </forge-avatar>
-    `;
-  }
-};
-
-export const WithIconButton: Story = {
-  ...standaloneStoryParams,
-  render: ({ text }) => html`
-    <forge-icon-button aria-label="Icon button with avatar">
-      <forge-avatar text=${text}></forge-avatar>
-    </forge-icon-button>
-  `
-};
-
-export const Empty: Story = {
-  render: () => html`<forge-avatar></forge-avatar>`
-};
-
-export const CSSOnly: Story = {
-  ...standaloneStoryParams,
-  render: () => html`<div class="forge-avatar">A</div>`
-};

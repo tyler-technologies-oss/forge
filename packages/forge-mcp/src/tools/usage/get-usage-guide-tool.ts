@@ -20,6 +20,7 @@ export class UsageGuideTool extends BaseToolHandler<UsageGuideInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Get usage guide',
       description: this.description,
       inputSchema: {
         type: 'object',

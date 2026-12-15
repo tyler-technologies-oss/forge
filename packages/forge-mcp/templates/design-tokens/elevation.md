@@ -42,5 +42,5 @@
 
 **INTEGRATION:** Framework and component usage:
 - **Other tokens:** Use `get_design_tokens` for `color`, `spacing`, `typography`, etc.
-- **Components:** Use `list_components` or `find_components` to find elevation-enabled components
+- **Components:** Use `find_components` to find elevation-enabled components
 - **Complete reference:** Use `get_design_tokens` for comprehensive design system token guide
