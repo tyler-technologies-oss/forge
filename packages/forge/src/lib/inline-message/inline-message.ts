@@ -1,19 +1,21 @@
-import { customElement, attachShadowTemplate, toggleAttribute } from '@tylertech/forge-core';
-import { BaseComponent, IBaseComponent } from '../core/base/base-component.js';
+import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { html, TemplateResult, unsafeCSS } from 'lit';
+import { property } from 'lit/decorators.js';
+import { BaseLitElement } from '../core/base/base-lit-element.js';
+import { removeDefaultAttribute } from '../core/utils/lit-utils.js';
 import { InlineMessageTheme, InlineMessageVariant, INLINE_MESSAGE_CONSTANTS } from './inline-message-constants.js';
 
-import template from './inline-message.html';
 import styles from './inline-message.scss';
 
-export interface IInlineMessageComponent extends IBaseComponent {
+const DEFAULT_THEME = INLINE_MESSAGE_CONSTANTS.defaults.THEME as InlineMessageTheme;
+export interface IInlineMessageComponent extends BaseLitElement {
   theme: InlineMessageTheme;
   variant: InlineMessageVariant;
 }
 
-declare global {
-  interface HTMLElementTagNameMap {
-    'forge-inline-message': IInlineMessageComponent;
-  }
+/** @deprecated - This will be removed in the future. Please switch to using InlineMessageComponent. */
+export interface IInlineMessageComponent extends BaseLitElement {
+  theme: InlineMessageTheme;
 }
 
 /**
@@ -56,26 +58,50 @@ declare global {
  * @slot title - The title of the inline message.
  * @slot icon - The icon to display.
  */
-@customElement({
-  name: INLINE_MESSAGE_CONSTANTS.elementName
-})
-export class InlineMessageComponent extends BaseComponent implements IInlineMessageComponent {
-  constructor() {
-    super();
-    attachShadowTemplate(this, template, styles);
-  }
+export class InlineMessageComponent extends BaseLitElement implements IInlineMessageComponent {
+  public static styles = unsafeCSS(styles);
 
-  public get theme(): InlineMessageTheme {
-    return (this.getAttribute(INLINE_MESSAGE_CONSTANTS.attributes.THEME) as InlineMessageTheme) ?? INLINE_MESSAGE_CONSTANTS.defaults.THEME;
-  }
-  public set theme(value: InlineMessageTheme) {
-    toggleAttribute(this, value !== INLINE_MESSAGE_CONSTANTS.defaults.THEME, INLINE_MESSAGE_CONSTANTS.attributes.THEME, value);
-  }
+  /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
+  public static [CUSTOM_ELEMENT_NAME_PROPERTY] = INLINE_MESSAGE_CONSTANTS.elementName;
 
-  public get variant(): InlineMessageVariant {
-    return (this.getAttribute(INLINE_MESSAGE_CONSTANTS.attributes.VARIANT) as InlineMessageVariant) ?? INLINE_MESSAGE_CONSTANTS.defaults.VARIANT;
+  /**
+   * The theme to apply.
+   * @default 'info'
+   * @attribute
+   */
+  @property({
+    reflect: true,
+    converter: {
+      fromAttribute: (value: string | null) => (value ?? DEFAULT_THEME) as InlineMessageTheme,
+      toAttribute: (value: InlineMessageTheme) => removeDefaultAttribute(value, DEFAULT_THEME)
+    }
+  })
+  public theme: InlineMessageTheme = DEFAULT_THEME;
+
+  /**
+   * The variant of the inline message.
+   * @attribute
+   */
+  @property({ reflect: true })
+  public variant: InlineMessageVariant = INLINE_MESSAGE_CONSTANTS.defaults.VARIANT;
+
+  public render(): TemplateResult {
+    return html`
+      <div class="forge-inline-message" part="root">
+        <slot name="icon"></slot>
+        <div class="container" part="container">
+          <slot name="title"></slot>
+          <slot></slot>
+        </div>
+      </div>
+    `;
   }
-  public set variant(value: InlineMessageVariant) {
-    toggleAttribute(this, value !== INLINE_MESSAGE_CONSTANTS.defaults.VARIANT, INLINE_MESSAGE_CONSTANTS.attributes.VARIANT, value);
+}
+
+tryDefine(INLINE_MESSAGE_CONSTANTS.elementName, InlineMessageComponent);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'forge-inline-message': IInlineMessageComponent;
   }
 }
