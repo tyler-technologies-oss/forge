@@ -1,3 +1,3 @@
 import { IconRegistry } from "@tylertech/forge/icon";
-import { tylIconCode, tylIconFace, tylIconFavorite } from "@tylertech/tyler-icons";
-IconRegistry.define([tylIconCode, tylIconFace, tylIconFavorite]);
+import { tylIconLock, tylIconNotifications, tylIconPerson } from "@tylertech/tyler-icons";
+IconRegistry.define([tylIconLock, tylIconNotifications, tylIconPerson]);

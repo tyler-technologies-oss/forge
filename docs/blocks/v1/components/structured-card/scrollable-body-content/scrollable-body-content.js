@@ -1,1 +1,1 @@
-import{Xn as e,i as t,mr as n}from"../../../chunks/icon-DgMj4RyJ.js";t.define([e,n]);
+import{Xn as e,gr as t,i as n}from"../../../chunks/icon-D8XdUtFp.js";n.define([e,t]);

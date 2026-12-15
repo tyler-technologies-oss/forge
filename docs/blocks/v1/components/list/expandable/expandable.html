@@ -1,8 +1,10 @@
 <!--
   @block List — Expandable
   @type component
-  @description Expandable usage example for the forge-list component.
-  @tags list, expandable, storybook, component-example
+  @description List items that expand to reveal an indented sub-list, using an expansion panel in the additional-content slot linked to the item's button and open icon.
+  @tags list, expandable, expansion-panel, nested, sub-list, indented, collapsible, component-example
+  @screenshot-click #account-toggle
+  @screenshot-wait forge-expansion-panel[open]
 -->
 <!doctype html>
 <html lang="en">
@@ -32,47 +34,41 @@
   <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
     <forge-list class="max-w-[500px]">
   <forge-list-item>
-    <forge-icon slot="start" name="code">
-    </forge-icon>
-    <button type="button" id="li-1" aria-expanded="false" aria-controls="forge-expansion-panel-content-r5qaz">List Item One</button>
-    <forge-open-icon slot="end" id="li-open-1" orientation="vertical" rotation="full"></forge-open-icon>
-    <forge-expansion-panel slot="additional-content" trigger="li-1" open-icon="li-open-1" orientation="vertical" animation-type="default" name>
-      <forge-list indented class="max-w-[500px]" id="forge-expansion-panel-content-r5qaz">
-        <forge-list-item indented>
-          <button type="button">List Item One</button>
+    <forge-icon slot="start" name="person"></forge-icon>
+    <button type="button" id="account-toggle">Account</button>
+    <forge-open-icon slot="end" id="account-open-icon"></forge-open-icon>
+    <forge-expansion-panel slot="additional-content" trigger="account-toggle" open-icon="account-open-icon">
+      <forge-list indented>
+        <forge-list-item>
+          <button type="button">Profile</button>
         </forge-list-item>
-        <forge-list-item indented>
-          <button type="button">List Item Two</button>
+        <forge-list-item>
+          <button type="button">Password</button>
         </forge-list-item>
-        <forge-list-item indented>
-          <button type="button">List Item Three</button>
-        </forge-list-item>
-      </forge-list>
-    </forge-expansion-panel>
-  </forge-list-item>
-  <forge-list-item>
-    <forge-icon slot="start" name="face">
-    </forge-icon>
-    <button type="button" id="li-2" aria-expanded="false" aria-controls="forge-expansion-panel-content-ohr7t">List Item Two</button>
-    <forge-open-icon slot="end" id="li-open-2" orientation="vertical" rotation="full"></forge-open-icon>
-    <forge-expansion-panel slot="additional-content" trigger="li-2" open-icon="li-open-2" orientation="vertical" animation-type="default" name>
-      <forge-list indented class="max-w-[500px]" id="forge-expansion-panel-content-ohr7t">
-        <forge-list-item indented>
-          <button type="button">List Item One</button>
-        </forge-list-item>
-        <forge-list-item indented>
-          <button type="button">List Item Two</button>
-        </forge-list-item>
-        <forge-list-item indented>
-          <button type="button">List Item Three</button>
+        <forge-list-item>
+          <button type="button">Email addresses</button>
         </forge-list-item>
       </forge-list>
     </forge-expansion-panel>
   </forge-list-item>
   <forge-list-item>
-    <forge-icon slot="start" name="favorite">
-    </forge-icon>
-    <button type="button">List Item Three</button>
+    <forge-icon slot="start" name="notifications"></forge-icon>
+    <button type="button" id="notifications-toggle">Notifications</button>
+    <forge-open-icon slot="end" id="notifications-open-icon"></forge-open-icon>
+    <forge-expansion-panel slot="additional-content" trigger="notifications-toggle" open-icon="notifications-open-icon">
+      <forge-list indented>
+        <forge-list-item>
+          <button type="button">Email alerts</button>
+        </forge-list-item>
+        <forge-list-item>
+          <button type="button">Push notifications</button>
+        </forge-list-item>
+      </forge-list>
+    </forge-expansion-panel>
+  </forge-list-item>
+  <forge-list-item>
+    <forge-icon slot="start" name="lock"></forge-icon>
+    <button type="button">Privacy</button>
   </forge-list-item>
 </forge-list>
 <script type="module" src="/blocks/v1/components/list/expandable/expandable.js"></script>
