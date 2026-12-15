@@ -1,6 +1,6 @@
 import { Directive, ElementRef, HostListener, Renderer2, StaticProvider, forwardRef, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { IRadioComponent } from '@tylertech/forge';
+import type { IRadioComponent } from '@tylertech/forge/radio/radio';
 
 export const RADIO_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
@@ -9,7 +9,7 @@ export const RADIO_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-radio[formControlName],forge-radio[formControl],forge-radio[ngModel]',
+  selector: 'forge-radio[formControlName],forge-radio[formControl],forge-radio[ngModel],forge-radio[formField]',
   providers: [RADIO_VALUE_ACCESSOR],
   standalone: false
 })

@@ -5,14 +5,13 @@ import { html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { OVERLAY_PLACEMENT_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs, standaloneStoryParams } from '../../utils.js';
+import { OVERLAY_PLACEMENT_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 import { storyStyles } from '../../decorators.js';
 import type { IOverlayComponent } from '@tylertech/forge/overlay';
 
 import '@tylertech/forge/button';
 import '@tylertech/forge/overlay';
 import styles from './Overlay.scss?inline';
-import { VirtualElement } from '../../../lib/core/utils/position-utils.js';
 
 const component = 'forge-overlay';
 
@@ -112,40 +111,3 @@ type Story = StoryObj<Partial<IPopoverProperties>>;
 export const Demo: Story = {
   decorators: [storyStyles(styles)]
 };
-
-export const ContextMenu: Story = {
-  ...standaloneStoryParams,
-  decorators: [
-    storyStyles(`
-    .context-menu {
-      background-color: var(--forge-theme-surface-container);
-      border: var(--forge-border-thin) solid var(--forge-theme-outline);
-      border-radius: var(--forge-shape-medium);
-      padding: var(--forge-spacing-medium);
-    }
-  `)
-  ],
-  render: () => {
-    document.addEventListener('contextmenu', createContextMenu);
-    return html`
-      <p>Right-click anywhere to open the context menu.</p>
-
-      <forge-overlay id="context-overlay">
-        <div class="context-menu">Context menu</div>
-      </forge-overlay>
-    `;
-  }
-};
-
-function createContextMenu(evt: MouseEvent): void {
-  evt.preventDefault();
-
-  const contextOverlay = document.getElementById('context-overlay') as IOverlayComponent;
-
-  if (contextOverlay.open) {
-    contextOverlay.anchorElement = VirtualElement.fromEvent(evt);
-  } else {
-    contextOverlay.anchorElement = VirtualElement.fromEvent(evt);
-    contextOverlay.open = true;
-  }
-}

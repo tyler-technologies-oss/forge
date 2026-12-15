@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import { html, nothing, type TemplateResult } from 'lit';
 import { userEvent } from 'vitest/browser';
@@ -11,6 +11,7 @@ import { OVERLAY_CONSTANTS } from '../overlay/index.js';
 import { type TooltipPlacement, type TooltipTriggerType, type TooltipType, TOOLTIP_CONSTANTS } from './tooltip-constants.js';
 
 import './tooltip.js';
+import { emulateReducedMotion } from '../core/testing/reduced-motion.js';
 
 class TooltipHarness extends TestHarness<ITooltipComponent> {
   public anchorElement: HTMLButtonElement;
@@ -796,6 +797,90 @@ describe('Tooltip', () => {
     });
   });
 
+  describe('switching between tooltips', () => {
+    const createPairFixture = async (): Promise<{
+      first: ITooltipComponent;
+      second: ITooltipComponent;
+      firstAnchor: HTMLElement;
+      secondAnchor: HTMLElement;
+    }> => {
+      const screen = render(html`
+        <div style="display: flex; flex-direction: column; gap: 120px;">
+          <button type="button" id="first-anchor">First</button>
+          <forge-tooltip delay="500">First tooltip</forge-tooltip>
+          <button type="button" id="second-anchor">Second</button>
+          <forge-tooltip delay="500">Second tooltip</forge-tooltip>
+        </div>
+      `);
+      const container = screen.container.firstElementChild as HTMLElement;
+      const [first, second] = Array.from(container.querySelectorAll('forge-tooltip')) as ITooltipComponent[];
+      return {
+        first,
+        second,
+        firstAnchor: container.querySelector('#first-anchor') as HTMLElement,
+        secondAnchor: container.querySelector('#second-anchor') as HTMLElement
+      };
+    };
+
+    it('should immediately open another tooltip and close the open one when hovering a different anchor', async () => {
+      const { first, second, firstAnchor, secondAnchor } = await createPairFixture();
+
+      await userEvent.hover(firstAnchor);
+      await task(600);
+      expect(first.open).toBe(true);
+
+      await userEvent.hover(secondAnchor);
+      expect(first.open).toBe(false);
+      expect(second.open).toBe(true);
+    });
+
+    it('should skip the animation when switching from one tooltip to another', async () => {
+      const { first, second, firstAnchor, secondAnchor } = await createPairFixture();
+      const getAnimationName = (el: ITooltipComponent): string =>
+        getComputedStyle(el.shadowRoot?.querySelector(TOOLTIP_CONSTANTS.selectors.CONTENT) as HTMLElement).animationName;
+
+      await userEvent.hover(firstAnchor);
+      await task(600);
+      expect(getAnimationName(first)).not.toBe('none');
+
+      await userEvent.hover(secondAnchor);
+      expect(second.open).toBe(true);
+      expect(getAnimationName(second)).toBe('none');
+      await expect(second).toBeAccessible();
+    });
+
+    it('should apply the delay again after the open tooltip has closed', async () => {
+      const { first, second, firstAnchor, secondAnchor } = await createPairFixture();
+
+      await userEvent.hover(firstAnchor);
+      await task(600);
+      await userEvent.unhover(firstAnchor);
+      await task(TOOLTIP_CONSTANTS.numbers.HOVER_OUTSIDE_THRESHOLD + 50);
+      expect(first.open).toBe(false);
+
+      await userEvent.hover(secondAnchor);
+      expect(second.open).toBe(false);
+    });
+  });
+
+  describe('hover state while animating in', () => {
+    it('should not cover the anchor while the tooltip animates in', async () => {
+      const harness = await createFixture({ triggerType: 'hover', delay: 0 });
+
+      await harness.hoverTrigger();
+      expect(harness.isOpen).toBe(true);
+
+      const { right, top, height } = harness.anchorElement.getBoundingClientRect();
+      const x = right - 2;
+      const y = top + height / 2;
+
+      expect(document.elementFromPoint(x, y)).toBe(harness.anchorElement);
+
+      await task(300);
+      expect(document.elementFromPoint(x, y)).toBe(harness.anchorElement);
+    });
+  });
+
   describe('longpress trigger type', () => {
     it('should open when longpressing the anchor', async () => {
       const harness = await createFixture({ triggerType: 'longpress' });
@@ -991,5 +1076,37 @@ describe('Tooltip', () => {
       expect(harness.element.getAttribute(TOOLTIP_CONSTANTS.attributes.ANCHOR)).toBe('alt-anchor');
       expect(harness.element.getAttribute('target')).toBe('alt-anchor');
     });
+  });
+});
+
+describe('Tooltip with reduced motion', () => {
+  afterEach(async () => {
+    await emulateReducedMotion(false);
+  });
+
+  const getSlideDistance = (harness: TooltipHarness): number => {
+    const surface = harness.element.shadowRoot?.querySelector('.forge-tooltip') as HTMLElement;
+    const [animation] = surface.getAnimations();
+    animation.pause();
+    animation.currentTime = 0;
+    const start = surface.getBoundingClientRect();
+    animation.finish();
+    const end = surface.getBoundingClientRect();
+    return Math.hypot(start.left - end.left, start.top - end.top);
+  };
+
+  it('should slide in by default', async () => {
+    const harness = await createFixture({ open: true });
+    await frame();
+
+    expect(getSlideDistance(harness)).toBeGreaterThan(0);
+  });
+
+  it('should fade in without sliding when reduced motion is preferred', async () => {
+    await emulateReducedMotion(true);
+    const harness = await createFixture({ open: true });
+    await frame();
+
+    expect(getSlideDistance(harness)).toBe(0);
   });
 });

@@ -1,0 +1,13 @@
+<!--
+  @block Rich Text Editor — Links
+  @type component
+  @description A rich text editor with the opt-in link tool, which validates URLs and adds https:// when the protocol is missing.
+  @tags rich-text-editor, links, hyperlink, url, storybook, component-example
+-->
+<forge-rich-text-editor
+  content='<p>Select some text, then use the link button. Enter <code>example.com</code> to see the protocol added, or visit the <a href="https://tylerforge.design">Forge docs</a>.</p>'>
+  <forge-rte-standard-tools></forge-rte-standard-tools>
+  <forge-rte-divider></forge-rte-divider>
+  <forge-rte-code></forge-rte-code>
+  <forge-rte-link auto-protocol></forge-rte-link>
+</forge-rich-text-editor>

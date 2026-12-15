@@ -1,0 +1,43 @@
+eric.wayne:
+  name: Eric Wayne
+  title: Sr. UX Designer
+
+jay.mccormick:
+  name: Jay McCormick
+  title: Sr. Product Owner
+  url: https://github.com/jayexprs
+  imageUrl: https://github.com/jayexprs.png
+
+kathy.wolf:
+  name: Kathy Wolf
+  title: UX Director
+
+kieran.nichols:
+  name: Kieran Nichols
+  title: Sr. Software Architect
+  url: https://github.com/drifty17
+  imageUrl: https://github.com/drifty17.png
+
+mike.matuszak:
+  name: Mike Matuszak
+  title: Front End Architect
+  url: https://github.com/mikematusz
+  imageUrl: https://github.com/mikematusz.png
+
+nick.andrews:
+  name: Nick Andrews
+  title: UX Engineer
+  url: https://github.com/nickonometry
+  imageUrl: https://github.com/nickonometry.png
+
+ross.blakeney:
+  name: Ross Blakeney
+  title: Lead Software Engineer
+  url: https://github.com/Ross-Blakeney
+  imageUrl: https://github.com/Ross-Blakeney.png
+
+sam.richardson:
+  name: Sam Richardson
+  title: Sr. Software Engineer
+  url: https://github.com/samrichardsontylertech
+  imageUrl: https://github.com/samrichardsontylertech.png

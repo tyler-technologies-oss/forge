@@ -25,33 +25,7 @@ const preview: Preview = {
     darkMode: { light, dark },
     options: {
       storySort: {
-        order: [
-          'Home',
-          'Getting Started',
-          [
-            'Installation',
-            'Usage',
-            'Typography',
-            'Theming',
-            'Icons',
-            'Illustrations',
-            'Accessibility',
-            'Customization',
-            'Global Configuration',
-            'Forms',
-            'Sass Library'
-          ],
-          'FAQ',
-          'Frameworks',
-          ['Angular', 'React', 'Vue', 'Svelte', 'Blazor'],
-          'Components',
-          'Rich Text Editor',
-          ['Editor', 'Features', 'Renderer', 'Recipes'],
-          'Recipes',
-          'Design Tokens',
-          ['Introduction'],
-          'About'
-        ],
+        order: ['Components', 'Rich Text Editor', ['Editor', 'Features', 'Renderer', 'Recipes']],
         method: 'alphabetical'
       }
     }

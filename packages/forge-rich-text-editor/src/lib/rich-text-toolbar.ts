@@ -2,7 +2,7 @@ import { consume, provide } from '@lit/context';
 import { CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, LitElement, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { editorContext, EditorContext } from './editor-context.js';
+import { attachEditorContextRoot, editorContext, EditorContext } from './editor-context.js';
 import { RteToolbarFocus, rteToolbarFocusContext } from './features/core/toolbar-focus.js';
 
 import styles from './rich-text-toolbar.scss';
@@ -59,6 +59,7 @@ export class RichTextToolbarComponent extends LitElement {
   private readonly _editorContext?: EditorContext;
 
   public override connectedCallback(): void {
+    attachEditorContextRoot(this);
     super.connectedCallback();
     // The role lives on the host so that assistive technology sees the slotted buttons as the
     // toolbar's own children, wherever the element is placed.

@@ -1,6 +1,8 @@
+@use '@tylertech/forge-tokens/sass/animation';
 @use './core' as *;
 @use '../../circular-progress';
 @use '../../focus-indicator';
+@use '../../open-icon';
 @use '../../state-layer';
 
 //
@@ -21,6 +23,15 @@
 
 .forge-tree-item {
   @include base;
+
+  &.dense {
+    @include dense;
+    @include dense-icons;
+
+    .header {
+      @include dense-header;
+    }
+  }
 
   .header {
     @include header;
@@ -52,12 +63,24 @@
     @include checkbox;
   }
 
+  .drag-handle {
+    @include drag-handle;
+  }
+
   .children {
     @include children;
 
     &::after {
       @include indent-line;
     }
+
+    &.animating {
+      @include children-animating;
+    }
+  }
+
+  .children-content {
+    @include children-content;
   }
 
   .children-header,
@@ -83,6 +106,10 @@
       @include disabled-header-content;
     }
 
+    .drag-handle {
+      @include disabled-drag-handle;
+    }
+
     &:not(.open-disabled) {
       .expand-icon {
         @include enabled-expand-icon;
@@ -95,6 +122,33 @@
       @include disabled-expand-icon;
     }
   }
+}
+
+//
+// Drag and drop
+//
+
+:host([data-dragging]) :is(forge-state-layer, forge-focus-indicator) {
+  display: none;
+}
+
+:host([data-drop-before]) .forge-tree-item,
+:host([data-drop-after]) .forge-tree-item {
+  @include drop-target;
+}
+
+:host([data-drop-inside]) .header {
+  @include drop-inside-header;
+}
+
+:host([data-drop-before]) .forge-tree-item::before {
+  @include drop-indicator;
+  @include drop-indicator-before;
+}
+
+:host([data-drop-after]) .forge-tree-item::after {
+  @include drop-indicator;
+  @include drop-indicator-after;
 }
 
 //
@@ -122,7 +176,11 @@
   }
 
   .children {
-    display: none;
+    @include children-closed;
+
+    &:not(.animating) {
+      display: none;
+    }
   }
 }
 
@@ -178,6 +236,18 @@ forge-focus-indicator {
 }
 
 //
+// Default expand icon turns in step with the children
+//
+
+.default-expand-icon {
+  @include open-icon.provide-theme(
+    (
+      half-animation-duration: #{animation.variable(duration-short4)}
+    )
+  );
+}
+
+//
 // Circular progress
 //
 
@@ -190,5 +260,22 @@ forge-focus-indicator {
         track-width: 16
       )
     );
+  }
+}
+
+//
+// Forced colors
+//
+
+@media (forced-colors: active) {
+  :host([data-drop-before]) .forge-tree-item::before,
+  :host([data-drop-after]) .forge-tree-item::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  :host([data-drop-inside]) .header {
+    outline: #{token(drop-indicator-size)} solid Highlight;
+    outline-offset: calc(#{token(drop-indicator-size)} * -1);
   }
 }

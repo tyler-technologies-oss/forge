@@ -1,9 +1,9 @@
-@use '../core/styles/border';
-@use '../core/styles/elevation';
-@use '../core/styles/spacing';
-@use '../core/styles/theme';
-@use '../core/styles/typography';
-@use '../core/styles/animation';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/elevation';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '@tylertech/forge-tokens/sass/animation';
 @use '../focus-indicator';
 @use './variables';
 
@@ -47,7 +47,7 @@
 
     border-bottom-width: 1px;
     border-style: solid;
-    border-color: #{theme.variable(outline)};
+    border-color: var(--forge-table-theme-border-color, #{theme.variable(outline)});
     border-width: 0;
 
     position: absolute;
@@ -77,7 +77,7 @@
 
   border-bottom-width: #{border.variable(thin)};
   border-bottom-style: solid;
-  border-bottom-color: #{theme.variable(outline)};
+  border-bottom-color: var(--forge-table-theme-border-color, #{theme.variable(outline)});
 
   &:first-child:not(.#{$select-class-name}) {
     padding-left: #{spacing.variable(large)};
@@ -90,7 +90,7 @@
 
   border-bottom-width: #{border.variable(thin)};
   border-bottom-style: solid;
-  border-bottom-color: #{theme.variable(outline)};
+  border-bottom-color: var(--forge-table-theme-border-color, #{theme.variable(outline)});
 }
 
 // Creates styles for container element that is placed within each cell.
@@ -191,7 +191,7 @@
   height: 18px;
   width: 18px;
   margin-left: 5px;
-  transition: transform #{animation.variable(duration-short4)} #{animation.variable(easing-accelerate)};
+  transition: transform #{animation.variable(duration-short4)} #{animation.variable(easing-move)};
   display: none !important;
   font-weight: 700;
 }
@@ -298,7 +298,7 @@
 // The base table body row styles for row interactions.
 @mixin body-row {
   height: variables.$tbody-row-height;
-  transition: background-color #{animation.variable(duration-short4)} #{animation.variable(easing-standard)};
+  transition: background-color #{animation.variable(duration-short4)} #{animation.variable(easing-gentle)};
 
   &:hover {
     background-color: var(--forge-table-theme-row-hover-background, variables.$row-hover-background);
@@ -350,8 +350,8 @@
   box-sizing: border-box;
   margin-right: #{spacing.variable(xxsmall)};
   transition-property: border-right-width;
-  transition-duration: #{animation.variable(duration-medium1)};
-  transition-timing-function: #{animation.variable(easing-accelerate)};
+  transition-duration: #{animation.variable(duration-short3)};
+  transition-timing-function: #{animation.variable(easing-standard)};
 }
 
 @mixin resize-handle-hover {

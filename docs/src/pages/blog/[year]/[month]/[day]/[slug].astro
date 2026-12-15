@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+import { render } from "astro:content";
+import BlogPostLayout from "../../../../../layouts/BlogPostLayout.astro";
+import CheckboxListItem from "../../../../../components/blog/CheckboxListItem.astro";
+import InlineMessage from "../../../../../components/docs/InlineMessage.astro";
+import { mdxComponents } from "../../../../../components/docs/mdx-components";
+import { getPosts } from "../../../../../data/blog";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((post) => {
+    const [year, month, day, slug] = post.id.split("/");
+    return { params: { year, month, day, slug }, props: { post } };
+  });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props as Props;
+const { Content } = await render(post);
+---
+
+<BlogPostLayout post={post}>
+  <Content components={{ ...mdxComponents, CheckboxListItem, InlineMessage }} />
+</BlogPostLayout>

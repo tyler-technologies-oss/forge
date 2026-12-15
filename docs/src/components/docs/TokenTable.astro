@@ -2,7 +2,7 @@
 /**
  * TokenTable - Renders the tokens of a design token category from design-tokens.json.
  *
- * Adds a Description column when any token in the category has a description, and a
+ * Adds a Description column when any token in the category has a description or is deprecated, and a
  * Preview column for categories that have a visual representation. With `fixedColumns`, the
  * table uses the same fixed column widths as ThemeColorTokens so it lines up with those tables.
  */
@@ -15,7 +15,7 @@ interface Props {
 
 const { category, fixedColumns = false } = Astro.props;
 const { tokens } = getTokenCategory(category);
-const hasDescriptions = tokens.some((t) => t.description);
+const hasDescriptions = tokens.some((t) => t.description || t.deprecated);
 
 const previews: Record<string, (name: string) => { class: string; style: string }> = {
   color: (name) => ({
@@ -58,7 +58,17 @@ const preview = previews[category];
           <td>
             <code>{token.value}</code>
           </td>
-          {hasDescriptions && <td>{token.description}</td>}
+          {hasDescriptions && (
+            <td>
+              {token.description}
+              {token.deprecated && (
+                <span class="flex flex-wrap items-center gap-xsmall mt-xsmall">
+                  <forge-badge theme="warning">Deprecated</forge-badge>
+                  <span>{token.deprecated}.</span>
+                </span>
+              )}
+            </td>
+          )}
           {preview && (
             <td>
               <div {...preview(token.name)} />

@@ -1,7 +1,7 @@
 @use 'sass:map';
-@use '../../theme';
-@use '../../animation';
-@use '../../utils';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/utils';
 
 $tokens: (
   // Dimensions
@@ -16,7 +16,7 @@ $tokens: (
   // Animation
   arc-duration: utils.module-val(circular-progress, arc-duration, 1333ms),
   theme-transition-duration: utils.module-val(circular-progress, theme-transition-duration, animation.variable(duration-short3)),
-  theme-transition-timing: utils.module-val(circular-progress, theme-transition-timing, animation.variable(easing-standard))
+  theme-transition-timing: utils.module-val(circular-progress, theme-transition-timing, animation.variable(easing-gentle))
 ) !default;
 
 @function get($key) {

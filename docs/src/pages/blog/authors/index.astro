@@ -1,0 +1,102 @@
+---
+import { getCollection } from "astro:content";
+import BlogIndexLayout from "../../../layouts/BlogIndexLayout.astro";
+import { formatPostDate, getPostUrl, getPosts } from "../../../data/blog";
+
+const posts = await getPosts();
+const authors = (await getCollection("authors"))
+  .map((author) => ({ author, posts: posts.filter((post) => post.data.authors.some(({ id }) => id === author.id)) }))
+  .filter(({ posts: authorPosts }) => authorPosts.length > 0)
+  .sort((a, b) => a.author.data.name.localeCompare(b.author.data.name));
+---
+
+<BlogIndexLayout title="Blog authors" description="The people writing for the Forge blog." section="authors">
+  <ul class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-large list-none m-0 p-0">
+    {
+      authors.map(({ author: { id, data: { name, title, url, imageUrl } }, posts: authorPosts }) => (
+        <li class="m-0">
+          <forge-card class="h-full [--forge-card-shape:12px] [--forge-card-padding:var(--forge-spacing-small)]">
+            <div class="h-full flex flex-col gap-small">
+              <forge-avatar
+                text={name}
+                image-url={imageUrl}
+                class="self-start ms-xsmall mt-xsmall [--forge-avatar-size:64px] [--forge-avatar-shape:var(--forge-shape-large)]"
+                aria-hidden="true"
+              />
+
+              <div class="relative flex-1 flex flex-col gap-xxsmall px-xsmall">
+                <h2 class:list={["text-heading3 m-0", { "pe-xxlarge": url }]}>{name}</h2>
+                <p class="text-label2 text-medium m-0">{title}</p>
+                {url && (
+                  <>
+                    <forge-icon-button
+                      id={`author-${id}-github`}
+                      shape="squared"
+                      density="medium"
+                      class="absolute -top-xsmall end-0">
+                      <a href={url} aria-label={`${name} on GitHub`} target="_blank" rel="noopener noreferrer">
+                        <forge-icon name="github" />
+                      </a>
+                    </forge-icon-button>
+                    <forge-tooltip anchor={`author-${id}-github`} aria-hidden="true">GitHub profile</forge-tooltip>
+                  </>
+                )}
+              </div>
+
+              <div class="flex items-center gap-medium pe-xsmall pb-xsmall w-full">
+                <forge-button
+                  id={`author-${id}-posts`}
+                  variant="text"
+                  popover-icon
+                  aria-haspopup="dialog"
+                  aria-expanded="false">
+                  View posts
+                </forge-button>
+              </div>
+            </div>
+          </forge-card>
+
+          <forge-popover
+            anchor={`author-${id}-posts`}
+            placement="bottom-end"
+            role="dialog"
+            aria-label={`Posts by ${name}`}
+            data-author-posts
+            class="[--forge-popover-width:320px] [--forge-popover-max-width:calc(100vw-32px)]">
+            <div class="flex flex-col max-h-[360px]">
+              <forge-toolbar>
+                <h3 slot="start" class="text-heading3 m-0">Posts by {name}</h3>
+              </forge-toolbar>
+              <forge-list dense class="min-h-0 overflow-y-auto py-xsmall">
+                {authorPosts.map((post) => (
+                  <forge-list-item two-line>
+                    <a href={getPostUrl(post)}>{post.data.title}</a>
+                    <span slot="secondary-text">{formatPostDate(post)}</span>
+                  </forge-list-item>
+                ))}
+              </forge-list>
+            </div>
+          </forge-popover>
+        </li>
+      ))
+    }
+  </ul>
+</BlogIndexLayout>
+
+<script>
+  import type { PopoverComponent } from "@tylertech/forge/popover";
+
+  // Opens on click, one at a time. Sits beside the button when there's room,
+  // otherwise below or above it (narrow screens), and keeps the button's
+  // aria-expanded in sync.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<PopoverComponent>("[data-author-posts]").forEach((popover) => {
+      popover.distinct = "author-posts";
+      popover.fallbackPlacements = ["left-start", "bottom-end", "top-end"];
+      popover.addEventListener("forge-popover-toggle", () => {
+        const anchor = popover.anchor ? document.getElementById(popover.anchor) : null;
+        anchor?.setAttribute("aria-expanded", String(popover.open));
+      });
+    });
+  });
+</script>

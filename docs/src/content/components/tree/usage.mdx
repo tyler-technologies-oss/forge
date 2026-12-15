@@ -7,7 +7,7 @@ category: data-display
 storybookId: components-tree--demo
 ---
 
-import ComponentHeader from "../../../components/ComponentHeader.astro";
+import Header from "./header.astro";
 import Example from "../../../components/Example.astro";
 import Rules from "../../../components/Rules.astro";
 import Rule from "../../../components/Rule.astro";
@@ -17,21 +17,11 @@ import InlineMessage from "../../../components/docs/InlineMessage.astro";
   Tree is an experimental component in developer preview — its API and implementation may change in future versions, and there may be unresolved bugs. Use it with that in mind, and be prepared to update your code as it evolves.
 </InlineMessage>
 
-<ComponentHeader>
-  <div class="w-64">
-    <forge-tree>
-      <forge-tree-item open>
-        <span>Projects</span>
-        <forge-tree-item slot="children"><span>Alpha</span></forge-tree-item>
-        <forge-tree-item slot="children"><span>Beta</span></forge-tree-item>
-      </forge-tree-item>
-      <forge-tree-item>
-        <span>Archive</span>
-        <forge-tree-item slot="children"><span>2024</span></forge-tree-item>
-      </forge-tree-item>
-    </forge-tree>
-  </div>
-</ComponentHeader>
+<Header />
+
+## Overview
+
+The tree component lets a user visualize and explore hierarchical sets of data in an organized, and collapsible format. It can be used for many different sets of data, including examples like directories, organization hierarchies, and file structures. Anything that has a dedicated hierarchy to it could leverage a tree structure for viewing and exploring relationships between items in the tree.
 
 ## Usage
 
@@ -60,22 +50,49 @@ import InlineMessage from "../../../components/docs/InlineMessage.astro";
 
 ## Basic usage
 
-Nest `forge-tree-item` elements inside each other to build the hierarchy; each item's `value` identifies it when selected.
+Nest `forge-tree-item` elements in each other's `children` slot to build the hierarchy; each item's `value` identifies it when selected.
 
-<Example description="A tree with nested items, one expanded to show its children.">
-  <forge-tree>
-    <forge-tree-item value="documents" open>
-      Documents
-      <forge-tree-item value="report">Report.docx</forge-tree-item>
-      <forge-tree-item value="budget">Budget.xlsx</forge-tree-item>
-    </forge-tree-item>
-    <forge-tree-item value="photos">Photos</forge-tree-item>
-  </forge-tree>
-</Example>
+<Example
+  description="A three-level tree of nested items."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/tree/demo/demo.html"
+/>
 
 ## Selection
 
 Set `mode` to `single` (the default) or `multiple` to control how many items can be selected at once, or `leaf` to only allow selecting items with no children. Set `mode="off"` to disable selection entirely, and `selectionFollowsFocus` to select an item as soon as it's focused (single mode only).
+
+## Reorderable
+
+Set `reorderable` on the tree so users can move items by dragging. Each item shows a drag handle after its expand icon and checkbox. Dropping on the top or bottom edge of an item places the dragged item before or after it, and dropping on the middle of an item nests it inside, opening that item. Items can be moved to a different parent, but not into themselves, their descendants, or a different tree.
+
+```html
+<forge-tree reorderable>
+  <forge-tree-item value="documents">
+    Documents
+    <forge-tree-item value="resume">Resume</forge-tree-item>
+    <forge-tree-item value="cover-letter">Cover letter</forge-tree-item>
+  </forge-tree-item>
+  <forge-tree-item value="pictures">Pictures</forge-tree-item>
+</forge-tree>
+```
+
+The tree moves the item in the DOM for you and dispatches a cancelable `forge-tree-item-reorder` event from the item first. Call `preventDefault()` on the event to apply the change yourself, such as when the tree is rendered from data by a framework. The event's `detail` includes the `item`, the `parent` and `previousParent`, and the new `index` and `previousIndex` among each parent's child items.
+
+```js
+const tree = document.querySelector('forge-tree');
+
+tree.addEventListener('forge-tree-item-reorder', evt => {
+  const { item, parent, index } = evt.detail;
+
+  // Update your data model, then let your framework re-render the tree
+  evt.preventDefault();
+  moveNode(item.value, parent.value ?? null, index);
+});
+```
+
+### Keyboard
+
+Users can also move the focused item with Alt + Arrow up and Alt + Arrow down. See <a href={`${import.meta.env.BASE_URL}components/tree/accessibility/`}>accessibility</a> for how these move items between parents.
 
 ## Accordion behavior
 

@@ -416,7 +416,7 @@ describe('DatePickerComponent', () => {
       openPopup(harness.component);
       expectPopupOpen(harness.component, true);
       getInputElement(harness.component).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       expectPopupOpen(harness.component, false);
     });
 
@@ -466,7 +466,7 @@ describe('DatePickerComponent', () => {
       getInputElement(harness.component).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
       const formattedDate = formatDate(new Date());
 
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       expectPopupOpen(harness.component, false);
       expect(getInputElement(harness.component).value).toBe(formattedDate);
     });
@@ -538,7 +538,7 @@ describe('DatePickerComponent', () => {
       await frame();
       clickActiveDay(harness.component);
 
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       expect(document.activeElement).toBe(getInputElement(harness.component));
     });
 
@@ -552,7 +552,7 @@ describe('DatePickerComponent', () => {
       await frame();
       clickActiveDay(harness.component);
 
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
       expectPopupOpen(harness.component, false);
       expect(changeSpy).toHaveBeenCalledOnce();
       expect(harness.component.value).toEqual(theEvent!.detail);
@@ -960,7 +960,7 @@ describe('DatePickerComponent', () => {
       expectPopupOpen(harness.component, true);
       getInputElement(harness.component).blur();
       getInputElement(harness.component).dispatchEvent(new Event('blur'));
-      await popupCloseAnimation();
+      await waitForPopupRemoved(harness.component);
 
       expectPopupOpen(harness.component, false);
     });
@@ -1817,10 +1817,6 @@ describe('DatePickerComponent', () => {
   function getAnnouncerElement(component: DatePickerComponentTest): HTMLElement {
     const popup = getPopup(component);
     return popup.querySelector('[data-forge-live-announcer]') as HTMLElement;
-  }
-
-  async function popupCloseAnimation(): Promise<void> {
-    return task(POPOVER_ANIMATION_DURATION);
   }
 
   async function waitForPopupRemoved(component: DatePickerComponentTest): Promise<void> {

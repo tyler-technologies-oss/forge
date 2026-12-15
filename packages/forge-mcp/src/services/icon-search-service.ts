@@ -1,4 +1,5 @@
 import levenshtein from 'js-levenshtein-esm';
+import { REMOTE_FETCH_TIMEOUT_MS } from './remote-data-settings.js';
 
 export interface IconMetadata {
   name: string;
@@ -10,6 +11,11 @@ export interface IconSearchResult extends IconMetadata {
   score: number;
   matchType: 'exact' | 'prefix' | 'contains' | 'fuzzy' | 'keyword';
   esmImportName: string;
+}
+
+export interface IconVerificationResult {
+  found: string[];
+  missing: Array<{ name: string; suggestions: string[] }>;
 }
 
 /**
@@ -37,7 +43,7 @@ const FUZZY_SCORE_MULTIPLIER = 0.19;
 export class IconSearchService {
   private static _instance: IconSearchService;
   private _icons: IconMetadata[] | null = null;
-  private _isLoading = false;
+  private _loading: Promise<IconMetadata[]> | null = null;
 
   private constructor() {}
 
@@ -49,37 +55,28 @@ export class IconSearchService {
   }
 
   /**
-   * Fetch and cache icon metadata.
+   * Fetch and cache icon metadata. Concurrent callers share one request, so a failed load
+   * rejects all of them rather than handing some an empty catalog; the next call retries.
    */
-  private async _loadIcons(): Promise<IconMetadata[]> {
+  private _loadIcons(): Promise<IconMetadata[]> {
     if (this._icons) {
-      return this._icons;
+      return Promise.resolve(this._icons);
     }
+    this._loading ??= this._fetchIcons()
+      .then(icons => (this._icons = icons))
+      .finally(() => (this._loading = null));
+    return this._loading;
+  }
 
-    if (this._isLoading) {
-      // Wait for existing load to complete
-      while (this._isLoading) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-      return this._icons || [];
-    }
-
-    this._isLoading = true;
-
+  private async _fetchIcons(): Promise<IconMetadata[]> {
     try {
-      const response = await fetch(ICON_METADATA_URI);
-
+      const response = await fetch(ICON_METADATA_URI, { signal: AbortSignal.timeout(REMOTE_FETCH_TIMEOUT_MS) });
       if (!response.ok) {
         throw new Error(`Failed to fetch icons: ${response.statusText}`);
       }
-
-      const icons = (await response.json()) as IconMetadata[];
-      this._icons = icons;
-      return icons;
+      return (await response.json()) as IconMetadata[];
     } catch (error) {
       throw new Error(`Failed to load icon metadata: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    } finally {
-      this._isLoading = false;
     }
   }
 
@@ -93,6 +90,27 @@ export class IconSearchService {
       return 1;
     }
     return 1 - levenshtein(str1.toLowerCase(), str2.toLowerCase()) / maxLength;
+  }
+
+  /**
+   * Check exact icon names against the catalog, suggesting near matches for the ones that are missing
+   */
+  public async verifyIcons(names: string[]): Promise<IconVerificationResult> {
+    const icons = await this._loadIcons();
+    const catalog = new Set(icons.map(icon => icon.name));
+    const found: string[] = [];
+    const missing: IconVerificationResult['missing'] = [];
+
+    for (const name of new Set(names)) {
+      if (catalog.has(name)) {
+        found.push(name);
+        continue;
+      }
+      const suggestions = (await this.searchIcons(name.replace(/[-\s]+/g, '_'), 3)).filter(r => r.matchType !== 'keyword').map(r => r.name);
+      missing.push({ name, suggestions });
+    }
+
+    return { found, missing };
   }
 
   /**
@@ -173,7 +191,7 @@ export class IconSearchService {
       if (bestScore > 0) {
         results.push({
           ...icon,
-          score: bestScore,
+          score: Math.round(bestScore * 100) / 100,
           matchType: bestMatchType,
           esmImportName: convertToEsmImportName(icon.name)
         });
@@ -212,4 +230,9 @@ export class IconSearchService {
  */
 export function getIconSearchService(): IconSearchService {
   return IconSearchService.getInstance();
+}
+
+/** Test-only hook to drop the cached icon catalog between test cases. */
+export function _resetIconSearchServiceForTests(): void {
+  Object.assign(IconSearchService.getInstance(), { _icons: null, _loading: null });
 }
