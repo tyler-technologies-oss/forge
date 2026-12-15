@@ -37,6 +37,8 @@ describe('SearchInput', () => {
     expect(el.minLength).toBeNull();
     expect(el.maxLength).toBeNull();
     expect(el.pattern).toBe('');
+    expect(el.incremental).toBe(false);
+    expect(el.throttle).toBe(0);
   });
 
   it('should render a search control', async () => {
@@ -218,6 +220,112 @@ describe('SearchInput', () => {
       await userEvent.keyboard('{Escape}');
 
       expect(el.value).toBe('query');
+    });
+  });
+
+  describe('incremental', () => {
+    it('should not dispatch search when the user types by default', async () => {
+      const { el } = await setup();
+      const searchSpy = vi.fn();
+      el.addEventListener('search', searchSpy);
+
+      getControl(el).focus();
+      await userEvent.keyboard('abc');
+
+      expect(searchSpy).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch search for every change when incremental', async () => {
+      const { el } = await setup(html`<forge-search-input label="Search" incremental></forge-search-input>`);
+      const searchSpy = vi.fn();
+      el.addEventListener('search', searchSpy);
+
+      getControl(el).focus();
+      await userEvent.keyboard('abc');
+
+      expect(searchSpy).toHaveBeenCalledTimes(3);
+      expect(el.value).toBe('abc');
+    });
+
+    it('should dispatch search once when cleared with the clear button', async () => {
+      const { screen, el } = await setup(html`<forge-search-input label="Search" value="query" clear incremental></forge-search-input>`);
+      const searchSpy = vi.fn();
+      el.addEventListener('search', searchSpy);
+
+      await screen.getByRole('button', { name: 'Clear search' }).click();
+
+      expect(el.value).toBe('');
+      expect(searchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch search once when Enter is pressed', async () => {
+      const { el } = await setup(html`<forge-search-input label="Search" value="query" incremental></forge-search-input>`);
+      const searchSpy = vi.fn();
+      el.addEventListener('search', searchSpy);
+
+      getControl(el).focus();
+      await userEvent.keyboard('{Enter}');
+
+      expect(searchSpy).toHaveBeenCalledTimes(1);
+    });
+
+    describe('throttle', () => {
+      it('should dispatch the first change immediately and the latest changes once the delay ends', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+          const { el } = await setup(html`<forge-search-input label="Search" incremental throttle="100"></forge-search-input>`);
+          const searchSpy = vi.fn();
+          el.addEventListener('search', searchSpy);
+
+          getControl(el).focus();
+          await userEvent.keyboard('abc');
+
+          expect(searchSpy).toHaveBeenCalledTimes(1);
+
+          vi.advanceTimersByTime(100);
+          expect(searchSpy).toHaveBeenCalledTimes(2);
+
+          vi.advanceTimersByTime(500);
+          expect(searchSpy).toHaveBeenCalledTimes(2);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it('should not dispatch a pending search after Enter has dispatched one', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+          const { el } = await setup(html`<forge-search-input label="Search" incremental throttle="100"></forge-search-input>`);
+          const searchSpy = vi.fn();
+          el.addEventListener('search', searchSpy);
+
+          getControl(el).focus();
+          await userEvent.keyboard('ab{Enter}');
+          expect(searchSpy).toHaveBeenCalledTimes(2);
+
+          vi.advanceTimersByTime(500);
+          expect(searchSpy).toHaveBeenCalledTimes(2);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
+      it('should not throttle when incremental is not set', async () => {
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+          const { el } = await setup(html`<forge-search-input label="Search" throttle="100"></forge-search-input>`);
+          const searchSpy = vi.fn();
+          el.addEventListener('search', searchSpy);
+
+          getControl(el).focus();
+          await userEvent.keyboard('abc');
+          vi.advanceTimersByTime(500);
+
+          expect(searchSpy).not.toHaveBeenCalled();
+        } finally {
+          vi.useRealTimers();
+        }
+      });
     });
   });
 

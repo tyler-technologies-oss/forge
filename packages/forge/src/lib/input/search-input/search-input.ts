@@ -27,9 +27,11 @@ declare global {
  * A `search` event is dispatched when the user presses Enter, clicks the search button, or clears the text with the clear button or Escape, so that
  * consumers can run a search without listening for individual key presses.
  *
+ * Set `incremental` to also dispatch `search` every time the user changes the text. Use `throttle` to limit how often it is dispatched while the user types.
+ *
  * @csspart search - The button that runs the search.
  *
- * @event {Event} search - Dispatches when the user presses Enter, clicks the search button, or clears the text with the clear button or Escape.
+ * @event {Event} search - Dispatches when the user presses Enter, clicks the search button, or clears the text with the clear button or Escape. When `incremental` is set, also dispatches when the user changes the text.
  */
 export class SearchInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
@@ -68,9 +70,43 @@ export class SearchInputComponent extends BaseInputComponent {
   @property()
   public pattern = '';
 
+  /**
+   * Whether to dispatch the `search` event every time the user changes the text, in addition to when the user presses Enter, clicks the search button, or clears the text.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public incremental = false;
+
+  /**
+   * The minimum number of milliseconds between `search` events while the user types when `incremental` is set. The first change dispatches immediately, and
+   * changes made during the delay dispatch one more event when it ends. A value of `0` dispatches on every change.
+   * @default 0
+   * @attribute
+   */
+  @property({ type: Number })
+  public throttle = 0;
+
+  #throttleTimer: ReturnType<typeof setTimeout> | undefined;
+  #throttlePending = false;
+  #clearing = false;
+
   constructor() {
     super();
     this.addEventListener('keydown', this.#onKeydown);
+    this.addEventListener('input', this.#onValueInput);
+  }
+
+  public override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.#cancelThrottle();
+  }
+
+  public override updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    if (changedProperties.has('incremental') && !this.incremental) {
+      this.#cancelThrottle();
+    }
   }
 
   protected _getInputType(): string {
@@ -93,7 +129,9 @@ export class SearchInputComponent extends BaseInputComponent {
   }
 
   protected override _clear(): void {
+    this.#clearing = true;
     super._clear();
+    this.#clearing = false;
     this.#dispatchSearch();
   }
 
@@ -106,8 +144,48 @@ export class SearchInputComponent extends BaseInputComponent {
   }
 
   #dispatchSearch(): void {
+    this.#cancelThrottle();
+    this.#emitSearch();
+  }
+
+  #emitSearch(): void {
     this.dispatchEvent(new Event(SEARCH_INPUT_SEARCH_EVENT, { bubbles: true }));
   }
+
+  #cancelThrottle(): void {
+    clearTimeout(this.#throttleTimer);
+    this.#throttleTimer = undefined;
+    this.#throttlePending = false;
+  }
+
+  #startThrottleWindow(delay: number): void {
+    this.#throttleTimer = setTimeout(() => {
+      if (!this.#throttlePending) {
+        this.#throttleTimer = undefined;
+        return;
+      }
+      this.#throttlePending = false;
+      this.#emitSearch();
+      this.#startThrottleWindow(delay);
+    }, delay);
+  }
+
+  readonly #onValueInput = (): void => {
+    if (!this.incremental || this.#clearing) {
+      return;
+    }
+    const delay = Number(this.throttle);
+    if (!(delay > 0)) {
+      this.#emitSearch();
+      return;
+    }
+    if (this.#throttleTimer !== undefined) {
+      this.#throttlePending = true;
+      return;
+    }
+    this.#emitSearch();
+    this.#startThrottleWindow(delay);
+  };
 
   readonly #onSearchClick = (): void => {
     this.#dispatchSearch();
