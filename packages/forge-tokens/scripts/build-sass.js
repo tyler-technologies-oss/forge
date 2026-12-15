@@ -88,7 +88,8 @@ export async function buildSass(outputDir = DEFAULT_OUTPUT_DIR) {
   const radixTypography = new StyleDictionary(
     createConfig({
       source: [RADIX_TYPOGRAPHY.source],
-      files: [{ destination: RADIX_TYPOGRAPHY.destination, variables: RADIX_TYPOGRAPHY.variables }]
+      files: [{ destination: RADIX_TYPOGRAPHY.destination, variables: RADIX_TYPOGRAPHY.variables }],
+      buildPath
     })
   );
   await radixTypography.buildPlatform('sass');
