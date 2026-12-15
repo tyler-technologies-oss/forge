@@ -49,7 +49,7 @@
 
   border-style: solid;
   border-width: #{border.variable(thin)};
-  border-color: #{theme.variable(outline-low)};
+  border-color: #{theme.variable(border-neutral-default)};
 }
 
 @mixin dense {
@@ -57,11 +57,11 @@
 }
 
 @mixin hover {
-  border-color: #{theme.variable(outline-medium)};
+  border-color: #{theme.variable(border-neutral-strong)};
 }
 
 @mixin hover-invalid {
-  border-color: #{theme.variable(error)};
+  border-color: #{theme.variable(border-error-strong)};
 }
 
 @mixin focus {
@@ -77,11 +77,11 @@
 }
 
 @mixin invalid {
-  border-color: #{theme.variable(error-container-high)};
+  border-color: #{theme.variable(border-error-default)};
 
   @include focus-indicator.provide-theme(
     (
-      color: #{theme.variable(error)}
+      color: #{theme.variable(border-error-strong)}
     )
   );
 }
@@ -89,13 +89,13 @@
 @mixin invalid-icon {
   --forge-icon-size: 18px;
 
-  color: #{theme.variable(error)};
+  color: #{theme.variable(text-critical)};
 }
 
 @mixin warning-icon {
   --forge-icon-size: 18px;
 
-  color: #{theme.variable(warning)};
+  color: #{theme.variable(text-warning)};
 }
 
 @mixin list-icon {
@@ -161,12 +161,12 @@
   @include typography.style(label1);
 
   padding-inline: #{token(support-text-padding-inline)};
-  color: #{token(support-text-color)};
+  color: #{theme.variable(text-medium)};
   line-height: normal;
 }
 
 @mixin support-text-invalid {
-  color: #{token(support-text-invalid-color)};
+  color: #{theme.variable(text-critical)};
 }
 
 $densities: (
