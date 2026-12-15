@@ -3,7 +3,7 @@ import { IconRegistry } from '@tylertech/forge';
 import { tylIconRedo, tylIconUndo } from '@tylertech/tyler-icons';
 import { html, LitElement, PropertyValues, TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { editorContext, EditorContext } from '../editor-context.js';
+import { attachEditorContextRoot, editorContext, EditorContext } from '../editor-context.js';
 import { IRichTextEditorFeature } from './rich-text-editor-feature.js';
 import { FEATURE_EXTENSIONS } from '../extensions/feature-extensions.js';
 import { featureHostStyles } from './core/feature-styles.js';
@@ -71,6 +71,11 @@ export class RteUndoRedoComponent extends LitElement implements IRichTextEditorF
   @state()
   @consume({ context: editorContext, subscribe: true })
   private readonly _editorContext!: EditorContext;
+
+  public override connectedCallback(): void {
+    attachEditorContextRoot(this);
+    super.connectedCallback();
+  }
 
   public firstUpdated(_changedProperties: PropertyValues<this>): void {
     this._editorContext?.registerFeature(this);

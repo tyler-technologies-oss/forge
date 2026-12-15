@@ -1,7 +1,7 @@
 @use 'sass:map';
 @use './core';
-@use '../core/styles/shape';
-@use '../core/styles/theme';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/theme';
 @use '../focus-indicator';
 @use '../state-layer';
 @use '../utils/mixins' as utils;
@@ -160,6 +160,32 @@ $variants: (
 :host([disabled]) {
   .forge-field {
     @include core.disabled;
+  }
+}
+
+@function readonly-host($selector) {
+  @return ':host([readonly]:not([disabled], [invalid], [theme="error"], [theme="warning"])#{$selector})';
+}
+
+@each $theme, $selector in $themes {
+  @if $theme != error and $theme != warning {
+    #{readonly-host('#{$selector}:is(#{map.get($variants, outlined)}, #{map.get($variants, filled)})')} {
+      .forge-field {
+        @include core.readonly-outline($theme);
+      }
+    }
+  }
+}
+
+#{readonly-host(map.get($variants, outlined))} {
+  .forge-field {
+    @include core.readonly-background(outlined);
+  }
+}
+
+#{readonly-host(map.get($variants, filled))} {
+  .forge-field {
+    @include core.readonly-background(filled);
   }
 }
 

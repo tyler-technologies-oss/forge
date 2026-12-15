@@ -1,5 +1,4 @@
 import type { CollectionEntry } from "astro:content";
-import { categories, categoryIds } from "../data/component-categories";
 
 export interface NavItem {
   id: string;
@@ -15,7 +14,7 @@ export interface NavSection {
 }
 
 export function buildNavigation(
-  components: CollectionEntry<"components">[],
+  components: CollectionEntry<"components">[] = [],
 ): NavSection[] {
   return [
     // Section 1: Home
@@ -60,14 +59,19 @@ export function buildNavigation(
               href: "/designing/spacing/",
             },
             {
-              id: "design-layout",
-              label: "Layout",
-              href: "/designing/layout/",
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
             },
             {
               id: "design-iconography",
               label: "Iconography",
               href: "/designing/iconography/",
+            },
+            {
+              id: "design-layout",
+              label: "Layout",
+              href: "/designing/layout/",
             },
           ],
         },
@@ -77,62 +81,16 @@ export function buildNavigation(
           icon: "code",
           children: [
             {
-              id: "dev-installation",
-              label: "Installation",
-              href: "/developing/installation/",
-            },
-            { id: "dev-usage", label: "Usage", href: "/developing/usage/" },
-            {
-              id: "dev-theming",
-              label: "Theming",
-              href: "/developing/theming/",
-            },
-            {
-              id: "dev-typography",
-              label: "Typography",
-              href: "/developing/typography/",
-            },
-            { id: "dev-forms", label: "Forms", href: "/developing/forms/" },
-            { id: "dev-icons", label: "Icons", href: "/developing/icons/" },
-            {
-              id: "dev-illustrations",
-              label: "Illustrations",
-              href: "/developing/illustrations/",
-            },
-            {
-              id: "dev-accessibility",
-              label: "Accessibility",
-              href: "/developing/accessibility/",
-            },
-            {
-              id: "dev-customization",
-              label: "Customization",
-              href: "/developing/customization/",
-            },
-            {
-              id: "dev-global-configuration",
-              label: "Global Configuration",
-              href: "/developing/global-configuration/",
-            },
-            {
-              id: "dev-css-only-components",
-              label: "CSS-Only Components",
-              href: "/developing/css-only-components/",
-            },
-            {
-              id: "dev-sass-library",
-              label: "Sass Library",
-              href: "/developing/sass-library/",
-            },
-            {
-              id: "dev-tailwind",
-              label: "Tailwind CSS",
-              href: "/developing/tailwind/",
-            },
-            {
-              id: "dev-mcp-server",
-              label: "Forge MCP Server",
-              href: "/developing/mcp-server/",
+              id: "dev-getting-started",
+              label: "Getting Started",
+              children: [
+                {
+                  id: "dev-installation",
+                  label: "Installation",
+                  href: "/developing/installation/",
+                },
+                { id: "dev-usage", label: "Usage", href: "/developing/usage/" },
+              ],
             },
             {
               id: "dev-frameworks",
@@ -165,22 +123,74 @@ export function buildNavigation(
                 },
               ],
             },
-          ],
-        },
-        {
-          id: "faq",
-          label: "FAQ",
-          icon: "help_circle_outline",
-          children: [
             {
-              id: "faq-dropdown-options",
-              label: "Dropdown Options",
-              href: "/faq/dropdown-options/",
+              id: "dev-styling",
+              label: "Styling & Theming",
+              children: [
+                {
+                  id: "dev-theming",
+                  label: "Theming",
+                  href: "/developing/theming/",
+                },
+                {
+                  id: "dev-typography",
+                  label: "Typography",
+                  href: "/developing/typography/",
+                },
+                {
+                  id: "dev-css-only-components",
+                  label: "CSS-Only Components",
+                  href: "/developing/css-only-components/",
+                },
+              ],
             },
             {
-              id: "faq-focus-indicator-clipping",
-              label: "Focus Indicator Clipping",
-              href: "/faq/focus-indicator-clipping/",
+              id: "dev-building-apps",
+              label: "Building Apps",
+              children: [
+                { id: "dev-forms", label: "Forms", href: "/developing/forms/" },
+                {
+                  id: "dev-illustrations",
+                  label: "Illustrations",
+                  href: "/developing/illustrations/",
+                },
+                {
+                  id: "dev-accessibility",
+                  label: "Accessibility",
+                  href: "/developing/accessibility/",
+                },
+                {
+                  id: "dev-global-configuration",
+                  label: "Global Configuration",
+                  href: "/developing/global-configuration/",
+                },
+              ],
+            },
+            {
+              id: "dev-tooling",
+              label: "Tooling",
+              children: [
+                {
+                  id: "dev-tailwind",
+                  label: "Tailwind CSS",
+                  href: "/developing/tailwind/",
+                },
+                {
+                  id: "dev-sass-library",
+                  label: "Sass Library",
+                  href: "/developing/sass-library/",
+                },
+                {
+                  id: "dev-mcp-server",
+                  label: "Forge MCP Server",
+                  href: "/developing/mcp-server/",
+                },
+                {
+                  id: "dev-claude-code-plugin",
+                  label: "Claude Code Plugin",
+                  href: "/developing/claude-code-plugin/",
+                },
+              ],
             },
           ],
         },
@@ -197,10 +207,10 @@ export function buildNavigation(
           children: [
             {
               id: "components-overview",
-              label: "All components",
+              label: "All Components",
               href: "/components/",
             },
-            ...buildComponentGroups(components),
+            ...buildComponentItems(components),
           ],
         },
         {
@@ -245,66 +255,47 @@ export function buildNavigation(
         },
         {
           id: "icons",
-          label: "Icons",
-          icon: "palette",
-          children: [
-            {
-              id: "icons-usage",
-              label: "Usage",
-              href: "/icons/usage/",
-            },
-            {
-              id: "icons-library",
-              label: "Icon Library",
-              href: "/icons/library/",
-            },
-          ],
+          label: "Icon Library",
+          icon: "shape_plus_outline",
+          href: "/icons/library/",
         },
         {
           id: "blocks",
           label: "Blocks",
-          icon: "widgets",
+          icon: "view_quilt",
           href: "/blocks/",
         },
       ],
     },
 
     {
-      id: "about",
+      id: "more",
       items: [
         {
-          id: "about",
-          label: "About",
-          icon: "info_outline",
-          children: [
-            { id: "about-roadmap", label: "Roadmap", href: "/about/roadmap/" },
-            {
-              id: "about-changelog",
-              label: "Changelog",
-              href: "/about/changelog/",
-            },
-          ],
+          id: "changelog",
+          label: "Changelog",
+          icon: "history",
+          href: "/changelog/",
+        },
+        {
+          id: "blog",
+          label: "Blog",
+          icon: "newspaper_variant_outline",
+          href: "/blog/",
         },
       ],
     },
   ];
 }
 
-function buildComponentGroups(
+function buildComponentItems(
   components: CollectionEntry<"components">[],
 ): NavItem[] {
-  return categoryIds
-    .map((category) => ({
-      id: `components-${category}`,
-      label: categories[category],
-      children: components
-        .filter((c) => c.data.category === category)
-        .sort((a, b) => a.data.title.localeCompare(b.data.title))
-        .map((c) => ({
-          id: `component-${c.id}`,
-          label: c.data.title,
-          href: `/components/${c.id}/usage/`,
-        })),
-    }))
-    .filter((group) => group.children.length > 0);
+  return components
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `component-${c.id}`,
+      label: c.data.title,
+      href: `/components/${c.id}/usage/`,
+    }));
 }

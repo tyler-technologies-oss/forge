@@ -1,6 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { action } from 'storybook/actions';
-import { customElementStoryRenderer, generateCustomElementArgTypes, removeInlineStyleTag, standaloneStoryParams } from '../../utils.js';
+import { customElementStoryRenderer, generateCustomElementArgTypes, removeInlineStyleTag } from '../../utils.js';
 import { storyStyles } from '../../decorators.js';
 
 import '@tylertech/forge/slider';
@@ -80,8 +80,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Range: Story = {
-  ...standaloneStoryParams,
-  args: { range: true }
-};

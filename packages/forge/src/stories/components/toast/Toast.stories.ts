@@ -68,10 +68,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Dismissible: Story = {
-  args: {
-    dismissible: true,
-    text: 'This toast is dismissible!'
-  }
-};

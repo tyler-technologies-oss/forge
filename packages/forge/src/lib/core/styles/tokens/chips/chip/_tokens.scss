@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../../theme';
-@use '../../../shape';
-@use '../../../spacing';
-@use '../../../border';
-@use '../../../animation';
-@use '../../../utils';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/utils';
 
 $tokens: (
   // Base
@@ -39,12 +39,14 @@ $tokens: (
   selected-color: utils.module-val(chip, selected-color, theme.variable(on-primary)),
   // Invalid
   invalid-color: utils.module-val(chip, invalid-color, theme.variable(error)),
+  invalid-border-tint: utils.module-val(chip, invalid-border-tint, transparent),
   invalid-selected-background: utils.module-val(chip, invalid-selected-background, theme.variable(error)),
   invalid-selected-color: utils.module-val(chip, invalid-selected-color, theme.variable(on-error)),
   // Border
   border-width: utils.module-val(chip, border-width, border.variable(thin)),
   border-style: utils.module-val(chip, border-style, solid),
   border-color: utils.module-ref(chip, border-color, color),
+  border-tint: utils.module-val(chip, border-tint, transparent),
   // Field type
   field-background: utils.module-val(chip, field-background, theme.variable(surface-container-low)),
   field-color: utils.module-val(chip, field-color, theme.variable(on-surface-container-low)),
@@ -64,7 +66,7 @@ $tokens: (
   avatar-spacing-dense: utils.module-val(chip, avatar-spacing-dense, calc(#{spacing.variable(xxsmall)} * -1)),
   // Animation
   transition-duration: utils.module-val(chip, transition-duration, animation.variable(duration-short3)),
-  transition-easing: utils.module-val(chip, transition-easing, animation.variable(easing-standard)),
+  transition-easing: utils.module-val(chip, transition-easing, animation.variable(easing-gentle)),
   checkmark-transition-delay: utils.module-val(chip, checkmark-transition-delay, 50ms)
 ) !default;
 

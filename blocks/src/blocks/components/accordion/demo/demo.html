@@ -1,33 +1,40 @@
 <!--
   @block Accordion — Demo
   @type component
-  @description Demo usage example for the forge-accordion component.
-  @tags accordion, demo, storybook, component-example
+  @description An accordion wrapping three expansion panels, each toggled by its own button, so only one panel is open at a time.
+  @tags accordion, demo, trigger, storybook, component-example
 -->
 <forge-accordion class="w-[200px] inline-block">
-  <forge-expansion-panel orientation="vertical" animation-type="default" trigger open-icon name>
-    <div slot="header" class="flex justify-between items-center">
-      Panel One
-      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-    </div>
-    <div id="forge-expansion-panel-content-dmk3t">Panel One Content</div>
+  <button
+    type="button"
+    id="accordion-toggle-1"
+    class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+    <span>Panel One</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
+  <forge-expansion-panel trigger="accordion-toggle-1">
+    <div role="group">Panel One Content</div>
   </forge-expansion-panel>
-  <forge-divider>
-  </forge-divider>
-  <forge-expansion-panel orientation="vertical" animation-type="default" trigger open-icon name>
-    <div slot="header" class="flex justify-between items-center">
-      Panel Two
-      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-    </div>
-    <div id="forge-expansion-panel-content-1ogog">Panel Two Content</div>
+  <forge-divider></forge-divider>
+  <button
+    type="button"
+    id="accordion-toggle-2"
+    class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+    <span>Panel Two</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
+  <forge-expansion-panel trigger="accordion-toggle-2">
+    <div role="group">Panel Two Content</div>
   </forge-expansion-panel>
-  <forge-divider>
-  </forge-divider>
-  <forge-expansion-panel orientation="vertical" animation-type="default" trigger open-icon name>
-    <div slot="header" class="flex justify-between items-center">
-      Panel Three
-      <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-    </div>
-    <div id="forge-expansion-panel-content-kxzv3">Panel Three Content</div>
+  <forge-divider></forge-divider>
+  <button
+    type="button"
+    id="accordion-toggle-3"
+    class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+    <span>Panel Three</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
+  <forge-expansion-panel trigger="accordion-toggle-3">
+    <div role="group">Panel Three Content</div>
   </forge-expansion-panel>
 </forge-accordion>

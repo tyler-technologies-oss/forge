@@ -17,6 +17,7 @@ export class ListComponentsTool extends BaseToolHandler<ListComponentNamesInput>
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'List components',
       description: this.description,
       inputSchema: {
         type: 'object',

@@ -1,4 +1,8 @@
 import { CEMComponentDeclaration } from '../types/cem.js';
+import { getComponentAttributes } from './cem-attributes.js';
+
+const DEFAULT_SLOT_ALIAS = 'default';
+const DEFAULT_SLOT_LABEL = '(default)';
 
 /**
  * Represents the result of validating a single API item
@@ -153,7 +157,7 @@ export class ApiValidationService {
    * Validate component attributes
    */
   private _validateAttributes(component: CEMComponentDeclaration, attributeNames: string[]): ApiValidationResult[] {
-    const attributes = component.attributes || [];
+    const attributes = getComponentAttributes(component);
 
     return attributeNames.map(name => {
       const attribute = attributes.find(a => a.name === name);
@@ -233,7 +237,7 @@ export class ApiValidationService {
     const slots = component.slots || [];
 
     return slotNames.map(name => {
-      const slot = slots.find(s => s.name === name);
+      const slot = slots.find(s => s.name === name || (name === DEFAULT_SLOT_ALIAS && s.name === ''));
 
       if (slot) {
         return {
@@ -365,7 +369,7 @@ export class ApiValidationService {
         }));
     }
     if (requestedApis.attributes?.length) {
-      result.attributes = (component.attributes || []).map(a => ({
+      result.attributes = getComponentAttributes(component).map(a => ({
         name: a.name,
         description: a.description
       }));
@@ -386,7 +390,7 @@ export class ApiValidationService {
     }
     if (requestedApis.slots?.length) {
       result.slots = (component.slots || []).map(s => ({
-        name: s.name,
+        name: s.name === '' ? DEFAULT_SLOT_LABEL : s.name,
         description: s.description
       }));
     }

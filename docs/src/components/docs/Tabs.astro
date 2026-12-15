@@ -1,0 +1,148 @@
+---
+/**
+ * Tabs — alternative versions of the same content, such as setup steps for
+ * each AI client, shown one at a time. Every panel is rendered on the server
+ * and only hidden, so site search and the skill build still see all of them.
+ *
+ * Groups that share a `syncKey` switch together, and the last choice is
+ * remembered, so picking "VS Code" once selects it everywhere on the site.
+ *
+ * Children must be <TabItem>s. The tab bar is built from the attributes each
+ * TabItem renders, so nesting one Tabs inside another isn't supported.
+ */
+interface Props {
+  syncKey?: string;
+  /** Accessible name for the tab bar, e.g. "AI client". */
+  label?: string;
+}
+
+interface Item {
+  id: string;
+  label: string;
+  value: string;
+}
+
+const { syncKey, label } = Astro.props;
+
+const PANEL_PATTERN = /<forge-tab-panel\b[^>]*\bdata-tab-item\b[^>]*>/g;
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&quot;": '"', "&#39;": "'", "&lt;": "<", "&gt;": ">" };
+
+const decode = (text: string): string => text.replace(/&(?:amp|quot|#39|lt|gt);/g, (entity) => ENTITIES[entity]);
+const readAttr = (tag: string, name: string): string => decode(tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1] ?? "");
+
+// Astro.locals lives for one page render, so this numbers the groups on each page from 0.
+const locals = Astro.locals as { tabGroupCount?: number };
+locals.tabGroupCount = (locals.tabGroupCount ?? 0) + 1;
+const groupId = `tabs-${locals.tabGroupCount}`;
+const items: Item[] = [];
+
+const html = (await Astro.slots.render("default")).replace(PANEL_PATTERN, (tag) => {
+  const item = { id: `${groupId}-${items.length}`, label: readAttr(tag, "data-tab-label"), value: readAttr(tag, "data-tab-value") };
+  const open = items.length === 0 ? " open" : "";
+  items.push(item);
+  return tag.replace("<forge-tab-panel", `<forge-tab-panel for="${item.id}"${open}`);
+});
+---
+
+<forge-structured-card body-spacing="none" class="mb-large">
+  <div slot="body" data-tabs data-sync-key={syncKey}>
+    <forge-tab-bar clustered scroll-buttons active-tab-name={items[0]?.value} data-aria-label={label}>
+      {items.map((item) => <forge-tab id={item.id} name={item.value}>{item.label}</forge-tab>)}
+    </forge-tab-bar>
+    <div class="p-medium">
+      <Fragment set:html={html} />
+    </div>
+  </div>
+</forge-structured-card>
+
+<style>
+  forge-structured-card {
+    --forge-card-shape: 12px;
+    --forge-card-overflow: hidden;
+  }
+</style>
+
+<script>
+  import type { ITabBarComponent, ITabBarChangeEventData } from "@tylertech/forge/tabs";
+
+  const STORAGE_PREFIX = "forge-docs-tabs:";
+
+  const readPreference = (syncKey: string): string | null => {
+    try {
+      return localStorage.getItem(`${STORAGE_PREFIX}${syncKey}`);
+    } catch {
+      return null;
+    }
+  };
+
+  const writePreference = (syncKey: string, value: string): void => {
+    try {
+      localStorage.setItem(`${STORAGE_PREFIX}${syncKey}`, value);
+    } catch {
+      // Storage is blocked (private window, site data off); the choice just isn't remembered.
+    }
+  };
+
+  const tabBarOf = (group: HTMLElement): ITabBarComponent | null => group.querySelector<ITabBarComponent>(":scope > forge-tab-bar");
+
+  /** Selects `value` in the group when it has a tab by that name. */
+  const select = (group: HTMLElement, value: string): void => {
+    const tabBar = tabBarOf(group);
+    if (!tabBar || tabBar.activeTabName === value || !tabBar.querySelector(`forge-tab[name="${CSS.escape(value)}"]`)) {
+      return;
+    }
+    tabBar.activeTabName = value;
+  };
+
+  const findScrollParent = (element: HTMLElement): HTMLElement | null => {
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      const { overflowY } = getComputedStyle(parent);
+      if ((overflowY === "auto" || overflowY === "scroll") && parent.scrollHeight > parent.clientHeight) {
+        return parent;
+      }
+    }
+    return null;
+  };
+
+  /**
+   * Switching other groups changes their height, which would move the tab bar the reader just
+   * clicked. Scroll by the difference so it stays where it was.
+   */
+  const keepInPlace = async (anchor: HTMLElement, update: () => void): Promise<void> => {
+    const before = anchor.getBoundingClientRect().top;
+    update();
+    await new Promise(requestAnimationFrame);
+    const delta = anchor.getBoundingClientRect().top - before;
+    if (delta) {
+      (findScrollParent(anchor) ?? window).scrollBy({ top: delta, behavior: "instant" });
+    }
+  };
+
+  const initTabs = (): void => {
+    document.querySelectorAll<HTMLElement>("[data-tabs][data-sync-key]").forEach((group) => {
+      const { syncKey } = group.dataset;
+      const tabBar = tabBarOf(group);
+      if (!syncKey || !tabBar || group.dataset.initialized === "true") {
+        return;
+      }
+      group.dataset.initialized = "true";
+
+      const saved = readPreference(syncKey);
+      if (saved) {
+        select(group, saved);
+      }
+
+      tabBar.addEventListener("forge-tab-bar-change", ((event: CustomEvent<ITabBarChangeEventData>) => {
+        const { name } = event.detail;
+        if (event.target !== tabBar || !name) {
+          return;
+        }
+        writePreference(syncKey, name);
+        const others = [...document.querySelectorAll<HTMLElement>(`[data-tabs][data-sync-key="${CSS.escape(syncKey)}"]`)].filter((other) => other !== group);
+        keepInPlace(tabBar, () => others.forEach((other) => select(other, name)));
+      }) as EventListener);
+    });
+  };
+
+  document.addEventListener("astro:page-load", initTabs);
+</script>

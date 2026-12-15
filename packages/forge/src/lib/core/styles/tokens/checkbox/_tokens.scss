@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../animation';
-@use '../../border';
-@use '../../elevation';
-@use '../../shape';
-@use '../../theme';
-@use '../../utils';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/elevation';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/utils';
 
 $tokens: (
   // Shared
@@ -49,8 +49,8 @@ $tokens: (
   disabled-opacity: utils.module-val(checkbox, disabled-opacity, theme.emphasis(medium-low)),
   // Animation
   animation-duration: utils.module-val(checkbox, animation-duration, animation.variable(duration-short2)),
-  background-animation-timing: utils.module-val(checkbox, background-animation-timing, animation.variable(easing-standard)),
-  icon-animation-timing: utils.module-val(checkbox, icon-animation-timing, animation.variable(easing-emphasized-accelerate))
+  background-animation-timing: utils.module-val(checkbox, background-animation-timing, animation.variable(easing-gentle)),
+  icon-animation-timing: utils.module-val(checkbox, icon-animation-timing, animation.variable(easing-standard))
 ) !default;
 
 @function get($key) {

@@ -22,6 +22,7 @@ Visit `http://localhost:5173` to browse blocks during development.
 | `pnpm build` | Build blocks, generate manifest, and capture screenshots |
 | `pnpm generate-manifest` | Regenerate `manifest.json` from block metadata |
 | `pnpm generate-screenshots` | Capture screenshots for blocks that changed |
+| `pnpm check-responsive` | Check `@responsive` blocks for horizontal overflow at tablet and phone widths |
 
 ### Screenshot Generation Options
 
@@ -68,6 +69,20 @@ Each block lives in its own folder: `src/blocks/<category>/<block-name>/`
 - `<block-name>.png` - Auto-generated screenshot
 - `<block-name>.ts` - Optional TypeScript for interactivity
 
+### Choosing a category
+
+Blocks come in two tiers. Pick the tier first, then the folder:
+
+| Tier | Folder | What goes there | Where it's shown |
+|------|--------|-----------------|------------------|
+| Component feature | `components/<component>/<feature>/` | One component, showing one feature or variant of its API (for example `components/table/sorting`). Other elements only appear in a supporting role. | As an example on that component's docs usage page. The `/blocks` gallery hides this category. |
+| Pattern | A top-level use-case category (`tables/`, `cards/`, `forms/`, ...) | Several components composed into a reusable piece of a page (for example `tables/server-side`: a table, a paginator, search, and loading and empty states). | In the `/blocks` gallery. Usage pages can embed them too. |
+| Template | `application-layout/` | A full page built on `forge-app-layout`, even when one component is the focus (for example `application-layout/table-with-filters`). | In the `/blocks` gallery. |
+
+A top-level category named after a component, like `tables/` or `dialogs/`, holds patterns built around that component, not its features. If a block teaches an API, it belongs under `components/`. If it shows how to compose a section of a page, it belongs in a top-level category.
+
+Moving a block changes its id and its published URL (`https://forge.tylerdev.io/blocks/v1/<category>/<name>/<name>.html`), so search the repo for the old path, including docs `blockUrl`s, before you move a block that's already deployed.
+
 ## Creating a Block
 
 ### 1. Create the block folder and HTML file
@@ -94,6 +109,10 @@ For overlays that only appear after a click (e.g. dialogs), add optional screens
 - `@screenshot-wait <selector>` - element to wait for after clicking (defaults to `forge-dialog[open], dialog[open]`)
 
 If the click doesn't open anything, a warning is logged and a plain screenshot is captured instead.
+
+Tag an `application-layout` block `page-pattern` when its body is a whole page (a detail page, a table with filters) rather than just the shell. The Forge MCP's `plan_forge_ui` offers these blocks for "page" or "view" requests in an existing app, and tells the model to keep the body and drop the shell.
+
+Blocks verified to work at tablet (768px) and phone (375px) widths can add a bare `@responsive` flag (no value). It is written to the manifest as `responsive: true`, and the docs block viewer only shows its desktop/tablet/phone toggles for flagged blocks. Run `pnpm check-responsive` to check every flagged block for horizontal overflow at those widths (`--filter <name>` narrows it; `--all` checks unflagged blocks too, to find candidates), and confirm by eye that the layout is usable.
 
 ### 3. Add block content
 

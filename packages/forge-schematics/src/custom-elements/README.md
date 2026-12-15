@@ -29,6 +29,9 @@ This will generate a folder for each custom element matching the tag name in the
 - `--useDefineFunction` will use a library-provided `define*Component()` function instead of `window.customElements.define()`
 - `--componentDependencies` (config file only) is a dictionary keyed by tag name, with values as an array of tag names whose modules should also be re-exported by the key's generated module (for components composed of sub-components)
 - `--importPathOverrides` (config file only) is a dictionary keyed by tag name, overriding `--importPath` for elements that aren't exported from it (e.g. subpath-only exports)
+- `--importPathFromManifest` imports each element from a subpath of `--importPath` matching the directory of its module in the manifest (e.g. `@tylertech/forge/button` for `src/lib/button/button.ts`). `--importPathOverrides` still wins for a matching tag
+- `--manifestModuleRoot` is the path prefix stripped from manifest module paths when `--importPathFromManifest` is set (e.g. `src/lib`)
+- `--entryPointPrefix` treats each generated folder as an ng-packagr secondary entry point published under the given package name (e.g. `@tylertech/forge-angular`). Dependency modules from `--componentDependencies` are imported from their entry point (`@tylertech/forge-angular/icon`) instead of a relative path, and an `ng-package.json` is generated in each folder
 
 ## Migration Notes
 

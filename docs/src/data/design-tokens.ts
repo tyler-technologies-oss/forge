@@ -14,6 +14,7 @@ export interface DesignToken {
   value: string;
   values?: DesignTokenValues;
   description?: string;
+  deprecated?: string;
 }
 
 export interface DesignTokenCategory {

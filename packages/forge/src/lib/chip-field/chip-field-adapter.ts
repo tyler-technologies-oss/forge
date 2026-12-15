@@ -22,12 +22,13 @@ export interface IChipFieldAdapter extends IBaseFieldAdapter {
   addInputListener(type: string, listener: EventListener): void;
   removeInputListener(type: string, listener: EventListener): void;
   clickInput(): void;
+  isInputLabelTarget(target: EventTarget | null): boolean;
   tryAddValueChangeListener(context: unknown, listener: ChipFieldValueChangeListener): void;
   removeValueChangeListener(): void;
   getSlottedMemberElements(): HTMLElement[];
   focusInput(): void;
   handleDefaultSlotChange(slot: HTMLSlotElement, listener: ChipFieldInputAttributeObserver): void;
-  tryConnectSlottedLabel(slot: HTMLSlotElement): void;
+  tryConnectSlottedLabel(): void;
   toggleContainerClass(className: string, force?: boolean): void;
   setDisabled(value: boolean): void;
 }
@@ -36,6 +37,7 @@ export class ChipFieldAdapter extends BaseFieldAdapter implements IChipFieldAdap
   protected readonly _fieldElement: IFieldComponent;
   private _containerElement: HTMLElement;
   private _memberSlot: HTMLSlotElement;
+  private _labelSlot: HTMLSlotElement;
   private _popoverTargetElement: HTMLElement;
   private _inputElement: HTMLInputElement | undefined;
   private _inputMutationObserver?: MutationObserver;
@@ -74,6 +76,7 @@ export class ChipFieldAdapter extends BaseFieldAdapter implements IChipFieldAdap
     this._fieldElement = getShadowElement(component, FIELD_CONSTANTS.elementName) as IFieldComponent;
     this._containerElement = getShadowElement(component, CHIP_FIELD_CONSTANTS.selectors.CONTAINER) as HTMLElement;
     this._memberSlot = getShadowElement(component, CHIP_FIELD_CONSTANTS.selectors.MEMBER_SLOT) as HTMLSlotElement;
+    this._labelSlot = getShadowElement(component, CHIP_FIELD_CONSTANTS.selectors.LABEL_SLOT) as HTMLSlotElement;
 
     this._fieldElement.setAttribute('exportparts', Object.values(FIELD_CONSTANTS.parts).join(', '));
   }
@@ -100,6 +103,11 @@ export class ChipFieldAdapter extends BaseFieldAdapter implements IChipFieldAdap
 
   public clickInput(): void {
     this._inputElement?.click();
+  }
+
+  public isInputLabelTarget(target: EventTarget | null): boolean {
+    const label = target instanceof Element ? target.closest('label') : null;
+    return !!label && !!this._inputElement && label.control === this._inputElement;
   }
 
   public tryAddValueChangeListener(context: unknown, listener: ChipFieldValueChangeListener): void {
@@ -177,13 +185,12 @@ export class ChipFieldAdapter extends BaseFieldAdapter implements IChipFieldAdap
     }
   }
 
-  public tryConnectSlottedLabel(slot: HTMLSlotElement): void {
-    /* c8 ignore next 3 */
+  public tryConnectSlottedLabel(): void {
     if (!this._inputElement) {
       return;
     }
 
-    const elements = slot.assignedElements({ flatten: true });
+    const elements = this._labelSlot.assignedElements({ flatten: true });
 
     // Attempt to find and connect a `<forge-label>` element
     const forgeLabel = elements.find(el => el.matches(LABEL_CONSTANTS.elementName)) as LabelComponent | undefined;

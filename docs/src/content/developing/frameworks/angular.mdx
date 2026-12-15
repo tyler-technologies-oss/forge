@@ -3,7 +3,13 @@ title: Angular
 description: Using Tyler Forge with Angular.
 ---
 
-import Blockquote from "../../../components/docs/Blockquote.astro";
+import Blockquote from '../../../components/docs/Blockquote.astro';
+import ComponentHeader from '../../../components/ComponentHeader.astro';
+import FrameworkPairing from '../../../components/docs/FrameworkPairing.astro';
+
+<ComponentHeader interactive={false} height="200px">
+  <FrameworkPairing framework="angular" />
+</ComponentHeader>
 
 Angular has [great support](https://custom-elements-everywhere.com/#angular) for custom elements and can be used directly.
 
@@ -83,7 +89,22 @@ import { ForgeButtonModule } from '@tylertech/forge-angular';
 export class MyComponent {}
 ```
 
+Always use the Angular wrapper modules from `@tylertech/forge-angular` rather than the bare `<forge-*>` elements, so Angular's template type checking understands the components. If a child has a `slot` attribute, the parent `<forge-*>` element must have a slot with that name or the child won't render.
+
 Components that are only available through their own subpath import (such as `user-profile`, which isn't included in the root `@tylertech/forge` import) have Angular modules too, for example `ForgeUserProfileModule`.
+
+### Bundle size
+
+Each component module is its own entry point, so your app only bundles the Forge components it imports. Importing from `@tylertech/forge-angular` is fine. Importing anything from the `@tylertech/forge` root, even a single symbol, pulls in every Forge component. Import Forge symbols from their component's subpath instead:
+
+```typescript
+import { IconRegistry } from '@tylertech/forge/icon';
+import type { IColumnConfiguration } from '@tylertech/forge/table';
+```
+
+`ForgeModule` and `defineComponents()` register every component, so avoid them in apps.
+
+When you upgrade, run `ng update @tylertech/forge-angular`. It rewrites `@tylertech/forge` root imports in your app to subpath imports, and lists the usages it can't rewrite.
 
 ## Importing Styles
 
@@ -141,7 +162,7 @@ This will allow you to use the tokens in your stylesheets like this:
   border-radius: var(--forge-shape-medium);
   box-shadow: var(--forge-elevation-4);
   border: var(--forge-border-thin) solid var(--forge-theme-outline);
-  transition: background-color var(--forge-animation-duration-short4) var(--forge-animation-easing-standard);
+  transition: background-color var(--forge-animation-duration-short4) var(--forge-animation-easing-gentle);
 }
 ```
 
@@ -197,7 +218,7 @@ export class MyModule {}
 Icons are defined within the Forge `IconRegistry`:
 
 ```typescript
-import { IconRegistry } from '@tylertech/forge';
+import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconPerson } from '@tylertech/tyler-icons';
 
 @Component({
@@ -263,6 +284,14 @@ You can also force the binding to always use the attribute if you need to:
 ```html
 <forge-element [attr.value]="myValue"></forge-element>
 ```
+
+To bind a boolean, use a property binding. A static attribute is `true` whenever it's present, so `disabled="false"` still disables the element:
+
+```html
+<forge-button [disabled]="isDisabled">Click me</forge-button>
+```
+
+Property bindings always use the camelCase property name, never the dash-case attribute name. For example, bind `[fullWidth]="true"`, not `[full-width]="true"`.
 
 <Blockquote>
   Forge components will observe changes to HTML attributes, but keep in mind that attribute values are always passed as strings to the component.

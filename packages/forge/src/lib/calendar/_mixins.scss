@@ -1,8 +1,10 @@
 @use 'sass:map';
-@use '../core/styles/typography';
-@use '../core/styles/theme';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '@tylertech/forge-tokens/sass/theme';
 @use '../utils/mixins' as utils;
 @use './variables';
+@use './calendar-menu/variables' as menu-variables;
 @use '../focus-indicator';
 
 @mixin core-styles() {
@@ -23,6 +25,11 @@
 
     &__date-view {
       @include date-view;
+
+      .forge-calendar--month-menu-open &,
+      .forge-calendar--year-menu-open & {
+        @include date-view-hidden;
+      }
 
       &__row {
         @include date-view-row;
@@ -181,7 +188,7 @@
 }
 
 @mixin menu-button-icon() {
-  transition: transform 200ms;
+  transition: transform #{animation.variable(duration-short4)} #{animation.variable(easing-move)};
 }
 
 @mixin menu-button-icon-open() {
@@ -203,6 +210,14 @@
 
 @mixin date-view() {
   display: block;
+  transition:
+    opacity menu-variables.$animation-duration,
+    visibility menu-variables.$animation-duration;
+}
+
+@mixin date-view-hidden() {
+  opacity: 0;
+  visibility: hidden;
 }
 
 // Dates
@@ -255,8 +270,8 @@
 
 @mixin date-today() {
   &:not([disabled]) {
-    color: #{theme.variable(primary)};
-    border-color: #{theme.variable(primary)};
+    color: var(--forge-calendar-theme-today-color, #{theme.variable(primary)});
+    border-color: var(--forge-calendar-theme-today-color, #{theme.variable(primary)});
   }
 
   .forge-calendar__date__inner {
@@ -352,7 +367,7 @@
 
 @mixin range-single-date() {
   .forge-calendar__range__target {
-    transition: transform 200ms;
+    transition: transform #{animation.variable(duration-short4)} #{animation.variable(easing-standard)};
     transform: scale(1.15);
     transform-origin: center;
   }

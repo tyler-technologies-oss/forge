@@ -3,7 +3,13 @@ title: React
 description: Using Tyler Forge with React.
 ---
 
-import Blockquote from "../../../components/docs/Blockquote.astro";
+import Blockquote from '../../../components/docs/Blockquote.astro';
+import ComponentHeader from '../../../components/ComponentHeader.astro';
+import FrameworkPairing from '../../../components/docs/FrameworkPairing.astro';
+
+<ComponentHeader interactive={false} height="200px">
+  <FrameworkPairing framework="react" />
+</ComponentHeader>
 
 Direct support for custom elements in React has been a requested feature for long time. As you can see on
 [Custom Elements Everywhere](https://custom-elements-everywhere.com/#react) React scores quite low.
@@ -77,6 +83,8 @@ function App() {
   );
 }
 ```
+
+Register components with these side-effect imports, not with the `define*Component()` functions.
 
 Each `forge-x` element has a matching `ForgeX` wrapper (for example, `forge-button` becomes `ForgeButton`). Wrapper props use the camelCase property names, not the dash-case attribute names: `labelPosition`, not `label-position`.
 

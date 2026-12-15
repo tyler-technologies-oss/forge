@@ -5,7 +5,7 @@ description: This skill should be used when the user asks to "migrate the X comp
 
 # Forge Extended Component Migration
 
-Migrate a component (implementation + tests + Storybook stories/MDX) from the sibling `forge-extended` repo into `packages/forge` in this monorepo, converting it to this repo's Lit conventions along the way. Live reference implementations from this exact workflow: `packages/forge/src/lib/busy-indicator`, `packages/forge/src/lib/footer`, `packages/forge/src/lib/app-layout`.
+Migrate a component (implementation + tests + its primary Storybook `Demo` story) from the sibling `forge-extended` repo into `packages/forge` in this monorepo, converting it to this repo's Lit conventions along the way. Live reference implementations from this exact workflow: `packages/forge/src/lib/busy-indicator`, `packages/forge/src/lib/footer`, `packages/forge/src/lib/app-layout`.
 
 ## When to Use
 
@@ -80,15 +80,15 @@ Extended tests use WTR + Mocha + Chai + `@open-wc/testing` + Sinon. Invoke the *
 - Don't "fix" a test assertion that looks inconsistent with the class's declared default without checking the actual fixture template first. A Lit property binding like `.appTitleHref=${appTitleHref}` explicitly sets the property to `undefined` when the local `appTitleHref` variable is undefined, overriding the class's `= ''` default — the original assertion (`to.be.undefined`) can be entirely correct even though it looks contradictory next to the field declaration.
 - Re-export check: if the component's `-constants.ts` file exports event-data types (`XChangeEventData`), the main `.ts` file typically does _not_ re-export them (matches `busy-indicator-constants.ts`/`busy-indicator.ts`). Import those types directly from `./x-constants.js` in the test, not from `./x.js`.
 
-## Story & MDX conversion
+## Story conversion
 
+Storybook in this repo holds only one primary `Demo` story per component. It is embedded as the Playground tab on the `docs/` site (`storybookId: components-<name>--demo`). Usage docs live on the docs site, not in Storybook.
+
+- Port only the primary `Demo` story into `src/stories/components/<name>/<Name>.stories.ts`. Do **not** port the `<Name>.mdx` or any extra showcase stories. Their content becomes blocks (see "Add a blocks gallery entry") and docs-site sections (`component-docs-page` skill).
 - Replace `import '$lib/x';` with `import '@tylertech/forge/x';` (side-effect import only — don't call the deprecated `defineXComponent()` functions; that's the extended repo's older convention, not this repo's).
 - Replace `import { defineFooComponent, ... } from '@tylertech/forge';` + explicit `defineFooComponent()` calls with plain side-effect imports per tag actually used in the render template: `import '@tylertech/forge/foo';`. Skip this for any tag that's already a dependency of the component under migration (its side-effect import already fires when the main component's module loads).
 - `IconRegistry` comes from `@tylertech/forge/icon`, not the bare `@tylertech/forge` package.
 - Audit every `IconRegistry.define([...])` call and its `tylIcon*` imports against the actual template: icons rendered with the `external` attribute load from an external font/API and need no registry entry at all. It's common for extended demo stories to import and register icons that are either never rendered or rendered with `external` — drop the dead ones rather than porting them verbatim.
-- `CustomArgTypes` import path from a story's MDX is `../../blocks/CustomArgTypes` (relative to `src/stories/components/<name>/`) — confirm the file exists at `src/stories/blocks/CustomArgTypes.tsx` before assuming the path.
-- If the extended component has multiple story files and the MDX only references one of them (check `<Canvas of={...}>` usages), **ask the user** whether to port just the MDX-referenced story or all of them — this is a real scope/cost decision (extra story files can be 10-20KB each of composed demo markup), not an implementation detail to decide unilaterally.
-- When porting extra story files not referenced by the original MDX, consider adding `<Canvas>` sections for them in the migrated MDX so they're not orphaned in the Storybook sidebar with no documentation context.
 
 ## Wiring into `src/lib/index.ts` — check for a tag-name collision first
 
@@ -137,9 +137,29 @@ If the component was wired in via the subpath-only path (tag-name collision stil
 
 Optionally run `npx storybook build --quiet` and check `storybook-static/assets/` for chunks matching the new story file names, then `rm -rf storybook-static` — build artifacts (`dist/`, `esm/`, `custom-elements.json`, `storybook-static/`) are gitignored; confirm with `git status --short` that nothing untracked leaked in.
 
+## Add the Angular adapter module
+
+Every migrated component also gets a `Forge<Name>Module` in `packages/forge-angular`, in the same PR. Each component folder there is its own ng-packagr entry point (`@tylertech/forge-angular/<name>`) that imports Forge from a subpath, so apps only bundle what they use. See `packages/forge-angular/CLAUDE.md` ("Entry points") for why.
+
+1. Build Forge first (`pnpm --filter @tylertech/forge build`). The generator reads `custom-elements.json`, and the proxy imports `@tylertech/forge/<dir>`, which needs `esm/<dir>/index.js` (see `SUBPATH_ONLY_ENTRIES` above for subpath-only components).
+2. If users always need a child element with this one (e.g. `forge-footer` → `forge-footer-item`), add it to `componentDependencies` in `packages/forge-angular/generate-proxies.json`. Don't add an `importPathOverrides` entry: the subpath now comes from the element's module path in the manifest.
+3. Run `pnpm --filter @tylertech/forge-angular generate-proxies`, then create `src/lib/<name>/index.ts`:
+   ```ts
+   export * from './<name>.component';
+   export * from './<name>.module';
+   ```
+   Then run `generate-proxies` again. It only writes the folder's `ng-package.json` once `index.ts` exists, and logs `Skipping ng-package.json for forge-<name>` until then. Run `npx prettier --write "src/lib/**/*.{ts,json}"` afterwards.
+4. Wire it into the root entry, alphabetical by folder:
+   - `src/public-api.ts`: `export * from '@tylertech/forge-angular/<name>';`
+   - `src/lib/forge-module/forge.module.ts`: import from `'@tylertech/forge-angular/<name>'` and add it to `exports`.
+5. Regenerating rewrites every proxy whose Forge API has drifted since the last regen, not just yours. Check `git status`, and `git restore` any other proxy files unless you mean to ship that drift.
+6. Hand-written files (value accessors, services) follow the same rules as the generated ones, and both lint and the build enforce them. Import Forge from subpaths (`@tylertech/forge/<dir>`), never the root, and import other forge-angular folders by entry name (`@tylertech/forge-angular/icon`), never `../icon/...`.
+7. Verify with `pnpm --filter @tylertech/forge-angular build` and `lint`. Then check that `dist/<name>/index.d.ts` and `dist/fesm2022/tylertech-forge-angular-<name>.mjs` exist.
+8. Add a `minor` changeset for `@tylertech/forge-angular`: `feat(<name>): add \`Forge<Name>Module\` for \`forge-<name>\``.
+
 ## Add a blocks gallery entry
 
-After the component migration itself is verified, invoke the **`forge-blocks-authoring`** skill to create one or more blocks for the newly migrated component, based on its Storybook story/stories (`packages/forge/src/stories/components/<name>/<Name>.stories.ts`) — don't invent a different composition than what the story already documents. This is a normal part of migrating a component out of `forge-extended`, not an optional extra; do it in the same pass unless the user says otherwise.
+After the component migration itself is verified, invoke the **`forge-blocks-authoring`** skill to create one or more blocks for the newly migrated component, based on its stories in `forge-extended` (the ported `Demo` plus the extra showcase stories that were not ported) — don't invent a different composition than what the stories already document. This is a normal part of migrating a component out of `forge-extended`, not an optional extra; do it in the same pass unless the user says otherwise.
 
 - If the component is wired in via the subpath-only path (per the "Wiring into `src/lib/index.ts`" section above), remember `blocks/forge-register.ts` needs its own explicit side-effect import (`import '@tylertech/forge/<name>';`) — `defineComponents()` doesn't reach it, so the blocks gallery has to opt in itself, same as any other consumer. This is step 5 in that section; don't skip it just because the component build itself already succeeds.
 - If the component is normally demonstrated inside another container (e.g. an app bar, a toolbar) rather than standalone, compose the block that way — see the `app-launcher` block (`blocks/src/blocks/components/app-launcher/demo/`) for a component that's only meaningful wired into a `forge-app-bar`'s `end` slot.
