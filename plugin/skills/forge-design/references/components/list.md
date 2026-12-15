@@ -105,26 +105,17 @@ Example (A navigation-styled list inside a drawer.): `get_forge_blocks(blockId: 
 
 Nest an [expansion panel](./expansion-panel.md) inside a list item to show or hide additional content or a sub-list. Put that content in an element with `slot="additional-content"` — that's required for it to be visually and structurally separated from the item's main content, and announced correctly by screen readers. The panel holds only that content; link it to the item's button with `trigger`, and to an open icon in the item's `end` slot with `open-icon`.
 
-```html
-<forge-list-item>
-  <button type="button" id="item-toggle">Item with more detail</button>
-  <forge-open-icon slot="end" id="item-open-icon"></forge-open-icon>
-  <forge-expansion-panel slot="additional-content" trigger="item-toggle" open-icon="item-open-icon">
-    <p>Additional detail shown when expanded.</p>
-  </forge-expansion-panel>
-</forge-list-item>
-```
+Example (List items that expand to show an indented sub-list.): `get_forge_blocks(blockId: "components/list/expandable/expandable")`
 
 ## Indented
 
-Set `indented` to indent all of a list's items. Use it for a nested list, such as a sub-list inside an expandable item, so the hierarchy reads at a glance.
+Set `indented` to indent all of a list's items. Use it for a nested list, such as a sub-list inside an expandable item, so the hierarchy reads at a glance. Place the nested list in the parent item's `additional-content` slot.
 
-```html
-<forge-list indented>
-  <forge-list-item>Child item</forge-list-item>
-  <forge-list-item>Another child item</forge-list-item>
-</forge-list>
-```
+Example (A hierarchical list with its sub-items indented under their sections.): `get_forge_blocks(blockId: "components/list/indented/indented")`
+
+**When to use a tree**
+
+When users need to explore hierarchical data rather than pick from a short list, such as folders and files or an org chart, use a [tree](./tree.md) instead. A tree supports deep nesting, selection across levels, lazy loading and tree keyboard navigation.
 
 ## Multicolumn
 

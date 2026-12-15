@@ -1,4 +1,4 @@
 import { IconRegistry } from '@tylertech/forge/icon';
-import { tylIconCode, tylIconFace, tylIconFavorite } from '@tylertech/tyler-icons';
+import { tylIconLock, tylIconNotifications, tylIconPerson } from '@tylertech/tyler-icons';
 
-IconRegistry.define([tylIconCode, tylIconFace, tylIconFavorite]);
+IconRegistry.define([tylIconLock, tylIconNotifications, tylIconPerson]);
