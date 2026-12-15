@@ -1,6 +1,7 @@
 import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
 import { property } from 'lit/decorators.js';
 import { PropertyValues } from 'lit';
+import { InputMask, type FactoryOpts } from 'imask';
 import { BaseInputComponent } from '../base/base-input.js';
 import { TEXT_INPUT_TAG_NAME, TextInputType } from './text-input-constants.js';
 
@@ -54,6 +55,17 @@ export class TextInputComponent extends BaseInputComponent {
   @property()
   public pattern = '';
 
+  /**
+   * The [IMask](https://imask.js.org/guide.html) options used to format the text as the user types. The `value` is the masked text.
+   * Masks are not applied when `type` is `'email'` because browsers do not expose the caret position for that type.
+   * @default null
+   */
+  @property({ attribute: false })
+  public mask: FactoryOpts | null = null;
+
+  #mask?: InputMask<FactoryOpts>;
+  #maskedControl?: HTMLInputElement;
+
   protected override _supportsClear(): boolean {
     return true;
   }
@@ -67,7 +79,43 @@ export class TextInputComponent extends BaseInputComponent {
     this._setControlAttribute(control, 'minlength', this.minLength);
     this._setControlAttribute(control, 'maxlength', this.maxLength);
     this._setControlAttribute(control, 'pattern', this.pattern);
+    this.#syncMask(control, changedProperties);
   }
+
+  #syncMask(control: HTMLInputElement, changedProperties: PropertyValues): void {
+    const options = this.type === 'email' ? null : this.mask;
+    if (!options || this.#maskedControl !== control) {
+      this.#destroyMask();
+    }
+    if (!options) {
+      return;
+    }
+    if (!this.#mask) {
+      this.#mask = new InputMask(control, options);
+      this.#maskedControl = control;
+      control.addEventListener('input', this.#onMaskedInput);
+    } else if (changedProperties.has('mask') || changedProperties.has('type')) {
+      this.#mask.updateOptions(options);
+    }
+    if (control.value !== this.#mask.value) {
+      this.#mask.updateValue();
+      this.#mask.updateControl();
+    }
+    if (control.value !== this.value) {
+      this.value = control.value;
+    }
+  }
+
+  #destroyMask(): void {
+    this.#mask?.destroy();
+    this.#mask = undefined;
+    this.#maskedControl?.removeEventListener('input', this.#onMaskedInput);
+    this.#maskedControl = undefined;
+  }
+
+  readonly #onMaskedInput = (event: Event): void => {
+    this.value = (event.target as HTMLInputElement).value;
+  };
 }
 
 tryDefine(TEXT_INPUT_TAG_NAME, TextInputComponent);

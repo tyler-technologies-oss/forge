@@ -427,4 +427,85 @@ describe('TextInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('mask', () => {
+    const PHONE_MASK = { mask: '(000) 000-0000', lazy: true };
+
+    it('should format typed text with the mask', async () => {
+      const { screen, el } = await setup();
+      el.mask = PHONE_MASK;
+      await el.updateComplete;
+
+      await screen.getByRole('textbox', { name: 'Name' }).fill('5551234567');
+      await el.updateComplete;
+
+      expect(el.value).toBe('(555) 123-4567');
+    });
+
+    it('should reject characters that the mask does not allow', async () => {
+      const { screen, el } = await setup(html`<forge-text-input label="Name"></forge-text-input>`);
+      el.mask = PHONE_MASK;
+      await el.updateComplete;
+
+      await userEvent.click(screen.getByRole('textbox', { name: 'Name' }));
+      await userEvent.keyboard('5a5');
+      await el.updateComplete;
+
+      expect(el.value).toBe('(55');
+    });
+
+    it('should apply the mask to a value that is set programmatically', async () => {
+      const { el } = await setup();
+      el.mask = PHONE_MASK;
+      await el.updateComplete;
+
+      el.value = '5551234567';
+      await el.updateComplete;
+      await el.updateComplete;
+
+      expect(el.value).toBe('(555) 123-4567');
+    });
+
+    it('should apply the mask to an initial value', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="5551234567" .mask=${PHONE_MASK}></forge-text-input>`);
+      await el.updateComplete;
+
+      expect(el.value).toBe('(555) 123-4567');
+    });
+
+    it('should stop masking when the mask is removed', async () => {
+      const { screen, el } = await setup();
+      el.mask = PHONE_MASK;
+      await el.updateComplete;
+      el.mask = null;
+      await el.updateComplete;
+
+      await screen.getByRole('textbox', { name: 'Name' }).fill('abc');
+      await el.updateComplete;
+
+      expect(el.value).toBe('abc');
+    });
+
+    it('should use the new options when the mask changes', async () => {
+      const { screen, el } = await setup();
+      el.mask = PHONE_MASK;
+      await el.updateComplete;
+      el.mask = { mask: '000-000', lazy: true };
+      await el.updateComplete;
+
+      await screen.getByRole('textbox', { name: 'Name' }).fill('123456');
+      await el.updateComplete;
+
+      expect(el.value).toBe('123-456');
+    });
+
+    it('should not apply the mask to an email input', async () => {
+      const { screen, el } = await setup(html`<forge-text-input label="Name" type="email" .mask=${PHONE_MASK}></forge-text-input>`);
+
+      await screen.getByRole('textbox', { name: 'Name' }).fill('a@b.co');
+      await el.updateComplete;
+
+      expect(el.value).toBe('a@b.co');
+    });
+  });
 });
