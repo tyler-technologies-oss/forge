@@ -131,17 +131,10 @@ export class IconComponent extends BaseLitElement implements IIconComponent {
 
   public connectedCallback(): void {
     super.connectedCallback();
-    if (this.#reapplyOnConnect) {
-      this.#reapplyOnConnect = false;
-      this.#applyIcon();
-    }
-  }
-
-  public connectedCallback(): void {
-    super.connectedCallback();
 
     // Disconnecting stops the wait for the icon's registration, so pick it up again when reconnected
-    if (this.hasUpdated) {
+    if (this.#reapplyOnConnect) {
+      this.#reapplyOnConnect = false;
       this.#safeApplyIcon();
     }
   }
