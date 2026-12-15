@@ -54,6 +54,10 @@ export class TextInputComponent extends BaseInputComponent {
   @property()
   public pattern = '';
 
+  protected override _supportsClear(): boolean {
+    return true;
+  }
+
   protected _getInputType(): string {
     return this.type;
   }

@@ -33,7 +33,7 @@ describe('SearchInput', () => {
   it('should default all properties', () => {
     const el = document.createElement('forge-search-input') as SearchInputComponent;
     expect(el.value).toBe('');
-    expect(el.noClear).toBe(false);
+    expect(el.clear).toBe(false);
     expect(el.minLength).toBeNull();
     expect(el.maxLength).toBeNull();
     expect(el.pattern).toBe('');
@@ -46,7 +46,7 @@ describe('SearchInput', () => {
 
   describe('search button', () => {
     it('should render the search button at the end of the input', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
+      const { el } = await setup(html`<forge-search-input label="Search" value="query" clear></forge-search-input>`);
       const buttons = Array.from(el.shadowRoot?.querySelectorAll('forge-icon-button') ?? []);
       expect(buttons.map(button => button.getAttribute('part'))).toEqual(['clear', 'search']);
     });
@@ -56,8 +56,8 @@ describe('SearchInput', () => {
       expect(getSearchButton(el)).not.toBeNull();
     });
 
-    it('should render the search button when no-clear is set', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" no-clear></forge-search-input>`);
+    it('should render the search button when clear is not set', async () => {
+      const { el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
       expect(getSearchButton(el)).not.toBeNull();
     });
 
@@ -108,40 +108,40 @@ describe('SearchInput', () => {
   });
 
   describe('clear button', () => {
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
     it('should not render the clear button when empty', async () => {
-      const { el } = await setup();
+      const { el } = await setup(html`<forge-search-input label="Search" clear></forge-search-input>`);
       expect(getClear(el)).toBeNull();
     });
 
     it('should render the clear button when there is a value', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
+      const { el } = await setup(html`<forge-search-input label="Search" value="query" clear></forge-search-input>`);
       expect(getClear(el)).not.toBeNull();
     });
 
     it('should show the clear button after the user types', async () => {
-      const { el } = await setup();
+      const { el } = await setup(html`<forge-search-input label="Search" clear></forge-search-input>`);
       await userEvent.type(getControl(el), 'a');
       await el.updateComplete;
       expect(getClear(el)).not.toBeNull();
     });
 
-    it('should not render the clear button when no-clear is set', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" value="query" no-clear></forge-search-input>`);
-      expect(getClear(el)).toBeNull();
-    });
-
     it('should not render the clear button when disabled', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" value="query" disabled></forge-search-input>`);
+      const { el } = await setup(html`<forge-search-input label="Search" value="query" clear disabled></forge-search-input>`);
       expect(getClear(el)).toBeNull();
     });
 
     it('should not render the clear button when readonly', async () => {
-      const { el } = await setup(html`<forge-search-input label="Search" value="query" readonly></forge-search-input>`);
+      const { el } = await setup(html`<forge-search-input label="Search" value="query" clear readonly></forge-search-input>`);
       expect(getClear(el)).toBeNull();
     });
 
     it('should clear the value and dispatch events when clicked', async () => {
-      const { screen, el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
+      const { screen, el } = await setup(html`<forge-search-input label="Search" value="query" clear></forge-search-input>`);
       const inputSpy = vi.fn();
       const changeSpy = vi.fn();
       const searchSpy = vi.fn();
@@ -160,7 +160,7 @@ describe('SearchInput', () => {
     });
 
     it('should return focus to the input and remove the button after clearing', async () => {
-      const { screen, el } = await setup(html`<forge-search-input label="Search" value="query"></forge-search-input>`);
+      const { screen, el } = await setup(html`<forge-search-input label="Search" value="query" clear></forge-search-input>`);
 
       await screen.getByRole('button', { name: 'Clear search' }).click();
       await el.updateComplete;

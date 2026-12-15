@@ -103,6 +103,10 @@
   @include warning-icon;
 }
 
+.clear {
+  @include clear;
+}
+
 .list-icon {
   @include list-icon;
 

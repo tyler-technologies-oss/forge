@@ -118,6 +118,10 @@ export class FileInputComponent extends BaseInputComponent {
     return false;
   }
 
+  protected override _supportsClear(): boolean {
+    return true;
+  }
+
   protected override _getFormValue(): File | FormData | null {
     if (!this.#files.length) {
       return null;

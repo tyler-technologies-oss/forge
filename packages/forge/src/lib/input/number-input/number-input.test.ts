@@ -242,4 +242,58 @@ describe('NumberInput', () => {
       expect(el.value).toBe('1.2');
     });
   });
+
+  describe('clear button', () => {
+    const getClear = (el: NumberInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" value="5"></forge-number-input>`);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when there is no value', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" clear></forge-number-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when clear is set and there is a value', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" value="5" clear></forge-number-input>`);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" value="5" clear disabled></forge-number-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when readonly', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" value="5" clear readonly></forge-number-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should remove the clear button when the input becomes disabled', async () => {
+      const { el } = await setup(html`<forge-number-input label="Quantity" value="5" clear></forge-number-input>`);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the value, dispatch events, and focus the input when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-number-input label="Quantity" value="5" clear></forge-number-input>`);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(el.shadowRoot?.activeElement?.id).toBe('control');
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });

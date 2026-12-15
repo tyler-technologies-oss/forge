@@ -103,6 +103,10 @@ export abstract class BasePickerInputComponent extends BaseInputComponent {
   /** Called after the picker closes, whether from `hidePicker()` or because the user dismissed it. */
   protected _onPickerClosed(): void {}
 
+  protected override _supportsClear(): boolean {
+    return true;
+  }
+
   protected _isInteractive(): boolean {
     return !this.disabled && !this.readonly && !this.matches(':disabled');
   }

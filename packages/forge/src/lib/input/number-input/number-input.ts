@@ -118,6 +118,10 @@ export class NumberInputComponent extends BaseInputComponent {
     this.#applyStep(control => (control.value = `${Number(control.value) - (this.step === 'any' ? n : (this.step ?? 1) * n)}`));
   }
 
+  protected override _supportsClear(): boolean {
+    return true;
+  }
+
   protected _getInputType(): string {
     return 'text';
   }

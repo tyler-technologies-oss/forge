@@ -602,4 +602,58 @@ describe('DateInput', () => {
       expect(getPopover(el).open).toBe(false);
     });
   });
+
+  describe('clear button', () => {
+    const getClear = (el: DateInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" value="01/15/2025"></forge-date-input>`);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when there is no value', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" clear></forge-date-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when clear is set and there is a value', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" value="01/15/2025" clear></forge-date-input>`);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" value="01/15/2025" clear disabled></forge-date-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when readonly', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" value="01/15/2025" clear readonly></forge-date-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should remove the clear button when the input becomes disabled', async () => {
+      const { el } = await setup(html`<forge-date-input label="Date" value="01/15/2025" clear></forge-date-input>`);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the value, dispatch events, and focus the input when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-date-input label="Date" value="01/15/2025" clear></forge-date-input>`);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(el.shadowRoot?.activeElement?.id).toBe('control');
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });

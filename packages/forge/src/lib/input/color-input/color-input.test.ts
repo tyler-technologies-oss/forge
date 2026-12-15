@@ -455,4 +455,58 @@ describe('ColorInput', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
   });
+
+  describe('clear button', () => {
+    const getClear = (el: ColorInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" value="#1a73e8"></forge-color-input>`);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when there is no value', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" clear></forge-color-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when clear is set and there is a value', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" value="#1a73e8" clear></forge-color-input>`);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" value="#1a73e8" clear disabled></forge-color-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when readonly', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" value="#1a73e8" clear readonly></forge-color-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should remove the clear button when the input becomes disabled', async () => {
+      const { el } = await setup(html`<forge-color-input label="Color" value="#1a73e8" clear></forge-color-input>`);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the value, dispatch events, and focus the input when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-color-input label="Color" value="#1a73e8" clear></forge-color-input>`);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(el.shadowRoot?.activeElement?.id).toBe('control');
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });

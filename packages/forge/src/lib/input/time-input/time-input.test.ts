@@ -541,4 +541,58 @@ describe('TimeInput', () => {
       expect(getPopover(el).open).toBe(false);
     });
   });
+
+  describe('clear button', () => {
+    const getClear = (el: TimeInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" value="10:30 AM"></forge-time-input>`);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when there is no value', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" clear></forge-time-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when clear is set and there is a value', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" value="10:30 AM" clear></forge-time-input>`);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" value="10:30 AM" clear disabled></forge-time-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when readonly', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" value="10:30 AM" clear readonly></forge-time-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should remove the clear button when the input becomes disabled', async () => {
+      const { el } = await setup(html`<forge-time-input label="Time" value="10:30 AM" clear></forge-time-input>`);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the value, dispatch events, and focus the input when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-time-input label="Time" value="10:30 AM" clear></forge-time-input>`);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(el.shadowRoot?.activeElement?.id).toBe('control');
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });

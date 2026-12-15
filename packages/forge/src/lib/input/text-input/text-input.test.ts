@@ -373,4 +373,58 @@ describe('TextInput', () => {
       expect(el.value).toBe('Sam');
     });
   });
+
+  describe('clear button', () => {
+    const getClear = (el: TextInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="Sam"></forge-text-input>`);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when there is no value', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" clear></forge-text-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when clear is set and there is a value', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="Sam" clear></forge-text-input>`);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="Sam" clear disabled></forge-text-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when readonly', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="Sam" clear readonly></forge-text-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should remove the clear button when the input becomes disabled', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" value="Sam" clear></forge-text-input>`);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the value, dispatch events, and focus the input when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-text-input label="Name" value="Sam" clear></forge-text-input>`);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(el.shadowRoot?.activeElement?.id).toBe('control');
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });

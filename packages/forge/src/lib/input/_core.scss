@@ -98,6 +98,10 @@
   color: #{theme.variable(text-warning)};
 }
 
+@mixin clear {
+  flex: none;
+}
+
 @mixin list-icon {
   --forge-icon-size: 24px;
 

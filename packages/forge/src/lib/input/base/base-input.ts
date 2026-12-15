@@ -1,5 +1,5 @@
 import { consume, ContextRoot } from '@lit/context';
-import { tylIconArrowDropDown, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
+import { tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -22,6 +22,7 @@ import {
 import { RANGE_INPUT_CONTEXT, RANGE_INPUT_TAG_SUFFIX, RangeInputState } from './base-range-input-constants.js';
 
 import '../../icon/index.js';
+import '../../icon-button/icon-button.js';
 
 import styles from './base-input.scss';
 
@@ -77,6 +78,7 @@ export interface InputControlContext {
  * @csspart start - The container for the start slot.
  * @csspart control - The native input or textarea element.
  * @csspart end - The container for the end slot.
+ * @csspart clear - The button that clears the value, shown when `clear` is set and the input has a value.
  * @csspart list-icon - The dropdown icon shown when the input has a `list`.
  * @csspart support-text - The support text or validation message element.
  *
@@ -114,7 +116,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   static {
-    IconRegistry.define([tylIconArrowDropDown, tylIconError, tylIconWarning]);
+    IconRegistry.define([tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning]);
   }
 
   /**
@@ -221,6 +223,15 @@ export abstract class BaseInputComponent extends BaseLitElement {
    */
   @property()
   public list = '';
+
+  /**
+   * Whether to show a button that clears the value. The button is only shown while the input has a value, and never when the input is disabled or read only.
+   * Supported by the text, number, file, color, date, time, datetime, and search inputs.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public clear = false;
 
   @query(`#${INPUT_CONTROL_ID}`) private _control?: InputControl;
 
@@ -428,6 +439,23 @@ export abstract class BaseInputComponent extends BaseLitElement {
     return true;
   }
 
+  /** Whether the input can show a clear button through `clear`. */
+  protected _supportsClear(): boolean {
+    return false;
+  }
+
+  /** The accessible name of the clear button. */
+  protected _getClearLabel(): string {
+    return 'Clear';
+  }
+
+  /** Clears the value and dispatches `input` and `change` events, as if the user had removed it. */
+  protected _clear(): void {
+    this.value = '';
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
   protected _getInputAccessory(): TemplateResult | typeof nothing {
     return nothing;
   }
@@ -483,7 +511,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
           })}
           <div class="end" part="end" ${hideWhenEmpty()}><slot name="end"></slot></div>
           ${showInvalid ? html`<forge-icon class="invalid-icon" name="error"></forge-icon>` : nothing}
-          ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this._getInputAccessory()} ${this.#renderListIcon()}
+          ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this.#renderClearButton(disabled)}
+          ${this._getInputAccessory()} ${this.#renderListIcon()}
         </div>
         <div
           id=${INPUT_SUPPORT_TEXT_ID}
@@ -497,6 +526,17 @@ export abstract class BaseInputComponent extends BaseLitElement {
           </span>
         </div>
       </div>
+    `;
+  }
+
+  #renderClearButton(disabled: boolean): TemplateResult | typeof nothing {
+    if (!this.clear || !this._supportsClear() || !this.value || disabled || this.readonly) {
+      return nothing;
+    }
+    return html`
+      <forge-icon-button class="clear" part="clear" density="small" aria-label=${this._getClearLabel()} @click=${this.#onClearClick}>
+        <forge-icon name="close"></forge-icon>
+      </forge-icon-button>
     `;
   }
 
@@ -671,6 +711,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
   readonly #onChange = (event: Event): void => {
     this.value = (event.target as InputControl).value;
     this.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
+  readonly #onClearClick = (): void => {
+    this._clear();
+    this._control?.focus();
   };
 
   readonly #onBlur = (): void => {

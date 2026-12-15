@@ -269,4 +269,57 @@ describe('FileInput', () => {
     expect(getFileName(el).textContent?.trim()).toBe('None');
     expect(new FormData(form).get('attachment')).toBeNull();
   });
+
+  describe('clear button', () => {
+    const getClear = (el: FileInputComponent): HTMLElement | null => el.shadowRoot?.querySelector('[part="clear"]') ?? null;
+
+    it('should not render the clear button by default', async () => {
+      const { el } = await setup();
+      await selectFiles(el, [file('report.txt')]);
+      expect(el.clear).toBe(false);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should not render the clear button when no file is selected', async () => {
+      const { el } = await setup(html`<forge-file-input label="Attachment" clear></forge-file-input>`);
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should render the clear button when a file is selected', async () => {
+      const { el } = await setup(html`<forge-file-input label="Attachment" clear></forge-file-input>`);
+      await selectFiles(el, [file('report.txt')]);
+      expect(getClear(el)).not.toBeNull();
+    });
+
+    it('should not render the clear button when disabled or readonly', async () => {
+      const { el } = await setup(html`<forge-file-input label="Attachment" clear></forge-file-input>`);
+      await selectFiles(el, [file('report.txt')]);
+      el.disabled = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+      el.disabled = false;
+      el.readonly = true;
+      await el.updateComplete;
+      expect(getClear(el)).toBeNull();
+    });
+
+    it('should clear the selected files and dispatch events when clicked', async () => {
+      const { screen, el } = await setup(html`<forge-file-input label="Attachment" clear></forge-file-input>`);
+      await selectFiles(el, [file('report.txt')]);
+      const inputSpy = vi.fn();
+      const changeSpy = vi.fn();
+      el.addEventListener('input', inputSpy);
+      el.addEventListener('change', changeSpy);
+
+      await screen.getByRole('button', { name: 'Clear' }).click();
+      await el.updateComplete;
+
+      expect(el.value).toBe('');
+      expect(el.files?.length).toBe(0);
+      expect(getFileName(el).textContent?.trim()).toBe('');
+      expect(inputSpy).toHaveBeenCalledTimes(1);
+      expect(changeSpy).toHaveBeenCalledTimes(1);
+      expect(getClear(el)).toBeNull();
+    });
+  });
 });
