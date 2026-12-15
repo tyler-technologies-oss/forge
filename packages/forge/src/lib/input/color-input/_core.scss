@@ -1,10 +1,12 @@
 @use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/shape';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '../../focus-indicator';
+@use '../../state-layer';
 @use '../core' as *;
 
-$swatch-size: 24px;
-$swatch-shape: 4px;
+$swatch-size: 18px;
+$swatch-shape: shape.variable(small);
 $checker-size: 8px;
 $checker-light: #fff;
 $checker-dark: #e0e0e0;
@@ -26,6 +28,14 @@ $checker-dark: #e0e0e0;
   border-radius: $swatch-shape;
   background: conic-gradient($checker-dark 25%, $checker-light 0 50%, $checker-dark 0 75%, $checker-light 0) 0 0 / #{$checker-size} #{$checker-size};
   color: inherit;
+}
+
+@mixin swatch-button-states {
+  @include state-layer.standalone;
+
+  &::before {
+    z-index: 1;
+  }
 }
 
 @mixin swatch-button-empty {

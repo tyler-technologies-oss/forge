@@ -248,6 +248,27 @@ describe('ColorInput', () => {
       expect(getButton(el)).toBeNull();
     });
 
+    it('should display the value as a swatch without a picker', async () => {
+      const { el } = await setup(html`<forge-color-input value="#1a73e8"></forge-color-input>`);
+      expect(getComputedStyle(getSwatch(el)).backgroundColor).toBe('rgb(26, 115, 232)');
+      el.value = 'rebeccapurple';
+      await el.updateComplete;
+      expect(getComputedStyle(getSwatch(el)).backgroundColor).toBe('rgb(102, 51, 153)');
+    });
+
+    it('should show an empty swatch without a picker when the value is not a color', async () => {
+      const { el } = await setup(html`<forge-color-input value="nope"></forge-color-input>`);
+      expect(getSwatch(el).parentElement?.classList.contains('empty')).toBe(true);
+      expect(getComputedStyle(getSwatch(el)).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('should keep the swatch but not the button when the picker is removed', async () => {
+      const { el } = await setupWithPicker({ value: '#1a73e8' });
+      getPicker(el).remove();
+      await vi.waitFor(() => expect(getButton(el)).toBeNull());
+      expect(getComputedStyle(getSwatch(el)).backgroundColor).toBe('rgb(26, 115, 232)');
+    });
+
     it('should show a swatch button when a picker is slotted', async () => {
       const { el } = await setupWithPicker();
       expect(getButton(el)).not.toBeNull();
@@ -282,6 +303,21 @@ describe('ColorInput', () => {
       const { el } = await setupWithPicker({ value: 'nope' });
       expect(getButton(el)?.classList.contains('empty')).toBe(true);
       expect(getComputedStyle(getSwatch(el)).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('should show a state layer over the swatch button when hovered', async () => {
+      const { el } = await setupWithPicker({ value: '#1a73e8' });
+      const button = getButton(el) as HTMLElement;
+      expect(getComputedStyle(button, '::before').opacity).toBe('0');
+      await userEvent.hover(button);
+      await vi.waitFor(() => expect(Number(getComputedStyle(button, '::before').opacity)).toBeGreaterThan(0));
+    });
+
+    it('should not show a state layer on a swatch without a picker', async () => {
+      const { el } = await setup(html`<forge-color-input value="#1a73e8"></forge-color-input>`);
+      const swatch = getSwatch(el).parentElement as HTMLElement;
+      await userEvent.hover(swatch);
+      expect(getComputedStyle(swatch, '::before').content).toBe('none');
     });
 
     it('should open the picker when the swatch is clicked', async () => {

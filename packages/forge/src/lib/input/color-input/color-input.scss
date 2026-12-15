@@ -7,8 +7,16 @@
     @include swatch-button-empty;
   }
 
+  &:not(.static, :disabled) {
+    @include swatch-button-states;
+  }
+
   &:focus-visible {
     @include swatch-button-focus;
+  }
+
+  &.static {
+    cursor: default;
   }
 
   &:disabled {

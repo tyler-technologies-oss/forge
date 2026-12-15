@@ -74,6 +74,11 @@ export abstract class BasePickerInputComponent extends BaseInputComponent {
   /** Renders the button that toggles the picker. Only called when there is a picker. Use `_onPickerButtonClick` as its click handler. */
   protected abstract _renderPickerButton(): TemplateResult;
 
+  /** Renders what is shown at the end of the input when there is no picker. Nothing by default. */
+  protected _renderWithoutPicker(): TemplateResult | typeof nothing {
+    return nothing;
+  }
+
   /** Finds the element in the `picker` slot that is shown in the popover. */
   protected _findPicker(): HTMLElement | undefined {
     return this._pickerSlot?.assignedElements({ flatten: true }).find((element): element is HTMLElement => element instanceof HTMLElement);
@@ -108,7 +113,7 @@ export abstract class BasePickerInputComponent extends BaseInputComponent {
 
   protected override _getInputAccessory(): TemplateResult {
     return html`
-      ${this._hasPicker ? this._renderPickerButton() : nothing}
+      ${this._hasPicker ? this._renderPickerButton() : this._renderWithoutPicker()}
       <forge-popover
         class="popover"
         part="popover"

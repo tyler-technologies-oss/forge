@@ -47,15 +47,15 @@ const EXAMPLE_COLOR: Color = { r: 26 / 255, g: 115 / 255, b: 232 / 255, a: 1 };
  * The input is opaque by default. Set `alpha` to let the opacity be adjusted: colors that are not fully opaque are then written with an
  * alpha channel, and the picker shows its opacity slider. Without `alpha`, a color that is not fully opaque is invalid.
  *
- * The input has no picker by default. Place a `<forge-color-picker>` in the `picker` slot to add one: a square swatch of the current
- * value is then shown at the end of the input as a button that opens the picker in a popover, and the down arrow key opens it while the
- * input has focus. The picker follows the value of the input, and picking a color updates the value and dispatches `input` events. Like a
+ * A square swatch of the current value is always shown at the end of the input. The input has no picker by default. Place a
+ * `<forge-color-picker>` in the `picker` slot to add one: the swatch then becomes a button that opens the picker in a popover, and the
+ * down arrow key opens it while the input has focus. The picker follows the value of the input, and picking a color updates the value and dispatches `input` events. Like a
  * native color input, a `change` event is dispatched when the popover closes with a different value than it opened with.
  *
  * @dependency forge-popover
  *
  * @csspart picker-button - The swatch button that opens the picker.
- * @csspart swatch - The element that displays the current color.
+ * @csspart swatch - The element that displays the current color, whether or not there is a picker.
  * @csspart popover - The popover that contains the picker.
  *
  * @slot picker - A `<forge-color-picker>` that is shown in a popover to pick a color.
@@ -137,8 +137,7 @@ export class ColorInputComponent extends BasePickerInputComponent {
   }
 
   protected override _renderPickerButton(): TemplateResult {
-    const color = this.#parse(this.value);
-    const { r, g, b, a } = color ? toRgba(color) : { r: 0, g: 0, b: 0, a: 0 };
+    const { color, cssColor } = this.#getSwatch();
     return html`
       <button
         type="button"
@@ -149,8 +148,17 @@ export class ColorInputComponent extends BasePickerInputComponent {
         aria-expanded=${this._pickerOpen ? 'true' : 'false'}
         ?disabled=${!this._isInteractive()}
         @click=${this._onPickerButtonClick}>
-        <span class="swatch" part="swatch" style=${styleMap({ '--swatch-color': color ? `rgb(${r} ${g} ${b} / ${a})` : undefined })}></span>
+        <span class="swatch" part="swatch" style=${styleMap({ '--swatch-color': cssColor })}></span>
       </button>
+    `;
+  }
+
+  protected override _renderWithoutPicker(): TemplateResult {
+    const { color, cssColor } = this.#getSwatch();
+    return html`
+      <span class=${classMap({ 'swatch-button': true, static: true, empty: !color })} aria-hidden="true">
+        <span class="swatch" part="swatch" style=${styleMap({ '--swatch-color': cssColor })}></span>
+      </span>
     `;
   }
 
@@ -190,6 +198,15 @@ export class ColorInputComponent extends BasePickerInputComponent {
       this.#parsedColor = parseColor(text);
     }
     return this.#parsedColor;
+  }
+
+  #getSwatch(): { color: Color | null; cssColor?: string } {
+    const color = this.#parse(this.value);
+    if (!color) {
+      return { color };
+    }
+    const { r, g, b, a } = toRgba(color);
+    return { color, cssColor: `rgb(${r} ${g} ${b} / ${a})` };
   }
 
   #isAllowed(color: Color): boolean {
