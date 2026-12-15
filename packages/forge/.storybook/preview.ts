@@ -25,7 +25,28 @@ const preview: Preview = {
     darkMode: { light, dark },
     options: {
       storySort: {
-        order: ['Components', 'Rich Text Editor', ['Editor', 'Features', 'Renderer', 'Recipes']],
+        order: [
+          'Components',
+          'Rich Text Editor',
+          ['Editor', 'Features', 'Renderer', 'Recipes'],
+          'Data Table RFC',
+          [
+            'Compositions',
+            [
+              'Basic Table',
+              'Sorting And Filtering',
+              'Search And Toolbar',
+              'Pagination',
+              'Selectable Rows',
+              'Custom Cells',
+              'Column Visibility And Pinning',
+              'Server Side Data',
+              'Large Datasets',
+              'Appearance',
+              'Empty And Loading States'
+            ]
+          ]
+        ],
         method: 'alphabetical'
       }
     }

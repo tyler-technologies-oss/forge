@@ -1,0 +1,13 @@
+<!--
+  @block Data Table — Server-Side Data
+  @type pattern
+  @description Data table that loads its rows from a server with loadData, letting the server sort, search and paginate while the table shows a busy state
+  @tags data-table, server-side, loadData, manual, pagination, busy, search, component-example
+-->
+
+<div class="flex flex-col gap-small p-medium">
+  <forge-data-table-search table="server-table" debounce="250"></forge-data-table-search>
+  <forge-data-table id="server-table" sortable paginate>
+    <forge-paginator slot="paginator" page-size="5"></forge-paginator>
+  </forge-data-table>
+</div>

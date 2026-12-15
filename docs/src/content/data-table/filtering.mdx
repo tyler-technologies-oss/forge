@@ -1,0 +1,144 @@
+---
+title: Filtering
+description: Narrow rows with filter fields in the column headers, using the filter function each column needs.
+---
+
+import Example from '../../components/Example.astro';
+
+Set `filterable` to show a filter field in the header of each column. The kind of field follows the column's `dataType`: a text input for strings, a number-masked input for numbers, a date picker for dates and a time input for times. A row stays only when it passes the filter of every column, and a filter that matches nothing shows the empty state with a **Clear filters** button.
+
+Filtering needs its feature entry point, and the filter fields need the `forge-select` and `forge-text-field` elements, which a side-effect entry registers. Import both once in your app:
+
+```ts
+import '@tylertech/forge-table/features/filtering';
+import '@tylertech/forge-table/data-table/features/filter';
+```
+
+## Basic usage
+
+Type in a field to filter a column. Text columns have a text field, **Salary** has a number range and **Start date** has a date range.
+
+<Example
+  title="Column filters"
+  description="Text, number range and date range filter fields."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/filtering/filtering.html"
+/>
+
+```html
+<forge-data-table filterable></forge-data-table>
+```
+
+## Configuring filtering
+
+| Property        | Attribute    | Type                 | Default | Description                                |
+| --------------- | ------------ | -------------------- | ------- | ------------------------------------------ |
+| `filterable`    | `filterable` | `boolean`            | `false` | Shows filter fields in the column headers. |
+| `columnFilters` | getter       | `ColumnFiltersState` |         | Current column filters.                    |
+
+| `ColumnDef` field | Type                        | Description                                                                                                                              |
+| ----------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `filter`          | `ColumnFilterFn \| boolean` | The filter function for the column. `true` uses the default one for the column's values, and `false` turns filtering off for the column. |
+| `dataType`        | `DataType`                  | Picks the kind of input in the filter field. Inferred from the first non-empty value of the column when omitted.                         |
+
+## Column filter functions
+
+`ColumnDef.filter` takes one filter function, a built-in `filterFn_*` or your own. It filters the column in place of the default one.
+
+```ts
+import { filterFn_inNumberRange, filterFn_startsWith } from '@tylertech/forge-table';
+
+const columns: ColumnDef<Employee>[] = [
+  { header: 'Name', accessor: 'name', filter: filterFn_startsWith },
+  { header: 'Salary', accessor: 'salary', dataType: 'number', filter: filterFn_inNumberRange },
+  { header: 'Employee id', accessor: 'id', filter: false }
+];
+```
+
+A function passed in `filter` doesn't need to be registered. Set `filter: false` to leave a column without a filter field.
+
+### Default filter functions
+
+A column without `filter` uses the function that suits its first non-empty value, but only if that function is registered. The filtering entry point registers `includesString`, so text columns work out of the box, and you register the others you need by name with `registerFilterFns`. Do it before you set `columns`.
+
+| Value   | Default function |
+| ------- | ---------------- |
+| String  | `includesString` |
+| Number  | `inNumberRange`  |
+| Boolean | `equals`         |
+| Array   | `arrIncludes`    |
+| Date    | `inDateRange`    |
+| Object  | `equals`         |
+| Other   | `weakEquals`     |
+
+```ts
+import { registerFilterFns, filterFn_inNumberRange, filterFn_inDateRange } from '@tylertech/forge-table';
+
+registerFilterFns({ inNumberRange: filterFn_inNumberRange, inDateRange: filterFn_inDateRange });
+```
+
+Give number, date and boolean columns an explicit `filter` if you'd rather not register the defaults.
+
+### Built-in filter functions
+
+Import only the ones you use. Unused functions are tree-shaken out of your bundle.
+
+| Group      | Functions                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Text       | `filterFn_includesString`, `filterFn_includesStringSensitive`, `filterFn_equalsString`, `filterFn_equalsStringSensitive`, `filterFn_startsWith`, `filterFn_endsWith` |
+| Comparison | `filterFn_equals`, `filterFn_weakEquals`, `filterFn_greaterThan`, `filterFn_greaterThanOrEqualTo`, `filterFn_lessThan`, `filterFn_lessThanOrEqualTo`                 |
+| Range      | `filterFn_between`, `filterFn_betweenInclusive`, `filterFn_inNumberRange`, `filterFn_inDateRange`                                                                    |
+| Array      | `filterFn_arrHas`, `filterFn_arrIncludes`, `filterFn_arrIncludesAll`, `filterFn_arrIncludesSome`                                                                     |
+| Emptiness  | `filterFn_empty`, `filterFn_notEmpty`                                                                                                                                |
+
+Build your own with `constructFilterFn`, or pass any TanStack filter function.
+
+## Filter fields
+
+The function decides which field a column's header shows:
+
+| Functions                                | Field                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Range functions                          | Two inputs that produce `[min, max]`.                                                             |
+| Array functions                          | A select that allows several values, listing the column's distinct values (array items included). |
+| `filterFn_empty` and `filterFn_notEmpty` | A select with the options Empty and Not Empty.                                                    |
+| Every other function, including your own | A text input.                                                                                     |
+
+Inputs follow `dataType`: a number-masked input for `number`, a date picker for `date`, a time input for `time` and a text input otherwise. The table infers `dataType` from the first non-empty value of the column when you omit it, and remembers it once known so the field doesn't change type when a filter hides every row.
+
+## Fuzzy filtering
+
+Fuzzy filtering is opt-in and tree-shakable. It ranks the cell value against the filter text with `@tanstack/match-sorter-utils`, which is an optional peer dependency you install yourself.
+
+```ts
+import { fuzzyFilter, fuzzySort } from '@tylertech/forge-table/data-table/features/fuzzy';
+
+const columns: ColumnDef<Employee>[] = [{ header: 'Name', accessor: 'name', filter: fuzzyFilter, sortFn: fuzzySort }];
+```
+
+`fuzzyFilter` is a column filter function. `fuzzySort` is a `sortFn` that orders by rank, best match first, and falls back to alphanumeric order. Nothing sorts by rank unless the column sets `sortFn: fuzzySort`. Fuzzy filtering and sorting only work in client mode.
+
+## Events
+
+| Event                     | Detail               | Fires when                                            |
+| ------------------------- | -------------------- | ----------------------------------------------------- |
+| `forge-data-table-filter` | `ColumnFiltersState` | Column filters change. With `manual` it only reports. |
+
+```ts
+table.addEventListener('forge-data-table-filter', ({ detail }) => {
+  console.log(detail);
+});
+```
+
+## Server-side filtering
+
+With `manual` or `loadData`, the table doesn't filter the rows itself. Filter fields still work and report the filters through `forge-data-table-filter`, so your app can fetch the filtered page. See <a href={`${import.meta.env.BASE_URL}data-table/server-side-data/`}>Server-side data</a>.
+
+To filter every column at once from a single field, see <a href={`${import.meta.env.BASE_URL}data-table/search/`}>Search</a>.
+
+## Accessibility
+
+Filter fields are native Forge form fields in the header, so they are reachable with the keyboard and labelled with their column.
+
+## Limitations
+
+- `fuzzyFilter` and `fuzzySort` work only in client mode.

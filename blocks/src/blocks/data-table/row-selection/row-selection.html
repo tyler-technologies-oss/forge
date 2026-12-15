@@ -1,0 +1,20 @@
+<!--
+  @block Data Table — Row Selection
+  @type component
+  @description Data table with a checkbox selection column, row click selection and a live summary of the selected rows, with a select to switch between multiple and single selection
+  @tags data-table, row-selection, selection, checkbox, allow-row-click, component-example
+-->
+
+<div class="flex flex-col gap-medium p-medium">
+  <div class="flex flex-wrap items-center justify-between gap-medium">
+    <forge-select id="selection-mode" label="Selection mode" class="w-[200px]">
+      <forge-option value="multiple">Multiple</forge-option>
+      <forge-option value="single">Single</forge-option>
+    </forge-select>
+    <div class="flex items-center gap-small">
+      <span id="selection-summary" aria-live="polite">No tickets selected</span>
+      <forge-button id="clear-selection" variant="outlined" disabled>Clear selection</forge-button>
+    </div>
+  </div>
+  <forge-data-table id="selection-table" row-selection="multiple" allow-row-click></forge-data-table>
+</div>

@@ -1,0 +1,200 @@
+---
+title: Columns
+description: Define columns, group them under shared headers, and let users show, hide, rename and pin them.
+---
+
+import Example from '../../components/Example.astro';
+
+Columns are defined with the `columns` property: an array of `ColumnDef` objects that say which property of each row a column shows, how it looks, and what users can do with it. Everything a user can do to a column is opt in, either for the whole table with a property such as `hideable` or for a single column with the same option on its `ColumnDef`. A column's own value always wins over the table's.
+
+## Feature entry points
+
+The table only includes the code for the column features it uses. Import the entry point for each one you turn on:
+
+| To use                                   | Import                                       |
+| ---------------------------------------- | -------------------------------------------- |
+| `hideable`, `columnVisibility`, `hidden` | `@tylertech/forge-table/features/visibility` |
+| `pin`, `pinnable`                        | `@tylertech/forge-table/features/pinning`    |
+| `sortable`                               | `@tylertech/forge-table/features/sorting`    |
+
+```ts
+import '@tylertech/forge-table';
+import '@tylertech/forge-table/features/pinning';
+import '@tylertech/forge-table/features/visibility';
+```
+
+If a table needs a feature nobody imported, it logs one `console.error` per feature naming the import and renders without it. To import every feature at once, use `@tylertech/forge-table/features`.
+
+## Basic usage
+
+This table pins the Name column, groups Email and Phone under Contact, and starts with Employee ID hidden. Open a column menu to sort, hide, pin or rename a column, or right-click a header to open the same menu.
+
+<Example
+  title="Column management"
+  description="A pinned column, column groups, a hidden column, and column menus for each header."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/data-table/columns/columns.html"
+/>
+
+```html
+<forge-data-table sortable hideable pinnable renamable></forge-data-table>
+```
+
+```ts
+const columns: ColumnDef<Employee>[] = [
+  { header: 'Name', accessor: 'name', width: 180, pin: 'start', hideable: false, headerColumn: true },
+  { id: 'employee-id', header: 'Employee ID', accessor: 'employeeId', hidden: true },
+  {
+    header: 'Contact',
+    columns: [
+      { header: 'Email', accessor: 'email', width: 260 },
+      { header: 'Phone', accessor: 'phone', width: 160 }
+    ]
+  },
+  { header: 'Salary', accessor: 'salary', dataType: 'number', align: 'end', cell: ({ row }) => `$${row.original.salary.toLocaleString()}` }
+];
+
+table.columns = columns;
+table.data = employees;
+```
+
+## Column definition
+
+| Field          | Type                                                               | Description                                                                                                                     |
+| -------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `id`           | `string`                                                           | Unique column id. Defaults to a string `accessor` (with `.` replaced by `_`), then to the header text in lowercase with dashes. |
+| `header`       | `string \| ColumnHeaderFn`                                         | Header content: a string, or a function of the TanStack header context.                                                         |
+| `accessor`     | `string \| ColumnAccessorFn`                                       | Where the value comes from: a path into the row, or a function that reads it. See Accessors.                                    |
+| `footer`       | `string \| ColumnHeaderFn`                                         | Footer content: a string, or a function of the TanStack header context.                                                         |
+| `columns`      | `ColumnDef[]`                                                      | Makes the column a column group, which only renders a header over its children. Groups can be nested.                           |
+| `hidden`       | `boolean`                                                          | Initially hidden.                                                                                                               |
+| `hideable`     | `boolean`                                                          | Whether the column menu offers to hide it. `false` keeps it always visible.                                                     |
+| `pinnable`     | `boolean`                                                          | Whether the column menu offers to pin it.                                                                                       |
+| `renamable`    | `boolean`                                                          | Whether the user can rename the header (needs a string `header`).                                                               |
+| `width`        | `number`                                                           | Initial width in pixels. Columns are 172px wide by default.                                                                     |
+| `align`        | `'start' \| 'center' \| 'end'`                                     | Content alignment.                                                                                                              |
+| `pin`          | `'start' \| 'end'`                                                 | Pins the column; on a group it applies to its children.                                                                         |
+| `headerColumn` | `boolean`                                                          | Renders the body cells as `<th scope="row">` row headers.                                                                       |
+| `dataType`     | `'string' \| 'number' \| 'date' \| 'time' \| 'boolean' \| 'array'` | Picks the filter field. Inferred from the first non-empty value when omitted.                                                   |
+
+## Accessors
+
+A column's `accessor` says where its value comes from. It is a string or a function.
+
+A string is a path into the row, so it works as an object key, a deep key or an array index:
+
+```ts
+columns = [
+  { header: 'Name', accessor: 'name' },
+  { header: 'City', accessor: 'address.city' },
+  { header: 'First tag', accessor: 'tags.0' }
+];
+```
+
+A row that is an array can use its index on its own (`accessor: '0'`). A path that runs into a missing value gives an empty cell instead of an error.
+
+A function receives the row and its index and returns the value, which is how you compute a value that the row doesn't hold:
+
+```ts
+columns = [{ id: 'full-name', header: 'Name', accessor: row => `${row.firstName} ${row.lastName}` }];
+```
+
+A string names the column when there is no `id`, with `.` replaced by `_` (`'address.city'` is `address_city`). A function can't name the column, so give it an `id` or a `header`. Sorting, filtering and export all read the value the accessor gives, and a `Formatter` set as `format` runs on top of it.
+
+Cell content options (`cell`, `useTemplateSlot`, `editable`) are covered in <a href={`${import.meta.env.BASE_URL}data-table/cell-rendering/`}>Cell rendering</a>. Sorting and filtering options each have their own page.
+
+## Column groups
+
+A column with a `columns` array is a group. It renders a header cell that spans its children and has no cells of its own. Groups can be nested, and `pin` set on a group applies to every column inside it.
+
+```ts
+const columns: ColumnDef<Employee>[] = [
+  { header: 'Name', accessor: 'name' },
+  {
+    header: 'Compensation',
+    pin: 'end',
+    columns: [
+      { header: 'Salary', accessor: 'salary' },
+      { header: 'Bonus', accessor: 'bonus' }
+    ]
+  }
+];
+```
+
+## Showing and hiding
+
+Set `hidden: true` on a column to start with it hidden, or give the table a `columnVisibility` object keyed by column id. Users hide and show columns from the column menu, the toolbar's columns menu and the tool panel. In code, use `hideColumn()`, `showColumn()` and `toggleColumnVisibility()`.
+
+```ts
+table.columnVisibility = { 'employee-id': false };
+
+table.hideColumn('phone');
+table.showColumn('phone');
+table.toggleColumnVisibility('phone');
+
+table.addEventListener('forge-data-table-column-visibility', ({ detail }) => {
+  console.log(detail);
+});
+```
+
+The table only supports hiding while something offers it: the table's `hideable`, a column with `hideable: true`, a hidden column, or a connected toolbar or tool panel. A column with `hideable: false` can't be hidden from the column menu and is left out of the toolbar's columns menu and the tool panel's column list.
+
+## Renaming
+
+Opt a column in with `renamable`. The column menu's Rename item, or a double click on the header text, swaps the header for an inline input. Enter or blur commits the new name and Escape cancels it. Blank or unchanged names are ignored.
+
+Renames are kept apart from the column definitions, so `columns` is never changed, and they reset when `columns` is set again.
+
+```ts
+table.addEventListener('forge-data-table-column-rename', ({ detail }) => {
+  console.log(detail.columnId, detail.header);
+});
+```
+
+## Pinning
+
+`pin: 'start'` or `pin: 'end'` makes a column sticky so it stays in view while the rest of the table scrolls horizontally. Set `pinnable` on the table or a column to also let users pin and unpin from the column menu. Pinned columns have fixed widths, so the table switches to a fixed layout. When rows are selectable, the selection column is pinned ahead of start-pinned columns.
+
+## Row header column
+
+`headerColumn: true` renders the column's body cells as `<th scope="row">` instead of `<td>`, so assistive technology reads the cell as the name of its row. Use it on the column that identifies each row, such as a name or an id.
+
+## Columns the table adds
+
+The table adds a few columns of its own when a feature needs one: a row selection column. It has no column menu and can't be hidden by users. See <a href={`${import.meta.env.BASE_URL}data-table/row-selection/`}>Row selection</a>.
+
+## Properties
+
+| Property           | Attribute    | Type                      | Default | Description                                     |
+| ------------------ | ------------ | ------------------------- | ------- | ----------------------------------------------- |
+| `columns`          | no attribute | `ColumnDef[]`             | `[]`    | Column definitions.                             |
+| `columnVisibility` | no attribute | `Record<string, boolean>` | `{}`    | Visibility by column id.                        |
+| `hideable`         | `hideable`   | `boolean`                 | `false` | Whether the column menu offers to hide columns. |
+| `pinnable`         | `pinnable`   | `boolean`                 | `false` | Whether the column menu offers to pin columns.  |
+| `renamable`        | `renamable`  | `boolean`                 | `false` | Whether headers can be renamed.                 |
+
+## Methods
+
+| Method                                                           | Description               |
+| ---------------------------------------------------------------- | ------------------------- |
+| `hideColumn(id)`, `showColumn(id)`, `toggleColumnVisibility(id)` | Change column visibility. |
+
+## Events
+
+All events bubble and are composed.
+
+| Event                                 | Detail                  | Fires when                      |
+| ------------------------------------- | ----------------------- | ------------------------------- |
+| `forge-data-table-column-visibility`  | `ColumnVisibilityState` | Visibility changes.             |
+| `forge-data-table-column-rename`      | `{ columnId, header }`  | A header rename is committed.   |
+| `forge-data-table-columns-change`     | none                    | `columns` changed.              |
+| `forge-data-table-column-menu-action` | `{ columnId, action }`  | A column menu action is chosen. |
+
+## The column menu
+
+Every item in a column's menu is opt in: sorting needs `sortable`, and hide, pin and rename need the matching table or column option. A table with none of them has no column menus. See <a href={`${import.meta.env.BASE_URL}data-table/toolbar-and-tools/`}>Toolbar and tools</a> for the full list of items, the toolbar's columns menu, and the tool panel's column tree.
+
+## Accessibility
+
+- Header cells set `scope`, and `headerColumn` cells are row headers.
+- Sortable headers are keyboard accessible. See <a href={`${import.meta.env.BASE_URL}data-table/sorting/`}>Sorting</a>.
+- Hiding is available without a pointer through the column menu, the toolbar's columns menu and the tool panel.

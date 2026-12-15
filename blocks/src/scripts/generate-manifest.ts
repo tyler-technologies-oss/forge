@@ -12,6 +12,7 @@ import { validateBlockContent, formatValidationIssues } from './block-validator.
 import { createPartialRegistry } from './partial-registry.js';
 import { detectComponents } from './component-detector.js';
 import type { Block, Manifest } from './types.js';
+import { UNRELEASED_BLOCK_IGNORE } from './unreleased.js';
 
 export type { Block, Manifest } from './types.js';
 
@@ -49,7 +50,8 @@ function extractCategoryFolder(filePath: string): string {
 export async function discoverBlocks(blocksPath: string): Promise<Block[]> {
   const blocks: Block[] = [];
   const htmlFiles = await glob('**/*.html', {
-    cwd: blocksPath
+    cwd: blocksPath,
+    ignore: UNRELEASED_BLOCK_IGNORE
   });
 
   const partialsPath = path.resolve(blocksPath, '../partials');
@@ -105,7 +107,7 @@ export async function generateManifest(options: GenerateManifestOptions): Promis
   const blocks = await discoverBlocks(blocksPath);
 
   if (validate && !silent) {
-    const htmlFiles = await glob('**/*.html', { cwd: blocksPath });
+    const htmlFiles = await glob('**/*.html', { cwd: blocksPath, ignore: UNRELEASED_BLOCK_IGNORE });
 
     for (const file of htmlFiles) {
       const fullPath = path.join(blocksPath, file);

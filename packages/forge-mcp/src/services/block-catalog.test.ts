@@ -9,6 +9,7 @@ import { CEMComponentDeclaration, CustomElementsManifest } from '../types/cem.js
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const blocksRoot = join(packageRoot, '..', '..', 'blocks', 'src', 'blocks');
 const manifestPath = join(packageRoot, '..', 'forge', 'custom-elements.json');
+const tableManifestPath = join(packageRoot, '..', 'forge-table', 'custom-elements.json');
 const canRun = existsSync(blocksRoot) && existsSync(manifestPath);
 
 // Blocks that use APIs the components do not define. Fix the block (or the component), then remove its entry here.
@@ -39,7 +40,15 @@ const KNOWN_DRIFT = new Set([
   'components/view-switcher/basic-usage/basic-usage.html',
   'forms/add-illustration/add-illustration.html',
   'forms/complex-form-with-grouped-sections/complex-form-with-grouped-sections.html',
-  'lists/list-management/list-management.html'
+  'lists/list-management/list-management.html',
+  // These data table blocks use features that are not released yet, so the forge-table manifest does not list them.
+  'data-table/cell-selection/cell-selection.html',
+  'data-table/cell-spanning/cell-spanning.html',
+  'data-table/columns/columns.html',
+  'data-table/grouping/grouping.html',
+  'data-table/grouping-single-column/grouping-single-column.html',
+  'data-table/toolbar-and-tools/toolbar-and-tools.html',
+  'data-table/virtualization-columns/virtualization-columns.html'
 ]);
 
 // Blocks that break the design rules in markup-rules.ts (mostly inline styles). Models copy blocks, so these produce
@@ -98,12 +107,15 @@ const findBlocks = (directory: string): string[] =>
   });
 
 const loadSource = (): ComponentSource => {
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')) as CustomElementsManifest;
+  const manifestPaths = [manifestPath, ...(existsSync(tableManifestPath) ? [tableManifestPath] : [])];
   const components = new Map<string, CEMComponentDeclaration>();
-  for (const module of manifest.modules) {
-    for (const declaration of module.declarations) {
-      if (declaration.customElement && declaration.tagName) {
-        components.set(declaration.tagName, declaration);
+  for (const path of manifestPaths) {
+    const manifest = JSON.parse(readFileSync(path, 'utf-8')) as CustomElementsManifest;
+    for (const module of manifest.modules) {
+      for (const declaration of module.declarations) {
+        if (declaration.customElement && declaration.tagName) {
+          components.set(declaration.tagName, declaration);
+        }
       }
     }
   }

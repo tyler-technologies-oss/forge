@@ -10,6 +10,7 @@ import { transformWithEsbuild } from 'vite';
 import { compileBlock } from './block-compiler.js';
 import { createPartialRegistry } from './partial-registry.js';
 import { generateManifest } from './generate-manifest.js';
+import { UNRELEASED_BLOCK_IGNORE } from './unreleased.js';
 
 const BLOCKS_PATH = 'src/blocks';
 const LAYOUT_PATH = 'src/includes/base.html';
@@ -25,7 +26,7 @@ async function buildBlocks(): Promise<void> {
   const partialRegistry = createPartialRegistry({ partialsPath: PARTIALS_PATH });
   partialRegistry.load();
 
-  const blockFiles = await glob(`${BLOCKS_PATH}/**/*.html`, { nodir: true });
+  const blockFiles = await glob(`${BLOCKS_PATH}/**/*.html`, { nodir: true, ignore: UNRELEASED_BLOCK_IGNORE });
 
   for (const blockFile of blockFiles) {
     const blockHtml = fs.readFileSync(blockFile, 'utf-8');
@@ -68,7 +69,7 @@ async function buildBlocks(): Promise<void> {
     console.log(`Built: ${relativePath}`);
   }
 
-  const staticAssets = await glob(`${BLOCKS_PATH}/**/*.{webp,png,css}`, { nodir: true });
+  const staticAssets = await glob(`${BLOCKS_PATH}/**/*.{webp,png,css}`, { nodir: true, ignore: UNRELEASED_BLOCK_IGNORE });
   for (const asset of staticAssets) {
     const relativePath = path.relative(BLOCKS_PATH, asset);
     const destPath = path.join(DIST_DIR, relativePath);

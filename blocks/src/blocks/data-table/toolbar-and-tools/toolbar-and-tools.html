@@ -1,0 +1,19 @@
+<!--
+  @block Data Table — Toolbar and Tools
+  @type component
+  @description Data table with a toolbar for columns, export, filter, print, select and tools buttons, a column tool panel beside the table, per-column menus, and a caption
+  @tags data-table, toolbar, tool-panel, column-menu, caption, component-example
+  @screenshot-click forge-data-table-toolbar #tools-button
+  @screenshot-wait forge-data-table-tool-panel:not([hidden])
+-->
+
+<div class="p-medium">
+  <forge-data-table-toolbar table="tools-table" features="columns,export,filter,print,select,tools">
+    <span slot="title" class="text-heading3">Employees</span>
+  </forge-data-table-toolbar>
+  <div class="flex items-start gap-xsmall">
+    <forge-data-table id="tools-table" class="min-w-0 flex-1"></forge-data-table>
+    <forge-data-table-tool-panel table="tools-table" hidden></forge-data-table-tool-panel>
+  </div>
+  <forge-data-table-caption table="tools-table"> Use the column menu in each header to sort, move, hide or pin a column. </forge-data-table-caption>
+</div>
