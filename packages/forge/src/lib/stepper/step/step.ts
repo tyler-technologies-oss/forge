@@ -78,13 +78,15 @@ declare global {
  * @cssproperty --forge-step-icon-text-color-active - The text color of the step icon when active. Defaults to the on-primary theme.
  * @cssproperty --forge-step-icon-content-size - The size of the step icon content. Defaults to 24px.
  * @cssproperty --forge-step-icon-size - The size of the step icon. Defaults to 0.875em.
- * @cssproperty --forge-step-icon-transition-duration - The duration of the step icon transition. Defaults to the medium4 animation duration.
- * @cssproperty --forge-step-icon-transition-easing - The easing of the step icon transition. Defaults to the standard animation easing.
+ * @cssproperty --forge-step-icon-transition-duration - The duration of the step icon transition. Defaults to the short4 animation duration.
+ * @cssproperty --forge-step-icon-transition-easing - The easing of the step icon transition. Defaults to the gentle animation easing.
  * @cssproperty --forge-step-line-color - The color of the step line. Defaults to the outline theme.
  * @cssproperty --forge-step-line-min-width - The minimum width of the step line. Defaults to 10px.
  * @cssproperty --forge-step-line-min-width-clustered - The minimum width of the step line when clustered. Defaults to 25px.
  * @cssproperty --forge-step-label-color - The color of the step label. Defaults to the text-high theme.
  * @cssproperty --forge-step-sub-label-color - The color of the step sub-label. Defaults to the text-medium theme.
+ * @cssproperty --forge-step-selected-label-color - The color of the label and sub-label of the selected step. Defaults to the primary color.
+ * @cssproperty --forge-step-error-label-color - The color of the label and sub-label of the step with an error. Defaults to the error color.
  * @cssproperty --forge-step-error-color - The color of the step error. Defaults to the error theme.
  * @cssproperty --forge-step-error-text-color - The text color of the step error. Defaults to the on-error theme.
  * @cssproperty --forge-step-expansion-panel-border-left-width - The border left width of the step expansion panel. Defaults to 1px.

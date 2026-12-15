@@ -1,0 +1,171 @@
+---
+title: Rich Text Editor
+description: Rich text editor provides a WYSIWYG editing surface for formatted text, and a read-only renderer for displaying it.
+status: beta
+source: core
+category: forms
+storybookId: rich-text-editor-editor--demo
+apiElements:
+  - rich-text-renderer
+  - rich-text-context
+  - rich-text-content
+  - rich-text-toolbar
+apiElementSummary:
+  title: Feature elements
+  description: Each feature element adds one tool to the toolbar and the formatting it supports to the editor.
+  elements:
+    - rte-standard-tools
+    - rte-heading
+    - rte-bold
+    - rte-italic
+    - rte-underline
+    - rte-strike
+    - rte-bullet-list
+    - rte-ordered-list
+    - rte-align
+    - rte-undo-redo
+    - rte-code
+    - rte-link
+    - rte-divider
+---
+
+import Header from './header.astro';
+import Example from '../../../components/Example.astro';
+import Rules from '../../../components/Rules.astro';
+import Rule from '../../../components/Rule.astro';
+
+<Header />
+
+## Overview
+
+The rich text editor lets users write and format text, such as notes, comments and descriptions, with headings, lists, emphasis and links. It's built on [Tiptap](https://tiptap.dev/) and comes with a read-only renderer for displaying the saved content elsewhere in an app.
+
+It ships in its own package, `@tylertech/forge-rich-text-editor`, so apps that don't need it don't pay for Tiptap. It usually sits in a form alongside text fields, or in a card or dialog where users add a comment.
+
+## Usage
+
+`forge-rich-text-editor` only supports the formatting of the feature elements slotted into it. Slot `forge-rte-standard-tools` for headings, bold, italic, underline, strikethrough, lists, alignment and undo, and add `forge-rte-code` and `forge-rte-link` when you need them. Read the content with `toJSON()` or the `change` event, and display it with `forge-rich-text-renderer`. For plain text, or a single line, use a <a href={`${import.meta.env.BASE_URL}components/text-field/usage/`}>text field</a> instead.
+
+## Rules
+
+<Rules>
+  <Rule
+    variant="do"
+    rules={[
+      "Start with forge-rte-standard-tools, and add the code and link tools only when users need them.",
+      "Store the ProseMirror document from toJSON(), and display it with forge-rich-text-renderer.",
+      "Give the editor a visible label, and set max-length with a character count when the content has a limit.",
+      "Use read-only, not disabled, for content users may need to select or copy.",
+    ]}
+  />
+
+  <Rule
+    variant="dont"
+    rules={[
+      "Don't use a rich text editor for plain text or a single line — use a text field.",
+      "Don't pass an HTML string to forge-rich-text-renderer; it renders as escaped text.",
+      "Don't rely on FormData to submit the editor's value; it isn't a native form control.",
+      "Don't load content that uses formatting the editor's features don't support; that formatting is dropped.",
+    ]}
+  />
+</Rules>
+
+## Basic usage
+
+Slot `forge-rte-standard-tools` into the editor. An editor with nothing slotted keeps text but supports no formatting.
+
+<Example
+  description="A rich text editor with the standard formatting tools."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/demo/demo.html"
+/>
+
+## Composed toolbar
+
+To place the toolbar apart from the content, for a fixed toolbar or a custom layout, wrap them in `forge-rich-text-context` instead of using `forge-rich-text-editor`. Put the tools in a `forge-rich-text-toolbar`, which gives them the toolbar role, an accessible name from its `label`, and a single tab stop, and add a `forge-rich-text-content` for the editing area. `forge-rich-text-context` takes the same properties and events as the editor.
+
+<Example
+  description="A toolbar and content area laid out separately inside forge-rich-text-context."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/composed-toolbar/composed-toolbar.html"
+/>
+
+## Output formats
+
+`toJSON()` returns the ProseMirror document, the same value the `change` event emits. Store it to save the content without a round trip through HTML. `toHTML()` returns sanitized HTML, and `toMarkdown()` returns Markdown.
+
+The `content` property accepts either an HTML string or a document; the `content` attribute only accepts HTML. Documents are stricter: one mark the editor has no feature for discards the whole document, while HTML just loses that formatting. The editor reports a discarded document through its `error` event, with `context: 'Invalid document content'`. Load a document into an editor with the same features as the one that saved it.
+
+<Example
+  description="The editor's content as a ProseMirror document, HTML and Markdown, updating as you type."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/output-formats/output-formats.html"
+/>
+
+## Renderer
+
+`forge-rich-text-renderer` displays saved content read-only, with no toolbar. Its `content` property only takes a ProseMirror document. To display HTML, convert it first with `toRichTextDocument(html)`.
+
+<Example
+  description="Saved content displayed read-only with forge-rich-text-renderer."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/renderer/renderer.html"
+/>
+
+The renderer has `role="article"` unless you set another role. Give it an `aria-label` or `aria-labelledby` when there's more than one on the page.
+
+## Links
+
+`forge-rte-link` adds a link tool that opens a popover for the URL. Dangerous protocols such as `javascript:` are always rejected, in typed and pasted links. With `auto-protocol`, a URL with no protocol gets `https://`. Links open in a new tab with `rel="noopener noreferrer nofollow"`.
+
+<Example
+  description="An editor with the link tool. Select text, then use the link button to add a URL."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/links/links.html"
+/>
+
+## Character limits
+
+`max-length` limits the number of characters, and each block boundary, like a new paragraph, counts as one. Typing and pasting stop at the limit, and a paste that would go over it is refused rather than cut short. `show-character-count` and `show-word-count` add counters below the editor.
+
+Content set through `content` loads even when it's over the limit. The editor then shows `error-message` and reports `{ isValid, errors }` through its `validation` event, which you can use to block a form submission.
+
+<Example
+  description="An editor with a 500 character limit and character and word counts."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/character-limits/character-limits.html"
+/>
+
+## Disabled
+
+`disabled` dims the whole editor, and the content can't be edited or selected.
+
+<Example
+  description="A disabled rich text editor."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/disabled/disabled.html"
+/>
+
+## Read-only
+
+`readonly` keeps the content selectable and copyable, and only dims the toolbar. Use it for content users may need to read or quote. In a composed layout, `--forge-rich-text-toolbar-readonly-opacity` sets how much `forge-rich-text-toolbar` is dimmed.
+
+<Example
+  description="A read-only rich text editor."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/read-only/read-only.html"
+/>
+
+## Form integration
+
+The editor isn't a native form control, so it isn't included in `FormData` and a form reset doesn't clear it. Read its value on submit with `toJSON()` or `toHTML()`, and clear it on reset by setting `content` to an empty string. See <a href={`${import.meta.env.BASE_URL}developing/forms/`}>Forms</a> for validation patterns.
+
+<Example
+  description="A form that reads the editor's content on submit and clears it on reset."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/rich-text-editor/form-integration/form-integration.html"
+/>
+
+## Pasting and sanitization
+
+All content is sanitized before it reaches the editor, whether it's set through `content` or pasted. Dangerous elements and `on*` handlers are removed, and every URL is protocol-checked. The `text-align`, `color` and `background-color` styles are kept, but `class` and `data-*` attributes are removed, so formatting that depends on them is lost.
+
+To paste plain text only, set the `allowPasteFormatting` property to `false`. It's a boolean attribute that defaults to on, so set the property rather than the attribute, and set it before the editor initializes: changing it on a live editor has no effect. Users can paste plain text at any time with <kbd>Ctrl+Shift+V</kbd> (<kbd>Cmd+Shift+V</kbd> on macOS).
+
+```js
+const editor = document.createElement('forge-rich-text-editor');
+editor.allowPasteFormatting = false;
+editor.append(document.createElement('forge-rte-standard-tools'));
+container.append(editor);
+```

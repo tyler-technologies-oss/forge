@@ -1,0 +1,13 @@
+---
+import ComponentHeader from "../../../components/ComponentHeader.astro";
+
+const { thumbnail = false } = Astro.props;
+---
+
+<ComponentHeader {thumbnail}>
+  <div class="flex items-center gap-small">
+    <span>Press</span>
+    <forge-kbd mod keys="K"></forge-kbd>
+    <span>to search the docs</span>
+  </div>
+</ComponentHeader>

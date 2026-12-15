@@ -4,7 +4,6 @@ import { action } from 'storybook/actions';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconDelete, tylIconDownload, tylIconFileExcel, tylIconFilePdf, tylIconMoreVert } from '@tylertech/tyler-icons';
 import type { IMenuOption } from '@tylertech/forge/menu';
-import { standaloneStoryParams } from '../../utils.js';
 
 import '@tylertech/forge/multi-select-header';
 import '@tylertech/forge/icon';
@@ -59,32 +58,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const BasicImplementation: Story = {
-  ...standaloneStoryParams,
-  render: () => html`
-    <forge-multi-select-header text="3 items selected">
-      <forge-icon-button slot="actions" aria-label="Delete selected">
-        <forge-icon name="delete"></forge-icon>
-      </forge-icon-button>
-    </forge-multi-select-header>
-  `
-};
-
-export const WithCustomText: Story = {
-  ...standaloneStoryParams,
-  render: () => html`<forge-multi-select-header text="5 rows selected for processing"></forge-multi-select-header>`
-};
-
-export const WithSelectAllButton: Story = {
-  ...standaloneStoryParams,
-  render: () => {
-    const handleSelectAll = action('forge-multi-select-header-select-all');
-
-    return html`
-      <forge-multi-select-header text="3 items selected" @forge-multi-select-header-select-all=${handleSelectAll}>
-        <span slot="select-all-button-text">Select All Items</span>
-      </forge-multi-select-header>
-    `;
-  }
-};

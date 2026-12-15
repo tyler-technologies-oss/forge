@@ -1,0 +1,14 @@
+<!--
+  @block Rich Text Editor — Character Limits
+  @type component
+  @description A rich text editor with a 500 character limit and character and word counts in the footer.
+  @tags rich-text-editor, character-limits, max-length, word-count, validation, storybook, component-example
+-->
+<forge-rich-text-editor
+  max-length="500"
+  show-character-count
+  show-word-count
+  error-message="Content exceeds the maximum length of 500 characters"
+  content="<p>Start typing to watch the character and word counts update.</p>">
+  <forge-rte-standard-tools></forge-rte-standard-tools>
+</forge-rich-text-editor>

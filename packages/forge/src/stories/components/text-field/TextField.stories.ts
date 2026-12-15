@@ -2,7 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { storyStyles } from '../../decorators.js';
-import { GLOBAL_THEME_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs, standaloneStoryParams } from '../../utils.js';
+import { GLOBAL_THEME_OPTIONS, generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 
 import '@tylertech/forge/text-field';
 
@@ -102,24 +102,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Textarea: Story = {
-  ...standaloneStoryParams,
-  args: {
-    textarea: true
-  }
-};
-
-export const LabelAbove: Story = {
-  ...standaloneStoryParams,
-  args: {
-    labelPosition: 'block-start'
-  }
-};
-
-export const LabelInline: Story = {
-  ...standaloneStoryParams,
-  args: {
-    labelPosition: 'inline-start'
-  }
-};

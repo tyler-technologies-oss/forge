@@ -43,7 +43,7 @@ export default function (plop) {
       {
         type: 'confirm',
         name: 'hasStory',
-        message: 'Do you want to create Storybook docs?',
+        message: 'Do you want to create a primary Storybook demo (used by the docs site Playground tab)?',
         default: true
       }
     ],
@@ -162,26 +162,6 @@ export default function (plop) {
         destination: 'src/dev/pages/{{dashCase name}}',
         base: 'templates/demo',
         templateFiles: 'templates/demo/**'
-      }
-    ]
-  });
-
-  // Scaffold out a new storybook page for a component
-  plop.setGenerator('story', {
-    description: 'Create a new Storybook page for a component',
-    prompts: [
-      {
-        type: 'input',
-        name: 'name',
-        message: 'Component name'
-      }
-    ],
-    actions: [
-      {
-        type: 'addMany',
-        destination: 'src/stories/components/{{dashCase name}}',
-        base: 'templates/storybook',
-        templateFiles: 'templates/storybook/**'
       }
     ]
   });

@@ -3,6 +3,13 @@ title: Svelte
 description: Using Tyler Forge with Svelte.
 ---
 
+import ComponentHeader from '../../../components/ComponentHeader.astro';
+import FrameworkPairing from '../../../components/docs/FrameworkPairing.astro';
+
+<ComponentHeader interactive={false} height="200px">
+  <FrameworkPairing framework="svelte" />
+</ComponentHeader>
+
 Svelte has [decent support](https://custom-elements-everywhere.com/#svelte) for custom elements and can mostly be used without a problem.
 
 ## Installation
@@ -25,7 +32,7 @@ This will configure the default font family for your application, and load the r
 
 ## Importing Components
 
-To use Forge components in your Svelte application, import the components you need from the `@tylertech/forge` package.
+To use Forge components in your Svelte application, import the components you need from the `@tylertech/forge` package. Use these side-effect imports, not the `define*Component()` functions.
 
 ```svelte
 <script>

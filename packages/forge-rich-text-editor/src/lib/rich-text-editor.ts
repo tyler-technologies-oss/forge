@@ -1,6 +1,5 @@
 import { html, LitElement, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ContextRoot } from '@lit/context';
 
 import './rich-text-context.js';
 import './rich-text-content.js';
@@ -115,12 +114,6 @@ export class RichTextEditorComponent extends LitElement {
   /** Whether to allow images to be pasted into the editor. */
   @property({ type: Boolean, attribute: 'allow-paste-images' })
   public allowPasteImages = false;
-
-  constructor() {
-    super();
-    const contextRoot = new ContextRoot();
-    contextRoot.attach(this);
-  }
 
   public override render(): TemplateResult {
     return html`

@@ -34,11 +34,12 @@ export type BodyRole = (typeof BODY_ROLES)[number];
 export const SPACING_SCALES = ['tokens-only'] as const;
 export type SpacingScale = (typeof SPACING_SCALES)[number];
 
-export const REGION_NAMES = ['header', 'nav', 'main', 'footer', 'aside'] as const;
+export const REGION_NAMES = ['header', 'page_header', 'nav', 'main', 'footer', 'aside'] as const;
 export type RegionName = (typeof REGION_NAMES)[number];
 
 export interface RegionSpec {
   component: string;
+  heading?: HeadingRole;
   block_id?: string;
   components?: string[];
   children?: RegionSpec[];

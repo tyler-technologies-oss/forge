@@ -1,6 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/web-components-vite';
 import { html, nothing } from 'lit';
-import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { generateCustomElementArgTypes, getCssVariableArgs } from '../../utils.js';
 
@@ -79,38 +78,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const CSSOnly: Story = {
-  parameters: {
-    controls: { include: ['dense', 'disabled'] }
-  },
-  args: {
-    dense: false,
-    disabled: false
-  },
-  render: ({ dense, disabled }) => {
-    const classes = {
-      'forge-radio': true,
-      'forge-radio--dense': dense
-    };
-    return html`
-      <div
-        role="radiogroup"
-        aria-label="Select an option"
-        style="display: grid; grid-template-columns: auto auto; inline-size: fit-content; align-items: center;">
-        <div class=${classMap(classes)}>
-          <input type="radio" name="css-radio" ?disabled=${disabled} id="css-radio-1" />
-        </div>
-        <label class="forge-typography--label2" for="css-radio-1">Option 1</label>
-        <div class=${classMap(classes)}>
-          <input type="radio" name="css-radio" ?disabled=${disabled} id="css-radio-2" />
-        </div>
-        <label class="forge-typography--label2" for="css-radio-2">Option 2</label>
-        <div class=${classMap(classes)}>
-          <input type="radio" name="css-radio" ?disabled=${disabled} id="css-radio-3" />
-        </div>
-        <label class="forge-typography--label2" for="css-radio-3">Option 3</label>
-      </div>
-    `;
-  }
-};

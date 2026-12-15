@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR-0002](0002-plan-forge-ui-server-does-lookups.md)
 
 ## Context
 

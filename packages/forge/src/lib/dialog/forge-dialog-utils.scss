@@ -1,12 +1,12 @@
 // @deprecated - This file is deprecated and will be removed in the next major version of the library.
 
-@use '../core/styles/theme';
+@use '@tylertech/forge-tokens/sass/theme';
 
 .forge-dialog {
   &--scrollable {
     .forge-dialog__title,
     .forge-dialog__footer {
-      border-color: #{theme.variable(outline)};
+      border-color: var(--forge-dialog-scrollable-border-color, #{theme.variable(outline)});
     }
   }
 

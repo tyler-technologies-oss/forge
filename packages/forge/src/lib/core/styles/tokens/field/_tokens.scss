@@ -1,18 +1,20 @@
 @use 'sass:map';
-@use '../../animation';
-@use '../../border';
-@use '../../elevation';
-@use '../../shape';
-@use '../../theme';
-@use '../../typography';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/elevation';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
 @use '../focus-indicator/tokens' as focus-indicator;
-@use '../../utils';
+@use '@tylertech/forge-tokens/sass/utils';
 
 $tokens: (
   background: utils.module-val(field, background, transparent),
   tonal-background: utils.module-val(field, tonal-background, theme.variable(surface-container-low)),
   tonal-background-hover: utils.module-val(field, tonal-background-hover, theme.variable(surface-container-minimum)),
   filled-background: utils.module-val(field, filled-background, theme.variable(surface-bright)),
+  default-outline-color: utils.module-val(field, default-outline-color, theme.variable(outline-low)),
+  default-outline-color-hover: utils.module-val(field, default-outline-color-hover, theme.variable(outline-high)),
   outline-style: utils.module-val(field, outline-style, solid),
   outline-width: utils.module-val(field, outline-width, border.variable(thin)),
   shape: utils.module-val(field, shape, shape.variable(medium)),
@@ -42,10 +44,10 @@ $tokens: (
   multiline-min-block-size: utils.module-ref(field, multiline-min-block-size, height),
   multiline-max-block-size: utils.module-val(field, multiline-max-block-size, initial),
   popover-icon-transition-duration: utils.module-val(field, popover-icon-transition-duration, animation.variable(duration-short3)),
-  popover-icon-transition-timing: utils.module-val(field, popover-icon-transition-timing, animation.variable(easing-standard)),
+  popover-icon-transition-timing: utils.module-val(field, popover-icon-transition-timing, animation.variable(easing-move)),
   popover-icon-open-rotation: utils.module-val(field, popover-icon-open-rotation, 180deg),
   surface-animation-duration: utils.module-val(field, surface-animation-duration, animation.variable(duration-short4)),
-  surface-animation-timing: utils.module-val(field, surface-animation-timing, animation.variable(easing-standard)),
+  surface-animation-timing: utils.module-val(field, surface-animation-timing, animation.variable(easing-gentle)),
   floating-animation-duration: utils.module-val(field, floating-animation-duration, animation.variable(duration-short2)),
   floating-animation-timing: utils.module-val(field, floating-animation-timing, animation.variable(easing-linear)),
   focus-indicator-width: utils.module-val(field, focus-indicator-width, focus-indicator.get(width)),

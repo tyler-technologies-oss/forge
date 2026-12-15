@@ -16,6 +16,9 @@ import {
   REGION_NAMES
 } from './plan-types.js';
 
+const NATIVE_HEADING = /^h[1-6]$/;
+const CARD_COMPONENTS = new Set(['forge-card', 'forge-structured-card']);
+
 export interface ValidateUIPlanInput extends ToolInput {
   plan: UIPlan | string;
 }
@@ -35,6 +38,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Validate UI plan',
       description: this.description,
       inputSchema: {
         type: 'object',
@@ -152,7 +156,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
         errors.push({
           path: `typography.${key}`,
           message: `"${val}" is not a heading role.`,
-          hint: `Pick one of the text-heading{1..8} or text-display{1..8} roles. See references/design/typography.md.`
+          hint: `Pick one of the text-heading{1..8} or text-display{1..8} roles. See get_forge_guidance(topic: "design/typography").`
         });
       }
     }
@@ -190,6 +194,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
   }
 
   private _walkRegion(region: RegionSpec, path: string, knownTags: Set<string>, errors: PlanValidationError[]): void {
+    const isNativeHeading = path === 'regions.page_header' && NATIVE_HEADING.test(region.component ?? '');
     if (!region.component) {
       errors.push({
         path: `${path}.component`,
@@ -202,7 +207,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
         message: 'Region component is still a placeholder.',
         hint: 'Replace REPLACE_WITH_* placeholders with real Forge tag names before validating.'
       });
-    } else if (!knownTags.has(region.component)) {
+    } else if (!isNativeHeading && !knownTags.has(region.component)) {
       errors.push({
         path: `${path}.component`,
         message: `Component "${region.component}" is not in the CEM.`,
@@ -338,28 +343,15 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
   }
 
   private _checkComposition(plan: UIPlan, errors: PlanValidationError[]): void {
-    // Rule: page_title role must not be used inside a forge-card region.
     const pageTitle = plan.typography?.page_title;
     if (pageTitle) {
       for (const [regionName, region] of Object.entries(plan.regions || {})) {
-        if (!region) {
-          continue;
-        }
-        const uses = this._regionUsesCard(region);
-        // If the main region has a card as its outer component and the
-        // page_title is also declared inside main (heuristic: main is the
-        // most likely place), flag it.
-        if (regionName === 'main' && uses) {
-          errors.push({
-            path: `regions.main`,
-            message: `page_title "${pageTitle}" is set but main region is a forge-card. Cards must not host page-level headings.`,
-            hint: 'Move the page title to the header region (forge-app-bar or a forge-toolbar), or reduce card headers to text-heading3.'
-          });
+        if (region) {
+          this._findPageTitlesInsideCards(region, `regions.${regionName}`, pageTitle, false, errors);
         }
       }
     }
 
-    // Rule: any component list containing "table" without forge-table.
     for (const [regionName, region] of Object.entries(plan.regions || {})) {
       if (!region) {
         continue;
@@ -371,20 +363,26 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
         errors.push({
           path: `regions.${regionName}.components`,
           message: 'Plain <table> in the plan without forge-table.',
-          hint: 'Use forge-table + forge-paginator for data tables. See references/components/table.md.'
+          hint: 'Use forge-table + forge-paginator for data tables. See get_forge_guidance(topic: "components/table").'
         });
       }
     }
   }
 
-  private _regionUsesCard(region: RegionSpec): boolean {
-    if (region.component === 'forge-card' || region.component === 'forge-structured-card') {
-      return true;
+  private _findPageTitlesInsideCards(region: RegionSpec, path: string, pageTitle: string, insideCard: boolean, errors: PlanValidationError[]): void {
+    const inCard = insideCard || CARD_COMPONENTS.has(region.component);
+
+    if (inCard && region.heading === pageTitle) {
+      errors.push({
+        path: `${path}.heading`,
+        message: `Heading role "${region.heading}" is the page_title role, but it is assigned to an element inside a card. Cards must not host page-level headings.`,
+        hint: 'Put the page title in a page_header region above the card (or in the header region), and give card titles typography.section_headings (text-heading3).'
+      });
     }
-    if (Array.isArray(region.children)) {
-      return region.children.some(c => this._regionUsesCard(c));
+
+    for (let i = 0; i < (region.children?.length ?? 0); i++) {
+      this._findPageTitlesInsideCards(region.children![i], `${path}.children[${i}]`, pageTitle, inCard, errors);
     }
-    return false;
   }
 
   private _flattenComponents(region: RegionSpec): string[] {

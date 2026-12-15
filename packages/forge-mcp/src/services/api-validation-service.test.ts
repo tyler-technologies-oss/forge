@@ -221,6 +221,13 @@ describe('ApiValidationService', () => {
       expect(results.validApis).toHaveLength(3);
     });
 
+    it('should accept default as an alias for the unnamed slot', () => {
+      const results = service.validateComponentApis(mockComponent, { slots: ['default'] });
+
+      expect(results.validApis).toHaveLength(1);
+      expect(results.invalidApis).toHaveLength(0);
+    });
+
     it('should validate non-existent slots as invalid', () => {
       const results = service.validateComponentApis(mockComponent, {
         slots: ['nonExistent']

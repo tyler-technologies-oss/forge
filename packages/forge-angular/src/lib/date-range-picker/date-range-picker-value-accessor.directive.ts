@@ -1,6 +1,6 @@
 import { Directive, ElementRef, forwardRef, HostListener, Renderer2, StaticProvider, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { IDatePickerRange, IDateRangePickerChangeEventData } from '@tylertech/forge';
+import type { IDatePickerRange, IDateRangePickerChangeEventData } from '@tylertech/forge/date-range-picker';
 
 export const DATE_RANGE_PICKER_VALUE_ACCESSOR: StaticProvider = {
   provide: NG_VALUE_ACCESSOR,
@@ -9,7 +9,7 @@ export const DATE_RANGE_PICKER_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-date-range-picker[formControlName],forge-date-range-picker[formControl],forge-date-range-picker[ngModel]',
+  selector: 'forge-date-range-picker[formControlName],forge-date-range-picker[formControl],forge-date-range-picker[ngModel],forge-date-range-picker[formField]',
   providers: [DATE_RANGE_PICKER_VALUE_ACCESSOR],
   standalone: false
 })

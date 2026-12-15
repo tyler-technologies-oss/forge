@@ -1,14 +1,15 @@
 @use 'sass:map';
-@use '../../utils';
-@use '../../animation';
-@use '../../shape';
-@use '../../theme';
-@use '../../spacing';
-@use '../../border';
+@use '@tylertech/forge-tokens/sass/utils';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/border';
 
 $tokens: (
   // Base
-  background: utils.module-val(toolbar, background, theme.variable(surface)),
+  background: utils.module-val(toolbar, background, var(--forge-theme-surface-elevated-translucent, #{theme.variable(surface)})),
+  backdrop-filter: utils.module-val(toolbar, backdrop-filter, none),
   height: utils.module-val(toolbar, height, 56px),
   min-height: utils.module-ref(toolbar, min-height, height),
   // Divider

@@ -1,0 +1,14 @@
+<!--
+  @block Table — Filtering
+  @type component
+  @description A filter row with text field and select filter delegates; the table emits forge-table-filter, and the app filters the data.
+  @tags table, filtering, filter, filter-delegate, text-field, select, forge-table-filter, component-example
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      {{> card-header title="Inventory"}}
+      <forge-table slot="body" id="filterable-table" filter></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

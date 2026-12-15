@@ -1,10 +1,10 @@
 @use 'sass:map';
-@use '../../theme';
-@use '../../spacing';
-@use '../../shape';
-@use '../../elevation';
-@use '../../animation';
-@use '../../utils';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/elevation';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/utils';
 
 $tokens: (
   // Base
@@ -14,6 +14,7 @@ $tokens: (
   shape: utils.module-val(toast, shape, shape.variable(medium)),
   elevation: utils.module-val(toast, elevation, elevation.value(6)),
   action-color: utils.module-val(toast, action-color, theme.variable(secondary)),
+  focus-indicator-color: utils.module-val(toast, focus-indicator-color, theme.variable(primary)),
   min-width: utils.module-val(toast, min-width, 344px),
   max-width: utils.module-val(toast, max-width, 672px),
   min-height: utils.module-val(toast, min-height, 48px),
@@ -21,10 +22,10 @@ $tokens: (
   spacing: utils.module-val(toast, spacing, spacing.variable(xsmall)),
   message-padding: utils.module-val(toast, message-padding, spacing.variable(xsmall)),
   // Animation
-  enter-duration: utils.module-val(toast, enter-duration, animation.variable(duration-medium1)),
-  enter-timing: utils.module-val(toast, enter-timing, animation.variable(easing-decelerate)),
-  exit-duration: utils.module-val(toast, exit-duration, animation.variable(duration-short4)),
-  exit-timing: utils.module-val(toast, exit-timing, animation.variable(easing-emphasized-accelerate)),
+  enter-duration: utils.module-val(toast, enter-duration, animation.variable(duration-medium4)),
+  enter-timing: utils.module-val(toast, enter-timing, animation.variable(easing-gentle)),
+  exit-duration: utils.module-val(toast, exit-duration, animation.variable(duration-medium4)),
+  exit-timing: utils.module-val(toast, exit-timing, animation.variable(easing-gentle)),
   slide-origin: utils.module-val(toast, slide-origin, 100%)
 ) !default;
 
