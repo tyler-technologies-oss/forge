@@ -35,10 +35,12 @@ This document describes all component and API changes required to upgrade from F
 
 ### Popup to Popover Migration
 - `forge-popup` → `forge-popover`
-- `forgePopup` → `forgePopover`
-- `ForgePopupModule` → `ForgePopoverModule`
-- `PopupService` → `PopoverService`
-- `PopupDirective` → `PopoverDirective`
+- `forgePopup`, `ForgePopupModule`, `PopupService`, and `PopupDirective` (Angular): do NOT map to `forgePopover`, `ForgePopoverModule`, `PopoverService`, or `PopoverDirective`. These are deprecated (removal in 4.x) because they append the popover to `document.body`, which breaks keyboard focus order. Use a declarative `<forge-popover anchor>` placed directly after its trigger instead:
+
+```html
+<forge-button id="popover-trigger">Show</forge-button>
+<forge-popover anchor="popover-trigger" placement="bottom">…</forge-popover>
+```
 
 ### Float Label Changes
 - `float-label-type="always"` → `float-label`

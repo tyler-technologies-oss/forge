@@ -1,5 +1,5 @@
-<app-demo-card headerText="Popup">
-  <forge-button id="show-inline-popover" variant="raised">Show inline</forge-button>
+<app-demo-card headerText="Popover">
+  <forge-button id="show-inline-popover" variant="raised">Show declarative popover</forge-button>
   <forge-popover anchor="show-inline-popover">
     <div class="inline-popover">
       <p>
@@ -10,10 +10,10 @@
   </forge-popover>
 
   <forge-button variant="raised" #popup="forgePopover" [forgePopover]="popupTemplate" (click)="popupOpen(popup)" forgePopoverClass="test-class">
-    Show popup using directive
+    Show popup using directive (deprecated)
   </forge-button>
 
-  <forge-button variant="raised" #anchorElement (click)="showPopupViaService(anchorElement.nativeElement)">Show popup using service</forge-button>
+  <forge-button variant="raised" #anchorElement (click)="showPopupViaService(anchorElement.nativeElement)">Show popup using service (deprecated)</forge-button>
 
   <ng-template #popupTemplate>
     <!-- The root node of the template can be the forge-popover element for granular control -->
