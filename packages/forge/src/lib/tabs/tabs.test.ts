@@ -393,6 +393,30 @@ describe('Tabs', () => {
     expect(changeSpy.mock.calls[0][0].detail).toEqual({ index: 1, name: '' });
   });
 
+  it('should move the indicator without animating when selecting with the keyboard', async () => {
+    const ctx = await createFixture({ activeTab: 0, autoActivate: true });
+    const indicatorAnimations = (): Animation[] =>
+      ctx.tabs.flatMap(tab => (tab.shadowRoot?.querySelector(TAB_CONSTANTS.selectors.INDICATOR) as HTMLElement).getAnimations());
+
+    ctx.tabs[0].focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await frame();
+
+    expect(ctx.tabs[1].active).toBe(true);
+    expect(indicatorAnimations()).toEqual([]);
+  });
+
+  it('should animate the indicator when a tab is clicked', async () => {
+    const ctx = await createFixture({ activeTab: 0 });
+    const indicatorAnimations = (): Animation[] =>
+      ctx.tabs.flatMap(tab => (tab.shadowRoot?.querySelector(TAB_CONSTANTS.selectors.INDICATOR) as HTMLElement).getAnimations());
+
+    await ctx.clickTab(1);
+
+    expect(ctx.tabs[1].active).toBe(true);
+    expect(indicatorAnimations().length).toBeGreaterThan(0);
+  });
+
   it('should navigate to last tab when end is pressed', async () => {
     const ctx = await createFixture();
     ctx.tabs[0].focus();
@@ -512,6 +536,22 @@ describe('Tabs', () => {
     expect(ctx.tabs[1].selected).toBe(true);
     expect(ctx.activeTabCount).toBe(1);
     expect(changeSpy).not.toHaveBeenCalled();
+  });
+
+  it('should continue the indicator from where it is on screen when the active tab changes mid-animation', async () => {
+    const ctx = await createFixture({ activeTab: 0, width: '600px' });
+    const indicatorLeft = (index: number): number =>
+      (ctx.tabs[index].shadowRoot?.querySelector(TAB_CONSTANTS.selectors.INDICATOR) as HTMLElement).getBoundingClientRect().left;
+    const secondRestLeft = indicatorLeft(1);
+
+    ctx.element.activeTab = 1;
+    await task(TAB_CONSTANTS.numbers.ANIMATION_DURATION / 2);
+    const midSlideLeft = indicatorLeft(1);
+    ctx.element.activeTab = 2;
+    await frame();
+    const thirdStartLeft = indicatorLeft(2);
+
+    expect(Math.abs(thirdStartLeft - midSlideLeft)).toBeLessThan(Math.abs(thirdStartLeft - secondRestLeft));
   });
 
   describe('when vertical', () => {

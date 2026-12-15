@@ -1,5 +1,7 @@
-$animation-duration: 200ms;
+@use '@tylertech/forge-tokens/sass/animation';
+
+$animation-duration: animation.variable(duration-short4);
 $grid-item-background-color: rgb(0, 0, 0, 0.08);
-$initial-scale: 0.4;
+$initial-scale: 0.96;
 $list-item-horizontal-margin: 4px;
 $max-height: 320px;

@@ -52,7 +52,7 @@ Files under `references/`, generated from the docs. Open only the ones the task 
 <!-- COMPONENT-INDEX:END -->
 
 <!-- DESIGN-INDEX:START -->
-- **Design guides:** [Color System](references/design/color.md), [Getting Started](references/design/getting-started.md), [Iconography](references/design/iconography.md), [Layout](references/design/layout.md), [Spacing](references/design/spacing.md), [Typography](references/design/typography.md)
+- **Design guides:** [Color System](references/design/color.md), [Getting Started](references/design/getting-started.md), [Iconography](references/design/iconography.md), [Layout](references/design/layout.md), [Motion](references/design/motion.md), [Spacing](references/design/spacing.md), [Typography](references/design/typography.md)
 <!-- DESIGN-INDEX:END -->
 
 <!-- DEVELOPMENT-INDEX:START -->
