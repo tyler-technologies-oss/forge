@@ -3,6 +3,13 @@ title: Vue
 description: Using Tyler Forge with Vue.
 ---
 
+import ComponentHeader from '../../../components/ComponentHeader.astro';
+import FrameworkPairing from '../../../components/docs/FrameworkPairing.astro';
+
+<ComponentHeader interactive={false} height="200px">
+  <FrameworkPairing framework="vue" />
+</ComponentHeader>
+
 Vue has [great support](https://custom-elements-everywhere.com/#vue) for custom elements and can be used directly.
 
 ## Installation
@@ -50,7 +57,7 @@ This will configure the default font family for your application, and load the r
 
 ## Importing Components
 
-To use Forge components in your Vue application, import the components you need from the `@tylertech/forge` package.
+To use Forge components in your Vue application, import the components you need from the `@tylertech/forge` package. Use these side-effect imports, not the `define*Component()` functions.
 
 ```html
 <template>

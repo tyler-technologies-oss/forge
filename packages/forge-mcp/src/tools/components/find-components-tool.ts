@@ -46,20 +46,21 @@ export class SearchComponentsTool extends BaseToolHandler<SearchComponentsInput>
   constructor() {
     super(
       'find_components',
-      'Search Tyler Forge components by name, description, or functionality with enhanced fuzzy matching. Supports multi-term queries like "app bar drawer". Returns all components when no query provided.'
+      'Find Forge components by name or by what they do (e.g. "app bar drawer"). Without a query it lists every component. Then call get_component_docs for one component\'s API.'
     );
   }
 
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Find components',
       description: this.description,
       inputSchema: {
         type: 'object',
         properties: {
           query: {
             type: 'string',
-            description: 'Search query to find components by name, description, or features. Leave empty to list all components.'
+            description: 'Search terms. Omit to list every component.'
           },
           searchIn: {
             type: 'array',
@@ -67,19 +68,19 @@ export class SearchComponentsTool extends BaseToolHandler<SearchComponentsInput>
               type: 'string',
               enum: ['name', 'description', 'properties', 'methods', 'events', 'slots', 'css-parts', 'all']
             },
-            description: 'Optional: specify what to search in (default: all)'
+            description: 'Fields to search (default: all).'
           },
           limit: {
             type: 'number',
-            description: 'Optional: maximum number of results to return (default: 10 for search, unlimited for list all)'
+            description: 'Maximum results (default 10; no limit when listing).'
           },
           matchAll: {
             type: 'boolean',
-            description: 'Optional: require all search terms to match (default: false - match any term)'
+            description: 'Require every term to match (default false).'
           },
           includeRelated: {
             type: 'boolean',
-            description: 'Optional: include related components in results (default: false)'
+            description: 'Also list related components (default false).'
           }
         },
         required: []

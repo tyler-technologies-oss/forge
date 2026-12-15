@@ -2,7 +2,10 @@
   "mcpServers": {
     "forge": {
       "command": "npx",
-      "args": ["-y", "@tylertech/forge-mcp@latest"]
+      "args": ["-y", "@tylertech/forge-mcp@latest"],
+      "env": {
+        "FORGE_MCP_LEGACY_TOOLS": "false"
+      }
     }
   }
 }

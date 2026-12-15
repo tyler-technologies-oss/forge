@@ -24,11 +24,33 @@ the element's `define<X>Component()` function automatically.
 - `src/lib/{dialog,toast,popover,bottom-sheet}/` — hand-written overlay services (`*.service.ts`) plus their
   `*-config.ts`/`*-ref.ts`/`*-injector.ts` support types, for imperatively opening a Forge overlay with an
   Angular component inside it.
-- `src/public-api.ts` — barrel export, the `ng-packagr` entry file.
+- **Entry points.** Every `src/lib/<folder>/` is an ng-packagr secondary entry point (`@tylertech/forge-angular/<folder>`)
+  so apps only bundle the components they use. The generator writes each folder's `ng-package.json`; `core/` and
+  `forge-module/` (`ForgeModule`) are hand-written entries. The primary `ng-package.json` lives in `src/lib/` next to
+  an ng-packagr-only `src/lib/package.json`, because ng-packagr names entries after their path from the primary.
+  Two rules keep this tree-shakable, and both break the build or lint if violated:
+  - Import other folders by entry name (`@tylertech/forge-angular/icon`), never `../icon/...`.
+  - Import Forge from subpaths (`@tylertech/forge/icon`), never the `@tylertech/forge` root (ESLint
+    `no-restricted-imports`). The root pulls in every Forge component.
+- `src/public-api.ts` — the primary entry file; re-exports every entry point by package name.
+- `fixtures/bundle-size/` — apps that measure what an app bundles (`pnpm run test:bundle-size`, run in CI).
+  Angular budgets fail the build if the button-only app regresses toward all of Forge.
 - `src/dev/` — internal Angular CLI demo application exercising the library's components against the
   workspace's `@tylertech/forge` build. Not published (excluded from `tsconfig.build.json`).
-- `schematics/` — `ng-update` migration schematics, built separately via plain `tsc` and shipped as a `dist/`
-  asset (see `ng-package.json`'s `assets`).
+- `schematics/` — `ng-update` migration schematics, built separately via plain `tsc` and copied into `dist/` by
+  `scripts/postbuild.mjs` (ng-packagr won't copy assets from outside `src/lib`). Tested with Vitest in Node via
+  `SchematicTestRunner` (`pnpm run test:schematics`).
+
+## Adding a component
+
+1. Build `@tylertech/forge`, add any child elements to `componentDependencies` in `generate-proxies.json` (no
+   `importPathOverrides` needed, since the subpath comes from the manifest), and run `generate-proxies`.
+2. Create `src/lib/<name>/index.ts` exporting the component and module, then run `generate-proxies` again so it writes
+   `ng-package.json` (it skips folders without an `index.ts`).
+3. Add `export * from '@tylertech/forge-angular/<name>';` to `src/public-api.ts`, and the module to
+   `src/lib/forge-module/forge.module.ts`.
+4. Regen also rewrites proxies whose Forge API has drifted. `git restore` the ones you don't mean to ship.
+5. `build`, then check that `dist/<name>/index.d.ts` exists. Add a `minor` changeset.
 
 ## Publishing note
 
@@ -36,8 +58,10 @@ This package builds via `ng-packagr` (Angular Package Format), which generates i
 `dist/`. That generated manifest is never read at publish time — `changeset publish` always publishes from this
 directory using the hand-authored `package.json` at the package root, whose `main`/`module`/`exports` fields are
 manually kept in sync with ng-packagr's deterministic output paths (`dist/fesm2022/tylertech-forge-angular.mjs`,
-`dist/index.d.ts`). If you ever change the entry file name or ng-packagr version, re-verify those paths with
-`pnpm pack --dry-run` before assuming they still match.
+`dist/index.d.ts`, and the `./*` wildcard for `dist/<entry>/index.d.ts` + `dist/fesm2022/tylertech-forge-angular-<entry>.mjs`).
+ng-packagr also writes a `dist/.npmignore` that would drop `dist/schematics/package.json` (which marks the migrations
+as CommonJS); `scripts/postbuild.mjs` deletes it. If you ever change the entry file name or ng-packagr version,
+re-verify those paths with `pnpm pack --dry-run` before assuming they still match.
 
 ## Commands
 

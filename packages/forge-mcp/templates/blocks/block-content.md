@@ -1,14 +1,15 @@
 # {{{block.name}}}
 
-**Description:** {{{block.description}}}
-**Tags:** {{{join block.tags ", "}}}
-{{#if block.componentsUsed.length}}**Components Used:** {{{join block.componentsUsed ", "}}}
-{{/if}}**ID:** {{{block.id}}}
-
-## Code
+{{{block.description}}}
+**ID:** {{{block.id}}} | **Tags:** {{{join block.tags ", "}}}{{#if block.componentsUsed.length}} | **Components:** {{{join block.componentsUsed ", "}}}{{/if}}
 
 ```html
 {{{content}}}
 ```
+{{#if script}}
+The block's script sets what the markup can't, such as table columns, cell templates and data. Port it with the markup.
 
-> Use this code as a reference for implementing similar Forge UI patterns.
+```js
+{{{script}}}
+```
+{{/if}}

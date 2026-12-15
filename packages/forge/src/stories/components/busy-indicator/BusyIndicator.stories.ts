@@ -3,8 +3,6 @@ import { html } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 import { action } from 'storybook/actions';
 import { BusyIndicatorComponent } from '@tylertech/forge/busy-indicator';
-import { storyStyles } from '../../decorators.js';
-import { standaloneStoryParams } from '../../utils.js';
 
 import '@tylertech/forge/busy-indicator';
 
@@ -67,22 +65,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Inline: Story = {
-  ...standaloneStoryParams,
-  decorators: [
-    storyStyles(`
-    .parent {
-      position: relative;
-      height: 300px;
-      border: 1px solid var(--forge-theme-outline);
-      border-radius: var(--forge-shape-large);
-    }
-  `)
-  ],
-  render: () => html`
-    <div class="parent">
-      <forge-busy-indicator open mode="inline" title-text="Loading" message="Please wait while we load your data..."></forge-busy-indicator>
-    </div>
-  `
-};

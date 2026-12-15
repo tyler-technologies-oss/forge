@@ -3,13 +3,19 @@
  * Builds the forge-design Agent Skill bundle (skill/forge-design/) from the
  * component and developer guide MDX, keeping only the prose an LLM needs.
  *
- * - Live previews (<StorybookEmbed>, <ComponentHeader>) are dropped.
+ * - Live previews (<StorybookEmbed>, <ComponentHeader>, <Header>, <AnatomyDemo>) are dropped.
  * - Callouts (<InlineMessage>, <Blockquote>) are unwrapped; <table> becomes markdown.
+ * - <Tabs> become one heading per <TabItem>, so every tab's content is kept.
  * - Each <Example> becomes a `get_forge_blocks(blockId: "...")` pointer, and
- *   every block id is checked against the live block manifest. Ids derived
- *   for unpublished blocks only fail the build with --strict.
+ *   every block id is checked against the blocks in this repo (blocks/src/blocks), so a
+ *   block can land in the same PR as the docs that use it. Ids derived from a section
+ *   heading for blocks that don't exist yet only fail the build with --strict.
  *
- * Runs after `astro build`, or alone with `pnpm build:forge-skill [-- --strict]`.
+ * The same references are published to the docs site under dist/skill/forge-design/, with
+ * manifest.json (topic index), rules.md (top-level rules and workflow) and rules.json (data
+ * for hooks and tools), plus dist/llms.txt, so the Forge MCP server can serve them live.
+ *
+ * Runs after `astro build` with --site, or alone with `pnpm build:forge-skill [-- --strict]`.
  */
 import { readFile, writeFile, mkdir, readdir, access, rm, cp } from "node:fs/promises";
 import path from "node:path";
@@ -20,10 +26,10 @@ import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
 
-// Same catalogue get_forge_blocks reads (forge-MCP/src/services/blocks-manifest-service.ts).
-const BLOCKS_BASE_URL = "https://forge.tylerdev.io/blocks/v1";
-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** The source of the catalogue get_forge_blocks reads; Deploy Blocks publishes it before docs rebuild. */
+const BLOCKS_SRC_DIR = path.resolve(ROOT, "../blocks/src/blocks");
 const COMPONENTS_DIR = path.join(ROOT, "src/content/components");
 const DEVELOPMENT_DIR = path.join(ROOT, "src/content/developing");
 const DESIGN_DIR = path.join(ROOT, "src/content/designing");
@@ -35,6 +41,32 @@ const TEMPLATE_REFERENCES_DIR = path.join(ROOT, "scripts/forge-skill-template/re
 const OUT_DIR = path.resolve(ROOT, "../plugin/skills/forge-design");
 const OUT_REFERENCES_DIR = path.join(OUT_DIR, "references");
 const OUT_COMPONENTS_DIR = path.join(OUT_REFERENCES_DIR, "components");
+
+const SITE_URL = "https://tylerforge.design";
+const SITE_SKILL_PATH = "skill/forge-design";
+const SITE_SKILL_URL = `${SITE_URL}/${SITE_SKILL_PATH}`;
+const SITE_DIST_DIR = path.join(ROOT, "dist");
+const SITE_OUT_DIR = path.join(SITE_DIST_DIR, SITE_SKILL_PATH);
+/** Bumped when the shape of the published manifest.json or rules.json changes, so older readers can fall back. */
+const SITE_SCHEMA_VERSION = 1;
+
+const FORGE_LIB_DIR = path.resolve(ROOT, "../packages/forge/src/lib");
+
+/** Hand-written references in forge-skill-template/references/, listed in the published manifest as guides. */
+const TEMPLATE_GUIDES = [
+  {
+    name: "anti-patterns",
+    title: "Forge UI anti-patterns",
+    description: "Patterns to avoid, each with the Forge-native alternative.",
+    docsPath: "anti-patterns.md",
+  },
+  {
+    name: "ui-plan",
+    title: "Planning Forge UI",
+    description: "How to call plan_forge_ui and what it returns.",
+    docsPath: "ui-plan.md",
+  },
+];
 
 const CATEGORY_LABELS = {
   layout: "Layout",
@@ -305,6 +337,33 @@ function buildRulesNodes(rulesNode) {
   return nodes;
 }
 
+/** Collects a page's `<Rules>` blocks as `{ do: [...], dont: [...] }`, the rule text kept as written (markdown). */
+export function extractRules(body) {
+  const rules = { do: [], dont: [] };
+  for (const rulesNode of findChildElements(mdxParser.parse(body), "Rules")) {
+    for (const rule of findChildElements(rulesNode, "Rule")) {
+      const rulesAttr = getAttr(rule, "rules");
+      const items = rulesAttr?.value && typeof rulesAttr.value === "object" ? evalExpression(rulesAttr.value.value) : [];
+      rules[getAttr(rule, "variant")?.value === "dont" ? "dont" : "do"].push(...items);
+    }
+  }
+  return rules;
+}
+
+/** Do/Don't rules for every component page, keyed by tag name (`forge-card`), for plan_forge_ui. */
+async function collectComponentRules() {
+  const entries = await readdir(COMPONENTS_DIR, { withFileTypes: true });
+  const componentRules = {};
+  for (const slug of entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
+    const raw = await readFile(path.join(COMPONENTS_DIR, slug, "usage.mdx"), "utf8");
+    const rules = extractRules(raw.replace(/^---\n[\s\S]*?\n---\n?/, ""));
+    if (rules.do.length || rules.dont.length) {
+      componentRules[`forge-${slug}`] = rules;
+    }
+  }
+  return componentRules;
+}
+
 /** InlineMessage's `title` prop is meaningful content, not styling — keep it as a lead-in. */
 function unwrapInlineMessage(node) {
   const titleAttr = getAttr(node, "title");
@@ -339,7 +398,6 @@ function transformInternalLink(node, ctx) {
 
 /** Docs site sections that become skill reference folders; any other site path stays a live link. */
 const SITE_SECTION_TO_REFERENCE_DIR = { components: "components", designing: "design", developing: "development" };
-const SITE_URL = "https://tylerforge.design";
 
 /** Path from the reference file being written to another file under `references/`. */
 function relativeReference(ctx, target) {
@@ -362,6 +420,24 @@ export function rewriteSiteLink(url, ctx) {
   return `${relativeReference(ctx, `${referenceDir}/${slug}.md`)}${hash}`;
 }
 
+/**
+ * A `<Tabs>` group shows one `<TabItem>` at a time on the site. A text reader needs all of
+ * them, so each becomes a heading one level below the section it sits in, followed by its content.
+ */
+function unwrapTabs(node, ctx) {
+  const depth = Math.min((ctx.headingDepth ?? 1) + 1, 6);
+  return findChildElements(node, "TabItem").flatMap((item) => {
+    const labelAttr = getAttr(item, "label");
+    if (typeof labelAttr?.value !== "string" || !labelAttr.value.trim()) {
+      const where = `${ctx.file}:${(item.position?.start.line ?? 0) + ctx.lineOffset}`;
+      throw new BuildError(`${where}: <TabItem> needs a string label`);
+    }
+    return [{ type: "heading", depth, children: [{ type: "text", value: labelAttr.value }] }, ...item.children];
+  });
+}
+
+const LIVE_PREVIEW_ELEMENTS = new Set(["StorybookEmbed", "ComponentHeader", "Header", "AnatomyDemo"]);
+
 /** Post-order dispatcher: recurses into each node's children first, then rewrites or drops
  * recognized JSX. Anything unrecognized passes through untouched — remark-mdx's stringifier
  * round-trips it back to valid JSX text. */
@@ -369,11 +445,18 @@ function transformChildren(children, ctx) {
   const out = [];
   for (const child of children) {
     if (child.children) child.children = transformChildren(child.children, ctx);
-    if (child.type === "heading") ctx.heading = nodeToPlainText(child.children);
+    if (child.type === "heading") {
+      ctx.heading = nodeToPlainText(child.children);
+      ctx.headingDepth = child.depth;
+    }
     if (child.type === "link") child.url = rewriteSiteLink(child.url, ctx);
 
     if (isJsxElement(child)) {
-      if (child.name === "StorybookEmbed" || child.name === "ComponentHeader") continue;
+      if (LIVE_PREVIEW_ELEMENTS.has(child.name)) continue;
+      if (child.name === "Tabs") {
+        out.push(...unwrapTabs(child, ctx));
+        continue;
+      }
       if (child.name === "Example") {
         out.push(exampleToPointer(child, ctx));
         continue;
@@ -413,10 +496,20 @@ function demoteHeadings(nodes) {
 }
 
 /** `ctx`: { file, slug (component pages only), outDir (output folder under references/, for relative links), lineOffset (frontmatter lines), examples: [] to collect into }. */
+/** Drops headings left with no content before the next heading of the same or higher level, e.g. a section that held only an <AnatomyDemo>. */
+function dropEmptySections(nodes) {
+  return nodes.filter((node, index) => {
+    if (node.type !== "heading") return true;
+    const next = nodes[index + 1];
+    return next && !(next.type === "heading" && next.depth <= node.depth);
+  });
+}
+
 function buildCleanTree(body, ctx) {
   const tree = mdxParser.parse(body);
   ctx.heading = null;
-  tree.children = transformChildren(tree.children.filter((node) => node.type !== "mdxjsEsm"), ctx);
+  ctx.headingDepth = null;
+  tree.children = dropEmptySections(transformChildren(tree.children.filter((node) => node.type !== "mdxjsEsm"), ctx));
   return tree;
 }
 
@@ -465,6 +558,21 @@ async function buildComponentDocs(examples) {
       examples,
     });
 
+    const installationPath = path.join(COMPONENTS_DIR, slug, "installation.mdx");
+    const hasInstallationDocs = await access(installationPath).then(() => true, () => false);
+    let installationSection = "";
+    if (hasInstallationDocs) {
+      const installationTree = buildCleanTree(await readFile(installationPath, "utf8"), {
+        file: path.relative(ROOT, installationPath),
+        slug,
+        outDir: "components",
+        lineOffset: 0,
+        examples,
+      });
+      demoteHeadings(installationTree.children);
+      installationSection = `\n\n## Installation\n\n${mdStringifier.stringify(installationTree).trim()}`;
+    }
+
     const accessibilityPath = path.join(COMPONENTS_DIR, slug, "accessibility.mdx");
     const hasAccessibilityDocs = await access(accessibilityPath).then(() => true, () => false);
     let accessibilitySection = "";
@@ -481,7 +589,7 @@ async function buildComponentDocs(examples) {
       accessibilitySection = `\n\n## Accessibility\n\n${accessibilityBody}`;
     }
 
-    const md = `# ${frontmatter.title}\n\n${frontmatter.description}\n\n${cleanedBody}${accessibilitySection}\n`;
+    const md = `# ${frontmatter.title}\n\n${frontmatter.description}\n\n${cleanedBody}${installationSection}${accessibilitySection}\n`;
     await writeFile(path.join(OUT_COMPONENTS_DIR, `${slug}.md`), md, "utf8");
 
     components.push({
@@ -556,6 +664,9 @@ function replaceBetweenMarkers(template, marker, replacement) {
   return template.replace(pattern, `${start}\n${replacement}\n${end}`);
 }
 
+const indexLink = (page) => `[${page.title}](references/${page.docsPath})${page.status === "experimental" ? " (experimental)" : ""}`;
+
+/** One line per category, linking each component page, to keep the always-loaded skill short. */
 function buildComponentIndex(components) {
   const byCategory = new Map();
   for (const c of components) {
@@ -564,33 +675,147 @@ function buildComponentIndex(components) {
     byCategory.get(key).push(c);
   }
 
-  const sections = [...byCategory.keys()].sort().map((category) => {
-    const label = CATEGORY_LABELS[category] ?? category;
-    const items = byCategory
-      .get(category)
-      .sort((a, b) => a.title.localeCompare(b.title))
-      .map((c) => `- [${c.title}](references/${c.docsPath}) — ${c.description}`)
-      .join("\n");
-    return `#### ${label}\n\n${items}`;
-  });
-
-  return sections.join("\n\n");
+  return [...byCategory.keys()]
+    .sort()
+    .map((category) => {
+      const items = byCategory.get(category).sort((a, b) => a.title.localeCompare(b.title));
+      return `- **${CATEGORY_LABELS[category] ?? category}:** ${items.map(indexLink).join(", ")}`;
+    })
+    .join("\n");
 }
 
-function buildGuideIndex(guides) {
-  return guides
-    .slice()
-    .sort((a, b) => a.title.localeCompare(b.title))
-    .map((d) => `- [${d.title}](references/${d.docsPath})${d.status === "experimental" ? " (experimental)" : ""} — ${d.description}`)
-    .join("\n");
+function buildGuideIndex(label, guides) {
+  const items = guides.slice().sort((a, b) => a.title.localeCompare(b.title));
+  return `- **${label}:** ${items.map(indexLink).join(", ")}`;
 }
 
 async function writeSkillMd(components, design, development) {
   const template = await readFile(TEMPLATE_PATH, "utf8");
   let skillMd = replaceBetweenMarkers(template, "COMPONENT-INDEX", buildComponentIndex(components));
-  skillMd = replaceBetweenMarkers(skillMd, "DESIGN-INDEX", buildGuideIndex(design));
-  skillMd = replaceBetweenMarkers(skillMd, "DEVELOPMENT-INDEX", buildGuideIndex(development));
+  skillMd = replaceBetweenMarkers(skillMd, "DESIGN-INDEX", buildGuideIndex("Design guides", design));
+  skillMd = replaceBetweenMarkers(skillMd, "DEVELOPMENT-INDEX", buildGuideIndex("Developer guides", development));
   await writeFile(path.join(OUT_DIR, "SKILL.md"), skillMd, "utf8");
+}
+
+const RULES_START_HEADING = "## Top-level rules";
+const RULES_END_HEADING = "## References";
+const RULES_INTRO = `# Tyler Forge rules and workflow
+
+You build Forge UI with the Forge MCP server. Ground every generation in its tools and the Forge guidance, never in memory. The guidance is generated from the Forge docs site (${SITE_URL}), so it is the source of truth. The index of every guidance page is at ${SITE_SKILL_URL}/manifest.json.`;
+
+/**
+ * forge-mcp sends rules.md plus a short footer as its server instructions, and Claude Code cuts
+ * instructions off at 4,096 characters. This leaves room for the footer
+ * (packages/forge-mcp/templates/guidance/instructions.md, checked by server-instructions.test.ts).
+ */
+export const RULES_MD_MAX_CHARS = 3850;
+
+/**
+ * The rules, workflow and tool list from the skill template, with links made absolute so the
+ * text still works when an MCP server sends it as instructions rather than as a file on the site.
+ */
+export function buildRulesMd(template) {
+  const start = template.indexOf(RULES_START_HEADING);
+  const end = template.indexOf(RULES_END_HEADING, start);
+  if (start === -1 || end === -1) {
+    throw new BuildError(`${TEMPLATE_PATH} needs "${RULES_START_HEADING}" followed by "${RULES_END_HEADING}" to build rules.md`);
+  }
+  const body = template.slice(start, end).trim().replaceAll("](references/", `](${SITE_SKILL_URL}/references/`);
+  const rules = `${RULES_INTRO}\n\n${body}\n`;
+  if (rules.length > RULES_MD_MAX_CHARS) {
+    throw new BuildError(
+      `rules.md is ${rules.length} characters, over the ${RULES_MD_MAX_CHARS} budget. MCP clients truncate server instructions past that, so trim the rules in ${TEMPLATE_PATH} (move detail into a reference page).`,
+    );
+  }
+  return rules;
+}
+
+/** Relative imports and re-exports (`from './x/index.js'`, `import './x.js'`) in a TypeScript source. */
+const RELATIVE_IMPORT_PATTERN = /(?:from|import)\s+["'](\.{1,2}\/[^"']+)["']/g;
+
+/**
+ * Component folders under packages/forge/src/lib that the root `@tylertech/forge` entry never
+ * imports, so their element is only registered by the `@tylertech/forge/<folder>` subpath.
+ * Returns their tag names (`forge-<folder>`), the form the hooks and plan tool check for.
+ */
+export async function findSubpathOnlyComponents(libDir = FORGE_LIB_DIR) {
+  const reached = new Set();
+  const queue = [path.join(libDir, "index.ts")];
+  while (queue.length) {
+    const file = queue.pop();
+    if (reached.has(file)) continue;
+    reached.add(file);
+    const source = await readFile(file, "utf8").catch(() => null);
+    if (source === null) continue;
+    for (const [, specifier] of source.matchAll(RELATIVE_IMPORT_PATTERN)) {
+      queue.push(path.resolve(path.dirname(file), specifier.replace(/\.js$/, ".ts")));
+    }
+  }
+  const reachedFolders = new Set([...reached].map((file) => path.relative(libDir, file).split(path.sep)[0]));
+
+  const tags = [];
+  for (const entry of await readdir(libDir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || reachedFolders.has(entry.name)) continue;
+    const folder = path.join(libDir, entry.name);
+    const hasEntry = await access(path.join(folder, "index.ts")).then(() => true, () => false);
+    if (!hasEntry) continue;
+    const sources = await Promise.all(
+      (await readdir(folder)).filter((f) => f.endsWith(".ts")).map((f) => readFile(path.join(folder, f), "utf8")),
+    );
+    if (sources.some((s) => s.includes(`COMPONENT_NAME_PREFIX}${entry.name}\``))) tags.push(`forge-${entry.name}`);
+  }
+  if (!tags.length) {
+    throw new BuildError(`Found no subpath-only components under ${libDir}; the root entry's import layout may have changed.`);
+  }
+  return tags.sort();
+}
+
+const absoluteDocsUrl = (docsPath) => `${SITE_SKILL_URL}/references/${docsPath}`;
+
+/** llms.txt (https://llmstxt.org): a plain index of the agent-ready markdown, for clients without the MCP server. */
+export function buildLlmsTxt({ components, design, development }) {
+  const entry = (d) => `- [${d.title}](${absoluteDocsUrl(d.docsPath)}): ${d.description}`;
+  const section = (title, items) =>
+    `## ${title}\n\n${items
+      .slice()
+      .sort((a, b) => a.title.localeCompare(b.title))
+      .map(entry)
+      .join("\n")}`;
+  return `${[
+    "# Tyler Forge Design System",
+    "> Tyler Forge is Tyler Technologies' design system: web components (`@tylertech/forge`), design tokens, and pre-built blocks. Build Forge UI with the Forge MCP server (`@tylertech/forge-mcp`); these pages are the same guidance it serves.",
+    `- [Rules and workflow](${SITE_SKILL_URL}/rules.md): the rules that always apply and the step-by-step workflow for building Forge UI.`,
+    section("Guides", TEMPLATE_GUIDES),
+    section("Components", components),
+    section("Design", design),
+    section("Development", development),
+  ].join("\n\n")}\n`;
+}
+
+/** Publishes the references, plus the files the MCP server and hooks read, into the built site. */
+async function writeSiteGuidance(index) {
+  await access(SITE_DIST_DIR).catch(() => {
+    throw new BuildError(`No ${path.relative(ROOT, SITE_DIST_DIR)}/ to publish guidance into; run astro build first.`);
+  });
+  await rm(SITE_OUT_DIR, { recursive: true, force: true });
+  await mkdir(SITE_OUT_DIR, { recursive: true });
+  await cp(OUT_REFERENCES_DIR, path.join(SITE_OUT_DIR, "references"), {
+    recursive: true,
+    filter: (src) => src !== path.join(OUT_REFERENCES_DIR, "manifest.json"),
+  });
+
+  const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+  const manifest = { schemaVersion: SITE_SCHEMA_VERSION, baseUrl: `${SITE_SKILL_URL}/references/`, guides: TEMPLATE_GUIDES, ...index };
+  const rules = {
+    schemaVersion: SITE_SCHEMA_VERSION,
+    subpathOnlyComponents: await findSubpathOnlyComponents(),
+    componentRules: await collectComponentRules(),
+  };
+
+  await writeFile(path.join(SITE_OUT_DIR, "manifest.json"), json(manifest), "utf8");
+  await writeFile(path.join(SITE_OUT_DIR, "rules.json"), json(rules), "utf8");
+  await writeFile(path.join(SITE_OUT_DIR, "rules.md"), buildRulesMd(await readFile(TEMPLATE_PATH, "utf8")), "utf8");
+  await writeFile(path.join(SITE_DIST_DIR, "llms.txt"), buildLlmsTxt(index), "utf8");
 }
 
 /** Mirrors get_forge_blocks' lookup: a block matches on `id`, `file`, or `file` minus `.html`. */
@@ -600,12 +825,21 @@ export function blockExists(manifest, blockId) {
   );
 }
 
-async function fetchManifest() {
-  const response = await fetch(`${BLOCKS_BASE_URL}/manifest.json`);
-  if (!response.ok) {
-    throw new BuildError(`Could not fetch block manifest to validate examples: ${response.status} ${response.statusText}`);
+/**
+ * Lists the blocks in `dir` the way the blocks manifest does: every `.html` file whose first
+ * comment has an `@block` annotation, with `id` as its path minus `.html`.
+ */
+export async function readBlockCatalogue(dir = BLOCKS_SRC_DIR) {
+  const files = await readdir(dir, { recursive: true });
+  const blocks = [];
+  for (const file of files.filter((f) => f.endsWith(".html")).sort()) {
+    const content = await readFile(path.join(dir, file), "utf8");
+    const header = content.match(/<!--([\s\S]*?)-->/)?.[1] ?? "";
+    if (!/@block\s+\S/.test(header)) continue;
+    const posixPath = file.split(path.sep).join("/");
+    blocks.push({ id: posixPath.slice(0, -".html".length), file: posixPath });
   }
-  return response.json();
+  return { blocks };
 }
 
 /** Prints the summary + dangling report; returns true when the build should fail. */
@@ -625,7 +859,7 @@ function reportExamples(examples, manifest, strict) {
     pending.forEach((e) => console.warn(fmt(e)));
   }
   if (fatal.length) {
-    console.error(`\n${fatal.length} DANGLING block id(s) not in the block catalogue:`);
+    console.error(`\n${fatal.length} DANGLING block id(s) not in blocks/src/blocks:`);
     fatal.forEach((e) => console.error(fmt(e)));
   }
   return fatal.length > 0;
@@ -657,13 +891,18 @@ async function main() {
   console.log(
     `Wrote skill bundle (${components.length} component doc(s), ${design.length} design doc(s), ${development.length} development doc(s)) to ${path.relative(ROOT, OUT_DIR)}/`,
   );
+
+  if (process.argv.includes("--site")) {
+    await writeSiteGuidance(manifest);
+    console.log(`Published guidance to ${path.relative(ROOT, SITE_OUT_DIR)}/ and ${path.relative(ROOT, SITE_DIST_DIR)}/llms.txt`);
+  }
   return examples;
 }
 
 async function run() {
   try {
     const examples = await main();
-    const manifest = await fetchManifest();
+    const manifest = await readBlockCatalogue();
     if (reportExamples(examples, manifest, process.argv.includes("--strict"))) process.exitCode = 1;
   } catch (e) {
     if (!(e instanceof BuildError)) throw e;

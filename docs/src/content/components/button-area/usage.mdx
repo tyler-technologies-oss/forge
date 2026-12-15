@@ -7,25 +7,12 @@ category: actions
 storybookId: components-button-area--demo
 ---
 
-import ComponentHeader from "../../../components/ComponentHeader.astro";
+import Header from "./header.astro";
 import Example from "../../../components/Example.astro";
 import Rules from "../../../components/Rules.astro";
 import Rule from "../../../components/Rule.astro";
 
-<ComponentHeader>
-  <forge-card class="p-0 w-80 max-w-full">
-    <forge-button-area>
-      <button slot="button" type="button" aria-labelledby="button-area-heading"></button>
-      <div class="flex items-center gap-xsmall p-medium">
-        <div class="me-auto">
-          <div id="button-area-heading">Account settings</div>
-          <div>Manage your profile</div>
-        </div>
-        <forge-icon name="arrow_forward"></forge-icon>
-      </div>
-    </forge-button-area>
-  </forge-card>
-</ComponentHeader>
+<Header />
 
 ## Overview
 The button area is a container element for an interactive "area" of the page. It's common to make larger sections of the page (such as individual cards) interactive and respond to user pointer events. The button area provides an accessible way to do this.
@@ -68,15 +55,10 @@ Slot a `<button>` into `button` and lay out the rest of the area's content in th
 
 Slot an `<a>` instead of a `<button>` for a button area that navigates. `disabled` has no effect when the connected element is an anchor.
 
-<Example description="A button area wrapping an anchor for navigation.">
-  <forge-button-area>
-    <a slot="button" href="#" aria-labelledby="button-area-anchor-heading">Navigate to page</a>
-    <div>
-      <div class="text-heading4" id="button-area-anchor-heading">Page title</div>
-      <div>Click anywhere to navigate.</div>
-    </div>
-  </forge-button-area>
-</Example>
+<Example
+  description="A button area wrapping an anchor for navigation."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/button-area/as-a-link/as-a-link.html"
+/>
 
 ## State reflection
 

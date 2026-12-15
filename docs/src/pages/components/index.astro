@@ -1,69 +1,181 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageScaffold from '../../components/PageScaffold.astro';
-import ContentHeader from '../../components/ContentHeader.astro';
-import { categories, type Category } from '../../data/components';
-import { categoryIcons } from '../../data/component-categories';
-import { getCollection } from 'astro:content';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageScaffold from "../../components/PageScaffold.astro";
+import ContentHeader from "../../components/ContentHeader.astro";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { getCollection } from "astro:content";
+import { categories, categoryIds } from "../../data/component-categories";
+import { DEFAULT_COMPONENT_TAB } from "../../config/component-tabs";
 
-const components = await getCollection('components');
+const headers = import.meta.glob<AstroComponentFactory>(
+  "../../content/components/*/header.astro",
+  { eager: true, import: "default" },
+);
 
-// Group by category
-const groupedByCategory = Object.keys(categories).reduce((acc, key) => {
-  acc[key as Category] = components.filter(c => c.data.category === key);
-  return acc;
-}, {} as Record<Category, typeof components>);
+const components = (await getCollection("components"))
+  .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+  .map(({ id, data }) => ({
+    id,
+    data,
+    Header: headers[`../../content/components/${id}/header.astro`],
+  }));
+const categoryOptions = categoryIds
+  .filter((id) => components.some(({ data }) => data.category === id))
+  .map((id) => ({ id, label: categories[id] }));
+const baseUrl = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="Components">
-
+<BaseLayout title="Components" searchable={false}>
   <PageScaffold>
+    <div slot="header">
     <ContentHeader
-      slot="header"
       title="Components"
       description="Explore Forge's library of reusable UI components. Each component is designed to be accessible, customizable, and consistent with the Forge design system."
     />
+    <div class="mb-medium flex flex-col gap-medium">
+      <div class="flex items-center gap-medium">
+        <forge-text-field class="block grow" show-clear>
+          <forge-icon slot="start" name="search"></forge-icon>
+          <forge-icon-button slot="clear-button" tabindex="-1" dense aria-label="Clear">
+            <forge-icon name="clear"></forge-icon>
+          </forge-icon-button>
+          <input type="text" id="component-filter" autocomplete="off" placeholder="Search components" aria-label="Search components" />
+        </forge-text-field>
+        <forge-button-toggle-group id="view-toggle" value="card" mandatory aria-label="Layout">
+          <forge-button-toggle value="card" aria-label="Card view">
+            <forge-icon name="view_grid"></forge-icon>
+          </forge-button-toggle>
+          <forge-button-toggle value="list" aria-label="List view">
+            <forge-icon name="view_list"></forge-icon>
+          </forge-button-toggle>
+        </forge-button-toggle-group>
+      </div>
 
-    <div class="max-w-[1000px] mt-large">
-    {Object.entries(groupedByCategory).map(([key, categoryComponents]) => (
-      categoryComponents.length > 0 && (
-        <section class="mb-large">
-          <h2 class="text-heading3 mt-0 mb-xxsmall pb-xsmall">{categories[key as Category]}</h2>
-          <forge-divider class="mb-large"></forge-divider>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-small">
-            {categoryComponents.map((component) => (
-              <forge-card class="h-full [--forge-card-padding:0]">
-                <forge-button-area>
+      <forge-chip-set id="category-filter" type="filter" dense aria-label="Filter by category">
+        {categoryOptions.map(({ id, label }) => <forge-chip value={id}>{label}</forge-chip>)}
+      </forge-chip-set>
+      </div>
+    </div>
+
+    <div class="pt-medium flex flex-col">
+
+
+      <ul
+        id="component-cards"
+        data-view="card"
+        class="group grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] data-[view=list]:grid-cols-1 gap-medium list-none m-0 p-0">
+        {
+          components.map(({ id, data, Header }) => (
+            <li
+              class="m-0"
+              data-category={data.category}
+              data-filter-text={`${data.title} ${data.description}`.toLowerCase()}>
+              <forge-card class="p-0 h-full">
+                <forge-button-area class="h-full">
                   <a
                     slot="button"
-                    href={`${import.meta.env.BASE_URL}components/${component.id}/usage/`}
-                    aria-labelledby={`${component.id}-heading`}></a>
-                  <div class="flex items-center gap-medium p-medium">
-                    <forge-avatar
-                      class="shrink-0 [--forge-avatar-background:var(--forge-theme-primary-container-low)] [--forge-avatar-color:var(--forge-theme-on-primary-container-low)] [--forge-avatar-shape:var(--forge-shape-medium)]"
-                      size="large">
-                      <forge-icon name={categoryIcons[key as Category]}></forge-icon>
-                    </forge-avatar>
-                    <div class="flex flex-col gap-xxxsmall min-w-0">
-                      <span id={`${component.id}-heading`} class="text-heading1">{component.data.title}</span>
-                      <span class="text-label2 text-on-surface-secondary line-clamp-2">{component.data.description}</span>
-                      <forge-tooltip>{component.data.description}</forge-tooltip>
+                    href={`${baseUrl}components/${id}/${DEFAULT_COMPONENT_TAB}/`}
+                    aria-labelledby={`${id}-heading`}
+                  />
+                  <div class="h-full flex flex-col group-data-[view=list]:flex-row">
+                    {Header && (
+                      <div class="group-data-[view=list]:w-[160px] group-data-[view=list]:shrink-0 group-data-[view=list]:*:!h-[96px] group-data-[view=list]:*:border-b-0 group-data-[view=list]:*:border-r">
+                        <Header thumbnail />
+                      </div>
+                    )}
+                    <div class="flex flex-col gap-xxsmall p-medium group-data-[view=list]:p-small group-data-[view=list]:justify-center">
+                      <h2 id={`${id}-heading`} class="text-heading3 group-data-[view=list]:text-heading2 m-0">
+                        {data.title}
+                      </h2>
+                      <p class="text-body1 text-medium line-clamp-2 group-data-[view=list]:line-clamp-1 m-0">
+                        {data.description}
+                      </p>
                     </div>
                   </div>
                 </forge-button-area>
               </forge-card>
-            ))}
-          </div>
-        </section>
-      )
-    ))}
+            </li>
+          ))
+        }
+      </ul>
 
-    {components.length === 0 && (
-      <div class="text-center p-xlarge bg-surface-container rounded-lg">
-        <p class="text-medium m-0">No components documented yet. Add MDX files to <code class="bg-surface-container-high rounded-sm px-xsmall py-xxsmall">src/content/components/</code>.</p>
-      </div>
-    )}
+      <p id="component-filter-empty" class="text-medium mt-medium mb-0" hidden>
+        No components match your filter.
+      </p>
     </div>
   </PageScaffold>
 </BaseLayout>
 
+<script>
+  import {
+    getListFilters,
+    getListView,
+    setListFilters,
+    setListView,
+    type ListView,
+  } from "../../scripts/list-view";
+
+  const PAGE_KEY = "components";
+
+  type ChipElement = HTMLElement & { selected: boolean; value: string };
+
+  const initComponentFilter = async (): Promise<void> => {
+    const input = document.getElementById("component-filter") as HTMLInputElement | null;
+    const emptyState = document.getElementById("component-filter-empty");
+    const chipSet = document.getElementById("category-filter");
+    const toggle = document.getElementById("view-toggle") as (HTMLElement & { value: string }) | null;
+    const cards = document.getElementById("component-cards");
+    if (!input || !emptyState || !chipSet || !toggle || !cards) {
+      return;
+    }
+
+    await customElements.whenDefined("forge-chip");
+    const chips = Array.from(chipSet.querySelectorAll<ChipElement>("forge-chip"));
+    const items = document.querySelectorAll<HTMLElement>(
+      "#component-cards > li",
+    );
+
+    const applyFilters = (): void => {
+      const query = input.value.toLowerCase().trim();
+      const selected = chips.filter((chip) => chip.selected).map((chip) => chip.value);
+      let visibleCount = 0;
+      items.forEach((item) => {
+        const matches =
+          (!query || (item.dataset.filterText ?? "").includes(query)) &&
+          (selected.length === 0 || selected.includes(item.dataset.category ?? ""));
+        item.style.display = matches ? "" : "none";
+        if (matches) {
+          visibleCount++;
+        }
+      });
+      emptyState.hidden = visibleCount > 0;
+      setListFilters(PAGE_KEY, { query: input.value, categories: selected });
+    };
+
+    const applyView = (view: ListView): void => {
+      cards.dataset.view = view;
+    };
+
+    const saved = getListFilters(PAGE_KEY);
+    input.value = saved.query;
+    chips.forEach((chip) => {
+      chip.selected = saved.categories.includes(chip.value);
+    });
+    const view = getListView();
+    toggle.value = view;
+    applyView(view);
+    applyFilters();
+
+    toggle.addEventListener("forge-button-toggle-group-change", ({ detail }: Event & { detail?: string }) => {
+      const next: ListView = detail === "list" ? "list" : "card";
+      setListView(next);
+      applyView(next);
+    });
+    input.addEventListener("input", applyFilters);
+    document.getElementById("component-filter")?.closest("forge-text-field")?.addEventListener("forge-text-field-clear", applyFilters);
+    chipSet.addEventListener("forge-chip-select", applyFilters);
+    input.focus();
+  };
+
+  document.addEventListener("astro:page-load", initComponentFilter);
+</script>

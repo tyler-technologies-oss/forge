@@ -133,9 +133,8 @@ export class ViewSwitcherComponent extends BaseLitElement implements IViewSwitch
   }
 
   readonly #rootTransitionEndListener = (evt: TransitionEvent): void => {
-    if (evt.propertyName === 'height') {
-      this._rootElement.removeEventListener('transitionend', this.#rootTransitionEndListener);
-      this._rootElement.style.removeProperty('height');
+    if (evt.target === this._rootElement && evt.propertyName === 'height') {
+      this.#releaseHeight();
     }
   };
 
@@ -311,11 +310,18 @@ export class ViewSwitcherComponent extends BaseLitElement implements IViewSwitch
       return;
     }
 
-    // Wait for the transition on the outgoing view to complete before completing the transition
     const transitionProperty = animationType === 'slide' ? 'transform' : 'opacity';
+
+    // Without a running transition (reduced motion, zero duration), `transitionend` never fires
+    if (!this.#isTransitioning(fromView, transitionProperty)) {
+      toView.classList.remove(VIEW_HIDDEN);
+      return;
+    }
+
+    // Wait for the transition on the outgoing view to complete before completing the transition
     await new Promise<void>(resolve => {
       const transitionEndListener = (evt: TransitionEvent): void => {
-        if (evt.propertyName === transitionProperty) {
+        if (evt.target === fromView && evt.propertyName === transitionProperty) {
           fromView.removeEventListener('transitionend', transitionEndListener);
           toView.classList.remove(VIEW_HIDDEN);
           resolve();
@@ -358,6 +364,21 @@ export class ViewSwitcherComponent extends BaseLitElement implements IViewSwitch
     await frame();
     await frame();
     this._rootElement.style.height = `${toViewHeight}px`;
+
+    // Without a running transition, `transitionend` never fires to release the static height
+    if (!this.#isTransitioning(this._rootElement, 'height')) {
+      this.#releaseHeight();
+    }
+  }
+
+  #isTransitioning(element: HTMLElement, transitionProperty: string): boolean {
+    return element.getAnimations().some(animation => animation instanceof CSSTransition && animation.transitionProperty === transitionProperty);
+  }
+
+  /** Removes the static height from the root element so that it can grow with content. */
+  #releaseHeight(): void {
+    this._rootElement.removeEventListener('transitionend', this.#rootTransitionEndListener);
+    this._rootElement.style.removeProperty('height');
   }
 
   #getViewHeight(view: HTMLElement): number {

@@ -1,0 +1,19 @@
+<!--
+  @block Rich Text Editor — Composed Toolbar
+  @type component
+  @description A toolbar and content area laid out separately with forge-rich-text-context, for fixed toolbars and custom layouts.
+  @tags rich-text-editor, composed-toolbar, rich-text-context, rich-text-toolbar, storybook, component-example
+-->
+<forge-rich-text-context>
+  <div class="flex flex-col gap-medium">
+    <forge-rich-text-toolbar label="Formatting" class="p-small rounded-lg border border-outline bg-surface-container-low">
+      <forge-rte-standard-tools></forge-rte-standard-tools>
+      <forge-rte-divider></forge-rte-divider>
+      <forge-rte-code></forge-rte-code>
+      <forge-rte-link></forge-rte-link>
+    </forge-rich-text-toolbar>
+    <div class="min-h-[200px] rounded-lg border border-outline bg-surface">
+      <forge-rich-text-content></forge-rich-text-content>
+    </div>
+  </div>
+</forge-rich-text-context>

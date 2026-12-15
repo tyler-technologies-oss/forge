@@ -8,10 +8,12 @@ import { task } from '../core/utils/utils.js';
 import type { IOverlayComponent } from '../overlay/index.js';
 import type { IIconComponent } from '../icon/index.js';
 
+import { emulateReducedMotion, getMovementAnimations } from '../core/testing/reduced-motion.js';
+
 import './toast.js';
 
-// Animation duration (400ms) used for open/close transitions
-const TOAST_ANIMATION_DURATION = 400;
+// Open and close transition duration (400ms) plus a buffer
+const TOAST_ANIMATION_DURATION = 500;
 
 describe('Toast', () => {
   it('should have shadow root', async () => {
@@ -253,6 +255,74 @@ describe('Toast', () => {
       expect(el.open).toBe(false);
       expect(el.hasAttribute(TOAST_CONSTANTS.attributes.OPEN)).toBe(false);
     });
+
+    it('should stay open when shown again during the exit animation', async () => {
+      const screen = render(html`<forge-toast open>Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      const closeSpy = vi.fn();
+      el.addEventListener(TOAST_CONSTANTS.events.CLOSE, closeSpy);
+      await task(TOAST_ANIMATION_DURATION);
+
+      el.hide();
+      await task(TOAST_ANIMATION_DURATION / 4);
+      el.open = true;
+      await task(TOAST_ANIMATION_DURATION);
+
+      expect(el.open).toBe(true);
+      expect(el.hasAttribute(TOAST_CONSTANTS.attributes.OPEN)).toBe(true);
+      expect(getOverlay(el).open).toBe(true);
+      expect(closeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should return smoothly from where it is when shown again during the exit animation', async () => {
+      const screen = render(html`<forge-toast open>Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      const surface = el.shadowRoot?.querySelector(TOAST_CONSTANTS.selectors.SURFACE) as HTMLElement;
+      await task(TOAST_ANIMATION_DURATION);
+
+      el.hide();
+      await task(TOAST_ANIMATION_DURATION / 4);
+      const opacityWhenReopened = Number(getComputedStyle(surface).opacity);
+      el.open = true;
+      await frame();
+      const opacityAfterReopen = Number(getComputedStyle(surface).opacity);
+
+      expect(opacityWhenReopened).toBeGreaterThan(0);
+      expect(opacityWhenReopened).toBeLessThan(1);
+      expect(Math.abs(opacityAfterReopen - opacityWhenReopened)).toBeLessThan(0.2);
+    });
+
+    it('should fade without sliding when reduced motion is preferred', async () => {
+      await emulateReducedMotion(true);
+      try {
+        const screen = render(html`<forge-toast open>Test</forge-toast>`);
+        const el = screen.container.querySelector('forge-toast') as IToastComponent;
+        await task(TOAST_ANIMATION_DURATION);
+
+        el.hide();
+        await frame();
+        const root = el.shadowRoot as ShadowRoot;
+
+        expect(getMovementAnimations(root)).toEqual([]);
+        expect(root.getAnimations().some(animation => animation instanceof CSSTransition && animation.transitionProperty === 'opacity')).toBe(true);
+      } finally {
+        await emulateReducedMotion(false);
+      }
+    });
+
+    it('should dispatch one close event when hide() is called repeatedly', async () => {
+      const screen = render(html`<forge-toast open>Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      const closeSpy = vi.fn();
+      el.addEventListener(TOAST_CONSTANTS.events.CLOSE, closeSpy);
+
+      el.hide();
+      el.hide();
+      await task(TOAST_ANIMATION_DURATION);
+
+      expect(el.open).toBe(false);
+      expect(closeSpy).toHaveBeenCalledOnce();
+    });
   });
 
   describe('dismissible', () => {
@@ -441,6 +511,39 @@ describe('Toast', () => {
 
       expect(el.theme).toBe(TOAST_CONSTANTS.defaults.THEME);
       expect(el.getAttribute(TOAST_CONSTANTS.attributes.THEME)).toBe(TOAST_CONSTANTS.defaults.THEME);
+    });
+  });
+
+  describe('focus indicator color', () => {
+    const getSurface = (el: IToastComponent): HTMLElement => el.shadowRoot!.querySelector('.surface') as HTMLElement;
+
+    it('should use the primary theme color for focus indicators by default', async () => {
+      const screen = render(html`<forge-toast open>Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      el.style.setProperty('--forge-theme-primary', 'rgb(1, 2, 3)');
+
+      expect(getComputedStyle(getSurface(el)).getPropertyValue('--forge-focus-indicator-color').trim()).toBe('rgb(1, 2, 3)');
+    });
+
+    it('should use the focus indicator color property when set', async () => {
+      const screen = render(html`<forge-toast open>Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      el.style.setProperty('--forge-toast-focus-indicator-color', 'rgb(4, 5, 6)');
+
+      expect(getComputedStyle(getSurface(el)).getPropertyValue('--forge-focus-indicator-color').trim()).toBe('rgb(4, 5, 6)');
+    });
+  });
+
+  describe('action color', () => {
+    it('should use the action color for the action button text when a button text color is inherited', async () => {
+      const screen = render(html`<forge-toast open action-text="Action">Test</forge-toast>`);
+      const el = screen.container.querySelector('forge-toast') as IToastComponent;
+      el.style.setProperty('--forge-button-text-color', 'rgb(1, 2, 3)');
+      el.style.setProperty('--forge-toast-action-color', 'rgb(4, 5, 6)');
+      await frame();
+      const button = getActionButton(el).shadowRoot!.querySelector('[part=root]') as HTMLElement;
+
+      expect(getComputedStyle(button).color).toBe('rgb(4, 5, 6)');
     });
   });
 

@@ -1,5 +1,5 @@
 @use './token-utils' as *;
-@use '../core/styles/typography';
+@use '@tylertech/forge-tokens/sass/typography';
 
 @forward './token-utils';
 
@@ -33,11 +33,26 @@
 
   pointer-events: none;
 
-  transition: transform #{token(transition-duration)} #{token(transition-easing)};
+  transition:
+    transform #{token(transition-duration)} #{token(transition-easing)},
+    opacity #{token(transition-duration)} #{token(transition-easing)};
 
   font-weight: #{token(font-weight)};
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+// The outlined border is an inset ring so outlined badges are the same size as tonal ones
+@mixin outlined {
+  @include override(background, outlined-background);
+  @include override(color, outlined-color);
+
+  box-shadow: inset 0 0 0 #{token(outlined-border-width)} #{token(outlined-border-color)};
+}
+
+@mixin strong {
+  @include override(background, strong-background);
+  @include override(color, strong-color);
 }
 
 @mixin content {
@@ -55,5 +70,6 @@
 }
 
 @mixin hide {
-  transform: scale(0);
+  transform: scale(0.9);
+  opacity: 0;
 }

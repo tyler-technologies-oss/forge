@@ -25,6 +25,16 @@
   @include base;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .forge-tooltip {
+    animation-name: fadein;
+  }
+}
+
+.forge-tooltip.no-animation {
+  animation: none;
+}
+
 //
 // Tooltips are visually hidden by default so that `aria-labelledby` and `aria-describedby` can be used, but
 // when they are open we remove the visually hidden styles and replace with the <forge-overlay> to visually
@@ -98,5 +108,12 @@ forge-overlay[open] {
     .arrow {
       @include arrow-placement-left;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  forge-overlay[open][position-placement] .forge-tooltip {
+    @include override(slidein-x, 0, value);
+    @include override(slidein-y, 0, value);
   }
 }

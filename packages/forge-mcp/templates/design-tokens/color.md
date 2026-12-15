@@ -144,6 +144,6 @@
 
 **INTEGRATION:** Framework and component usage:
 - **Token categories:** Use `get_design_tokens` with `spacing`, `typography`, `animation`, `border`, `elevation`, `layering`, `shape`
-- **Component search:** Use `find_components` with `query=color` or `list_components` to find color-enabled components
+- **Component search:** Use `find_components` with `query=color` to find color-enabled components
 - **Border tokens:** Use `get_design_tokens border` for complementary outline and border tokens
 - **Complete reference:** Use `get_design_tokens` for comprehensive design system token guide

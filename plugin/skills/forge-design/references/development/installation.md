@@ -62,7 +62,7 @@ import '@tylertech/forge';
 
 **Not included in the root import**
 
-`import '@tylertech/forge'` does not register these components. Each needs its own side-effect import (`import '@tylertech/forge/<name>'`): `app-launcher`, `app-layout`, `busy-indicator`, `confirmation-dialog`, `content-scaffold`, `count-card`, `footer`, `multi-select-header`, `quantity-field`, `responsive-toolbar`, `structured-card`, `theme-toggle`, and `user-profile`.
+`import '@tylertech/forge'` does not register these components. Each needs its own side-effect import (`import '@tylertech/forge/<name>'`): `app-launcher`, `app-layout`, `busy-indicator`, `confirmation-dialog`, `content-scaffold`, `count-card`, `footer`, `landing-page-layout`, `multi-select-header`, `quantity-field`, `responsive-toolbar`, `structured-card`, `theme-toggle`, and `user-profile`.
 
 Note: make sure to import the components as early as possible in your application bootstrapping process to ensure they are
 registered with the browser before your application is rendered to avoid FOUC (Flash of Unstyled Content).

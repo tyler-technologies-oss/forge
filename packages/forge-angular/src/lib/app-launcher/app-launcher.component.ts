@@ -27,6 +27,20 @@ export class AppLauncherComponent {
     return this.nativeElement.open;
   }
 
+  /**
+   * Indicates that the app lists are complete. When set and both lists are empty, the empty state is shown instead
+   * of the loading skeleton.
+   */
+  @Input({ transform: booleanAttribute })
+  public set loaded(value: AppLauncherComponentCustomElement['loaded']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.loaded = value;
+    });
+  }
+  public get loaded(): AppLauncherComponentCustomElement['loaded'] {
+    return this.nativeElement.loaded;
+  }
+
   /** An array of related apps for the related apps view. */
   @Input()
   public set relatedApps(value: AppLauncherComponentCustomElement['relatedApps']) {

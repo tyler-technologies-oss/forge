@@ -125,6 +125,69 @@ describe('Popover', () => {
     });
   });
 
+  describe('interrupted exit animation', () => {
+    it('should report closed while the exit animation runs', async () => {
+      const harness = await createFixture({ open: true });
+
+      harness.popoverElement.open = false;
+
+      expect(harness.popoverElement.open).toBe(false);
+      expect(harness.popoverElement.overlay.open).toBe(true);
+    });
+
+    it('should stay open when reopened before the exit animation starts', async () => {
+      const harness = await createFixture({ open: true });
+
+      harness.popoverElement.open = false;
+      harness.popoverElement.open = true;
+      await harness.exitAnimation();
+
+      expect(harness.isOpen).toBe(true);
+    });
+
+    it('should stay open when reopened during the exit animation', async () => {
+      const harness = await createFixture({ open: true });
+
+      harness.popoverElement.open = false;
+      await frame();
+      await frame();
+      harness.popoverElement.open = true;
+      await harness.exitAnimation();
+
+      expect(harness.isOpen).toBe(true);
+      expect(getComputedStyle(harness.surfaceElement).opacity).toBe('1');
+    });
+
+    it('should close when closed again after being reopened during the exit animation', async () => {
+      const harness = await createFixture({ open: true });
+
+      harness.popoverElement.open = false;
+      await frame();
+      await frame();
+      harness.popoverElement.open = true;
+      harness.popoverElement.open = false;
+      await harness.exitAnimation();
+      await frame();
+
+      expect(harness.popoverElement.open).toBe(false);
+      expect(harness.popoverElement.overlay.open).toBe(false);
+      expect(harness.popoverElement.hasAttribute(POPOVER_CONSTANTS.attributes.OPEN)).toBe(false);
+    });
+
+    it('should not dispatch a toggle event for a dismissal that was interrupted by reopening', async () => {
+      const harness = await createFixture({ open: true });
+      const toggleSpy = vi.fn();
+      harness.popoverElement.addEventListener(POPOVER_CONSTANTS.events.TOGGLE, toggleSpy);
+
+      await harness.pressEscapeKey();
+      harness.popoverElement.open = true;
+      await harness.exitAnimation();
+
+      expect(harness.isOpen).toBe(true);
+      expect(toggleSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('overlay aware', () => {
     it('should set inline', async () => {
       const harness = await createFixture();
@@ -1353,6 +1416,52 @@ describe('Popover', () => {
       harness.popoverElement.removeAttribute('arrow');
 
       expect(harness.arrowElement).toBeFalsy();
+    });
+  });
+
+  describe('ring', () => {
+    it('should not draw a ring by default', async () => {
+      const harness = await createFixture({ open: true });
+
+      expect(getComputedStyle(harness.surfaceElement).boxShadow).toContain('0px 0px 0px 0px');
+    });
+
+    it('should draw a ring outside the surface when a ring width and color are set', async () => {
+      const harness = await createFixture({ open: true });
+      harness.popoverElement.style.setProperty('--forge-popover-ring-width', '2px');
+      harness.popoverElement.style.setProperty('--forge-popover-ring-color', 'rgb(1, 2, 3)');
+
+      expect(getComputedStyle(harness.surfaceElement).boxShadow).toContain('rgb(1, 2, 3) 0px 0px 0px 2px');
+    });
+
+    it('should draw a ring around the arrow when a ring width is set', async () => {
+      const harness = await createFixture({ open: true, arrow: true });
+      harness.popoverElement.style.setProperty('--forge-popover-ring-width', '2px');
+      harness.popoverElement.style.setProperty('--forge-popover-ring-color', 'rgb(1, 2, 3)');
+
+      expect(getComputedStyle(harness.arrowElement).boxShadow).toContain('rgb(1, 2, 3) 0px 0px 0px 2px');
+    });
+
+    it('should use the arrow ring width when an arrow is applied', async () => {
+      const harness = await createFixture({ open: true, arrow: true });
+      harness.popoverElement.style.setProperty('--forge-popover-ring-width', '2px');
+      harness.popoverElement.style.setProperty('--forge-popover-arrow-ring-width', '3px');
+      harness.popoverElement.style.setProperty('--forge-popover-ring-color', 'rgb(1, 2, 3)');
+
+      expect(getComputedStyle(harness.surfaceElement).boxShadow).toContain('rgb(1, 2, 3) 0px 0px 0px 3px');
+    });
+
+    it('should clip the arrow only by the border width when there is no ring', async () => {
+      const harness = await createFixture({ open: true, arrow: true });
+
+      expect(getComputedStyle(harness.arrowElement).clipPath).toContain('-1px -1px');
+    });
+
+    it('should extend the arrow clip path by the ring width', async () => {
+      const harness = await createFixture({ open: true, arrow: true });
+      harness.popoverElement.style.setProperty('--forge-popover-ring-width', '2px');
+
+      expect(getComputedStyle(harness.arrowElement).clipPath).toContain('-3px -3px');
     });
   });
 
