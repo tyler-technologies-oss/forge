@@ -2,7 +2,7 @@ import StyleDictionary from 'style-dictionary';
 import { sassFormat } from './sass-format.js';
 
 const FORMAT_NAME = 'forge/sass';
-const BUILD_PATH = 'sass/tokens/';
+const DEFAULT_OUTPUT_DIR = 'sass';
 
 const SHARED_SOURCES = ['tokens/color/*.json', 'tokens/elevation.json'];
 
@@ -42,13 +42,13 @@ const RADIX_TYPOGRAPHY = {
   variables: [{ name: 'font-family-mono', root: ['typography', 'font-family-mono'], type: 'value' }, ...TYPOGRAPHY_VARIABLES]
 };
 
-const createConfig = ({ source, files }) => ({
+const createConfig = ({ source, files, buildPath }) => ({
   source,
   log: { verbosity: 'silent' },
   platforms: {
     sass: {
       transforms: ['cubicBezier/css', 'shadow/css/shorthand'],
-      buildPath: BUILD_PATH,
+      buildPath,
       files: files.map(({ destination, variables }) => ({
         destination,
         format: FORMAT_NAME,
@@ -60,13 +60,15 @@ const createConfig = ({ source, files }) => ({
 });
 
 /**
- * Generates the Sass token files in `sass/tokens/` from the design token JSON in `tokens/`.
+ * Generates the Sass token files in `<outputDir>/tokens/` from the design token JSON in `tokens/`.
  */
-export async function buildSass() {
+export async function buildSass(outputDir = DEFAULT_OUTPUT_DIR) {
+  const buildPath = `${outputDir}/tokens/`;
   const base = new StyleDictionary(
     createConfig({
       source: ['tokens/*.json', 'tokens/color/*.json'],
-      files: GLOBAL_FILES
+      files: GLOBAL_FILES,
+      buildPath
     })
   );
   await base.buildPlatform('sass');
@@ -76,7 +78,8 @@ export async function buildSass() {
     const theme = new StyleDictionary(
       createConfig({
         source: [...SHARED_SOURCES, source],
-        files: [{ destination, variables: [{ name: 'tokens', root: ['theme'], defaultable: true }] }]
+        files: [{ destination, variables: [{ name: 'tokens', root: ['theme'], defaultable: true }] }],
+        buildPath
       })
     );
     await theme.buildPlatform('sass');
@@ -85,7 +88,8 @@ export async function buildSass() {
   const radixTypography = new StyleDictionary(
     createConfig({
       source: [RADIX_TYPOGRAPHY.source],
-      files: [{ destination: RADIX_TYPOGRAPHY.destination, variables: RADIX_TYPOGRAPHY.variables }]
+      files: [{ destination: RADIX_TYPOGRAPHY.destination, variables: RADIX_TYPOGRAPHY.variables }],
+      buildPath
     })
   );
   await radixTypography.buildPlatform('sass');
