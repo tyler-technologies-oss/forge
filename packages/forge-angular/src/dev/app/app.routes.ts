@@ -49,6 +49,10 @@ export const routes: Routes = [
       { path: 'icon-button', loadComponent: () => import('./views/components/icon-button/icon-button.component').then(m => m.IconButtonComponent) },
       { path: 'inline-message', loadComponent: () => import('./views/components/inline-message/inline-message.component').then(m => m.InlineMessageComponent) },
       {
+        path: 'landing-page-layout',
+        loadComponent: () => import('./views/components/landing-page-layout/landing-page-layout.component').then(m => m.LandingPageLayoutComponent)
+      },
+      {
         path: 'linear-progress',
         loadComponent: () => import('./views/components/linear-progress/linear-progress.component').then(m => m.LinearProgressComponent)
       },

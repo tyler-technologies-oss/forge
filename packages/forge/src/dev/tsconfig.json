@@ -6,7 +6,8 @@
     "moduleResolution": "bundler",
     "paths": {
       "@tylertech/forge/*": ["../lib/*"],
-      "$src/*": ["./src/*"]
+      "$src/*": ["./src/*"],
+      "@tylertech/forge-labs/*": ["../../../forge-labs/src/lib/*"]
     }
   },
   "include": ["src", "pages"]

@@ -1,0 +1,21 @@
+<!--
+  @block Landing Page Layout — Single Column
+  @type component
+  @description A start-aligned header over one full-width body column, for content-focused landing pages such as articles or long-form details.
+  @tags landing-page-layout, single-column, alignment, article, storybook, component-example
+-->
+<body class="p-0">
+  <forge-landing-page-layout mode="single" alignment="left">
+    <span slot="secondary-title">Article</span>
+    <h1 slot="main-title">A single column, edge-aligned layout</h1>
+    <forge-button slot="action" variant="filled">Read more</forge-button>
+
+    <div
+      slot="left"
+      class="flex min-h-[400px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Article content
+    </div>
+
+    <div slot="footer" class="my-large p-large text-center text-body2 border-2 border-dashed border-(--forge-theme-on-surface-inverse)">Footer</div>
+  </forge-landing-page-layout>
+</body>

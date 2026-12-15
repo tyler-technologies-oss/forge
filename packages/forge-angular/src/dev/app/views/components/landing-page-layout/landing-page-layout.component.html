@@ -1,0 +1,14 @@
+<app-demo-card headerText="Landing Page Layout">
+  <forge-landing-page-layout [mode]="mode">
+    <span slot="secondary-title">Welcome</span>
+    <span slot="main-title">Get started with your services</span>
+    <forge-button slot="action" variant="filled">Get started</forge-button>
+    <forge-button slot="action" variant="outlined">Learn more</forge-button>
+    <forge-card slot="announcements">
+      <p class="forge-typography--body1">Have any events or important updates? Highlight them here.</p>
+    </forge-card>
+    <forge-card slot="left">Popular services</forge-card>
+    <forge-card slot="right">Recent activity</forge-card>
+    <div slot="footer" class="footer">&copy; {{ year }} City Services</div>
+  </forge-landing-page-layout>
+</app-demo-card>

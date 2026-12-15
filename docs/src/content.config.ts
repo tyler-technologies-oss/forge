@@ -1,5 +1,5 @@
-import { defineCollection, z } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { defineCollection, reference, z } from 'astro:content';
+import { file, glob } from 'astro/loaders';
 import { categoryIds } from './data/component-categories';
 
 const componentsCollection = defineCollection({
@@ -55,7 +55,7 @@ const installationCollection = defineCollection({
 
 const pagesCollection = defineCollection({
   loader: glob({
-    pattern: ['**/*.mdx', '!components/**'],
+    pattern: ['**/*.mdx', '!components/**', '!blog/**'],
     base: './src/content',
     generateId: ({ entry }) => entry.replace(/(\/index)?\.mdx$/, ''),
   }),
@@ -66,8 +66,40 @@ const pagesCollection = defineCollection({
   }),
 });
 
+// Posts live at src/content/blog/YYYY-MM-DD-slug/index.mdx. The folder name
+// sets both the publish date and the URL (/blog/YYYY/MM/DD/slug/), matching
+// the retired Docusaurus blog so old links keep working.
+const blogCollection = defineCollection({
+  loader: glob({
+    pattern: '*/index.mdx',
+    base: './src/content/blog',
+    generateId: ({ entry }) => entry.replace(/^(\d{4})-(\d{2})-(\d{2})-(.+)\/index\.mdx$/, '$1/$2/$3/$4'),
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      authors: z.array(reference('authors')).min(1),
+      image: image().optional(),
+      imageAlt: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+const authorsCollection = defineCollection({
+  loader: file('src/content/blog/authors.yml'),
+  schema: z.object({
+    name: z.string(),
+    title: z.string(),
+    url: z.url().optional(),
+    imageUrl: z.url().optional(),
+  }),
+});
+
 export const collections = {
   pages: pagesCollection,
+  blog: blogCollection,
+  authors: authorsCollection,
   components: componentsCollection,
   accessibility: accessibilityCollection,
   installation: installationCollection,

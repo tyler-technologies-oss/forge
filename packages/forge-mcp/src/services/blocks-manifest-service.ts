@@ -12,6 +12,7 @@ export interface BlockInfo {
   file: string;
   category?: string;
   componentsUsed?: string[];
+  hasScript?: boolean;
 }
 
 export interface BlocksManifest {
@@ -74,8 +75,32 @@ export async function getBlockContent(file: string): Promise<string> {
   return response.text();
 }
 
+/**
+ * Fetch a block's script as readable JS: its TypeScript source with only the types stripped and its
+ * imports intact. The bundled `.js` the block page loads has its imports rewritten to hashed chunks.
+ * @throws Error if the script cannot be fetched
+ */
+export async function getBlockScript(file: string): Promise<string> {
+  return (await getBlockContent(file.replace(/\.html$/, '.source.js'))).trim();
+}
+
+export interface BlockCode {
+  markup: string;
+  script?: string;
+}
+
+/**
+ * Fetch a block's component markup and, for blocks configured in JS (such as `forge-table` columns), its script.
+ * @throws Error if the markup or script cannot be fetched
+ */
+export async function getBlockCode(block: BlockInfo): Promise<BlockCode> {
+  const [html, script] = await Promise.all([getBlockContent(block.file), block.hasScript ? getBlockScript(block.file) : undefined]);
+  return { markup: extractBlockFragment(html), script };
+}
+
 const BODY_PATTERN = /<body\b[^>]*>([\s\S]*?)<\/body>/i;
 const LEADING_COMMENT_PATTERN = /^\s*<!--[\s\S]*?-->\s*/;
+const EXTERNAL_SCRIPT_PATTERN = /^[ \t]*<script\b[^>]*\bsrc=[^>]*><\/script>[ \t]*\n?/gim;
 
 function dedent(text: string): string {
   const lines = text.split('\n');
@@ -86,11 +111,17 @@ function dedent(text: string): string {
 
 /**
  * Reduce a block's full HTML document to just the component markup: the contents of <body> without the
- * document shell, harness scripts, stylesheets, or the leading @block metadata comment.
+ * document shell, harness scripts, stylesheets, the block's own script tag (its code comes from getBlockScript),
+ * or the leading @block metadata comment.
  */
 export function extractBlockFragment(html: string): string {
   const body = BODY_PATTERN.exec(html)?.[1] ?? html.replace(LEADING_COMMENT_PATTERN, '');
-  return dedent(body.replace(/^\s*\n/, '').trimEnd()).trim();
+  return dedent(
+    body
+      .replace(EXTERNAL_SCRIPT_PATTERN, '')
+      .replace(/^\s*\n/, '')
+      .trimEnd()
+  ).trim();
 }
 
 export interface ScoredBlock {

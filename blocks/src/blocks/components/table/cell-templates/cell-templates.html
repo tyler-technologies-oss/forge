@@ -1,0 +1,14 @@
+<!--
+  @block Table — Cell Templates
+  @type component
+  @description Column templates that render an avatar with a name, a link, a status badge, and a row actions button, plus transforms that format dates and currency.
+  @tags table, cell-templates, template, transform, avatar, badge, link, row-actions, component-example
+-->
+<div class="p-medium">
+  <forge-card no-padding>
+    <forge-scaffold>
+      {{> card-header title="Recent orders"}}
+      <forge-table slot="body" id="templated-table"></forge-table>
+    </forge-scaffold>
+  </forge-card>
+</div>

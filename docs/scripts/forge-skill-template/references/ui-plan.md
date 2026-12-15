@@ -17,7 +17,7 @@
 
 - `scope`: `"app"` for a full page in an application shell, `"feature"` for one piece of UI such as a form, dialog or card.
 - `features`: 1–6 short phrases, one for each part of the UI. Each is a block search, so name what the part does ("filter facets", "detail drawer"), not how it looks.
-- `layout`: app scope only. The shell you want, matched against the `application-layout` blocks.
+- `layout`: app scope only. The shell you want, matched against the `application-layout` blocks: "sidenav with app bar", "tabs under the app bar", or "detail page" for the page of a single record opened from a list or table.
 - `icons`: names or keywords. Real names are verified; for the rest you get the closest icons.
 - `block_ids`: blocks you already chose. Their code is included without a search.
 - `framework`: `plain` (default), `angular`, `react`, `vue`, `svelte` or `lit`. Sets how the imports are shown.

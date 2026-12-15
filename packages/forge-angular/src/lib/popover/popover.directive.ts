@@ -1,6 +1,7 @@
 import { Directive, Input, ElementRef, TemplateRef, ViewContainerRef, inject } from '@angular/core';
 import { OnDestroy, EmbeddedViewRef } from '@angular/core';
-import { POPOVER_CONSTANTS, OverlayPlacement, PopoverComponent } from '@tylertech/forge';
+import { POPOVER_CONSTANTS, PopoverComponent } from '@tylertech/forge/popover';
+import type { OverlayPlacement } from '@tylertech/forge/overlay';
 
 /**
  * Allows for declaratively specifying an element that should display a Forge popover

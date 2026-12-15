@@ -11,16 +11,34 @@ import Header from "./header.astro";
 import Example from "../../../components/Example.astro";
 import Rules from "../../../components/Rules.astro";
 import Rule from "../../../components/Rule.astro";
+import InlineMessage from "../../../components/docs/InlineMessage.astro";
 
 <Header />
 
 ## Overview
 
-Tables display information in a structured, scannable format that allows users to identify patterns and insights across datasets. The Forge table is a configuration-based component that handles data rendering and basic user interactions including sorting, filtering, and row selection. While designed to be flexible and customizable, it provides fundamental table functionality rather than comprehensive data manipulation features.
+Tables display information in a structured, scannable format that allows users to identify patterns and insights across datasets. The Forge table is configuration-based: you give it rows and column definitions, and it renders them along with the sort indicators, filter inputs, and selection checkboxes users interact with. It provides fundamental table functionality rather than comprehensive data manipulation features.
 
 ## Usage
 
-`forge-table` renders rows and columns from two JS properties — `data` (an array of row objects) and `columnConfigurations` (column definitions) — rather than static HTML attributes, plus `select`/`multiselect`, `filter`, `dense`/`roomy`, `resizable`, and `fixedHeaders`. It's a basic data table, not a fully-featured grid — use it when content has three or more well-defined, sortable dimensions and users need to compare across rows. For content that's primarily scanned rather than compared, or that's mostly viewed on mobile, use a <a href={`${import.meta.env.BASE_URL}components/list/usage/`}>list</a> instead. And if you need virtual or infinite scrolling, or more advanced filtering than a single input per column, reach for a dedicated grid library like [AG Grid](https://www.ag-grid.com/) instead — `forge-table` intentionally stays basic.
+`forge-table` renders rows and columns from two JS properties — `data` (an array of row objects) and `columnConfigurations` (column definitions) — rather than static HTML attributes, plus `select`/`multiselect`, `filter`, `dense`/`roomy`, `resizable`, and `fixedHeaders`. It's a basic data table, not a fully-featured grid — use it when content has three or more well-defined, sortable dimensions and users need to compare across rows. For content that's primarily scanned rather than compared, or that's mostly viewed on mobile, use a <a href={`${import.meta.env.BASE_URL}components/list/usage/`}>list</a> instead. `forge-table` intentionally stays basic. If you need more than it offers, see [Choosing a table](#choosing-a-table).
+
+## Choosing a table
+
+<InlineMessage theme="info" title="Coming in Q1 2027">
+  A second Forge table, built on [TanStack Table](https://tanstack.com/table), is planned for Q1 2027. This guidance is a preview, and it will be updated with full details when the new table is released.
+</InlineMessage>
+
+Both tables will be available. Use `forge-table` for simpler tables, and the TanStack-based table for more advanced data features.
+
+| Use `forge-table` when | Consider the TanStack-based table when |
+| --- | --- |
+| The table displays, sorts, filters, selects, and pages data with the options on this page. | The table needs features `forge-table` doesn't have, like virtual or infinite scrolling. |
+| One filter input per column is enough. | Users need richer filtering than one input per column. |
+| Your app can own the sorting, filtering, and paging logic in a few event handlers. | You'd rather configure that logic than write it, or it grows beyond a few handlers. |
+| You want a small, configuration-based component. | You'd otherwise reach for a third-party grid library. |
+
+Until the new table is available, use `forge-table`, or a dedicated grid library like [AG Grid](https://www.ag-grid.com/) when you need features it doesn't have. The new table's features, and where the line between the two falls, will be confirmed when it's released.
 
 ## Rules
 
@@ -28,11 +46,13 @@ Tables display information in a structured, scannable format that allows users t
   <Rule
     variant="do"
     rules={[
-      "Use consistent alignment matching column headers to cell content.",
+      "Use consistent alignment matching column headers to cell content.",
       "Order columns left to right by importance, so the most critical information needs the least scrolling.",
       "Use sentence case for column headers.",
       "Use the dense variant for data-dense applications where more rows need to fit on screen.",
       "Pair a table with a paginator when the data set is too large to show all at once.",
+      "When a row opens a detail view, end the row with a `forge-icon-button` holding a `chevron_right` icon, with an `aria-label` that names the row, like \"View details for Jordan Rivera\".",
+      "When a row has several actions, end the row with a `more_vert` icon button that opens a `forge-menu`, with an `aria-label` that names the row, like \"More actions for ORD-101\".",
     ]}
   />
 
@@ -42,81 +62,249 @@ Tables display information in a structured, scannable format that allows users t
       "Don't use a table when users primarily scan and identify a single item — a list is simpler.",
       "Don't use a table as the primary view on mobile — it doesn't adapt well to narrow screens.",
       "Don't display more than two custom header actions inline — tuck the rest into an overflow menu.",
-      "Avoid using excessive visual elements like unnecessary separators, row striping, shadows, or 3D effects.",
-      "Don’t use ALL CAPS in table data — use sentence case for readability.",
+      "Avoid using excessive visual elements like unnecessary separators, row striping, shadows, or 3D effects.",
+      "Don’t use ALL CAPS in table data — use sentence case for readability.",
+      "Don't open a row's detail view with a text button, like \"View\", or a text button with a chevron — use the `chevron_right` icon button alone.",
     ]}
   />
 </Rules>
 
+## How it works
+
+The table renders whatever is in `data`, in the order it's in. It never reorders, filters, or slices the rows itself. When a user sorts, filters, or selects, the table updates its own controls and emits an event, and your app decides what `data` should be next.
+
+| The table | Your app |
+| --- | --- |
+| Renders rows from `data` and cells from `columnConfigurations` | Supplies `data` and `columnConfigurations` as JS properties |
+| Shows the sort indicator and emits `forge-table-sort` | Sorts the rows and sets `data` again |
+| Renders filter inputs and emits `forge-table-filter` | Filters the rows and sets `data` again |
+| Tracks selected rows and emits `forge-table-select` | Reads `getSelectedRows()` to act on the selection |
+
+So the same table works whether the rows live in memory or come from a server: only the event handlers change.
+
 ## Basic usage
 
-Set `data` and `columnConfigurations` as JS properties to populate the table — they can't be expressed as static HTML attributes, so explore the live behavior in the Storybook playground above. The markup below shows the table's underlying structure using the plain, CSS-only escape hatch instead of the full component.
+Set `columnConfigurations` to describe each column, with a `header` and the `property` to read from each row, then set `data` to the rows. Both are JS properties, so they can't be written as HTML attributes.
 
 <Example
-  description="The table's row/column structure, shown with the CSS-only markup fallback."
-  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/css-only/css-only.html"
+  description="A table populated from a data array and column configurations."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/basic/basic.html"
 />
+
+## Sorting
+
+Set `sortable: true` on a column to make its header clickable. Each click cycles the column through ascending, descending, and unsorted, and emits `forge-table-sort` with the `columnIndex` and `direction`. Sort the rows in your handler and set `data` again.
+
+<Example
+  description="Sortable columns with an initial sort. The forge-table-sort handler re-sorts the rows."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/sorting/sorting.html"
+/>
+
+- Mark one column with `initialSort: true` and a `sortDirection` to show it as sorted on first render. The table doesn't emit an event for it, so sort `data` to match before you set it.
+- Set `preventUnsort: true` on a column to cycle it between ascending and descending only, never `SortDirection.Unset`.
+- Set `multiColumnSort` on the table to let users sort by several columns. The event detail is then an array of sorted columns, each with its `columnIndex`, `direction`, `propertyName`, and `sortOrder`, instead of a single column.
+- `forge-table-sort` is cancelable. Call `preventDefault()` to keep the table's sort indicator unchanged.
+
+## Filtering
+
+Set `filter` on the table to add a filter row under the headers, then set `filter: true` and a `filterDelegate` on each column that should have an input. The table renders the input and emits `forge-table-filter` with the `columnIndex` and `value`. Filter the rows in your handler and set `data` again.
+
+<Example
+  description="A filter row with a text field and two selects. The forge-table-filter handler filters the rows."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/filtering/filtering.html"
+/>
+
+```ts
+import { SelectComponentDelegate, TextFieldComponentDelegate, type IColumnConfiguration } from "@tylertech/forge";
+
+const columnConfigurations: IColumnConfiguration[] = [
+  {
+    property: "item",
+    header: "Item",
+    filter: true,
+    filterDelegate: () => new TextFieldComponentDelegate({ options: { label: "Filter items" }, props: { showClear: true } }),
+  },
+  {
+    property: "status",
+    header: "Status",
+    filter: true,
+    filterDebounceTime: 0,
+    filterDelegate: () =>
+      new SelectComponentDelegate({ props: { label: "Status", options: [{ label: "All", value: "" }, ...statusOptions] } }),
+  },
+];
+```
+
+- `TextFieldComponentDelegate` and `SelectComponentDelegate` cover most filters. For another input, extend `FormFieldComponentDelegate` or `BaseComponentDelegate`. A delegate is a consistent interface for getting and setting a value, and for toggling `invalid`, `disabled`, and `required` on the element it wraps.
+- Give every filter input a `label`, so each one has an accessible name.
+- The table waits 750ms after the last change before it emits `forge-table-filter`. That suits typing, but feels slow for a select, so set `filterDebounceTime: 0` on select columns.
+
+## Selection
+
+Set `select` to add a checkbox to each row, and `multiselect` to add a select all checkbox to the header. Set `selectKey` to the property (or properties) that identify a row, so selections match the right rows after `data` is replaced. While rows are selected, swap the card header for a `forge-multi-select-header` that shows the count and bulk actions.
+
+<Example
+  description="Row selection with select all. A multi-select header shows the count and bulk actions while rows are selected."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/selection/selection.html"
+/>
+
+- Listen for both `forge-table-select` (one row) and `forge-table-select-all` (the header checkbox), and read `getSelectedRows()` to get the current selection.
+- Set `tooltipSelect` to a callback that returns a label naming the row, like "Select ORD-001". Every checkbox is otherwise named "Select row". See the <a href={`${import.meta.env.BASE_URL}components/table/accessibility/`}>Accessibility</a> tab.
+- Select rows in code with `selectRows()` or `selectRowsByIndex()`, and clear them with `clearSelections()`. These don't emit events, so update any selection UI yourself.
+
+## Cell templates
+
+A column's `template` callback builds the cell's content. It receives the row index, the cell's container element, and the row data, and returns an element, an HTML string, or a promise of either. Use it for badges, links, avatars, and row actions. For plain text formatting, like dates or currency, use `transform` instead: it maps the raw value to the text that's displayed, without changing `data`.
+
+<Example
+  description="Templates that render an avatar with a name, a link, a status badge, and a row actions button, plus transforms that format dates and currency."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/cell-templates/cell-templates.html"
+/>
+
+```ts
+{
+  property: "status",
+  header: "Status",
+  template: (rowIndex, div, rowData) => {
+    const badge = document.createElement("forge-badge");
+    badge.textContent = rowData.status;
+    return badge;
+  },
+},
+{
+  property: "total",
+  header: "Total",
+  align: CellAlign.Right,
+  transform: (value) => currencyFormatter.format(value),
+},
+```
+
+- A string returned from `template` is inserted as HTML. Build elements and set `textContent` for anything that comes from user data.
+- Give icon buttons and other interactive cell content an accessible label that names the row, like "More actions for ORD-101".
+- Right-align numeric columns with `align: CellAlign.Right`, so the digits line up.
+
+## Row actions
+
+End a row with one trailing icon button in its own column. When the row opens a detail view, like a side sheet or a detail page, use a `forge-icon-button` with a `chevron_right` icon. When the row has several actions, use a `more_vert` icon button that opens a `forge-menu`, as in the [cell templates](#cell-templates) example.
+
+<Example
+  description="A trailing chevron icon button on each row opens the row's details in a side sheet."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/table-with-detail-sidesheet/table-with-detail-sidesheet.html"
+  height="480px"
+/>
+
+- Give the icon button an `aria-label` that names the row, like "View details for Jordan Rivera", so screen reader users can tell the buttons apart.
+- Don't add a text label, like "View", or combine a text button with a chevron. The chevron alone is the pattern for opening a row.
+
+## Long text
+
+Clamp long text, like a description, to a fixed number of lines so every row keeps an even height. Return the text from the column's `template` inside an element with the `line-clamp-2` utility class, and give the column a `width` so the text wraps instead of widening the table.
+
+<Example
+  description="A description column whose template clamps long text to two lines, with a tooltip that shows the full text of clamped cells."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/line-clamp/line-clamp.html"
+/>
+
+The clamp only hides text visually. Screen readers still read all of it, but sighted users can't, so add a `forge-tooltip` with the full text to each cell the clamp cuts off:
+
+```ts
+const addTooltipWhenClamped = (text: HTMLElement, fullText: string): void => {
+  requestAnimationFrame(() => {
+    if (text.scrollHeight <= text.clientHeight) {
+      return;
+    }
+    text.tabIndex = 0;
+    const tooltip = document.createElement("forge-tooltip");
+    tooltip.anchorElement = text;
+    tooltip.triggerType = ["hover", "focus", "longpress"];
+    tooltip.textContent = fullText;
+    text.after(tooltip);
+  });
+};
+
+{
+  property: "description",
+  header: "Description",
+  width: 360,
+  template: (rowIndex, div, { description }) => {
+    const text = document.createElement("div");
+    text.className = "line-clamp-2";
+    text.textContent = description;
+    addTooltipWhenClamped(text, description);
+    return text;
+  },
+},
+```
+
+- Only add the tooltip when the text is actually clamped (`scrollHeight` is greater than `clientHeight`), so short descriptions don't get one. The template runs before the cell is in the DOM, so wait a frame before measuring.
+- Make each clamped cell focusable with `tabIndex = 0` and include `focus` in `triggerType`, so keyboard users can open the tooltip too. Touch users open it with a long press.
+- Leave the tooltip's `type` as the default `presentation`. Screen readers already read the full text in the cell, so a labelling tooltip would make them read it twice.
+- For text too long to read comfortably in a tooltip, like several paragraphs, show it in a detail view instead.
+- Without Tailwind, use the CSS `line-clamp` pattern on the element: `display: -webkit-box`, `-webkit-box-orient: vertical`, `-webkit-line-clamp: 2`, and `overflow: hidden`.
+
+## Column visibility
+
+Let users choose which columns they see. Put an icon button in the card's header toolbar that opens a `forge-popover` with a checkbox for each column, then call `hideColumn()` and `showColumn()` with the column's index in `columnConfigurations` when a checkbox changes.
+
+<Example
+  description="A columns button in the header toolbar opens a popover with a checkbox for each column."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/column-visibility/column-visibility.html"
+  height="420px"
+/>
+
+```ts
+checkbox.addEventListener("change", () => {
+  if (checkbox.checked) {
+    table.showColumn(columnIndex);
+  } else {
+    table.hideColumn(columnIndex);
+  }
+});
+```
+
+- Set `hidden: true` on a column to hide it on first render, and use `isColumnHidden()` to set each checkbox's starting state.
+- Keep at least one column visible by disabling the checkbox of the last visible column.
+- Give the icon button an `aria-label`, like "Show or hide columns", and label the group of checkboxes, so screen reader users know what they control.
+- To keep a user's choices between visits, save the hidden column indexes, for example in `localStorage`, and hide those columns again on load.
+
+## Server-side data
+
+When the rows live on a server, request one page at a time. Keep the current page, page size, sort, and search in one query object, update it from the `forge-table-sort`, `forge-paginator-change`, and search events, and fetch again. Set `data` to the page that comes back and the paginator's `total` to the full count.
+
+<Example
+  description="Sorting, search, and pagination driven by an async API, with a loading bar and an empty state."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/tables/server-side/server-side.html"
+/>
+
+- Go back to the first page when the sort or search changes.
+- Read the page from the `forge-paginator-change` event's `detail`. The paginator's own `pageIndex` and `pageSize` still hold the previous values while the event runs.
+- Responses can arrive out of order, so ignore any that belong to an older request.
+- The table has no built-in loading or empty state. Show a `forge-linear-progress` while a request is pending, and a message in place of the rows when nothing matches.
 
 ## Inside a card
 
 Place a table in a `forge-card no-padding` with a `forge-scaffold`, so it runs edge to edge. Put the table title and icon actions (filter, export, more) in the header toolbar, and a `forge-paginator` in an `inverted` footer toolbar. The primary page action, like "New order", goes in the page's body header, not the card.
 
-```html
-<forge-card no-padding>
-  <forge-scaffold>
-    <forge-toolbar slot="header">
-      <h3 slot="start" class="forge-typography--heading3">Orders</h3>
-      <forge-icon-button slot="end" density="medium" aria-label="Filter orders">
-        <forge-icon name="filter_list"></forge-icon>
-      </forge-icon-button>
-    </forge-toolbar>
-    <forge-table slot="body"></forge-table>
-    <forge-toolbar slot="footer" inverted>
-      <forge-paginator slot="end"></forge-paginator>
-    </forge-toolbar>
-  </forge-scaffold>
-</forge-card>
-```
+<Example
+  description="A table in a card, with the card title in a header toolbar."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/tables/simple/simple.html"
+/>
 
-## Configuring columns
+## Search and filters
 
-Each entry in `columnConfigurations` describes one column: `header` (and optional `footer`) text, the `property` to read from each row in `data`, and whether it's `sortable` (with `initialSort` marking the column sorted by default) or `filter`-able.
+Choose where search and filters go by how users narrow the rows.
 
-```ts
-import type { IColumnConfiguration } from "@tylertech/forge";
+| Use | When | Where |
+| --- | --- | --- |
+| Header search | One free-text query across all rows | A search `forge-text-field` in the card header toolbar's `end` slot, as in the [server-side data](#server-side-data) example |
+| Column filters | Each column needs its own input | The table's `filter` row, with one input per column. See [Filtering](#filtering) |
+| Filter drawer | Many facets, or multi-select criteria | A side sheet that opens from a filter icon button in the card header, as in the example below |
 
-const columnConfigurations: IColumnConfiguration[] = [
-  { header: "First name", property: "firstName", sortable: true, initialSort: true },
-  { header: "Last name", property: "lastName", sortable: true },
-  { header: "Age", property: "age", sortable: true },
-];
-
-tableEl.columnConfigurations = columnConfigurations;
-tableEl.data = data;
-```
-
-## Column filters
-
-Set `filter: true` on a column and give it a `filterDelegate` to render a filter input in the header. Use the built-in `TextFieldComponentDelegate` or `SelectComponentDelegate` for common input types, or build a custom delegate by extending `BaseComponentDelegate` or `FormFieldComponentDelegate` — either way, the delegate is a consistent interface for getting/setting a value and toggling `invalid`/`disabled`/`required` on whatever component it wraps.
-
-```ts
-import { TextFieldComponentDelegate, SelectComponentDelegate } from "@tylertech/forge";
-
-table.columnConfigurations = [
-  {
-    property: "name",
-    header: "Name",
-    filter: true,
-    filterDelegate: () => new TextFieldComponentDelegate({ options: { placeholder: "Filter name..." } }),
-  },
-  {
-    property: "color",
-    header: "Favorite color",
-    filter: true,
-    filterDelegate: () => new SelectComponentDelegate({ props: { placeholder: "Filter color..." } }),
-  },
-];
-```
+<Example
+  description="A paginated table in an app layout, with a filter icon button that opens a filter side sheet of facets."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/application-layout/table-with-filters/table-with-filters.html"
+  height="480px"
+/>
 
 ## Footer row
 
@@ -138,14 +326,41 @@ tableEl.columnConfigurations = [
 ];
 ```
 
-## Transforming values
+## Column configuration reference
 
-Use a column's `transform` callback to map a raw value to display text — a boolean to "Enabled"/"Disabled", for example — without changing the underlying `data`.
+Every entry in `columnConfigurations` is an `IColumnConfiguration`. All of its fields are optional.
 
-```ts
-{
-  property: "active",
-  header: "Status",
-  transform: (value) => (value ? "Enabled" : "Disabled"),
-}
-```
+| Concern | Field | What it does |
+| --- | --- | --- |
+| Content | `property` | The row property the cell reads its value from. |
+| | `header` | The header cell's text. |
+| | `headerTemplate` | Builds custom header cell content. |
+| | `template` | Builds custom cell content from the row index, the cell container, and the row data. |
+| | `transform` | Maps the raw value to the value that's displayed. |
+| | `footer` | The footer cell's text, when the table has `includeFooter`. |
+| | `footerTemplate` | Builds custom footer cell content. |
+| Sorting | `sortable` | Makes the header clickable to sort, emitting `forge-table-sort`. |
+| | `initialSort` | Shows the column as sorted on first render. Pass an `ISortedColumn` to set its order in a multi-column sort. |
+| | `sortDirection` | The direction `initialSort` shows. |
+| | `preventUnsort` | Cycles between ascending and descending only, skipping the unsorted state. |
+| Filtering | `filter` | Renders a filter input for the column, when the table has `filter`. |
+| | `filterDelegate` | The delegate, or a function returning one, that builds the filter input. |
+| | `filterDebounceTime` | Milliseconds to wait after the last change before emitting `forge-table-filter`. Defaults to 750. |
+| Layout | `width` | The column's width, as a CSS width or a number of pixels. |
+| | `align` | Aligns the header and cells: `CellAlign.Left`, `Right`, or `Center`. |
+| | `resizable` | Set to `false` to keep this column fixed when the table is `resizable`. |
+| | `hidden` | Hides the column. Toggle it later with `showColumn()` and `hideColumn()`. |
+| | `columnSpan` | Spans the cell across the next columns: a count, or `'all'` for the rest of the row. |
+| Styling | `cellStyle` | Inline styles for the column's body cells. |
+| | `headerCellStyle` | Inline styles for the header cell. |
+| | `footerCellStyle` | Inline styles for the footer cell. |
+| Behavior | `stopCellTemplateClickPropagation` | Stops clicks inside the template's content from reaching the row, so they don't trigger row click or selection. |
+
+## CSS-only table
+
+For static content that never sorts, filters, or selects, the `forge-data-table` class styles a native `<table>` without the component. See <a href={`${import.meta.env.BASE_URL}developing/css-only-components/`}>CSS-only components</a>.
+
+<Example
+  description="A native table styled with the forge-data-table class."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/table/css-only/css-only.html"
+/>

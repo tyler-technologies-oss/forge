@@ -1,0 +1,55 @@
+---
+import { Image } from "astro:assets";
+import { getEntries } from "astro:content";
+import { type BlogPost, getPostDate, getPostUrl, getReadingMinutes } from "../../data/blog";
+
+interface Props {
+  post: BlogPost;
+}
+
+const THUMBNAIL_WIDTH = 240;
+
+const { post } = Astro.props;
+const { title, description, image, imageAlt = "" } = post.data;
+const authors = await getEntries(post.data.authors);
+const date = getPostDate(post);
+const month = date.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
+const day = date.getUTCDate();
+---
+
+<li class="m-0" data-search={`${title} ${description}`.toLowerCase()}>
+  <forge-card class="p-0 [--forge-card-shape:12px]">
+    <forge-button-area>
+      <a slot="button" href={getPostUrl(post)} aria-label={title}></a>
+      <div class="flex items-start gap-medium p-medium">
+        <time datetime={date.toISOString()} class="shrink-0 w-[48px] flex flex-col items-center pt-xxxsmall">
+          <span class="text-label1 text-medium uppercase">{month}</span>
+          <span class="text-heading5">{day}</span>
+        </time>
+        <div class="flex-1 min-w-0 flex flex-col gap-xxsmall">
+          <h3 class="text-heading3 m-0">{title}</h3>
+          <p class="text-body2 text-medium m-0">{description}</p>
+          <div class="flex flex-wrap items-center gap-x-small gap-y-xxsmall pt-xxsmall text-label1 text-medium">
+            {authors.map(({ data: { name, imageUrl } }) => (
+              <span class="inline-flex items-center gap-xxsmall">
+                <forge-avatar text={name} image-url={imageUrl} class="[--forge-avatar-size:20px]" aria-hidden="true" />
+                {name}
+              </span>
+            ))}
+            <span>· {getReadingMinutes(post)} min read</span>
+          </div>
+        </div>
+        {
+          image && (
+            <Image
+              src={image}
+              alt={imageAlt}
+              width={THUMBNAIL_WIDTH}
+              class="hidden sm:block shrink-0 w-[160px] aspect-video object-cover rounded-md"
+            />
+          )
+        }
+      </div>
+    </forge-button-area>
+  </forge-card>
+</li>
