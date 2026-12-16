@@ -19,3 +19,5 @@ export type InputAriaReferenceAttribute = (typeof INPUT_ARIA_REFERENCE_ATTRIBUTE
 export type InputSize = 'small' | 'medium' | 'large' | 'extra-large';
 
 export type InputLabelPosition = 'block' | 'inline';
+
+export type InputEmphasis = 'default' | 'ghost';

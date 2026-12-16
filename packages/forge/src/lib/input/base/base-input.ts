@@ -18,6 +18,7 @@ import {
   INPUT_FORWARDED_ARIA_ATTRIBUTES,
   INPUT_SUPPORT_TEXT_ID,
   InputAriaReferenceAttribute,
+  InputEmphasis,
   InputLabelPosition
 } from './base-input-constants.js';
 import { RANGE_INPUT_CONTEXT, RANGE_INPUT_TAG_SUFFIX, RangeInputState } from './base-range-input-constants.js';
@@ -206,6 +207,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
    */
   @property()
   public size: InputSize = 'medium';
+
+  /**
+   * The visual emphasis of the container. `ghost` replaces the outline around the container with a bottom outline.
+   * @default 'default'
+   * @attribute
+   */
+  @property()
+  public emphasis: InputEmphasis = 'default';
 
   /**
    * Whether to display a warning icon for the input.
@@ -550,7 +559,9 @@ export abstract class BaseInputComponent extends BaseLitElement {
         <label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
-        <div class=${classMap({ container: true, [this.size]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
+        <div
+          class=${classMap({ container: true, [this.size]: true, ghost: this.emphasis === 'ghost', disabled, invalid: showInvalid, readonly: this.readonly })}
+          part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           ${this._renderControl({
             disabled,

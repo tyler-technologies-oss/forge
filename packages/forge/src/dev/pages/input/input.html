@@ -18,6 +18,16 @@ include('./src/partials/page.ejs', {
       },
       {
         type: 'select',
+        label: 'Emphasis',
+        id: 'opt-emphasis',
+        defaultValue: 'default',
+        options: [
+          { label: 'Default', value: 'default' },
+          { label: 'Ghost', value: 'ghost' }
+        ]
+      },
+      {
+        type: 'select',
         label: 'Label position',
         id: 'opt-label-position',
         defaultValue: 'block',

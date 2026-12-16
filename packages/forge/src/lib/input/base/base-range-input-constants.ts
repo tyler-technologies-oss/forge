@@ -1,5 +1,5 @@
 import { createContext } from '@lit/context';
-import type { InputLabelPosition, InputSize } from './base-input-constants.js';
+import type { InputEmphasis, InputLabelPosition, InputSize } from './base-input-constants.js';
 
 export const RANGE_INPUT_MIN_SLOT = 'min';
 export const RANGE_INPUT_MAX_SLOT = 'max';
@@ -19,6 +19,7 @@ export interface RangeInputState {
   required?: boolean;
   warning?: boolean;
   size?: InputSize;
+  emphasis?: InputEmphasis;
   labelPosition?: InputLabelPosition;
   autocomplete?: string;
   min?: number | null;

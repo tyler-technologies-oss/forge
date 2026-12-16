@@ -66,6 +66,14 @@
   &.disabled {
     @include disabled;
   }
+
+  // The state selectors raise the specificity so the transparent sides win over the border colors that each state sets
+  &.ghost,
+  &.ghost:hover:not(.disabled),
+  &.ghost.invalid,
+  &.ghost:hover:not(.disabled).invalid {
+    @include ghost;
+  }
 }
 
 .inline > .container {

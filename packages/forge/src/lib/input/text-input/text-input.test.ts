@@ -70,6 +70,46 @@ describe('TextInput', () => {
     expect(label.bottom).toBeLessThanOrEqual(container.top);
   });
 
+  it('should default the emphasis to default', async () => {
+    const { el } = await setup();
+    expect(el.emphasis).toBe('default');
+  });
+
+  it('should only show a bottom outline when emphasis is ghost', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" emphasis="ghost"></forge-text-input>`);
+    const style = getComputedStyle(el.shadowRoot!.querySelector('[part="container"]')!);
+    expect(style.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderRightColor).toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('should show an outline on all sides when emphasis is default', async () => {
+    const { el } = await setup();
+    const style = getComputedStyle(el.shadowRoot!.querySelector('[part="container"]')!);
+    expect(style.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(style.borderLeftColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('should keep the sides transparent when a ghost input is hovered or invalid', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" emphasis="ghost" required></forge-text-input>`);
+    const container = el.shadowRoot!.querySelector('[part="container"]')!;
+    await userEvent.hover(container);
+    expect(getComputedStyle(container).borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+    el.reportValidity();
+    await el.updateComplete;
+    expect(getComputedStyle(container).borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+    expect(getComputedStyle(container).borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('should keep the container size the same when emphasis is ghost', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" emphasis="ghost"></forge-text-input>`);
+    const { el: defaultEl } = await setup();
+    const ghostRect = el.shadowRoot!.querySelector('[part="container"]')!.getBoundingClientRect();
+    const defaultRect = defaultEl.shadowRoot!.querySelector('[part="container"]')!.getBoundingClientRect();
+    expect(ghostRect.height).toBe(defaultRect.height);
+  });
+
   it('should hide the label when there is no label property or slotted label', async () => {
     const { el } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
     expect(el.shadowRoot?.querySelector<HTMLElement>('[part=label]')?.checkVisibility()).toBe(false);

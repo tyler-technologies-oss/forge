@@ -103,6 +103,18 @@
   @include focus-indicator.standalone(outward, '::after', ':focus-within');
 }
 
+@mixin ghost {
+  border-block-start-color: transparent;
+  border-inline-color: transparent;
+  border-radius: 0;
+
+  @include focus-indicator.provide-theme(
+    (
+      shape: 0px
+    )
+  );
+}
+
 @mixin invalid {
   border-color: #{theme.variable(border-error-default)};
 
