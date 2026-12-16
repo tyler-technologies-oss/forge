@@ -3,7 +3,7 @@
 @use '../token-utils' as *;
 
 @mixin pill {
-  @include override(shape, utils.module-val(input, shape, shape.variable(full)), value);
+  border-radius: #{shape.variable(full)};
 }
 
 @mixin search {

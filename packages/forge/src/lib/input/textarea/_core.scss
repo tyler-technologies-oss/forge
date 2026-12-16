@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '../core' as base;
 @use '../token-utils' as *;
 
@@ -15,11 +16,11 @@ $_end-inset: var(--forge-textarea-end-inset, 0px);
 @mixin control {
   display: block;
   block-size: auto;
-  margin-inline-start: calc(-1 * (#{token(padding-inline)} + #{$_start-inset}));
-  margin-inline-end: calc(-1 * (#{token(padding-inline)} + #{$_end-inset}));
+  margin-inline-start: calc(-1 * (#{spacing.variable(small)} + #{$_start-inset}));
+  margin-inline-end: calc(-1 * (#{spacing.variable(small)} + #{$_end-inset}));
   padding-block: $_padding-block;
-  padding-inline-start: calc(#{token(padding-inline)} + #{$_start-inset});
-  padding-inline-end: calc(#{token(padding-inline)} + #{$_end-inset});
+  padding-inline-start: calc(#{spacing.variable(small)} + #{$_start-inset});
+  padding-inline-end: calc(#{spacing.variable(small)} + #{$_end-inset});
   line-height: inherit;
   text-overflow: clip;
   resize: none;

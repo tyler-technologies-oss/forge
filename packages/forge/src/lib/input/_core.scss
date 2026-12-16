@@ -1,6 +1,8 @@
 @use 'sass:map';
 @use '@tylertech/forge-tokens/sass/animation';
 @use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
 @use '../focus-indicator';
@@ -16,15 +18,15 @@
 @mixin root {
   display: flex;
   flex-direction: column;
-  gap: #{token(label-gap)};
+  gap: #{spacing.variable(xsmall)};
 }
 
 @mixin root-inline {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: #{token(gap)};
-  row-gap: #{token(support-text-gap)};
+  column-gap: #{spacing.variable(xsmall)};
+  row-gap: #{spacing.variable(xxsmall)};
 
   &.no-label {
     grid-template-columns: minmax(0, 1fr);
@@ -56,7 +58,7 @@
 @mixin required {
   &::after {
     content: #{token(required-content)};
-    padding-inline-start: #{token(required-padding)};
+    padding-inline-start: 0.35ch;
   }
 }
 
@@ -67,20 +69,16 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: #{token(gap)};
+  gap: #{spacing.variable(xsmall)};
 
-  padding-inline: #{token(padding-inline)};
-  border-radius: #{token(shape)};
+  padding-inline: #{spacing.variable(small)};
+  border-radius: #{shape.variable(medium)};
   background: #{theme.variable(surface-bright)};
   color: #{theme.variable(on-surface)};
 
   border-style: solid;
   border-width: #{border.variable(thin)};
   border-color: #{theme.variable(border-neutral-default)};
-}
-
-@mixin dense {
-  block-size: #{token(dense-height)};
 }
 
 @mixin hover {
@@ -94,9 +92,7 @@
 @mixin focus {
   @include focus-indicator.provide-theme(
     (
-      color: #{token(focus-color)},
-      width: #{token(focus-indicator-width)},
-      shape: #{token(shape)},
+      shape: #{shape.variable(medium)},
       outward-offset: 0px
     )
   );
@@ -165,7 +161,7 @@
 @mixin disabled {
   background: #{theme.variable(surface-dim)};
   color: #{theme.variable(text-lowest)};
-  cursor: #{token(disabled-cursor)};
+  cursor: not-allowed;
 }
 
 @mixin control {
@@ -197,13 +193,13 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: #{token(gap)};
+  gap: #{spacing.variable(xsmall)};
 }
 
 @mixin support-text {
   @include typography.style(label1);
 
-  padding-inline: #{token(support-text-padding-inline)};
+  padding-inline: #{spacing.variable(small)};
   color: #{theme.variable(text-medium)};
   line-height: normal;
 }

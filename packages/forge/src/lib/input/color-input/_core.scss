@@ -43,7 +43,7 @@ $checker-dark: #e0e0e0;
 }
 
 @mixin swatch-button-focus {
-  outline: #{border.variable(medium)} solid #{token(focus-color)};
+  outline: #{border.variable(medium)} solid #{theme.variable(primary)};
   outline-offset: 2px;
 }
 

@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '../../utils/mixins' as utils;
 @use '../core' as input;
 @use '../token-utils' as *;
@@ -17,7 +18,7 @@ $chip-heights: (
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: #{token(gap)};
+  gap: #{spacing.variable(xsmall)};
   min-inline-size: 0;
   padding-block: $chips-padding-block;
 }

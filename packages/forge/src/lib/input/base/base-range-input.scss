@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '../core' as *;
 
@@ -30,7 +31,7 @@
 .inputs {
   display: flex;
   align-items: flex-start;
-  gap: #{token(gap)};
+  gap: #{spacing.variable(xsmall)};
 
   &.vertical {
     flex-direction: column;
