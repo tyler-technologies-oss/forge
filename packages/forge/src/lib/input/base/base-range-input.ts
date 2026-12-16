@@ -108,6 +108,14 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
   public required = false;
 
   /**
+   * Whether to hide the mark that is shown after the label when the range is required.
+   * @default false
+   * @attribute no-required-mark
+   */
+  @property({ type: Boolean, attribute: 'no-required-mark' })
+  public noRequiredMark = false;
+
+  /**
    * Whether to display a warning icon in both inputs.
    * @default false
    * @attribute
@@ -311,7 +319,12 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
 
     return html`
       <div class="forge-range-input" part="root">
-        <div id=${LABEL_ID} class=${classMap({ label: true, required: this.required })} part="label" ?hidden=${!hasLabel} @click=${this.#onLabelClick}>
+        <div
+          id=${LABEL_ID}
+          class=${classMap({ label: true, required: this.required && !this.noRequiredMark })}
+          part="label"
+          ?hidden=${!hasLabel}
+          @click=${this.#onLabelClick}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </div>
         <div class=${classMap({ inputs: true, [this.orientation]: true, [this.size]: true })} part="inputs">

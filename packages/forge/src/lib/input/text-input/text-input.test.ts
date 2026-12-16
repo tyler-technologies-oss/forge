@@ -102,6 +102,20 @@ describe('TextInput', () => {
     expect(getComputedStyle(container).borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
   });
 
+  it('should show the required mark after the label when required', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" required></forge-text-input>`);
+    const label = el.shadowRoot!.querySelector('[part="label"]')!;
+    expect(getComputedStyle(label, '::after').content).not.toBe('none');
+  });
+
+  it('should hide the required mark when noRequiredMark is set', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" required no-required-mark></forge-text-input>`);
+    const label = el.shadowRoot!.querySelector('[part="label"]')!;
+    expect(el.noRequiredMark).toBe(true);
+    expect(getComputedStyle(label, '::after').content).toBe('none');
+    expect(el.required).toBe(true);
+  });
+
   it('should keep the container size the same when emphasis is ghost', async () => {
     const { el } = await setup(html`<forge-text-input label="Name" emphasis="ghost"></forge-text-input>`);
     const { el: defaultEl } = await setup();

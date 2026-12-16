@@ -201,6 +201,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public required = false;
 
   /**
+   * Whether to hide the mark that is shown after the label when the input is required.
+   * @default false
+   * @attribute no-required-mark
+   */
+  @property({ type: Boolean, attribute: 'no-required-mark' })
+  public noRequiredMark = false;
+
+  /**
    * The size of the input.
    * @default 'medium'
    * @attribute
@@ -556,7 +564,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
     return html`
       <div class=${classMap({ 'forge-input': true, inline: this.labelPosition === 'inline', 'no-label': !hasLabel })} part="root">
-        <label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
+        <label class=${classMap({ label: true, required: this.required && !this.noRequiredMark })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
         <div

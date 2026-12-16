@@ -83,6 +83,7 @@ bindOption('opt-size', standaloneInputs, 'size');
 bindOption('opt-emphasis', standaloneInputs, 'emphasis');
 bindOption('opt-label-position', standaloneInputs, 'labelPosition');
 bindOption('opt-required', standaloneInputs, 'required');
+bindOption('opt-no-required-mark', standaloneInputs, 'noRequiredMark');
 bindOption('opt-warning', standaloneInputs, 'warning');
 bindOption('opt-clear', INPUT_TAGS.join(', '), 'clear');
 bindOption('opt-autocapitalize', 'forge-text-input, forge-search-input, forge-textarea', 'autocapitalize');
