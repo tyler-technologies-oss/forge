@@ -161,7 +161,6 @@ const fileInputs = '#file-inputs forge-file-input';
 bindOption('opt-file-accept', fileInputs, 'accept', asText);
 bindOption('opt-file-capture', fileInputs, 'capture', asText);
 bindOption('opt-file-multiple', fileInputs, 'multiple');
-bindOption('opt-file-no-browse', fileInputs, 'noBrowse');
 bindOption('opt-file-webkitdirectory', fileInputs, 'webkitdirectory');
 
 const colorInputs = '#color-inputs forge-color-input';

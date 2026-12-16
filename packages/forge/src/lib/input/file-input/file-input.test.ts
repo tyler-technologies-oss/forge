@@ -53,7 +53,6 @@ describe('FileInput', () => {
     expect(el.value).toBe('');
     expect(el.accept).toBe('');
     expect(el.multiple).toBe(false);
-    expect(el.noBrowse).toBe(false);
     expect(el.files).toBeNull();
   });
 
@@ -83,11 +82,6 @@ describe('FileInput', () => {
     expect(el.shadowRoot?.querySelector('forge-state-layer')?.disabled).toBe(true);
     const { el: enabled } = await setup();
     expect(enabled.shadowRoot?.querySelector('forge-state-layer')?.disabled).toBe(false);
-  });
-
-  it('should not render the browse icon when no-browse is set', async () => {
-    const { el } = await setup(html`<forge-file-input label="Attachment" no-browse></forge-file-input>`);
-    expect(getBrowse(el)).toBeNull();
   });
 
   it('should show the placeholder when no file is selected', async () => {

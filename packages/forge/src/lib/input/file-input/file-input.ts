@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconFolderOpen } from '@tylertech/tyler-icons';
-import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
@@ -82,14 +82,6 @@ export class FileInputComponent extends BaseInputComponent {
    */
   @property({ type: Boolean })
   public webkitdirectory = false;
-
-  /**
-   * Hides the browse icon.
-   * @default false
-   * @attribute no-browse
-   */
-  @property({ type: Boolean, attribute: 'no-browse' })
-  public noBrowse = false;
 
   @state() private _fileNames: string[] = [];
 
@@ -187,10 +179,7 @@ export class FileInputComponent extends BaseInputComponent {
     }
   }
 
-  protected override _getInputAccessory(): TemplateResult | typeof nothing {
-    if (this.noBrowse) {
-      return nothing;
-    }
+  protected override _getInputAccessory(): TemplateResult {
     return html`<forge-icon class="browse" part="browse" name="folder_open" aria-hidden="true"></forge-icon>`;
   }
 
