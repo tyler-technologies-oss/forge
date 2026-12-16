@@ -40,7 +40,7 @@
       "status": "stable",
       "source": "core",
       "category": "layout",
-      "hasAccessibilityDocs": false,
+      "hasAccessibilityDocs": true,
       "docsPath": "components/app-layout.md"
     },
     {
