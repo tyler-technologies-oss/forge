@@ -242,6 +242,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   readonly #internals: ElementInternals;
   readonly #rangeOriginals = new Map<keyof RangeInputState, unknown>();
   #formDisabled = false;
+  #customMessage = '';
   #interacted = false;
   #renderedMessage = '';
   #hasSupportText = false;
@@ -309,7 +310,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @param message The custom validation message.
    */
   public setCustomValidity(message: string): void {
-    this._control?.setCustomValidity(message);
+    this.#customMessage = message;
+    this._control?.setCustomValidity(message || this._getConstraintMessage());
     this.#syncValidity();
   }
 
@@ -358,7 +360,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   /** @ignore */
   public formStateRestoreCallback(restoredState: FormRestoreState | null): void {
-    this.value = typeof restoredState === 'string' ? restoredState : '';
+    const restored = restoredState instanceof FormData ? restoredState.get(this.name) : restoredState;
+    this.value = typeof restored === 'string' ? restored : '';
   }
 
   /** The native `type` of the underlying input. Not used when `_renderControl()` is overridden. */
@@ -425,6 +428,44 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   /**
+   * The message that explains why the value violates a constraint that the native control cannot check itself, or an empty string when it does not.
+   * Evaluated after every update. A message set with `setCustomValidity()` takes precedence.
+   */
+  protected _getConstraintMessage(): string {
+    return '';
+  }
+
+  /**
+   * The form value for an input that supports `dirname`: the value, plus the direction of the text (`ltr` or `rtl`) under the `dirname` name,
+   * like a native input does. Falls back to the plain value when there is no `dirname` or `name`.
+   * @param dirname The name to submit the text direction under.
+   */
+  protected _getDirnameFormValue(dirname: string): FormData | string {
+    if (!dirname || !this.name || !this._control) {
+      return this.value;
+    }
+    const data = new FormData();
+    data.append(this.name, this.value);
+    data.append(dirname, getComputedStyle(this._control).direction === 'rtl' ? 'rtl' : 'ltr');
+    return data;
+  }
+
+  /** @ignore The values that are selected through a datalist with `multiple`. Only inputs that hold more than one value return anything. */
+  public getListSelection(): readonly string[] {
+    return [];
+  }
+
+  /** @ignore Selects or, if it is already selected, deselects a value from a datalist with `multiple`. Inputs that hold a single value simply apply it. */
+  public toggleListValue(value: string): void {
+    this.applyListValue(value);
+  }
+
+  /** The datalist that the input is currently associated with through `list`, if any. */
+  protected get _datalist(): DatalistComponent | null {
+    return this.#datalist;
+  }
+
+  /**
    * @ignore
    * Applies the value of a datalist option that the user selected, or the empty value when a datalist rejects the current value.
    */
@@ -472,6 +513,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
     this.#syncAriaReferences(control);
     this.#syncList(control);
     this._updateControl(control, changedProperties);
+    control.setCustomValidity(this.#customMessage || this._getConstraintMessage());
     this.#internals.setFormValue(this._getFormValue());
     this.#syncValidity();
 

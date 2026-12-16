@@ -66,6 +66,8 @@ export class TimeInputComponent extends BaseDatetimeInputComponent {
   protected readonly _defaultFormat = TIME_INPUT_DEFAULT_FORMAT;
   protected readonly _valueLabel = 'time';
   protected readonly _pickerLabel = TIME_INPUT_PICKER_LABEL;
+  protected readonly _constraintType = 'time';
+  protected readonly _stepUnit = 'second';
   protected readonly _pickerIcon = 'schedule';
 
   protected override _createMaskOptions(format: string): FactoryOpts | null {

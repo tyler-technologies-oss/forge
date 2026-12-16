@@ -494,4 +494,55 @@ describe('DatetimeInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('autocomplete', () => {
+    it('should forward autocomplete to the native input', async () => {
+      const { el } = await setup(html`<forge-datetime-input label="Field" autocomplete="off"></forge-datetime-input>`);
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocomplete')).toBe('off');
+    });
+
+    it('should not set autocomplete on the native input by default', async () => {
+      const { el } = await setup();
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).hasAttribute('autocomplete')).toBe(false);
+    });
+  });
+
+  describe('min, max, and step', () => {
+    it('should default min, max, and step to null', async () => {
+      const { el } = await setup();
+      expect(el.min).toBeNull();
+      expect(el.max).toBeNull();
+      expect(el.step).toBeNull();
+    });
+
+    it('should be invalid when the value is before min', async () => {
+      const { el } = await setup(html`<forge-datetime-input min="2024-01-10T09:00" value="01/10/2024 08:00 AM"></forge-datetime-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a date and time no earlier than 01/10/2024 09:00 AM.');
+    });
+
+    it('should be invalid when the value is after max', async () => {
+      const { el } = await setup(html`<forge-datetime-input max="2024-01-10T09:00" value="01/10/2024 09:01 AM"></forge-datetime-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a date and time no later than 01/10/2024 09:00 AM.');
+    });
+
+    it('should compare the date as well as the time', async () => {
+      const { el } = await setup(html`<forge-datetime-input min="2024-01-10T09:00" max="2024-01-12T17:00" value="01/11/2024 07:00 AM"></forge-datetime-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should accept a space instead of T in min and max', async () => {
+      const { el } = await setup(html`<forge-datetime-input min="2024-01-10 09:00" value="01/10/2024 08:00 AM"></forge-datetime-input>`);
+      expect(el.checkValidity()).toBe(false);
+    });
+
+    it('should require the value to be a whole number of seconds from min', async () => {
+      const { el } = await setup(html`<forge-datetime-input min="2024-01-10T09:00" step="1800" value="01/10/2024 09:15 AM"></forge-datetime-input>`);
+      expect(el.checkValidity()).toBe(false);
+      el.value = '01/10/2024 09:30 AM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+  });
 });

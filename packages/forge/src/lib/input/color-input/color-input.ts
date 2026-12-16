@@ -6,7 +6,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import type { IColorPickerChangeEventData } from '../../color-picker/color-picker-constants.js';
 import type { IColorPickerComponent } from '../../color-picker/color-picker.js';
 import { PopoverComponent } from '../../popover/popover.js';
-import { InputControl, InputControlContext } from '../base/base-input.js';
+import { InputControlContext } from '../base/base-input.js';
 import { BasePickerInputComponent } from '../base/base-picker-input.js';
 import {
   COLOR_INPUT_DEFAULT_FORMAT,
@@ -88,7 +88,6 @@ export class ColorInputComponent extends BasePickerInputComponent {
 
   protected readonly _pickerLabel = COLOR_INPUT_PICKER_LABEL;
 
-  #customMessage = '';
   #parsedText?: string;
   #parsedColor: Color | null = null;
   #pickerText?: string;
@@ -98,12 +97,6 @@ export class ColorInputComponent extends BasePickerInputComponent {
   constructor() {
     super();
     this.addEventListener(COLOR_INPUT_PICKER_CHANGE_EVENT, this.#onPickerChange as EventListener);
-  }
-
-  /** @ignore */
-  public override setCustomValidity(message: string): void {
-    this.#customMessage = message;
-    super.setCustomValidity(message || this.#getInvalidMessage());
   }
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
@@ -131,9 +124,15 @@ export class ColorInputComponent extends BasePickerInputComponent {
     });
   }
 
-  protected override _updateControl(control: InputControl, changedProperties: PropertyValues): void {
-    super._updateControl(control, changedProperties);
-    control.setCustomValidity(this.#customMessage || this.#getInvalidMessage());
+  protected override _getConstraintMessage(): string {
+    if (!this.value.trim()) {
+      return '';
+    }
+    const color = this.#parse(this.value);
+    if (!color) {
+      return `Enter a valid color, for example ${formatColor(EXAMPLE_COLOR, this.format, false)}.`;
+    }
+    return this.#isAllowed(color) ? '' : 'Enter a color without transparency.';
   }
 
   protected override _renderPickerButton(): TemplateResult {
@@ -211,17 +210,6 @@ export class ColorInputComponent extends BasePickerInputComponent {
 
   #isAllowed(color: Color): boolean {
     return this.alpha || color.a >= 1;
-  }
-
-  #getInvalidMessage(): string {
-    if (!this.value.trim()) {
-      return '';
-    }
-    const color = this.#parse(this.value);
-    if (!color) {
-      return `Enter a valid color, for example ${formatColor(EXAMPLE_COLOR, this.format, false)}.`;
-    }
-    return this.#isAllowed(color) ? '' : 'Enter a color without transparency.';
   }
 
   #normalizeControl(control: HTMLInputElement): void {

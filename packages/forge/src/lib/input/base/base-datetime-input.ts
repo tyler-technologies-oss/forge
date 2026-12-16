@@ -1,9 +1,11 @@
 import { DatetimeParseOptions, formatDate, isValidDatetimePattern, parseDate } from '@tylertech/forge-core';
 import { InputMask, type FactoryOpts } from 'imask';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
+import { property } from 'lit/decorators.js';
 import { InputControl } from './base-input.js';
 import { BasePickerInputComponent } from './base-picker-input.js';
 import { INPUT_CONTROL_ID } from './base-input-constants.js';
+import { DATETIME_STEP_UNIT_MS, DatetimeConstraintType, parseDatetimeConstraint, toDatetimeConstraintValue } from './datetime-constraints.js';
 import { DATETIME_MASK_PLACEHOLDER_CHAR } from './datetime-mask.js';
 
 import styles from './base-datetime-input.scss';
@@ -39,10 +41,41 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
   /** The name of the icon in the picker button. It must be registered by the subclass. */
   protected abstract readonly _pickerIcon: string;
 
+  /** The kind of value that `min`, `max`, and `step` apply to. */
+  protected abstract readonly _constraintType: DatetimeConstraintType;
+
+  /** The unit that `step` is measured in, as shown in validation messages. */
+  protected abstract readonly _stepUnit: string;
+
+  /**
+   * The earliest value allowed. A string must be in the ISO form of the native input of the same type (`yyyy-MM-dd` for a date, `HH:mm` or `HH:mm:ss` for a time,
+   * and `yyyy-MM-ddTHH:mm` or `yyyy-MM-ddTHH:mm:ss` for a date and time). Only the part of a `Date` that matters to the input is used. An empty input is always within range.
+   * @default null
+   * @attribute
+   */
+  @property()
+  public min: Date | string | null = null;
+
+  /**
+   * The latest value allowed, in the same forms as `min`. For a time, a `max` that is earlier than the `min` describes a range that crosses midnight.
+   * @default null
+   * @attribute
+   */
+  @property()
+  public max: Date | string | null = null;
+
+  /**
+   * The granularity that the value must adhere to, counted from `min` (or from midnight when there is no `min`): in days for a date, and in seconds for a time or
+   * a date and time. There is no step constraint unless it is set.
+   * @default null
+   * @attribute
+   */
+  @property({ type: Number })
+  public step: number | null = null;
+
   /** Options for parsing the value. Strict parsing requires a complete date. */
   protected readonly _parseOptions: DatetimeParseOptions = {};
 
-  #customMessage = '';
   #mask?: InputMask<FactoryOpts>;
   #maskFormat?: string;
   #displayValue?: string;
@@ -61,12 +94,6 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
   }
   public set valueAsDate(date: Date | null) {
     this.value = date && !Number.isNaN(date.getTime()) ? this._format(date) : '';
-  }
-
-  /** @ignore */
-  public override setCustomValidity(message: string): void {
-    this.#customMessage = message;
-    super.setCustomValidity(message || this.#getInvalidValueMessage());
   }
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
@@ -110,7 +137,10 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
   protected override _updateControl(control: InputControl, changedProperties: PropertyValues): void {
     super._updateControl(control, changedProperties);
     this.#syncMask(control as HTMLInputElement);
-    control.setCustomValidity(this.#customMessage || this.#getInvalidValueMessage());
+  }
+
+  protected override _getConstraintMessage(): string {
+    return this.#getInvalidValueMessage() || this.#getRangeMessage() || this.#getStepMessage();
   }
 
   protected override _renderPickerButton(): TemplateResult {
@@ -211,6 +241,48 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
 
   #getInvalidValueMessage(): string {
     return this.value.trim() && !this.valueAsDate ? `Enter a ${this._valueLabel} in the format ${this._resolveFormat()}.` : '';
+  }
+
+  #getConstraintDate(value: Date | string | null): Date | null {
+    return parseDatetimeConstraint(value, this._constraintType);
+  }
+
+  #getRangeMessage(): string {
+    const date = this.valueAsDate;
+    const min = this.#getConstraintDate(this.min);
+    const max = this.#getConstraintDate(this.max);
+    if (!date || (!min && !max)) {
+      return '';
+    }
+    const type = this._constraintType;
+    const value = toDatetimeConstraintValue(date, type);
+    const minValue = min ? toDatetimeConstraintValue(min, type) : null;
+    const maxValue = max ? toDatetimeConstraintValue(max, type) : null;
+    const label = this._valueLabel;
+
+    if (type === 'time' && min && max && minValue !== null && maxValue !== null && minValue > maxValue) {
+      return value >= minValue || value <= maxValue ? '' : `Enter a ${label} between ${this._format(min)} and ${this._format(max)}.`;
+    }
+    if (min && minValue !== null && value < minValue) {
+      return `Enter a ${label} no earlier than ${this._format(min)}.`;
+    }
+    return max && maxValue !== null && value > maxValue ? `Enter a ${label} no later than ${this._format(max)}.` : '';
+  }
+
+  #getStepMessage(): string {
+    const date = this.valueAsDate;
+    const step = Number(this.step);
+    if (!date || !(step > 0)) {
+      return '';
+    }
+    const type = this._constraintType;
+    const min = this.#getConstraintDate(this.min);
+    const origin = min ? toDatetimeConstraintValue(min, type) : 0;
+    const offset = toDatetimeConstraintValue(date, type) - origin;
+    if (Number.isInteger(offset / (step * DATETIME_STEP_UNIT_MS[type]))) {
+      return '';
+    }
+    return `Enter a ${this._valueLabel} in steps of ${step} ${this._stepUnit}${step === 1 ? '' : 's'}${min ? ` from ${this._format(min)}` : ''}.`;
   }
 
   readonly #onFocusOut = (event: FocusEvent): void => {

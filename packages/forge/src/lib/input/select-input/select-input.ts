@@ -95,6 +95,22 @@ export class SelectInputComponent extends BaseInputComponent {
   public multiple = false;
 
   /**
+   * The minimum number of options that must be selected when `multiple` is `true`. An empty selection is only invalid when `required` is set.
+   * @default null
+   * @attribute
+   */
+  @property({ type: Number })
+  public min: number | null = null;
+
+  /**
+   * The maximum number of options that can be selected when `multiple` is `true`. Options can't be selected once the maximum is reached.
+   * @default null
+   * @attribute
+   */
+  @property({ type: Number })
+  public max: number | null = null;
+
+  /**
    * The values of the selected options when `multiple` is `true`. The first value is mirrored by `value`.
    * @default []
    */
@@ -191,6 +207,14 @@ export class SelectInputComponent extends BaseInputComponent {
 
   protected override _supportsList(): boolean {
     return false;
+  }
+
+  protected override _getConstraintMessage(): string {
+    const count = this.multiple ? this.#getSelectedOptions().length : 0;
+    if (count && this.min !== null && count < this.min) {
+      return `Select at least ${this.min} ${this.min === 1 ? 'option' : 'options'}.`;
+    }
+    return this.max !== null && count > this.max ? `Select no more than ${this.max} ${this.max === 1 ? 'option' : 'options'}.` : '';
   }
 
   protected override _getControlValue(): string {
@@ -380,10 +404,13 @@ export class SelectInputComponent extends BaseInputComponent {
   #toggle(option: OptionComponent): void {
     const value = getOptionValue(option);
     const selected = new Set(this.#getSelectedOptions().map(getOptionValue));
+    this.#setActiveOption(option);
     if (!selected.delete(value)) {
+      if (this.max !== null && selected.size >= this.max) {
+        return;
+      }
       selected.add(value);
     }
-    this.#setActiveOption(option);
     this.values = this.#getOptions()
       .map(getOptionValue)
       .filter((optionValue, index, all) => selected.has(optionValue) && all.indexOf(optionValue) === index);

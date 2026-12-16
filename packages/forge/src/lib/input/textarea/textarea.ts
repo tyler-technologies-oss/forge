@@ -47,6 +47,40 @@ export class TextareaComponent extends BaseInputComponent {
   public resize: TextareaResize = 'vertical';
 
   /**
+   * Whether and how the on-screen keyboard capitalizes text as the user types, using the same tokens as the native `autocapitalize` attribute
+   * (`off`, `none`, `on`, `sentences`, `words`, or `characters`). Only affects virtual keyboards.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public override autocapitalize = '';
+
+  /**
+   * The name to submit the direction of the text (`ltr` or `rtl`) under when the input is part of a form, in addition to the value. Requires a `name`.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public dirname = '';
+
+  /**
+   * Whether the browser corrects spelling and punctuation as the user types. Browsers that do not support autocorrection ignore it.
+   * Set the attribute to `off` to disable it.
+   * @default true
+   * @attribute
+   */
+  @property({ converter: { fromAttribute: (value: string | null): boolean => value?.toLowerCase() !== 'off' } })
+  public override autocorrect = true;
+
+  /**
+   * Whether the browser checks the spelling of the text. Set the attribute to `false` to disable it.
+   * @default true
+   * @attribute
+   */
+  @property({ converter: { fromAttribute: (value: string | null): boolean => value?.toLowerCase() !== 'false' } })
+  public override spellcheck = true;
+
+  /**
    * The minimum number of characters required.
    * @default null
    * @attribute minlength
@@ -106,6 +140,13 @@ export class TextareaComponent extends BaseInputComponent {
     super._updateControl(control, changedProperties);
     this._setControlAttribute(control, 'minlength', this.minLength);
     this._setControlAttribute(control, 'maxlength', this.maxLength);
+    this._setControlAttribute(control, 'autocapitalize', this.autocapitalize);
+    this._setControlAttribute(control, 'autocorrect', this.autocorrect ? null : 'off');
+    this._setControlAttribute(control, 'spellcheck', this.spellcheck ? null : 'false');
+  }
+
+  protected override _getFormValue(): FormData | string {
+    return this._getDirnameFormValue(this.dirname);
   }
 
   #observeSiblings(): void {

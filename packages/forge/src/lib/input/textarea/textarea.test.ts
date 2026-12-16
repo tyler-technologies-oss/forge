@@ -236,4 +236,89 @@ describe('Textarea', () => {
       });
     });
   });
+
+  describe('autocapitalize', () => {
+    it('should forward autocapitalize to the native control', async () => {
+      const { el } = await setup(html`<forge-textarea label="Name" autocapitalize="words"></forge-textarea>`);
+      expect(getControl(el).getAttribute('autocapitalize')).toBe('words');
+    });
+
+    it('should not set autocapitalize on the native control by default', async () => {
+      const { el } = await setup();
+      expect(getControl(el).hasAttribute('autocapitalize')).toBe(false);
+    });
+
+    it('should update the native control when autocapitalize changes', async () => {
+      const { el } = await setup();
+      el.autocapitalize = 'characters';
+      await el.updateComplete;
+      expect(getControl(el).getAttribute('autocapitalize')).toBe('characters');
+    });
+  });
+
+  describe('dirname', () => {
+    const submit = async (template: ReturnType<typeof html>): Promise<FormData> => {
+      const screen = render(template);
+      const el = screen.container.querySelector('forge-textarea') as HTMLElement & { updateComplete: Promise<boolean> };
+      await el.updateComplete;
+      return new FormData(screen.container.querySelector('form') as HTMLFormElement);
+    };
+
+    it('should submit the text direction under the dirname', async () => {
+      const data = await submit(html`<form><forge-textarea name="note" dirname="note.dir" value="hello"></forge-textarea></form>`);
+      expect(data.get('note')).toBe('hello');
+      expect(data.get('note.dir')).toBe('ltr');
+    });
+
+    it('should submit rtl when the text is right to left', async () => {
+      const data = await submit(html`<form dir="rtl"><forge-textarea name="note" dirname="note.dir" value="hello"></forge-textarea></form>`);
+      expect(data.get('note.dir')).toBe('rtl');
+    });
+
+    it('should not submit a direction without a dirname', async () => {
+      const data = await submit(html`<form><forge-textarea name="note" value="hello"></forge-textarea></form>`);
+      expect(Array.from(data.keys())).toEqual(['note']);
+    });
+
+    it('should not submit a direction without a name', async () => {
+      const data = await submit(html`<form><forge-textarea dirname="note.dir" value="hello"></forge-textarea></form>`);
+      expect(Array.from(data.keys())).toEqual([]);
+    });
+  });
+
+  describe('autocorrect and spellcheck', () => {
+    it('should leave autocorrect and spellcheck unset on the native textarea by default', async () => {
+      const { el } = await setup();
+      expect(el.autocorrect).toBe(true);
+      expect(el.spellcheck).toBe(true);
+      expect(getControl(el).hasAttribute('autocorrect')).toBe(false);
+      expect(getControl(el).spellcheck).toBe(true);
+    });
+
+    it('should turn off autocorrect on the native textarea when autocorrect="off"', async () => {
+      const { el } = await setup(html`<forge-textarea label="Comments" autocorrect="off"></forge-textarea>`);
+      expect(el.autocorrect).toBe(false);
+      expect(getControl(el).getAttribute('autocorrect')).toBe('off');
+    });
+
+    it('should turn off spellcheck on the native textarea when spellcheck="false"', async () => {
+      const { el } = await setup(html`<forge-textarea label="Comments" spellcheck="false"></forge-textarea>`);
+      expect(el.spellcheck).toBe(false);
+      expect(getControl(el).spellcheck).toBe(false);
+    });
+
+    it('should update the native textarea when the properties change', async () => {
+      const { el } = await setup();
+      el.autocorrect = false;
+      el.spellcheck = false;
+      await el.updateComplete;
+      expect(getControl(el).getAttribute('autocorrect')).toBe('off');
+      expect(getControl(el).spellcheck).toBe(false);
+      el.autocorrect = true;
+      el.spellcheck = true;
+      await el.updateComplete;
+      expect(getControl(el).hasAttribute('autocorrect')).toBe(false);
+      expect(getControl(el).spellcheck).toBe(true);
+    });
+  });
 });

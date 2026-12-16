@@ -656,4 +656,98 @@ describe('DateInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('autocomplete', () => {
+    it('should forward autocomplete to the native input', async () => {
+      const { el } = await setup(html`<forge-date-input label="Field" autocomplete="off"></forge-date-input>`);
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocomplete')).toBe('off');
+    });
+
+    it('should not set autocomplete on the native input by default', async () => {
+      const { el } = await setup();
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).hasAttribute('autocomplete')).toBe(false);
+    });
+  });
+
+  describe('min, max, and step', () => {
+    it('should default min, max, and step to null', async () => {
+      const { el } = await setup();
+      expect(el.min).toBeNull();
+      expect(el.max).toBeNull();
+      expect(el.step).toBeNull();
+    });
+
+    it('should be invalid when the date is before min', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-10" value="01/05/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a date no earlier than 01/10/2024.');
+    });
+
+    it('should be invalid when the date is after max', async () => {
+      const { el } = await setup(html`<forge-date-input max="2024-01-20" value="01/25/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a date no later than 01/20/2024.');
+    });
+
+    it('should be valid on the min and max dates and between them', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-10" max="2024-01-20" value="01/10/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(true);
+      el.value = '01/20/2024';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+      el.value = '01/15/2024';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should be valid when empty', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-10" max="2024-01-20"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should accept Date objects for min and max', async () => {
+      const { el } = await setup(html`<forge-date-input value="01/05/2024"></forge-date-input>`);
+      el.min = new Date(2024, 0, 10);
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(false);
+      el.min = new Date(2024, 0, 1);
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should ignore a min or max that is not a valid ISO date', async () => {
+      const { el } = await setup(html`<forge-date-input min="01/10/2024" max="2024-02-31" value="05/05/2030"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should re-evaluate validity when min changes', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-10" value="01/05/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(false);
+      el.min = null;
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should require the date to be a whole number of steps from min', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-01" step="7" value="01/09/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a date in steps of 7 days from 01/01/2024.');
+      el.value = '01/08/2024';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should not constrain the date by step when step is not set', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-01" value="01/09/2024"></forge-date-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should prefer a custom validity message', async () => {
+      const { el } = await setup(html`<forge-date-input min="2024-01-10" value="01/05/2024"></forge-date-input>`);
+      el.setCustomValidity('Blocked');
+      expect(el.validationMessage).toBe('Blocked');
+      el.setCustomValidity('');
+      expect(el.validationMessage).toBe('Enter a date no earlier than 01/10/2024.');
+    });
+  });
 });

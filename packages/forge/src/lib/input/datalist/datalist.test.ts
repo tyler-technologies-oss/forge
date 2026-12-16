@@ -55,6 +55,18 @@ const type = async (input: TextInputComponent, text: string): Promise<void> => {
   await userEvent.keyboard(text);
 };
 
+const collectAnimations = (root: Element | ShadowRoot): Animation[] => {
+  const elements = root instanceof Element ? [root, ...root.querySelectorAll('*')] : Array.from(root.querySelectorAll('*'));
+  return elements.flatMap(element => [...element.getAnimations(), ...(element.shadowRoot ? collectAnimations(element.shadowRoot) : [])]);
+};
+
+const settleAnimations = async (...roots: Array<Element | null>): Promise<void> => {
+  const animations = roots
+    .flatMap(root => (root ? collectAnimations(root) : []))
+    .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity);
+  await Promise.allSettled(animations.map(animation => animation.finished));
+};
+
 describe('Datalist', () => {
   it('should initialize with a shadow root', async () => {
     const { datalist } = await setup();
@@ -278,6 +290,7 @@ describe('Datalist', () => {
       await userEvent.click(getControl(input));
       await userEvent.keyboard('{ArrowDown}');
       await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await settleAnimations(datalist);
       // Chrome reflects element references as an empty `aria-controls=""` attribute, which axe reports as missing
       await expect(input).toBeAccessible({ rules: { 'aria-required-attr': { enabled: false } } });
     });
@@ -628,6 +641,149 @@ describe('Datalist', () => {
         await userEvent.keyboard('app{Enter}');
         await vi.waitFor(() => expect((input as ChipInput).values).toEqual(['app']));
       });
+    });
+  });
+
+  describe('multiple', () => {
+    const setupMultiple = async (
+      attributes = ''
+    ): Promise<{
+      input: HTMLElement & { values: string[]; updateComplete: Promise<boolean>; checkValidity: () => boolean; validationMessage: string };
+      datalist: DatalistComponent;
+    }> => {
+      const screen = render(
+        staticHtml`<forge-chip-input label="Fruit" list="fruit"></forge-chip-input><forge-datalist id="fruit" multiple ${unsafeStatic(attributes)}>
+          <forge-option value="apple">Apple</forge-option>
+          <forge-option value="apricot">Apricot</forge-option>
+          <forge-option value="banana">Banana</forge-option>
+        </forge-datalist>`
+      );
+      const input = screen.container.querySelector('forge-chip-input') as never;
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await (input as { updateComplete: Promise<boolean> }).updateComplete;
+      await datalist.updateComplete;
+      return { input, datalist };
+    };
+
+    const openList = async (input: HTMLElement, datalist: DatalistComponent): Promise<void> => {
+      (input.shadowRoot?.querySelector('input') as HTMLInputElement).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+    };
+
+    const getOptionByValue = (datalist: DatalistComponent, value: string): HTMLElement & { selected: boolean } =>
+      datalist.querySelector(`forge-option[value="${value}"]`) as never;
+
+    it('should default multiple, min, and max', async () => {
+      const { datalist } = await setup();
+      expect(datalist.multiple).toBe(false);
+      expect(datalist.min).toBeNull();
+      expect(datalist.max).toBeNull();
+    });
+
+    it('should keep the suggestions open and add a chip when an option is picked', async () => {
+      const { input, datalist } = await setupMultiple();
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      expect(input.values).toEqual(['apple']);
+      expect(datalist.open).toBe(true);
+    });
+
+    it('should mark picked options as selected', async () => {
+      const { input, datalist } = await setupMultiple();
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      await userEvent.click(getOptionByValue(datalist, 'banana'));
+      expect(input.values).toEqual(['apple', 'banana']);
+      expect(getOptionByValue(datalist, 'apple').selected).toBe(true);
+      expect(getOptionByValue(datalist, 'apricot').selected).toBe(false);
+      expect(getOptionByValue(datalist, 'banana').selected).toBe(true);
+    });
+
+    it('should remove the chip when a selected option is picked again', async () => {
+      const { input, datalist } = await setupMultiple();
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      expect(input.values).toEqual([]);
+      expect(getOptionByValue(datalist, 'apple').selected).toBe(false);
+    });
+
+    it('should show every option again after one is picked', async () => {
+      const { input, datalist } = await setupMultiple();
+      await openList(input, datalist);
+      await userEvent.keyboard('ban');
+      await vi.waitFor(() => expect(Array.from(datalist.querySelectorAll('forge-option')).filter(o => !o.hidden)).toHaveLength(1));
+      await userEvent.click(getOptionByValue(datalist, 'banana'));
+      expect(Array.from(datalist.querySelectorAll('forge-option')).filter(o => !o.hidden)).toHaveLength(3);
+    });
+
+    it('should not pick more options than max', async () => {
+      const { input, datalist } = await setupMultiple('max="2"');
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      await userEvent.click(getOptionByValue(datalist, 'apricot'));
+      await userEvent.click(getOptionByValue(datalist, 'banana'));
+      expect(input.values).toEqual(['apple', 'apricot']);
+    });
+
+    it('should still deselect an option when max is reached', async () => {
+      const { input, datalist } = await setupMultiple('max="1"');
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      expect(input.values).toEqual([]);
+    });
+
+    it('should make the input invalid with fewer chips than min', async () => {
+      const { input, datalist } = await setupMultiple('min="2"');
+      input.values = ['apple'];
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(false);
+      expect(input.validationMessage).toBe('Add at least 2 items.');
+      input.values = ['apple', 'banana'];
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(true);
+      expect(datalist.min).toBe(2);
+    });
+
+    it('should make the input invalid with more chips than max', async () => {
+      const { input } = await setupMultiple('max="1"');
+      input.values = ['apple', 'banana'];
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(false);
+      expect(input.validationMessage).toBe('Add no more than 1 item.');
+    });
+
+    it('should not apply min and max without multiple', async () => {
+      const screen = render(html`<forge-chip-input list="fruit"></forge-chip-input><forge-datalist id="fruit" min="2" max="1"></forge-datalist>`);
+      const input = screen.container.querySelector('forge-chip-input') as unknown as {
+        values: string[];
+        updateComplete: Promise<boolean>;
+        checkValidity: () => boolean;
+      };
+      input.values = ['apple', 'banana', 'cherry'];
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(true);
+    });
+
+    it('should re-evaluate the input when max changes', async () => {
+      const { input, datalist } = await setupMultiple('max="1"');
+      input.values = ['apple', 'banana'];
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(false);
+      datalist.max = 2;
+      await datalist.updateComplete;
+      await input.updateComplete;
+      expect(input.checkValidity()).toBe(true);
+    });
+
+    it('should replace the selection state when multiple is turned off', async () => {
+      const { input, datalist } = await setupMultiple();
+      await openList(input, datalist);
+      await userEvent.click(getOptionByValue(datalist, 'apple'));
+      datalist.multiple = false;
+      await datalist.updateComplete;
+      expect(getOptionByValue(datalist, 'apple').selected).toBe(false);
     });
   });
 });

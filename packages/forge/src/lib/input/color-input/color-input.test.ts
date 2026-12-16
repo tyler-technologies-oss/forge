@@ -509,4 +509,16 @@ describe('ColorInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('autocomplete', () => {
+    it('should forward autocomplete to the native input', async () => {
+      const { el } = await setup(html`<forge-color-input label="Field" autocomplete="off"></forge-color-input>`);
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocomplete')).toBe('off');
+    });
+
+    it('should not set autocomplete on the native input by default', async () => {
+      const { el } = await setup();
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).hasAttribute('autocomplete')).toBe(false);
+    });
+  });
 });

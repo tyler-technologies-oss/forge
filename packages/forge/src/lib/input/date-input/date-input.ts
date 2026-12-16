@@ -76,6 +76,8 @@ export class DateInputComponent extends BaseDatetimeInputComponent {
   protected readonly _defaultFormat = DATE_INPUT_DEFAULT_FORMAT;
   protected readonly _valueLabel = 'date';
   protected readonly _pickerLabel = DATE_INPUT_PICKER_LABEL;
+  protected readonly _constraintType = 'date';
+  protected readonly _stepUnit = 'day';
   protected readonly _pickerIcon = 'calendar_today';
   protected override readonly _parseOptions = { strict: true };
 

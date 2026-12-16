@@ -508,4 +508,53 @@ describe('TextInput', () => {
       expect(el.value).toBe('a@b.co');
     });
   });
+
+  describe('autocapitalize', () => {
+    it('should forward autocapitalize to the native control', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" autocapitalize="words"></forge-text-input>`);
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocapitalize')).toBe('words');
+    });
+
+    it('should not set autocapitalize on the native control by default', async () => {
+      const { el } = await setup();
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).hasAttribute('autocapitalize')).toBe(false);
+    });
+
+    it('should update the native control when autocapitalize changes', async () => {
+      const { el } = await setup();
+      el.autocapitalize = 'characters';
+      await el.updateComplete;
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocapitalize')).toBe('characters');
+    });
+  });
+
+  describe('dirname', () => {
+    const submit = async (template: ReturnType<typeof html>): Promise<FormData> => {
+      const screen = render(template);
+      const el = screen.container.querySelector('forge-text-input') as HTMLElement & { updateComplete: Promise<boolean> };
+      await el.updateComplete;
+      return new FormData(screen.container.querySelector('form') as HTMLFormElement);
+    };
+
+    it('should submit the text direction under the dirname', async () => {
+      const data = await submit(html`<form><forge-text-input name="note" dirname="note.dir" value="hello"></forge-text-input></form>`);
+      expect(data.get('note')).toBe('hello');
+      expect(data.get('note.dir')).toBe('ltr');
+    });
+
+    it('should submit rtl when the text is right to left', async () => {
+      const data = await submit(html`<form dir="rtl"><forge-text-input name="note" dirname="note.dir" value="hello"></forge-text-input></form>`);
+      expect(data.get('note.dir')).toBe('rtl');
+    });
+
+    it('should not submit a direction without a dirname', async () => {
+      const data = await submit(html`<form><forge-text-input name="note" value="hello"></forge-text-input></form>`);
+      expect(Array.from(data.keys())).toEqual(['note']);
+    });
+
+    it('should not submit a direction without a name', async () => {
+      const data = await submit(html`<form><forge-text-input dirname="note.dir" value="hello"></forge-text-input></form>`);
+      expect(Array.from(data.keys())).toEqual([]);
+    });
+  });
 });

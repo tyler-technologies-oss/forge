@@ -107,6 +107,33 @@ export class ChipInputComponent extends BaseInputComponent {
     this.#commit();
   }
 
+  /** @ignore */
+  public override getListSelection(): readonly string[] {
+    return this.values;
+  }
+
+  /** @ignore */
+  public override toggleListValue(value: string): void {
+    if (this.values.includes(value)) {
+      this.#remove(value);
+      return;
+    }
+    this.applyListValue(value);
+  }
+
+  protected override _getConstraintMessage(): string {
+    const datalist = this._datalist;
+    const count = this.values.length;
+    if (!datalist?.multiple || !count) {
+      return '';
+    }
+    const { min, max } = datalist;
+    if (min !== null && count < min) {
+      return `Add at least ${min} ${min === 1 ? 'item' : 'items'}.`;
+    }
+    return max !== null && count > max ? `Add no more than ${max} ${max === 1 ? 'item' : 'items'}.` : '';
+  }
+
   protected override _getFormValue(): FormData | null {
     if (!this.name || !this.values.length) {
       return null;

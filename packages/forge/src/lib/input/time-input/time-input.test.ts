@@ -595,4 +595,76 @@ describe('TimeInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('autocomplete', () => {
+    it('should forward autocomplete to the native input', async () => {
+      const { el } = await setup(html`<forge-time-input label="Field" autocomplete="off"></forge-time-input>`);
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).getAttribute('autocomplete')).toBe('off');
+    });
+
+    it('should not set autocomplete on the native input by default', async () => {
+      const { el } = await setup();
+      expect((el.shadowRoot?.querySelector('input') as HTMLInputElement).hasAttribute('autocomplete')).toBe(false);
+    });
+  });
+
+  describe('min, max, and step', () => {
+    it('should default min, max, and step to null', async () => {
+      const { el } = await setup();
+      expect(el.min).toBeNull();
+      expect(el.max).toBeNull();
+      expect(el.step).toBeNull();
+    });
+
+    it('should be invalid when the time is before min', async () => {
+      const { el } = await setup(html`<forge-time-input min="09:00" value="08:30 AM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a time no earlier than 09:00 AM.');
+    });
+
+    it('should be invalid when the time is after max', async () => {
+      const { el } = await setup(html`<forge-time-input max="17:00" value="05:30 PM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a time no later than 05:00 PM.');
+    });
+
+    it('should be valid between min and max', async () => {
+      const { el } = await setup(html`<forge-time-input min="09:00" max="17:00" value="12:00 PM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should treat a max before min as a range that crosses midnight', async () => {
+      const { el } = await setup(html`<forge-time-input min="22:00" max="06:00" value="11:00 PM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(true);
+      el.value = '05:00 AM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+      el.value = '12:00 PM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a time between 10:00 PM and 06:00 AM.');
+    });
+
+    it('should require the time to be a whole number of seconds from min', async () => {
+      const { el } = await setup(html`<forge-time-input min="09:00" step="900" value="09:10 AM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Enter a time in steps of 900 seconds from 09:00 AM.');
+      el.value = '09:15 AM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should measure step from midnight when there is no min', async () => {
+      const { el } = await setup(html`<forge-time-input step="3600" value="10:30 AM"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+      el.value = '10:00 AM';
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should accept a min with seconds', async () => {
+      const { el } = await setup(html`<forge-time-input format="HH:mm:ss" min="09:00:30" value="09:00:10"></forge-time-input>`);
+      expect(el.checkValidity()).toBe(false);
+    });
+  });
 });

@@ -322,4 +322,47 @@ describe('FileInput', () => {
       expect(getClear(el)).toBeNull();
     });
   });
+
+  describe('capture', () => {
+    it('should not set capture on the native input by default', async () => {
+      const { el } = await setup();
+      expect(el.capture).toBe('');
+      expect(getControl(el).hasAttribute('capture')).toBe(false);
+    });
+
+    it.each(['user', 'environment'])('should forward capture="%s" to the native input', async capture => {
+      const { el } = await setup(html`<forge-file-input label="Photo" accept="image/*" capture=${capture}></forge-file-input>`);
+      expect(getControl(el).getAttribute('capture')).toBe(capture);
+    });
+  });
+
+  describe('webkitdirectory', () => {
+    it('should default to selecting files', async () => {
+      const { el } = await setup();
+      expect(el.webkitdirectory).toBe(false);
+      expect(getControl(el).webkitdirectory).toBe(false);
+    });
+
+    it('should make the native input select a directory', async () => {
+      const { el } = await setup(html`<forge-file-input label="Folder" webkitdirectory></forge-file-input>`);
+      expect(getControl(el).webkitdirectory).toBe(true);
+    });
+
+    it('should submit every file of a directory even though multiple is not set', async () => {
+      const screen = render(html`<form><forge-file-input name="folder" webkitdirectory></forge-file-input></form>`);
+      const el = screen.container.querySelector('forge-file-input') as FileInputComponent;
+      await el.updateComplete;
+      await selectFiles(el, [file('a.txt'), file('b.txt')]);
+      const submitted = new FormData(screen.container.querySelector('form') as HTMLFormElement).getAll('folder') as File[];
+      expect(submitted.map(f => f.name)).toEqual(['a.txt', 'b.txt']);
+    });
+
+    it('should not submit more than one file without webkitdirectory or multiple', async () => {
+      const screen = render(html`<form><forge-file-input name="folder"></forge-file-input></form>`);
+      const el = screen.container.querySelector('forge-file-input') as FileInputComponent;
+      await el.updateComplete;
+      await selectFiles(el, [file('a.txt')]);
+      expect(new FormData(screen.container.querySelector('form') as HTMLFormElement).getAll('folder')).toHaveLength(1);
+    });
+  });
 });

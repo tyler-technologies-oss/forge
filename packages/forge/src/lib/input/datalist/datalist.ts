@@ -1,7 +1,8 @@
+import { provide } from '@lit/context';
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query } from 'lit/decorators.js';
-import { toggleFocusIndicator } from '../../constants.js';
+import { SELECT_LIKE_MULTIPLE, toggleFocusIndicator } from '../../constants.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { OptionComponent } from '../../option/option/option.js';
 import { PopoverComponent } from '../../popover/popover.js';
@@ -41,6 +42,10 @@ const OPTION_TAG_NAME = 'forge-option';
  * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input. A chip input adds the
  * suggestion as a chip instead. A datalist works with every input except the textarea, password, select and file inputs.
  *
+ * Set `multiple` to let the user pick several suggestions from one chip input: the suggestions stay open after one is picked, a picked suggestion is
+ * marked as selected (and picking it again removes its chip), and `min` and `max` limit how many chips there can be. Inputs that hold a single value
+ * ignore `multiple`.
+ *
  * @dependency forge-option
  * @dependency forge-popover
  *
@@ -75,6 +80,32 @@ export class DatalistComponent extends BaseLitElement {
    */
   @property({ type: Boolean, reflect: true })
   public exclusive = false;
+
+  /**
+   * Whether more than one suggestion can be selected. The suggestions stay open when one is picked, and picking a selected suggestion deselects it. Only
+   * inputs that hold more than one value (the chip input) support it.
+   * @default false
+   * @attribute
+   */
+  @provide({ context: SELECT_LIKE_MULTIPLE })
+  @property({ type: Boolean, reflect: true })
+  public multiple = false;
+
+  /**
+   * The minimum number of selections that the input must hold when `multiple` is `true`. An input without any selections is only invalid when it is `required`.
+   * @default null
+   * @attribute
+   */
+  @property({ type: Number })
+  public min: number | null = null;
+
+  /**
+   * The maximum number of selections that the input can hold when `multiple` is `true`. Suggestions can't be picked once the maximum is reached.
+   * @default null
+   * @attribute
+   */
+  @property({ type: Number })
+  public max: number | null = null;
 
   @query('forge-popover')
   private _popover!: PopoverComponent;
@@ -147,7 +178,17 @@ export class DatalistComponent extends BaseLitElement {
     this.#close();
   }
 
+  public override willUpdate(changedProperties: PropertyValues<this>): void {
+    if (changedProperties.has('multiple')) {
+      this.#internals.ariaMultiSelectable = this.multiple ? 'true' : null;
+    }
+  }
+
   public override updated(changedProperties: PropertyValues<this>): void {
+    if (this.hasUpdated && (changedProperties.has('multiple') || changedProperties.has('min') || changedProperties.has('max'))) {
+      this.#syncSelection();
+      this.#notifyInputs();
+    }
     if (changedProperties.has('optionsCallback') && changedProperties.get('optionsCallback') !== undefined && this.#open && this.#activeInput) {
       this.#show(this.#activeInput);
     }
@@ -171,6 +212,7 @@ export class DatalistComponent extends BaseLitElement {
 
   #listen(input: BaseInputComponent): void {
     input.addEventListener('input', this.#onInput);
+    input.addEventListener('change', this.#onChange);
     input.addEventListener('keydown', this.#onKeydown, true);
     input.addEventListener('focusin', this.#onFocusIn);
     input.addEventListener('focusout', this.#onFocusOut);
@@ -179,6 +221,7 @@ export class DatalistComponent extends BaseLitElement {
   #unlisten(input: BaseInputComponent): void {
     input.removeEventListener('focusin', this.#onFocusIn);
     input.removeEventListener('input', this.#onInput);
+    input.removeEventListener('change', this.#onChange);
     input.removeEventListener('keydown', this.#onKeydown, true);
     input.removeEventListener('focusout', this.#onFocusOut);
   }
@@ -201,6 +244,13 @@ export class DatalistComponent extends BaseLitElement {
 
   #getValue(option: OptionComponent): string {
     return `${option.value ?? option.getAttribute('value') ?? option.textContent?.trim() ?? ''}`;
+  }
+
+  #syncSelection(): void {
+    const selection = this.multiple && this.#activeInput ? this.#activeInput.getListSelection() : [];
+    for (const option of this.#getOptions()) {
+      option.selected = selection.includes(this.#getValue(option));
+    }
   }
 
   #getSelectableOptions(): OptionComponent[] {
@@ -266,6 +316,7 @@ export class DatalistComponent extends BaseLitElement {
     }
 
     this.#applyFilter(input.value);
+    this.#syncSelection();
     this.#setActiveOption(null);
 
     if (!this.#getOptions().some(option => !option.hidden)) {
@@ -337,8 +388,29 @@ export class DatalistComponent extends BaseLitElement {
     if (!input || option.disabled) {
       return;
     }
+    if (this.multiple) {
+      this.#toggle(input, option);
+      return;
+    }
     this.#setInputValue(input, this.#getValue(option));
     this.#close();
+  }
+
+  #toggle(input: BaseInputComponent, option: OptionComponent): void {
+    const value = this.#getValue(option);
+    const limitReached = this.max !== null && input.getListSelection().length >= this.max;
+    if (limitReached && !input.getListSelection().includes(value)) {
+      return;
+    }
+    this.#selecting = true;
+    input.toggleListValue(value);
+    this.#selecting = false;
+    if (this.optionsCallback) {
+      this.#show(input);
+      return;
+    }
+    this.#applyFilter(input.value);
+    this.#syncSelection();
   }
 
   #setInputValue(input: BaseInputComponent, value: string): void {
@@ -396,6 +468,12 @@ export class DatalistComponent extends BaseLitElement {
       return;
     }
     this.#show(event.currentTarget as BaseInputComponent);
+  };
+
+  readonly #onChange = (event: Event): void => {
+    if (this.#open && this.#activeInput === event.currentTarget) {
+      this.#syncSelection();
+    }
   };
 
   readonly #onKeydown = (event: KeyboardEvent): void => {

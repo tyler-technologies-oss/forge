@@ -8,7 +8,7 @@ import { IconRegistry } from '../../icon/index.js';
 import { StateLayerComponent } from '../../state-layer/index.js';
 import { BaseInputComponent, InputControl, InputControlContext } from '../base/base-input.js';
 import { INPUT_CONTROL_ID } from '../base/base-input-constants.js';
-import { FILE_INPUT_TAG_NAME } from './file-input-constants.js';
+import { FILE_INPUT_TAG_NAME, FileInputCapture } from './file-input-constants.js';
 
 import styles from './file-input.scss';
 
@@ -63,6 +63,24 @@ export class FileInputComponent extends BaseInputComponent {
    */
   @property({ type: Boolean })
   public multiple = false;
+
+  /**
+   * Which camera or microphone a mobile browser should use to capture a new file instead of browsing for an existing one: `user` for the one that faces the user,
+   * or `environment` for the one that faces away. The `accept` property decides whether it is a photo, video, or audio recording. Browsers that do not support it ignore it.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public capture: FileInputCapture = '';
+
+  /**
+   * Whether the picker selects a directory instead of files. Every file in the selected directory is selected, and each one's `webkitRelativePath` is its path
+   * inside the directory. The files are all submitted with the form, and the name of the directory is shown in place of the file names.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public webkitdirectory = false;
 
   /**
    * Hides the browse icon.
@@ -126,11 +144,11 @@ export class FileInputComponent extends BaseInputComponent {
     if (!this.#files.length) {
       return null;
     }
-    if (!this.multiple) {
+    if (!this.multiple && !this.webkitdirectory) {
       return this.#files[0];
     }
     const data = new FormData();
-    this.#files.forEach(file => data.append(this.name, file));
+    this.#files.forEach(file => data.append(this.name, file, file.webkitRelativePath || file.name));
     return data;
   }
 
@@ -143,9 +161,11 @@ export class FileInputComponent extends BaseInputComponent {
         type="file"
         name=${ifDefined(this.name || undefined)}
         accept=${ifDefined(this.accept || undefined)}
+        capture=${ifDefined(this.capture || undefined)}
         aria-label=${ifDefined(context.ariaLabel)}
         aria-invalid=${ifDefined(context.invalid ? 'true' : undefined)}
         ?multiple=${this.multiple}
+        ?webkitdirectory=${this.webkitdirectory}
         ?disabled=${context.disabled}
         ?required=${this.required}
         @click=${this.#onControlClick}
@@ -180,6 +200,10 @@ export class FileInputComponent extends BaseInputComponent {
   #getDisplayText(): string {
     if (!this._fileNames.length) {
       return this.placeholder;
+    }
+    if (this.webkitdirectory) {
+      const [directory] = (this.#files[0]?.webkitRelativePath ?? '').split('/');
+      return directory ? `${directory} (${this.#files.length} ${this.#files.length === 1 ? 'file' : 'files'})` : `${this.#files.length} files selected`;
     }
     return this._fileNames.length === 1 ? this._fileNames[0] : `${this._fileNames.length} files selected`;
   }

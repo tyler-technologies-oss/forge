@@ -47,6 +47,23 @@ export class SearchInputComponent extends BaseInputComponent {
   }
 
   /**
+   * Whether and how the on-screen keyboard capitalizes text as the user types, using the same tokens as the native `autocapitalize` attribute
+   * (`off`, `none`, `on`, `sentences`, `words`, or `characters`). Only affects virtual keyboards.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public override autocapitalize = '';
+
+  /**
+   * The name to submit the direction of the text (`ltr` or `rtl`) under when the input is part of a form, in addition to the value. Requires a `name`.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public dirname = '';
+
+  /**
    * The minimum number of characters required.
    * @default null
    * @attribute minlength
@@ -118,6 +135,11 @@ export class SearchInputComponent extends BaseInputComponent {
     this._setControlAttribute(control, 'minlength', this.minLength);
     this._setControlAttribute(control, 'maxlength', this.maxLength);
     this._setControlAttribute(control, 'pattern', this.pattern);
+    this._setControlAttribute(control, 'autocapitalize', this.autocapitalize);
+  }
+
+  protected override _getFormValue(): FormData | string {
+    return this._getDirnameFormValue(this.dirname);
   }
 
   protected override _supportsClear(): boolean {

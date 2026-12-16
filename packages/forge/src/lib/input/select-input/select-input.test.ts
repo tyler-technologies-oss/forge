@@ -49,6 +49,18 @@ const openWithClick = async (el: SelectInputComponent): Promise<void> => {
   await vi.waitFor(() => expect(el.open).toBe(true));
 };
 
+const collectAnimations = (root: Element | ShadowRoot): Animation[] => {
+  const elements = root instanceof Element ? [root, ...root.querySelectorAll('*')] : Array.from(root.querySelectorAll('*'));
+  return elements.flatMap(element => [...element.getAnimations(), ...(element.shadowRoot ? collectAnimations(element.shadowRoot) : [])]);
+};
+
+const settleAnimations = async (...roots: Array<Element | null>): Promise<void> => {
+  const animations = roots
+    .flatMap(root => (root ? collectAnimations(root) : []))
+    .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity);
+  await Promise.allSettled(animations.map(animation => animation.finished));
+};
+
 describe('SelectInput', () => {
   it('should initialize with a shadow root', async () => {
     const { el } = await setup();
@@ -213,6 +225,7 @@ describe('SelectInput', () => {
     it('should be accessible when open', async () => {
       const { el } = await setup({ value: 'apple' });
       await openWithClick(el);
+      await settleAnimations(el.shadowRoot?.querySelector('forge-popover') ?? null, ...Array.from(el.querySelectorAll('forge-option')));
       await expect(el).toBeAccessible({ rules: { 'aria-required-attr': { enabled: false } } });
     });
   });
@@ -586,7 +599,90 @@ describe('SelectInput', () => {
     it('should be accessible when open', async () => {
       const { el } = await setupMultiple();
       await openWithClick(el);
+      await settleAnimations(el.shadowRoot?.querySelector('forge-popover') ?? null, ...Array.from(el.querySelectorAll('forge-option')));
       await expect(el).toBeAccessible();
+    });
+  });
+
+  describe('min and max', () => {
+    const setupMultiple = async (attributes: Record<string, string> = {}): Promise<{ el: SelectInputComponent }> => {
+      const { el } = await setup({ ...attributes, multiple: '' });
+      return { el };
+    };
+
+    it('should default min and max to null', async () => {
+      const { el } = await setup();
+      expect(el.min).toBeNull();
+      expect(el.max).toBeNull();
+    });
+
+    it('should be invalid when fewer options than min are selected', async () => {
+      const { el } = await setupMultiple();
+      el.min = 2;
+      el.values = ['apple'];
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Select at least 2 options.');
+    });
+
+    it('should be valid once min options are selected', async () => {
+      const { el } = await setupMultiple();
+      el.min = 2;
+      el.values = ['apple', 'banana'];
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should not require a selection just because of min', async () => {
+      const { el } = await setupMultiple();
+      el.min = 2;
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
+    });
+
+    it('should still require a selection when required and min are set', async () => {
+      const { el } = await setupMultiple({ required: '' });
+      el.min = 2;
+      await el.updateComplete;
+      expect(el.validity.valueMissing).toBe(true);
+    });
+
+    it('should be invalid when more options than max are selected', async () => {
+      const { el } = await setupMultiple();
+      el.max = 1;
+      el.values = ['apple', 'banana'];
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(false);
+      expect(el.validationMessage).toBe('Select no more than 1 option.');
+    });
+
+    it('should not select more options than max with the mouse', async () => {
+      const { el } = await setupMultiple();
+      el.max = 2;
+      await el.updateComplete;
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'apple'));
+      await userEvent.click(getOption(el, 'apricot'));
+      await userEvent.click(getOption(el, 'banana'));
+      expect(el.values).toEqual(['apple', 'apricot']);
+    });
+
+    it('should still deselect an option when max is reached', async () => {
+      const { el } = await setupMultiple();
+      el.max = 1;
+      el.values = ['apple'];
+      await el.updateComplete;
+      await openWithClick(el);
+      await userEvent.click(getOption(el, 'apple'));
+      expect(el.values).toEqual([]);
+    });
+
+    it('should ignore min and max when not multiple', async () => {
+      const { el } = await setup({ value: 'apple' });
+      el.min = 2;
+      el.max = 0;
+      await el.updateComplete;
+      expect(el.checkValidity()).toBe(true);
     });
   });
 });

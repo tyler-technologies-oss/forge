@@ -67,6 +67,8 @@ export class DatetimeInputComponent extends BaseDatetimeInputComponent {
   protected readonly _defaultFormat = DATETIME_INPUT_DEFAULT_FORMAT;
   protected readonly _valueLabel = 'date and time';
   protected readonly _pickerLabel = DATETIME_INPUT_PICKER_LABEL;
+  protected readonly _constraintType = 'datetime';
+  protected readonly _stepUnit = 'second';
   protected readonly _pickerIcon = 'calendar_clock';
   protected override readonly _parseOptions = { strict: true };
 
