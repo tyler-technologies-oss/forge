@@ -1,6 +1,6 @@
 import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseInputComponent } from '../base/base-input.js';
 import { NUMBER_INPUT_TAG_NAME, NumberInputStep } from './number-input-constants.js';
 import { IconRegistry } from '../../icon/index.js';
@@ -18,6 +18,21 @@ declare global {
 }
 
 const ANY_STEP_SCALE = 20;
+const UNMASKED_RADIX = '.';
+const STEP_TOLERANCE = 1e-9;
+const MASK_OPTION_PROPERTIES = [
+  'min',
+  'max',
+  'step',
+  'constrain',
+  'fractionalDigits',
+  'separator',
+  'padFractionalZeros',
+  'normalizeZeros',
+  'radix',
+  'mapToRadix',
+  'autofix'
+];
 
 const getDecimalPlaces = (value: number | null): number => {
   if (value === null || !Number.isFinite(value)) {
@@ -45,6 +60,7 @@ const parseNumber = (value: string | null): number | null => {
  * Use a number input to collect numeric values, such as quantities or amounts. The `value` is a string like a native input;
  * use `valueAsNumber` to read or write it as a number.
  */
+@customElement(NUMBER_INPUT_TAG_NAME)
 export class NumberInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = NUMBER_INPUT_TAG_NAME;
@@ -80,13 +96,75 @@ export class NumberInputComponent extends BaseInputComponent {
   public step: NumberInputStep | null = null;
 
   /**
+   * Whether `min` and `max` limit what can be entered. When `false`, a value outside the range can still be entered but is invalid.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public constrain = false;
+
+  /**
+   * The maximum number of digits after the decimal mark. Defaults to the precision of `step` and `min` when unset, or 20 when `step` is `'any'`.
+   * @default null
+   * @attribute fractional-digits
+   */
+  @property({ type: Number, attribute: 'fractional-digits' })
+  public fractionalDigits: number | null = null;
+
+  /**
+   * The character that separates groups of thousands in the displayed text. The `value` never contains it.
+   * @default ''
+   * @attribute
+   */
+  @property()
+  public separator = '';
+
+  /**
+   * Whether to pad the fractional digits with zeros up to `fractionalDigits` when the change is committed.
+   * @default false
+   * @attribute pad-fractional-zeros
+   */
+  @property({ type: Boolean, attribute: 'pad-fractional-zeros' })
+  public padFractionalZeros = false;
+
+  /**
+   * Whether to remove insignificant leading and trailing zeros when the change is committed.
+   * @default false
+   * @attribute normalize-zeros
+   */
+  @property({ type: Boolean, attribute: 'normalize-zeros' })
+  public normalizeZeros = false;
+
+  /**
+   * The character that separates the integer part from the fractional part in the displayed text. The `value` always uses `.`.
+   * @default '.'
+   * @attribute
+   */
+  @property()
+  public radix = '.';
+
+  /** The characters that the user can type in place of `radix`. */
+  @property({ attribute: false })
+  public mapToRadix: string[] = [UNMASKED_RADIX];
+
+  /**
+   * Whether a typed number outside of `min` and `max` is replaced with the nearest limit instead of being rejected. Only applies when `constrain` is set.
+   * Pass `'pad'` to also pad the number with zeros up to the limit.
+   * @default true
+   * @attribute
+   */
+  @property({ converter: { fromAttribute: (value: string | null): boolean | 'pad' => (value === 'pad' ? 'pad' : value !== 'false') } })
+  public autofix: boolean | 'pad' = true;
+
+  /**
    * Hides the spinner controls.
    */
   @property({ type: Boolean, attribute: 'no-spinner' })
   public noSpinner = false;
 
   #mask?: InputMask<MaskedNumberOptions>;
-  #typedValue = '';
+  #display = '';
+  #displayedValue = '';
   #typing = false;
 
   constructor() {
@@ -107,7 +185,7 @@ export class NumberInputComponent extends BaseInputComponent {
    * @param n The number of steps. Defaults to `1`.
    */
   public stepUp(n = 1): void {
-    this.#applyStep(control => (control.value = `${Number(control.value) + (this.step === 'any' ? n : (this.step ?? 1) * n)}`));
+    this.#applyStep(n);
   }
 
   /**
@@ -115,7 +193,7 @@ export class NumberInputComponent extends BaseInputComponent {
    * @param n The number of steps. Defaults to `1`.
    */
   public stepDown(n = 1): void {
-    this.#applyStep(control => (control.value = `${Number(control.value) - (this.step === 'any' ? n : (this.step ?? 1) * n)}`));
+    this.#applyStep(-n);
   }
 
   protected override _supportsClear(): boolean {
@@ -128,10 +206,29 @@ export class NumberInputComponent extends BaseInputComponent {
 
   public override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    const constraintsChanged = ['min', 'max', 'step'].some(name => changedProperties.has(name));
-    if (constraintsChanged || (changedProperties.has('value') && !this.#typing && this.value !== this.#typedValue)) {
-      this.value = this.#normalize(this.value);
+    const maskChanged = MASK_OPTION_PROPERTIES.some(name => changedProperties.has(name));
+    if (maskChanged || (changedProperties.has('value') && !this.#typing && this.value !== this.#displayedValue)) {
+      this.#applyValue();
     }
+  }
+
+  protected override _getControlValue(): string {
+    if (this.#typing) {
+      return this.renderRoot.querySelector('input')?.value ?? this.value;
+    }
+    return this.value === this.#displayedValue ? this.#display : this.#format(this.value);
+  }
+
+  protected override _getValueFromControl(text: string): string {
+    return this.#toValue(text);
+  }
+
+  protected override _getConstraintMessage(): string {
+    return this.#getConstraintViolation().message;
+  }
+
+  protected override _getConstraintFlags(): ValidityStateFlags {
+    return this.#getConstraintViolation().flags;
   }
 
   protected override _updateControl(control: HTMLInputElement, changedProperties: PropertyValues): void {
@@ -145,6 +242,27 @@ export class NumberInputComponent extends BaseInputComponent {
     this._setControlAttribute(control, 'aria-valuemax', this.max);
     this._setControlAttribute(control, 'aria-valuenow', Number.isNaN(this.valueAsNumber) ? null : this.valueAsNumber);
     this.#syncMask(control);
+  }
+
+  #getConstraintViolation(): { message: string; flags: ValidityStateFlags } {
+    const current = this.valueAsNumber;
+    if (Number.isNaN(current)) {
+      return { message: '', flags: {} };
+    }
+    if (this.min !== null && current < this.min) {
+      return { message: `Value must be greater than or equal to ${this.min}.`, flags: { rangeUnderflow: true } };
+    }
+    if (this.max !== null && current > this.max) {
+      return { message: `Value must be less than or equal to ${this.max}.`, flags: { rangeOverflow: true } };
+    }
+    if (this.step !== 'any') {
+      const step = this.step !== null && this.step > 0 ? this.step : 1;
+      const steps = (current - (this.min ?? 0)) / step;
+      if (Math.abs(steps - Math.round(steps)) > STEP_TOLERANCE) {
+        return { message: `Value must be a multiple of ${step}.`, flags: { stepMismatch: true } };
+      }
+    }
+    return { message: '', flags: {} };
   }
 
   protected override _getInputAccessory(): TemplateResult | typeof nothing {
@@ -172,6 +290,9 @@ export class NumberInputComponent extends BaseInputComponent {
   };
 
   #getScale(): number {
+    if (this.fractionalDigits !== null) {
+      return Math.max(0, Math.floor(this.fractionalDigits));
+    }
     if (this.step === 'any') {
       return ANY_STEP_SCALE;
     }
@@ -182,13 +303,15 @@ export class NumberInputComponent extends BaseInputComponent {
   #getMaskOptions(): MaskedNumberOptions {
     return {
       mask: Number,
-      radix: '.',
-      thousandsSeparator: '',
+      radix: this.radix,
+      mapToRadix: this.mapToRadix,
+      thousandsSeparator: this.separator,
       scale: this.#getScale(),
-      min: this.min ?? Number.MIN_SAFE_INTEGER,
-      max: this.max ?? Number.MAX_SAFE_INTEGER,
-      autofix: true,
-      normalizeZeros: false
+      min: (this.constrain ? this.min : null) ?? Number.MIN_SAFE_INTEGER,
+      max: (this.constrain ? this.max : null) ?? Number.MAX_SAFE_INTEGER,
+      autofix: this.autofix,
+      normalizeZeros: this.normalizeZeros,
+      padFractionalZeros: this.padFractionalZeros
     };
   }
 
@@ -204,15 +327,27 @@ export class NumberInputComponent extends BaseInputComponent {
       control.addEventListener('input', this.#onMaskedInput);
       control.addEventListener('change', this.#commitMask, { capture: true });
     }
-    if (control.value !== this.value) {
-      this.value = control.value;
-    }
   }
 
-  #normalize(value: string): string {
+  #toValue(text: string): string {
+    const withoutSeparators = this.separator ? text.split(this.separator).join('') : text;
+    return this.radix === UNMASKED_RADIX ? withoutSeparators : withoutSeparators.replace(this.radix, UNMASKED_RADIX);
+  }
+
+  #format(value: string): string {
     const masked = createMask(this.#getMaskOptions());
-    masked.resolve(value);
+    masked.rawInputValue = value.replace(UNMASKED_RADIX, this.radix);
     return masked.value;
+  }
+
+  #setDisplay(text: string): void {
+    this.#display = text;
+    this.#displayedValue = this.#toValue(text);
+    this.value = this.#displayedValue;
+  }
+
+  #applyValue(): void {
+    this.#setDisplay(this.#format(this.value));
   }
 
   readonly #onBeforeMaskedInput = (): void => {
@@ -221,28 +356,26 @@ export class NumberInputComponent extends BaseInputComponent {
 
   readonly #onMaskedInput = (event: Event): void => {
     this.#typing = false;
-    this.#typedValue = (event.target as HTMLInputElement).value;
-    this.value = this.#typedValue;
+    this.#setDisplay((event.target as HTMLInputElement).value);
   };
 
   readonly #commitMask = (): void => {
     this.#mask?.updateValue();
     this.#mask?.masked.doCommit();
     this.#mask?.updateControl();
+    const control = this.renderRoot.querySelector('input');
+    if (control) {
+      this.#setDisplay(control.value);
+    }
   };
 
-  #applyStep(step: (control: HTMLInputElement) => void): void {
+  #applyStep(count: number): void {
     if (this.disabled || this.readonly) {
       return;
     }
-    const control = this.renderRoot.querySelector('input');
-    if (!control) {
-      return;
-    }
-    control.value = this.value;
-    step(control);
-    this.value = this.#normalize(control.value);
+    const increment = this.step === 'any' ? count : (this.step ?? 1) * count;
+    const next = Number(this.value) + increment;
+    const limited = increment > 0 ? Math.min(next, this.max ?? next) : Math.max(next, this.min ?? next);
+    this.value = this.#toValue(this.#format(`${limited}`));
   }
 }
-
-tryDefine(NUMBER_INPUT_TAG_NAME, NumberInputComponent);

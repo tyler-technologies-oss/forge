@@ -422,6 +422,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
     return this.value;
   }
 
+  /** Converts the text in the native control to `value`. Override when `value` differs from the displayed text, such as a formatted number. */
+  protected _getValueFromControl(text: string): string {
+    return text;
+  }
+
   /** The value submitted with the form. Override when the submitted value is not the string `value`. */
   protected _getFormValue(): File | FormData | string | null {
     return this.value;
@@ -433,6 +438,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
    */
   protected _getConstraintMessage(): string {
     return '';
+  }
+
+  /**
+   * The validity flags to report, in place of `customError`, while `_getConstraintMessage()` returns a message. Lets a constraint that the
+   * native control cannot check, such as `min` on a text control, surface as the matching flag (`rangeUnderflow`, `stepMismatch`, ...).
+   */
+  protected _getConstraintFlags(): ValidityStateFlags {
+    return {};
   }
 
   /**
@@ -731,7 +744,25 @@ export abstract class BaseInputComponent extends BaseLitElement {
       this.#internals.setValidity({});
       return;
     }
-    this.#internals.setValidity(control.validity, control.validationMessage, control);
+    const flags = this.#customMessage ? {} : this._getConstraintFlags();
+    if (!Object.keys(flags).length) {
+      this.#internals.setValidity(control.validity, control.validationMessage, control);
+      return;
+    }
+    const { validity } = control;
+    this.#internals.setValidity(
+      {
+        valueMissing: validity.valueMissing,
+        typeMismatch: validity.typeMismatch,
+        patternMismatch: validity.patternMismatch,
+        tooLong: validity.tooLong,
+        tooShort: validity.tooShort,
+        badInput: validity.badInput,
+        ...flags
+      },
+      control.validationMessage,
+      control
+    );
   }
 
   readonly #onLabelSlotChange = (event: Event): void => {
@@ -747,11 +778,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
   };
 
   readonly #onInput = (event: Event): void => {
-    this.value = (event.target as InputControl).value;
+    this.value = this._getValueFromControl((event.target as InputControl).value);
   };
 
   readonly #onChange = (event: Event): void => {
-    this.value = (event.target as InputControl).value;
+    this.value = this._getValueFromControl((event.target as InputControl).value);
     this.dispatchEvent(new Event('change', { bubbles: true }));
   };
 

@@ -372,8 +372,8 @@ describe('NumberRangeInput', () => {
       await settle(ctx);
       ctx.min.value = '1';
       await settle(ctx);
-      expect(ctx.min.checkValidity()).toBe(true);
-      expect(ctx.el.checkValidity()).toBe(true);
+      expect(ctx.min.checkValidity()).toBe(false);
+      expect(ctx.el.checkValidity()).toBe(false);
     });
 
     it('should support a custom validity message', async () => {
