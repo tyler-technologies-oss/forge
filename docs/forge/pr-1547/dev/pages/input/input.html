@@ -19,7 +19,7 @@
       };
     </script>
     -->
-    <script type="module" crossorigin src="../../assets/input-BcuJeJYD.js"></script>
+    <script type="module" crossorigin src="../../assets/input-D4diz-8o.js"></script>
     <link rel="stylesheet" crossorigin href="../../assets/input-CN3cIsC4.css">
   </head>
   <body>
@@ -140,7 +140,9 @@
 <section id="color-inputs">
   <h3 class="forge-typography--heading2">Color input</h3>
   <div class="input-grid">
-    <forge-color-input label="Default" value="#1a73e8"></forge-color-input>
+    <forge-color-input label="Default" value="#1a73e8">
+      <forge-color-picker slot="picker"></forge-color-picker>
+    </forge-color-input>
     <forge-color-input label="Disabled" value="#1a73e8" disabled>
       <forge-color-picker slot="picker"></forge-color-picker>
     </forge-color-input>
@@ -227,7 +229,9 @@
       <forge-option value="Marketing">Marketing</forge-option>
       <forge-option value="Support">Support</forge-option>
     </forge-datalist>
-    <forge-color-input label="Color" list="color-list"></forge-color-input>
+    <forge-color-input label="Color" list="color-list">
+      <forge-color-picker slot="picker"></forge-color-picker>
+    </forge-color-input>
     <forge-datalist id="color-list">
       <forge-option value="#1a73e8">Blue</forge-option>
       <forge-option value="#188038">Green</forge-option>
@@ -1198,6 +1202,13 @@
   
     <forge-switch label-position="start" id="opt-datalist-exclusive"  >
   <span>Exclusive</span>
+</forge-switch>
+
+  
+
+  
+    <forge-switch label-position="start" id="opt-datalist-non-narrowing"  >
+  <span>Non-narrowing</span>
 </forge-switch>
 
   
