@@ -19,7 +19,7 @@
       };
     </script>
     -->
-    <script type="module" crossorigin src="../../assets/input-D4diz-8o.js"></script>
+    <script type="module" crossorigin src="../../assets/input-B92GegHE.js"></script>
     <link rel="stylesheet" crossorigin href="../../assets/input-CN3cIsC4.css">
   </head>
   <body>
@@ -165,12 +165,8 @@
   <h3 class="forge-typography--heading2">Date input</h3>
   <div class="input-grid">
     <forge-date-input label="Default" value="12/10/2026"></forge-date-input>
-    <forge-date-input label="Disabled" value="12/10/2026" disabled>
-      <forge-calendar slot="picker"></forge-calendar>
-    </forge-date-input>
-    <forge-date-input label="Read only" value="12/10/2026" readonly>
-      <forge-calendar slot="picker"></forge-calendar>
-    </forge-date-input>
+    <forge-date-input label="Disabled" value="12/10/2026" disabled></forge-date-input>
+    <forge-date-input label="Read only" value="12/10/2026" readonly></forge-date-input>
   </div>
 </section>
 
@@ -178,12 +174,8 @@
   <h3 class="forge-typography--heading2">Time input</h3>
   <div class="input-grid">
     <forge-time-input label="Default" value="12:00"></forge-time-input>
-    <forge-time-input label="Disabled" value="12:00" disabled>
-      <div slot="picker" class="time-picker-placeholder">Time picker</div>
-    </forge-time-input>
-    <forge-time-input label="Read only" value="12:00" readonly>
-      <div slot="picker" class="time-picker-placeholder">Time picker</div>
-    </forge-time-input>
+    <forge-time-input label="Disabled" value="12:00" disabled></forge-time-input>
+    <forge-time-input label="Read only" value="12:00" readonly></forge-time-input>
   </div>
 </section>
 
@@ -191,12 +183,8 @@
   <h3 class="forge-typography--heading2">Datetime input</h3>
   <div class="input-grid">
     <forge-datetime-input label="Default" value="12/10/2026 12:00"></forge-datetime-input>
-    <forge-datetime-input label="Disabled" value="12/10/2026 12:00" disabled>
-      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
-    </forge-datetime-input>
-    <forge-datetime-input label="Read only" value="12/10/2026 12:00" readonly>
-      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
-    </forge-datetime-input>
+    <forge-datetime-input label="Disabled" value="12/10/2026 12:00" disabled></forge-datetime-input>
+    <forge-datetime-input label="Read only" value="12/10/2026 12:00" readonly></forge-datetime-input>
   </div>
 </section>
 
@@ -990,6 +978,13 @@
       <div class="option-group__content">
         
   
+    <forge-switch label-position="start" id="opt-date-picker"  >
+  <span>Picker</span>
+</forge-switch>
+
+  
+
+  
     <forge-text-field>
   
     <label for="opt-date-format">Format</label>
@@ -1060,6 +1055,13 @@
       <div class="option-group__content">
         
   
+    <forge-switch label-position="start" id="opt-time-picker"  >
+  <span>Picker</span>
+</forge-switch>
+
+  
+
+  
     <forge-text-field>
   
     <label for="opt-time-format">Format</label>
@@ -1129,6 +1131,13 @@
       </div>
       <div class="option-group__content">
         
+  
+    <forge-switch label-position="start" id="opt-datetime-picker"  >
+  <span>Picker</span>
+</forge-switch>
+
+  
+
   
     <forge-text-field>
   
