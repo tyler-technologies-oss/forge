@@ -14,28 +14,31 @@
       <forge-icon name="help_outline"></forge-icon>
     </forge-icon-button>
 
-    <forge-list navlist slot="navigation" data-forge-app-layout-close>
-      <forge-list-item selected>
-        <forge-icon slot="start" name="home"></forge-icon>
-        <a href="javascript: void(0);">Home</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="map"></forge-icon>
-        <a href="javascript: void(0);">Trail map</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="ticket"></forge-icon>
-        <a href="javascript: void(0);">Tickets &amp; passes</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="calendar"></forge-icon>
-        <a href="javascript: void(0);">Lessons</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="star"></forge-icon>
-        <a href="javascript: void(0);">Favorites</a>
-      </forge-list-item>
-    </forge-list>
+    <!-- Navigation: the current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+    <nav slot="navigation" aria-label="Main">
+      <forge-list navlist data-forge-app-layout-close>
+        <forge-list-item selected>
+          <forge-icon slot="start" name="home"></forge-icon>
+          <a href="javascript: void(0);" aria-current="page">Home</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="map"></forge-icon>
+          <a href="javascript: void(0);">Trail map</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="ticket"></forge-icon>
+          <a href="javascript: void(0);">Tickets &amp; passes</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="calendar"></forge-icon>
+          <a href="javascript: void(0);">Lessons</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="star"></forge-icon>
+          <a href="javascript: void(0);">Favorites</a>
+        </forge-list-item>
+      </forge-list>
+    </nav>
 
     <forge-landing-page-layout
       slot="body"

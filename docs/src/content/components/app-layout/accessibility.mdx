@@ -13,6 +13,10 @@ The layout doesn't add the other landmarks for you. Put page content in a `<main
 </forge-app-layout>
 ```
 
+## Current page
+
+`selected` only changes how the item looks. Screen readers announce the current page from `aria-current="page"`, so set it on the link inside the selected item, not on the `forge-list-item`, and move it along with `selected` whenever the page changes. Only one link in the navigation should have it.
+
 ## Navigation drawer on small screens
 
 Below the breakpoint, the navigation opens in a modal dialog. The rest of the page is inert while it's open, and focus moves to its close button when it opens.

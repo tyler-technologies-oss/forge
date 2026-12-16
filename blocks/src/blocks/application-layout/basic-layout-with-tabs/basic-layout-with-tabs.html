@@ -36,13 +36,13 @@
       </forge-user-profile>
     </div>
 
-    <!-- Navigation drawer content -->
-    {{> app-nav}}
+    <!-- Navigation: the current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+    {{> app-nav analytics=true}}
 
     <!-- Body header with borderless toolbar and tab bar -->
     <div slot="body-header">
       <forge-toolbar no-border>
-        <h2 slot="start" class="text-heading4">Page title</h2>
+        <h2 slot="start" class="text-heading4">Analytics</h2>
         <div slot="end" class="flex gap-xsmall">
           <forge-icon-button density="medium" aria-label="Notifications">
             <forge-icon name="notifications"></forge-icon>

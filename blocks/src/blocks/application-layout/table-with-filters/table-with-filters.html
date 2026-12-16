@@ -27,8 +27,8 @@
       </forge-user-profile>
     </div>
 
-    <!-- Left navigation drawer -->
-    {{> app-nav}}
+    <!-- Navigation: the current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+    {{> app-nav orders=true}}
 
     <!-- Body header toolbar -->
     <div slot="body-header">
