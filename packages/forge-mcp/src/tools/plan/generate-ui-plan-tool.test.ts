@@ -1,9 +1,18 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { GenerateUIPlanTool } from './generate-ui-plan-tool.js';
 import { REGION_NAMES } from './plan-types.js';
+import { _resetGuidanceCacheForTests } from '../../services/guidance-service.js';
+
+const mockRules = { schemaVersion: 1, subpathOnlyComponents: ['forge-app-layout', 'forge-theme-toggle'] };
 
 describe('GenerateUIPlanTool', () => {
   const tool = new GenerateUIPlanTool();
+
+  beforeEach(() => {
+    vi.restoreAllMocks();
+    _resetGuidanceCacheForTests();
+    vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, text: () => Promise.resolve(JSON.stringify(mockRules)) } as Response);
+  });
 
   const getTemplate = async (): Promise<any> => {
     const result = await tool.execute({ description: 'a dashboard' });
@@ -32,6 +41,35 @@ describe('GenerateUIPlanTool', () => {
 
     expect(typography.page_title).toBe('text-heading4');
     expect(typography.section_headings).toBe('text-heading3');
+  });
+
+  describe('single-feature pages', () => {
+    const getSingleFeatureTemplate = async (args: { description: string; page_type_hint?: string }): Promise<any> => {
+      const result = await tool.execute(args);
+      const text = result.content[0].type === 'text' ? result.content[0].text : '';
+      return JSON.parse(text.match(/```json\n([\s\S]*?)\n```/)![1]);
+    };
+
+    it('should return only a main region and no scaffold block for the single-feature hint', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a profile card', page_type_hint: 'single-feature' });
+
+      expect(Object.keys(template.regions)).toEqual(['main']);
+      expect(template.scaffold_block_id).toBeUndefined();
+      expect(template.page_type).toBe('single-feature');
+    });
+
+    it('should detect a description that places the UI inside the existing app shell', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a profile card inside the existing app shell' });
+
+      expect(Object.keys(template.regions)).toEqual(['main']);
+    });
+
+    it('should keep the full shell template for dashboards', async () => {
+      const template = await getSingleFeatureTemplate({ description: 'a dashboard', page_type_hint: 'dashboard' });
+
+      expect(Object.keys(template.regions)).toEqual(expect.arrayContaining(['header', 'nav', 'main']));
+      expect(template.scaffold_block_id).toBeDefined();
+    });
   });
 
   describe('import guidance', () => {
@@ -70,5 +108,19 @@ describe('GenerateUIPlanTool', () => {
       expect(text).toContain("import '@tylertech/forge/button';");
       expect(text).toContain('In an Angular project, import the `ForgeXModule`');
     });
+
+    it('should list the subpath-only components published in the docs site rules', async () => {
+      const text = await getText();
+
+      expect(text).toContain('Subpath-only components (`forge-app-layout`, `forge-theme-toggle`)');
+    });
+  });
+
+  it('should point to the ui-plan guidance page for field docs', async () => {
+    const result = await tool.execute({ description: 'a dashboard' });
+    const text = result.content[0].type === 'text' ? result.content[0].text : '';
+
+    expect(text).toContain('get_forge_guidance(topic: "ui-plan")');
+    expect(text).not.toContain('references/');
   });
 });

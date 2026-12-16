@@ -25,8 +25,14 @@ IconRegistry.define([tylIconFavorite, tylIconHeart, tylIconForgeLogo]);
 ```html
 <forge-icon name="favorite"></forge-icon>
 <forge-icon name="heart"></forge-icon>
-<forge-icon name="forge-logo"></forge-icon>
+<forge-icon name="forge_logo"></forge-icon>
 ```
+
+<Blockquote>
+  **Important:** an icon's `name` is the exact name from the library, which uses underscores (`forge_logo`, `more_vert`), and its ESM export is `tylIcon`
+  plus the PascalCase name (`tylIconForgeLogo`, `tylIconMoreVert`). Don't guess names: search the [icon library](/icons/library/) for the exact one.
+  An icon that hasn't been registered with `IconRegistry.define()` renders nothing, unless the `external` attribute is set.
+</Blockquote>
 
 If you can't determine an icon's name at build time, set the `external` attribute. The component fetches the icon from the CDN at runtime, which is useful for icons chosen from dynamic data.
 

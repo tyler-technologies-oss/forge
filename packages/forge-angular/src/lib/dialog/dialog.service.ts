@@ -13,7 +13,7 @@ import {
   inject
 } from '@angular/core';
 import { Type, NgModuleRef } from '@angular/core';
-import { IDialogProperties, defineDialogComponent } from '@tylertech/forge';
+import { type IDialogProperties, defineDialogComponent } from '@tylertech/forge/dialog';
 import { DIALOG_DATA, DialogConfig } from './dialog-config';
 import { DialogRef } from './dialog-ref';
 import { take } from 'rxjs';

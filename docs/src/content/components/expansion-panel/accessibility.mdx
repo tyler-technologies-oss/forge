@@ -1,8 +1,10 @@
+import Example from "../../../components/Example.astro";
+
 ## Trigger markup
 
-Use a real `<button>` as the interactive element that toggles the panel, and give it a clear label. Don't place complex or interactive content inside that button — if the header needs more than the toggle itself, put a plain button in the header alongside that content instead of wrapping it all in one.
+Use a real `<button>` outside the panel as the interactive element that toggles it, give it a clear label, and link it with the panel's `trigger` attribute. Keep only the content you want to hide inside the panel. Don't place complex or interactive content inside that button — if the header needs more than the toggle itself, put that content beside the button instead of wrapping it all in one.
 
-Make sure the trigger stays keyboard-focusable and can be activated from the keyboard, not just by pointer.
+Make sure the trigger stays keyboard-focusable and can be activated from the keyboard, not just by pointer. A native `<button>` handles both.
 
 ## ARIA wiring
 
@@ -10,15 +12,36 @@ Make sure the trigger stays keyboard-focusable and can be activated from the key
 - Set `aria-controls` on the trigger button to reference the id of the expandable content.
 - Give the expandable content itself `role="group"` (or another non-generic role).
 
-Associating a button via the `trigger` attribute manages `aria-expanded` and `aria-controls` for you automatically:
+Linking the button with the `trigger` attribute manages `aria-expanded` and `aria-controls` for you automatically. `aria-controls` points at the panel's first content element, which gets an id if it doesn't have one:
 
 ```html
+<button type="button" id="button-id">
+  Toggle panel
+  <forge-open-icon></forge-open-icon>
+</button>
 <forge-expansion-panel trigger="button-id">
-  <button slot="header" id="button-id">Toggle panel</button>
-  <div id="expandable-content" role="group">Expandable content</div>
+  <div role="group">Expandable content</div>
 </forge-expansion-panel>
 ```
 
-## Interactive elements in the header
+## Actions beside the trigger
 
-Placing another interactive element (like an icon button) in the header slot alongside the trigger needs the same `forge-ignore` handling described in <a href={`${import.meta.env.BASE_URL}developing/accessibility/#nested-interactive-elements`}>nested interactive elements</a> — otherwise clicking it will also toggle the panel.
+Because the header sits outside the panel, other interactive elements in it, like an icon button beside the toggle, work on their own by pointer and keyboard and never open or close the panel. No extra handling is needed.
+
+<Example
+  description="A card whose header has a favorite icon button beside the toggle button. Tab to each one and press Enter or Space: the toggle opens and closes the panel, and the favorite button changes only its own state."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/expansion-panel/with-header-actions/with-header-actions.html"
+/>
+
+### Deprecated header slot
+
+If existing markup still puts its header in the panel's deprecated `header` slot, any other interactive element in that slot needs the `forge-ignore` handling described in <a href={`${import.meta.env.BASE_URL}developing/accessibility/#nested-interactive-elements`}>nested interactive elements</a> — otherwise clicking it will also toggle the panel. `forge-ignore` applies to the element it's set on and everything inside it, for both pointer and keyboard activation. Moving the header out of the panel and linking its button with `trigger` removes the need for it.
+
+## Interactive content in the panel
+
+The panel only toggles from its trigger, so form fields, buttons and other controls in its content work normally by pointer and keyboard without opening or closing it. Typing a space in a text field, pressing Enter on a button, or toggling a switch leaves the panel's open state unchanged.
+
+<Example
+  description="A panel with a contact form in its content. Open it, then type in the fields, pick a contact method, or use the checkbox and buttons: the panel stays open until its toggle button is activated."
+  blockUrl="https://forge.tylerdev.io/blocks/v1/components/expansion-panel/with-interactive-content/with-interactive-content.html"
+/>

@@ -17,6 +17,7 @@ export class TypographySetupTool extends BaseToolHandler<TypographySetupInput> {
   public getTool(): Tool {
     return {
       name: this.name,
+      title: 'Set up typography',
       description: this.description,
       inputSchema: {
         type: 'object',

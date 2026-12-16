@@ -38,7 +38,7 @@ const componentRedirects: Record<string, string> = {
   'fields/slider': componentUsage('slider'),
   'fields/text-field': componentUsage('text-field'),
   'fields/time-picker': componentUsage('time-picker'),
-  'layouts/landing-page-layout': COMPONENTS,
+  'layouts/landing-page-layout': componentUsage('landing-page-layout'),
   'layouts/scaffold': componentUsage('scaffold'),
   'lists/list': componentUsage('list'),
   'navigation/drawer': componentUsage('drawer'),
@@ -143,22 +143,7 @@ const recipes = [
   'toolbar/with-dialog'
 ];
 
-const blogPosts = [
-  '2020/05/06/package-dependencies',
-  '2022/05/02/upgrade-guide-forge-2',
-  '2023/02/03/forge-website-redesign',
-  '2023/02/10/split-view-component',
-  '2023/03/22/angular-proxies',
-  '2023/05/05/adopting-container-queries',
-  '2024/04/02/forge-3-coming-soon',
-  '2024/06/10/forge-3-generally-available',
-  '2025/02/06/forge-2025',
-  '2025/05/20/consolidated-tyler-icons-library',
-  '2025/06/11/forge-extended',
-  '2025/11/05/forge-mcp-server',
-  '2026/04/29/forge-tailwind'
-];
-
+// The blog has no tag pages; the old ones land on the post listing.
 const blogTags = [
   'accessibility',
   'angular',
@@ -208,12 +193,10 @@ export const LEGACY_REDIRECTS: Record<string, string> = {
   '/patterns': BLOCKS,
   '/recipes': BLOCKS,
   '/blog/archive': BLOG,
-  '/blog/authors': BLOG,
   '/blog/tags': BLOG,
   ...prefixed('/components', componentRedirects),
   ...prefixed('/patterns', patternRedirects),
   ...allTo('/recipes', recipes, BLOCKS),
-  ...allTo('/blog', blogPosts, BLOG),
   ...allTo('/blog/tags', blogTags, BLOG),
   ...removedPageRedirects
 };

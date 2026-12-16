@@ -40,11 +40,13 @@ import '@tylertech/forge/key';
 import '@tylertech/forge/keyboard-shortcut';
 import '@tylertech/forge/label';
 import '@tylertech/forge/label-value';
+import '@tylertech/forge/landing-page-layout';
 import '@tylertech/forge/linear-progress';
 import '@tylertech/forge/list';
 import '@tylertech/forge/listbox';
 import '@tylertech/forge/menu';
 import '@tylertech/forge/meter';
+import '@tylertech/forge/multi-select-header';
 import '@tylertech/forge/open-icon';
 import '@tylertech/forge/option';
 import '@tylertech/forge/page-state';
@@ -108,6 +110,7 @@ import {
   tylIconCursorDefaultClick,
   tylIconDashboard,
   tylIconDateRange,
+  tylIconDelete,
   tylIconDescription,
   tylIconDownload,
   tylIconDrafts,
@@ -129,6 +132,7 @@ import {
   tylIconFormatSize,
   tylIconFormTextbox,
   tylIconFullscreen,
+  tylIconGithub,
   tylIconHammerScrewdriver,
   tylIconHelp,
   tylIconHelpCircleOutline,
@@ -163,6 +167,7 @@ import {
   tylIconPhone,
   tylIconPound,
   tylIconPreview,
+  tylIconPuzzleOutline,
   tylIconRefresh,
   tylIconRocket,
   tylIconRoundedCorner,
@@ -221,6 +226,7 @@ IconRegistry.define([
   tylIconCursorDefaultClick,
   tylIconDashboard,
   tylIconDateRange,
+  tylIconDelete,
   tylIconDescription,
   tylIconDownload,
   tylIconDrafts,
@@ -242,6 +248,7 @@ IconRegistry.define([
   tylIconFormatSize,
   tylIconFormTextbox,
   tylIconFullscreen,
+  tylIconGithub,
   tylIconHammerScrewdriver,
   tylIconHelp,
   tylIconHelpCircleOutline,
@@ -276,6 +283,7 @@ IconRegistry.define([
   tylIconPhone,
   tylIconPound,
   tylIconPreview,
+  tylIconPuzzleOutline,
   tylIconRefresh,
   tylIconRocket,
   tylIconRoundedCorner,

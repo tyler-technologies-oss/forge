@@ -10,10 +10,10 @@
   </forge-popover>
 
   <forge-button variant="raised" #popup="forgePopover" [forgePopover]="popupTemplate" (click)="popupOpen(popup)" forgePopoverClass="test-class">
-    Show popup using directive
+    Show popup using directive (deprecated)
   </forge-button>
 
-  <forge-button variant="raised" #anchorElement (click)="showPopupViaService(anchorElement.nativeElement)">Show popup using service</forge-button>
+  <forge-button variant="raised" #anchorElement (click)="showPopupViaService(anchorElement.nativeElement)">Show popup using service (deprecated)</forge-button>
 
   <ng-template #popupTemplate>
     <!-- The root node of the template can be the forge-popover element for granular control -->

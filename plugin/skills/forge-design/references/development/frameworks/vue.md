@@ -49,7 +49,7 @@ This will configure the default font family for your application, and load the r
 
 ## Importing Components
 
-To use Forge components in your Vue application, import the components you need from the `@tylertech/forge` package.
+To use Forge components in your Vue application, import the components you need from the `@tylertech/forge` package. Use these side-effect imports, not the `define*Component()` functions.
 
 ```html
 <template>

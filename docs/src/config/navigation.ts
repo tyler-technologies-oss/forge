@@ -1,3 +1,5 @@
+import type { CollectionEntry } from "astro:content";
+
 export interface NavItem {
   id: string;
   label: string;
@@ -11,7 +13,9 @@ export interface NavSection {
   items: NavItem[];
 }
 
-export function buildNavigation(): NavSection[] {
+export function buildNavigation(
+  components: CollectionEntry<"components">[] = [],
+): NavSection[] {
   return [
     // Section 1: Home
     {
@@ -53,6 +57,11 @@ export function buildNavigation(): NavSection[] {
               id: "design-spacing",
               label: "Spacing",
               href: "/designing/spacing/",
+            },
+            {
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
             },
             {
               id: "design-iconography",
@@ -176,6 +185,11 @@ export function buildNavigation(): NavSection[] {
                   label: "Forge MCP Server",
                   href: "/developing/mcp-server/",
                 },
+                {
+                  id: "dev-claude-code-plugin",
+                  label: "Claude Code Plugin",
+                  href: "/developing/claude-code-plugin/",
+                },
               ],
             },
           ],
@@ -190,7 +204,14 @@ export function buildNavigation(): NavSection[] {
           id: "components",
           label: "Components",
           icon: "view_dashboard_outline",
-          href: "/components/",
+          children: [
+            {
+              id: "components-overview",
+              label: "All Components",
+              href: "/components/",
+            },
+            ...buildComponentItems(components),
+          ],
         },
         {
           id: "tokens",
@@ -265,4 +286,16 @@ export function buildNavigation(): NavSection[] {
       ],
     },
   ];
+}
+
+function buildComponentItems(
+  components: CollectionEntry<"components">[],
+): NavItem[] {
+  return components
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `component-${c.id}`,
+      label: c.data.title,
+      href: `/components/${c.id}/usage/`,
+    }));
 }

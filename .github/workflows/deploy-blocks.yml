@@ -22,7 +22,7 @@ jobs:
       generated-at: ${{ steps.manifest.outputs.generated-at }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v4
 

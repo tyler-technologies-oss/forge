@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import tailwindcss from '@tailwindcss/vite';
 import ViteInlineForgeHtml from '../plugins/vite/vite-inline-forge-html.ts';
 import ViteTransformForgeInlineStyleImports from '../plugins/vite/vite-inline-forge-style-import.ts';
+import { FORGE_LABS_ALIASES } from '../plugins/vite/forge-labs-aliases.ts';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.mdx', '../src/stories/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
@@ -59,7 +60,8 @@ const config: StorybookConfig = {
           {
             find: '@tylertech/forge-rich-text-editor',
             replacement: fileURLToPath(new URL('../../forge-rich-text-editor/esm/index.js', import.meta.url))
-          }
+          },
+          ...FORGE_LABS_ALIASES
         ]
       }
     });

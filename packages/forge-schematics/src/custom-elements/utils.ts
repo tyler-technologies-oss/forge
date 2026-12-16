@@ -1,5 +1,6 @@
 import { FileDoesNotExistException, Tree } from '@angular-devkit/schematics';
 import * as schema from 'custom-elements-manifest/schema';
+import { posix } from 'path';
 import { ICliOptions } from './options.interface';
 
 export type CustomElementClassDeclaration = schema.CustomElement & schema.CustomElementDeclaration;
@@ -49,6 +50,42 @@ export function getOutDir(cliOptions: ICliOptions, tagName: string, options?: { 
   return `${options?.relative ? '' : (cliOptions.outDir ?? '.')}/${
     cliOptions.outDirExcludePrefix ? tagName.replace(new RegExp(`^${cliOptions.outDirExcludePrefix}`), '') : tagName
   }`;
+}
+
+/**
+ * Resolves the module specifier to import a custom element's class and define function from.
+ * @param cliOptions The schematic options
+ * @param tagName The tag name of the custom element.
+ * @param modulePath The path of the manifest module that declares the custom element.
+ * @returns The `importPathOverrides` entry for the tag if present, otherwise a subpath derived from the module's
+ * directory when `importPathFromManifest` is set, otherwise `importPath`.
+ */
+export function getImportPath(cliOptions: ICliOptions, tagName: string, modulePath: string): string {
+  const override = cliOptions.importPathOverrides?.[tagName];
+  if (override) {
+    return override;
+  }
+  if (!cliOptions.importPathFromManifest) {
+    return cliOptions.importPath;
+  }
+
+  const moduleRoot = cliOptions.manifestModuleRoot?.replace(/^\.?\/+|\/+$/g, '');
+  const moduleDir = posix.dirname(modulePath.replace(/^\.?\/+/, ''));
+  const subpath = moduleRoot && moduleDir.startsWith(`${moduleRoot}/`) ? moduleDir.slice(moduleRoot.length + 1) : moduleDir;
+  return subpath === '.' || subpath === moduleRoot ? cliOptions.importPath : `${cliOptions.importPath}/${subpath}`;
+}
+
+/**
+ * Resolves the module specifier a generated module uses to import a dependency's generated module.
+ * @param cliOptions The schematic options
+ * @param tagName The tag name of the dependency.
+ * @param moduleFileName The dependency's module file name, without extension.
+ * @returns The dependency's entry point (e.g. `@tylertech/forge-angular/icon`) when `entryPointPrefix` is set,
+ * otherwise a path relative to the importing module.
+ */
+export function getDependencyPath(cliOptions: ICliOptions, tagName: string, moduleFileName: string): string {
+  const relativeOutDir = getOutDir(cliOptions, tagName, { relative: true });
+  return cliOptions.entryPointPrefix ? `${cliOptions.entryPointPrefix}${relativeOutDir}` : `..${relativeOutDir}/${moduleFileName}`;
 }
 
 /**

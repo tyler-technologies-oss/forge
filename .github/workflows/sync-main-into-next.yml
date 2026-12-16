@@ -20,7 +20,7 @@ jobs:
       # A PR opened with the default GITHUB_TOKEN does not trigger other workflows, so the required Build check would never report.
       - name: Generate GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         with:
           app-id: ${{ secrets.FORGE_AUTOBOT_ID }}
           private-key: ${{ secrets.FORGE_AUTOBOT_SECRET }}
@@ -28,10 +28,18 @@ jobs:
           permission-pull-requests: write
 
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
 
       - name: Configure Git
         run: |
@@ -41,4 +49,6 @@ jobs:
       - name: Sync main into next
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: .github/scripts/sync-main-into-next.sh
+        run: |
+          cp .github/scripts/sync-main-into-next.sh "$RUNNER_TEMP/sync-main-into-next.sh"
+          "$RUNNER_TEMP/sync-main-into-next.sh"

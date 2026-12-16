@@ -7,11 +7,14 @@ import {
   urlToBlockId,
   derivedBlockId,
   blockExists,
+  readBlockCatalogue,
   cleanMdxBody,
   rewriteSiteLink,
   buildRulesMd,
+  RULES_MD_MAX_CHARS,
   buildLlmsTxt,
   findSubpathOnlyComponents,
+  extractRules,
 } from "./build-forge-skill.mjs";
 
 const url = (p) => `https://forge.tylerdev.io/blocks/v1/${p}`;
@@ -112,11 +115,53 @@ test("cleanMdxBody: keeps a heading whose content is a deeper subsection", () =>
   assert.match(out, /^## Layout\n\n### Headings/);
 });
 
+test("cleanMdxBody: should turn each <TabItem> into a heading below its section when the page uses <Tabs>", () => {
+  const body = [
+    'import Tabs from "../../components/docs/Tabs.astro";',
+    "",
+    "## Quick setup",
+    "",
+    '<Tabs syncKey="mcp-client">',
+    '  <TabItem label="Claude Code">',
+    "",
+    "Run `claude mcp add`.",
+    "",
+    "  </TabItem>",
+    '  <TabItem label="VS Code" value="vs-code">',
+    "",
+    "See [theming](/developing/theming/).",
+    "",
+    "  </TabItem>",
+    "</Tabs>",
+  ].join("\n");
+  const out = cleanMdxBody(body, { file: "test.mdx", slug: null, outDir: "development", lineOffset: 0, examples: [] });
+  assert.equal(out, "## Quick setup\n\n### Claude Code\n\nRun `claude mcp add`.\n\n### VS Code\n\nSee [theming](./theming.md).");
+});
+
+test("cleanMdxBody: should fail when a <TabItem> has no label", () => {
+  const body = "## Setup\n\n<Tabs>\n  <TabItem>\n\nCopy.\n\n  </TabItem>\n</Tabs>";
+  assert.throws(() => cleanMdxBody(body, { file: "test.mdx", slug: null, lineOffset: 0, examples: [] }), /test\.mdx:4: <TabItem> needs a string label/);
+});
+
 test("cleanMdxBody: renders backtick spans in <Rule> strings as inline code", () => {
   const body = '<Rules>\n  <Rule variant="do" rules={["Set `no-padding` on the card."]} />\n</Rules>';
   const out = cleanMdxBody(body, { file: "test.mdx", slug: "card", lineOffset: 0, examples: [] });
   assert.match(out, /- Set `no-padding` on the card\./);
   assert.doesNotMatch(out, /\\`/);
+});
+
+test("extractRules: collects every Rule block's items by variant, keeping backtick spans", () => {
+  const body = [
+    "## Rules",
+    "",
+    "<Rules>",
+    '  <Rule variant="do" rules={["Use `no-padding` on the card.", "Keep one topic per card."]} />',
+    '  <Rule variant="dont" rules={["Nest cards."]} />',
+    "</Rules>",
+  ].join("\n");
+
+  assert.deepEqual(extractRules(body), { do: ["Use `no-padding` on the card.", "Keep one topic per card."], dont: ["Nest cards."] });
+  assert.deepEqual(extractRules("# No rules here"), { do: [], dont: [] });
 });
 
 test("rewriteSiteLink: links to shipped pages resolve to reference files relative to the source", () => {
@@ -140,6 +185,37 @@ test("blockExists matches id, file, and file minus .html like get_forge_blocks",
   assert.ok(!blockExists(manifest, "src/blocks/forms/login"));
 });
 
+test("readBlockCatalogue: should list html files with an @block header, keyed like the blocks manifest", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "forge-blocks-"));
+  try {
+    const block = async (file, source) => {
+      await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+      await writeFile(path.join(dir, file), source);
+    };
+    await block("forms/login/login.html", "<!--\n  @block Login\n  @type pattern\n-->\n<form></form>");
+    await block("components/card/demo/demo.html", "<!--\n  @block Card — Demo\n-->\n<forge-card></forge-card>");
+    await block("components/card/notes/notes.html", "<!-- just a note -->\n<p></p>");
+    await block("components/card/demo/demo.ts", "export {};");
+
+    const catalogue = await readBlockCatalogue(dir);
+
+    assert.deepEqual(catalogue.blocks, [
+      { id: "components/card/demo/demo", file: "components/card/demo/demo.html" },
+      { id: "forms/login/login", file: "forms/login/login.html" },
+    ]);
+    assert.ok(blockExists(catalogue, "forms/login/login"));
+    assert.ok(!blockExists(catalogue, "components/card/notes/notes"));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("readBlockCatalogue: should find every block id the docs examples use in this repo", async () => {
+  const catalogue = await readBlockCatalogue();
+  assert.ok(blockExists(catalogue, "components/app-launcher/demo/demo"));
+  assert.ok(blockExists(catalogue, "components/button/demo/demo"));
+});
+
 const RULES_TEMPLATE = [
   "# Skill",
   "Skill intro.",
@@ -157,6 +233,11 @@ test("buildRulesMd: should keep the rules through the tool list and make referen
   assert.match(out, /\[layout\]\(https:\/\/tylerforge\.design\/skill\/forge-design\/references\/design\/layout\.md\)/);
   assert.match(out, /## Workflow\n\nStep one\./);
   assert.doesNotMatch(out, /## References|Skill intro|components\/card/);
+});
+
+test("buildRulesMd: should fail when the rules are over the instructions budget", () => {
+  const long = RULES_TEMPLATE.replace("Step one.", "x".repeat(RULES_MD_MAX_CHARS));
+  assert.throws(() => buildRulesMd(long), /over the 3850 budget/);
 });
 
 test("buildRulesMd: should fail when the template no longer has the rules headings", () => {

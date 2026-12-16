@@ -1,6 +1,6 @@
 import { ElementRef } from '@angular/core';
 import { AsyncSubject, Observable } from 'rxjs';
-import type { IPopoverComponent } from '@tylertech/forge';
+import type { IPopoverComponent } from '@tylertech/forge/popover';
 
 export class PopoverRef<TComponent = unknown, TResult = unknown> {
   private readonly _elementRef: ElementRef<IPopoverComponent>;

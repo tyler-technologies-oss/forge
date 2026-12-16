@@ -11,7 +11,7 @@ import {
   createEnvironmentInjector,
   inject
 } from '@angular/core';
-import { IPopoverComponent, definePopoverComponent } from '@tylertech/forge';
+import { type IPopoverComponent, definePopoverComponent } from '@tylertech/forge/popover';
 import { PopoverConfig } from './popover-config';
 import { PopoverRef } from './popover-ref';
 
@@ -21,6 +21,18 @@ export interface IPopoverOptions extends Omit<Partial<IPopoverComponent>, 'attri
   anchorElement: HTMLElement;
 }
 
+/**
+ * Displays a component in a `<forge-popover>`.
+ *
+ * @deprecated Will be removed in 4.x. This appends the `<forge-popover>` to `document.body`, which places its content
+ * at the end of the DOM so keyboard users cannot tab to it after the trigger (WCAG 2.4.3 Focus Order). Place a declarative `<forge-popover>` directly after
+ * its trigger instead:
+ *
+ * ```html
+ * <forge-button id="popover-trigger">Show</forge-button>
+ * <forge-popover anchor="popover-trigger" placement="bottom">…</forge-popover>
+ * ```
+ */
 @Injectable({
   providedIn: 'root'
 })
@@ -35,6 +47,8 @@ export class PopoverService {
 
   /**
    * Displays a components within a Forge popover instance.
+   *
+   * @deprecated Will be removed in 4.x. Use a declarative `<forge-popover anchor>` placed directly after its trigger instead.
    * @param component The component reference.
    * @param options Sets attributes and properties on the `forge-popover` element. `targetElement` is required.
    * @param config The configuration to provide to the dynamic component as an injectable token.

@@ -261,6 +261,9 @@ class HideWhenEmptyDirective extends AsyncDirective {
   }
 
   #hasAssignedNodes(element: HTMLElement): boolean {
+    if (element.localName === 'slot') {
+      return (element as HTMLSlotElement).assignedNodes().length > 0;
+    }
     for (const slot of element.querySelectorAll('slot')) {
       if (slot.assignedNodes().length > 0) {
         return true;

@@ -1,5 +1,43 @@
 # @tylertech/forge-plugin
 
+## 1.9.0
+
+### Documentation
+
+- 143e617: **layout**: place the detail page breadcrumb in the body header toolbar, above the page title
+- 87754a1: **expansion-panel**: recommend placing the trigger button and header outside the panel, linked with `trigger`, instead of the deprecated `header` slot
+- b48ce29: **layout**: add the detail page pattern, and end breadcrumb trails with the current page
+- 5369fb7: **angular**: recommend Forge subpath imports and `ng update` for smaller bundles
+- e928a5e: **landing-page-layout**: add landing page layout guidance
+- 64a4501: **table**: explain that the app sorts, filters, and pages the data, and add guidance for sorting, filtering, selection, cell templates, and server-side data
+- 19fb6a8: **expansion-panel**: document keyboard handling, `forge-ignore` scope and interactive content, with new header actions and interactive content block examples
+- ea278c9: **mcp-server**: move the Claude Code plugin to its own page and show client setup in tabs
+- ea278c9: **mcp-server**: recommend the hosted remote MCP server, with the plugin as the option for enforcing the Forge workflow in Claude Code
+
+## 1.8.0
+
+### Features
+
+- fa30f2f: **plugin**: build Forge UI with `plan_forge_ui` and leave rule checks to `validate_markup`
+  - The skill's workflow is now: scope, then `plan_forge_ui`, then write, then `validate_markup`. Rules that `validate_markup` enforces are summarised in one line, and the reference index is compact.
+  - The write hook only gates on tool calls. A `plan_forge_ui` call satisfies both the blocks gate and the plan gate, and a passing `validate_ui_plan` still counts. Content checks moved to `validate_markup`.
+  - The hooks find the start of the turn from the last prompt, not the last tool result, so earlier calls in a turn count.
+  - The MCP server runs with `FORGE_MCP_LEGACY_TOOLS=false`, so only the lean tool set loads.
+  - The docs gained setup details from the retired setup tools (Angular binding, icon naming, typography CSS) and fixes to two icon examples.
+- fa30f2f: **plugin**: recommend `validate_markup` and accept it in the stop hook
+
+  The stop hook counts tags covered by a `validate_markup` call as validated, so one call replaces a `validate_component_api` call per component. The skill and UI plan reference describe the new tools and the `page_header` region.
+
+### Documentation
+
+- 024be8b: **app-launcher**: add basic usage, lazy loading, and empty state guidance
+- 434279e: **select**: describe type-ahead cycling in the forge-design skill
+- db8aac5: **tree**: describe reorderable trees in the forge-design skill
+- 283cb98: **icon**: merge icon guidance, installation, and iconography into the icon component docs
+- 879a267: **rich-text-editor**: add the rich text editor component docs
+- 973ab56: **forge-design**: show the `get_component_docs(component: "forge-…")` call shape so agents don't guess the parameter name
+- c44e1a2: **sass-library**: remove roadmap link from the CSS library note
+
 ## 1.7.0
 
 ### Documentation
