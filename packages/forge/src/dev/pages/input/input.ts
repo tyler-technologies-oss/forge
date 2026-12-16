@@ -172,6 +172,30 @@ bindDatetimeOptions('date', '#date-inputs forge-date-input');
 bindDatetimeOptions('time', '#time-inputs forge-time-input');
 bindDatetimeOptions('datetime', '#datetime-inputs forge-datetime-input');
 
+const bindPicker = (id: string, selector: string, createPicker: () => HTMLElement): void => {
+  onOptionChange(id, value => {
+    document.querySelectorAll(selector).forEach(input => {
+      input.querySelector(':scope > [slot="picker"]')?.remove();
+      if (value) {
+        const picker = createPicker();
+        picker.slot = 'picker';
+        input.append(picker);
+      }
+    });
+  });
+};
+
+const createPlaceholder = (text: string) => (): HTMLElement => {
+  const placeholder = document.createElement('div');
+  placeholder.className = 'time-picker-placeholder';
+  placeholder.textContent = text;
+  return placeholder;
+};
+
+bindPicker('opt-date-picker', '#date-inputs forge-date-input', () => document.createElement('forge-calendar'));
+bindPicker('opt-time-picker', '#time-inputs forge-time-input', createPlaceholder('Time picker'));
+bindPicker('opt-datetime-picker', '#datetime-inputs forge-datetime-input', createPlaceholder('Datetime picker'));
+
 const selectInputs = '#select-inputs forge-select-input';
 bindOption('opt-select-multiple', selectInputs, 'multiple');
 bindOption('opt-select-min', selectInputs, 'min', asNumber);

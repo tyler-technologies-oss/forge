@@ -371,6 +371,11 @@ include('./src/partials/page.ejs', {
         collapsable: true,
         options: [
           {
+            type: 'switch',
+            label: 'Picker',
+            id: 'opt-date-picker'
+          },
+          {
             type: 'text-field',
             label: 'Format',
             defaultValue: 'MM/dd/yyyy',
@@ -400,6 +405,11 @@ include('./src/partials/page.ejs', {
         collapsable: true,
         options: [
           {
+            type: 'switch',
+            label: 'Picker',
+            id: 'opt-time-picker'
+          },
+          {
             type: 'text-field',
             label: 'Format',
             defaultValue: 'hh:mm a',
@@ -428,6 +438,11 @@ include('./src/partials/page.ejs', {
         label: 'Datetime input',
         collapsable: true,
         options: [
+          {
+            type: 'switch',
+            label: 'Picker',
+            id: 'opt-datetime-picker'
+          },
           {
             type: 'text-field',
             label: 'Format',
