@@ -741,7 +741,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
     if (!control) {
       return;
     }
-    if (control.validity.valid) {
+    if (control.validity.valid || !control.willValidate) {
       this.#internals.setValidity({});
       return;
     }
