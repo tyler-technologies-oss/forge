@@ -1,0 +1,54 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{a as t,t as n}from"./lit-html-SpIZ5SkX.js";import{v as r}from"./iframe-BxEXgRWh.js";import{m as i,s as a}from"./utils-DJupKs1e.js";import{i as o}from"./icon-iieaH2eW.js";import{N as s,R as c,ft as l,t as u,zt as d}from"./tyler-icons-Cx9K8ypB.js";import{t as f}from"./icon-B4ZM44UW.js";import{t as p}from"./menu-button-BLQ0bBZb.js";import{t as m}from"./app-bar-BIOJm2JB.js";import{t as h}from"./list-DQB93PaS.js";import{t as g}from"./toolbar-CBZEb1Vo.js";import{t as _}from"./card-CZTZtbK1.js";import{t as v}from"./drawer-C_IJ4Pp6.js";import{t as y}from"./scaffold-BCgJT-My.js";import{i as b,n as x,t as S}from"./ref-CArt7K5D.js";var C,w,T,E,D,O,k;function A(){return(A=e((()=>{r(),i(),u(),f(),S(),v(),h(),g(),y(),_(),m(),p(),{action:C}=__STORYBOOK_MODULE_ACTIONS__,w=`forge-drawer`,T=C(`forge-drawer-after-open`),E=C(`forge-drawer-after-close`),o.define([l,d,s,c]),D={title:`Components/Drawer`,render:e=>{let r=x();function i(){let e=r.value;e.open=!e.open}let a=e.showHeader?t`
+          <forge-toolbar slot="header">
+            <div>Header</div>
+          </forge-toolbar>
+        `:n,o=e.showFooter?t`
+          <forge-toolbar inverted slot="footer">
+            <div>Footer</div>
+          </forge-toolbar>
+        `:n;return t`
+      <forge-scaffold style="--forge-scaffold-height: 300px;">
+        <forge-app-bar slot="header" title-text="Drawer Demo">
+          <forge-app-bar-menu-button slot="start" @click=${i}></forge-app-bar-menu-button>
+        </forge-app-bar>
+        <forge-drawer
+          ${b(r)}
+          slot=${`body-${e.direction}`}
+          .open=${e.open}
+          .direction=${e.direction}
+          @forge-drawer-after-open=${T}
+          @forge-drawer-after-close=${E}>
+          ${a}
+          <aside>
+            <forge-list navlist>
+              <forge-list-item selected>
+                <forge-icon slot="start" name="inbox"></forge-icon>
+                <a href="javascript: void(0)">Inbox</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="send"></forge-icon>
+                <a href="javascript: void(0)">Outgoing</a>
+              </forge-list-item>
+              <forge-list-item indented>
+                <a href="javascript: void(0)">Pending</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="drafts"></forge-icon>
+                <a href="javascript: void(0)">Drafts</a>
+              </forge-list-item>
+              <forge-list-item>
+                <forge-icon slot="start" name="send"></forge-icon>
+                <a href="javascript: void(0)">Sent</a>
+              </forge-list-item>
+            </forge-list>
+          </aside>
+          ${o}
+        </forge-drawer>
+
+        <main slot="body" style="padding: 16px; background-color: var(--forge-theme-surface-dim);">
+          <forge-card>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+          </forge-card>
+        </main>
+      </forge-scaffold>
+    `},component:w,argTypes:{...a({tagName:w,controls:{direction:{control:`select`,options:[`left`,`right`]}}}),showHeader:{control:{type:`boolean`}},showFooter:{control:{type:`boolean`}}},args:{showHeader:!1,showFooter:!1,open:!0,direction:`left`}},O={},O.parameters={...O.parameters,docs:{...O.parameters?.docs,source:{originalSource:`{}`,...O.parameters?.docs?.source}}},k=[`Demo`]})))()}A();export{O as Demo,k as __namedExportsOrder,D as default};
