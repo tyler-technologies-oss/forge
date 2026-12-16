@@ -19,6 +19,33 @@
   gap: #{token(label-gap)};
 }
 
+@mixin root-inline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: #{token(gap)};
+  row-gap: #{token(support-text-gap)};
+
+  &.no-label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@mixin label-inline {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+@mixin container-inline {
+  grid-column: -2 / -1;
+  grid-row: 1;
+}
+
+@mixin support-text-inline {
+  grid-column: -2 / -1;
+  grid-row: 2;
+}
+
 @mixin label {
   @include typography.style(label2);
 
@@ -182,12 +209,6 @@ $sizes: (
 
 @mixin size($size) {
   block-size: map.get($sizes, $size);
-}
-
-@mixin description {
-  @include typography.style(subheading1);
-
-  color: #{theme.variable(text-medium)};
 }
 
 @mixin picker-button {

@@ -12,6 +12,10 @@
 .forge-input {
   @include tokens;
   @include root;
+
+  &.inline {
+    @include root-inline;
+  }
 }
 
 .label {
@@ -23,6 +27,10 @@
 
   &[hidden] {
     display: none;
+  }
+
+  .inline > & {
+    @include label-inline;
   }
 }
 
@@ -60,6 +68,10 @@
   }
 }
 
+.inline > .container {
+  @include container-inline;
+}
+
 @include focus-indicator.keyframes;
 
 .control {
@@ -78,10 +90,6 @@
   }
 }
 
-.description {
-  @include description;
-}
-
 .start,
 .end {
   @include slot;
@@ -89,6 +97,10 @@
 
 .support-text {
   @include support-text;
+
+  .inline > & {
+    @include support-text-inline;
+  }
 
   &.invalid {
     @include support-text-invalid;

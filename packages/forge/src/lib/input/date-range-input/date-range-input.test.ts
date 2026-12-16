@@ -102,11 +102,13 @@ describe('DateRangeInput', () => {
     ctx.el.disabled = true;
     ctx.el.required = true;
     ctx.el.size = 'large';
+    ctx.el.labelPosition = 'inline';
     await settle(ctx);
     for (const input of [ctx.min, ctx.max]) {
       expect(input.disabled).toBe(true);
       expect(input.required).toBe(true);
       expect(input.size).toBe('large');
+      expect(input.labelPosition).toBe('inline');
     }
   });
 

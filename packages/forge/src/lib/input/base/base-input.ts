@@ -17,7 +17,8 @@ import {
   INPUT_CONTROL_ID,
   INPUT_FORWARDED_ARIA_ATTRIBUTES,
   INPUT_SUPPORT_TEXT_ID,
-  InputAriaReferenceAttribute
+  InputAriaReferenceAttribute,
+  InputLabelPosition
 } from './base-input-constants.js';
 import { RANGE_INPUT_CONTEXT, RANGE_INPUT_TAG_SUFFIX, RangeInputState } from './base-range-input-constants.js';
 
@@ -83,7 +84,6 @@ export interface InputControlContext {
  * @csspart support-text - The support text or validation message element.
  *
  * @slot label - Rich label content. Overrides the `label` property.
- * @slot description - Descriptive content placed between the label and the input.
  * @slot support-text - Rich support content placed below the input. Overrides the `support-text` property, and is replaced by the validation message when the input is invalid.
  * @slot start - Content placed before the input, such as an icon.
  * @slot end - Content placed after the input, such as an icon button.
@@ -144,12 +144,12 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public label = '';
 
   /**
-   * The description text shown above the input.
-   * @default ''
-   * @attribute
+   * The position of the label relative to the input.
+   * @default 'block'
+   * @attribute label-position
    */
-  @property()
-  public description = '';
+  @property({ attribute: 'label-position' })
+  public labelPosition: InputLabelPosition = 'block';
 
   /**
    * Helper text shown below the input. Replaced by the validation message when the input is invalid.
@@ -236,7 +236,6 @@ export abstract class BaseInputComponent extends BaseLitElement {
   @query(`#${INPUT_CONTROL_ID}`) private _control?: InputControl;
 
   @state() private _hasLabelSlot = false;
-  @state() private _hasDescriptionSlot = false;
   @state() private _hasSupportTextSlot = false;
 
   readonly #internals: ElementInternals;
@@ -541,20 +540,16 @@ export abstract class BaseInputComponent extends BaseLitElement {
     const showInvalid = this.#interacted && !!control && !control.validity.valid;
     const message = control?.validationMessage ?? '';
     const hasLabel = !!this.label || this._hasLabelSlot;
-    const hasDescription = !!this.description || this._hasDescriptionSlot;
     const disabled = this.disabled || this.#formDisabled;
     this.#renderedMessage = message;
     this.#hasLabel = hasLabel;
     this.#hasSupportText = showInvalid ? !!message : !!this.supportText || this._hasSupportTextSlot;
 
     return html`
-      <div class="forge-input" part="root">
+      <div class=${classMap({ 'forge-input': true, inline: this.labelPosition === 'inline', 'no-label': !hasLabel })} part="root">
         <label class=${classMap({ label: true, required: this.required })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
-        <div class="description" part="description" ?hidden=${!hasDescription}>
-          <slot name="description" @slotchange=${this.#onDescriptionSlotChange}>${this.description}</slot>
-        </div>
         <div class=${classMap({ container: true, [this.size]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           ${this._renderControl({
@@ -768,10 +763,6 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
   readonly #onLabelSlotChange = (event: Event): void => {
     this._hasLabelSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
-  };
-
-  readonly #onDescriptionSlotChange = (event: Event): void => {
-    this._hasDescriptionSlot = (event.target as HTMLSlotElement).assignedNodes().length > 0;
   };
 
   readonly #onSupportTextSlotChange = (event: Event): void => {

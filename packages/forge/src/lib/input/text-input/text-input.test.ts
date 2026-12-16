@@ -54,6 +54,22 @@ describe('TextInput', () => {
     await expect.element(screen.getByRole('textbox', { name: 'Full name' })).toBeVisible();
   });
 
+  it('should place the label before the input in the inline direction when label-position is inline', async () => {
+    const { el } = await setup(html`<forge-text-input label="Name" label-position="inline"></forge-text-input>`);
+    const label = el.shadowRoot!.querySelector('[part="label"]')!.getBoundingClientRect();
+    const container = el.shadowRoot!.querySelector('[part="container"]')!.getBoundingClientRect();
+    expect(label.right).toBeLessThanOrEqual(container.left);
+    expect(label.top).toBeLessThan(container.bottom);
+    expect(label.bottom).toBeGreaterThan(container.top);
+  });
+
+  it('should place the label above the input by default', async () => {
+    const { el } = await setup();
+    const label = el.shadowRoot!.querySelector('[part="label"]')!.getBoundingClientRect();
+    const container = el.shadowRoot!.querySelector('[part="container"]')!.getBoundingClientRect();
+    expect(label.bottom).toBeLessThanOrEqual(container.top);
+  });
+
   it('should hide the label when there is no label property or slotted label', async () => {
     const { el } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
     expect(el.shadowRoot?.querySelector<HTMLElement>('[part=label]')?.checkVisibility()).toBe(false);

@@ -80,6 +80,7 @@ const bindDatetimeOptions = (prefix: string, selector: string): void => {
 // Inputs slotted into a range input receive these from the range input, so only the range input itself is set.
 const standaloneInputs = ALL_INPUT_TAGS.map(tag => `${tag}:not([slot])`).join(', ');
 bindOption('opt-size', standaloneInputs, 'size');
+bindOption('opt-label-position', standaloneInputs, 'labelPosition');
 bindOption('opt-required', standaloneInputs, 'required');
 bindOption('opt-warning', standaloneInputs, 'warning');
 bindOption('opt-clear', INPUT_TAGS.join(', '), 'clear');

@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
 import { removeEmptyAttribute } from '../../core/utils/lit-utils.js';
-import { InputSize } from './base-input-constants.js';
+import { InputLabelPosition, InputSize } from './base-input-constants.js';
 import { RANGE_INPUT_CONTEXT, RANGE_INPUT_MAX_SLOT, RANGE_INPUT_MIN_SLOT, RangeInputOrientation, RangeInputState } from './base-range-input-constants.js';
 
 import styles from './base-range-input.scss';
@@ -130,6 +130,14 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
    */
   @property()
   public size: InputSize = 'medium';
+
+  /**
+   * The position of the label relative to the input, for both inputs.
+   * @default 'block'
+   * @attribute label-position
+   */
+  @property({ attribute: 'label-position' })
+  public labelPosition: InputLabelPosition = 'block';
 
   /**
    * The autofill behavior of both inputs, using the same tokens as the native `autocomplete` attribute.
@@ -260,6 +268,9 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
     }
     if (this.size !== 'medium') {
       rangeState.size = this.size;
+    }
+    if (this.labelPosition !== 'block') {
+      rangeState.labelPosition = this.labelPosition;
     }
     if (this.autocomplete) {
       rangeState.autocomplete = this.autocomplete;

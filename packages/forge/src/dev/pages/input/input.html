@@ -17,6 +17,16 @@ include('./src/partials/page.ejs', {
         ]
       },
       {
+        type: 'select',
+        label: 'Label position',
+        id: 'opt-label-position',
+        defaultValue: 'block',
+        options: [
+          { label: 'Block', value: 'block' },
+          { label: 'Inline', value: 'inline' }
+        ]
+      },
+      {
         type: 'switch',
         label: 'Required',
         id: 'opt-required'
