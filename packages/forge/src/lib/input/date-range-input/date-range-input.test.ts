@@ -101,12 +101,12 @@ describe('DateRangeInput', () => {
     const ctx = await setup();
     ctx.el.disabled = true;
     ctx.el.required = true;
-    ctx.el.density = 'large';
+    ctx.el.size = 'large';
     await settle(ctx);
     for (const input of [ctx.min, ctx.max]) {
       expect(input.disabled).toBe(true);
       expect(input.required).toBe(true);
-      expect(input.density).toBe('large');
+      expect(input.size).toBe('large');
     }
   });
 

@@ -45,6 +45,6 @@ $_end-inset: var(--forge-textarea-end-inset, 0px);
   margin-block-start: calc(#{$_padding-block} + (1lh - 18px) / 2);
 }
 
-@mixin density($density) {
-  min-block-size: map.get(base.$densities, $density);
+@mixin size($size) {
+  min-block-size: map.get(base.$sizes, $size);
 }

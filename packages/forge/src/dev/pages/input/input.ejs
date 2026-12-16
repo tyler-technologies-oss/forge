@@ -1,159 +1,52 @@
-<section>
+<section id="text-inputs">
   <h3 class="forge-typography--heading2">Text input</h3>
   <div class="input-grid">
     <forge-text-input label="Default" value="Lorem ipsum"></forge-text-input>
-    <forge-text-input label="With clear" value="Lorem ipsum" clear></forge-text-input>
-    <forge-text-input label="Required" value="Lorem ipsum" required></forge-text-input>
-    <forge-text-input label="Warning" value="Lorem ipsum" warning></forge-text-input>
     <forge-text-input label="Disabled" value="Lorem ipsum" disabled></forge-text-input>
     <forge-text-input label="Read only" value="Lorem ipsum" readonly></forge-text-input>
   </div>
 </section>
 
-<section>
+<section id="number-inputs">
   <h3 class="forge-typography--heading2">Number input</h3>
   <div class="input-grid">
     <forge-number-input label="Default" value="0"></forge-number-input>
-    <forge-number-input label="With clear" value="0" clear></forge-number-input>
-    <forge-number-input label="No spinner" value="0" no-spinner></forge-number-input>
-    <forge-number-input label="Required" value="0" required></forge-number-input>
-    <forge-number-input label="Warning" value="0" warning></forge-number-input>
     <forge-number-input label="Disabled" value="0" disabled></forge-number-input>
     <forge-number-input label="Read only" value="0" readonly></forge-number-input>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">File input</h3>
+<section id="password-inputs">
+  <h3 class="forge-typography--heading2">Password input</h3>
   <div class="input-grid">
-    <forge-file-input label="Default" placeholder="Choose a file"></forge-file-input>
-    <forge-file-input label="With clear" placeholder="Choose a file" clear></forge-file-input>
-    <forge-file-input label="Multiple" placeholder="Choose a file" multiple></forge-file-input>
-    <forge-file-input label="Required" placeholder="Choose a file" required></forge-file-input>
-    <forge-file-input label="Warning" placeholder="Choose a file" warning></forge-file-input>
-    <forge-file-input label="Disabled" placeholder="Choose a file" disabled></forge-file-input>
-    <forge-file-input label="Read only" placeholder="Choose a file" readonly></forge-file-input>
+    <forge-password-input label="Default" value="Lorem ipsum"></forge-password-input>
+    <forge-password-input label="Disabled" value="Lorem ipsum" disabled></forge-password-input>
+    <forge-password-input label="Read only" value="Lorem ipsum" readonly></forge-password-input>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Chip input</h3>
+<section id="search-inputs">
+  <h3 class="forge-typography--heading2">Search input</h3>
   <div class="input-grid">
-    <forge-chip-input label="Default"></forge-chip-input>
-    <forge-chip-input label="Required" required></forge-chip-input>
-    <forge-chip-input label="Warning" warning></forge-chip-input>
-    <forge-chip-input label="Disabled" disabled></forge-chip-input>
-    <forge-chip-input label="Read only" readonly></forge-chip-input>
+    <forge-search-input label="Default" value="Lorem ipsum"></forge-search-input>
+    <forge-search-input label="Disabled" value="Lorem ipsum" disabled></forge-search-input>
+    <forge-search-input label="Read only" value="Lorem ipsum" readonly></forge-search-input>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Color input</h3>
+<section id="textarea-inputs">
+  <h3 class="forge-typography--heading2">Textarea</h3>
   <div class="input-grid">
-    <forge-color-input label="Default" value="#1a73e8"></forge-color-input>
-    <forge-color-input label="With clear" value="#1a73e8" clear></forge-color-input>
-    <forge-color-input label="With picker" value="#1a73e8">
-      <forge-color-picker slot="picker"></forge-color-picker>
-    </forge-color-input>
-    <forge-color-input label="Required" value="#1a73e8" required></forge-color-input>
-    <forge-color-input label="Warning" value="#1a73e8" warning></forge-color-input>
-    <forge-color-input label="Disabled" value="#1a73e8" disabled>
-      <forge-color-picker slot="picker"></forge-color-picker>
-    </forge-color-input>
-    <forge-color-input label="Read only" value="#1a73e8" readonly>
-      <forge-color-picker slot="picker"></forge-color-picker>
-    </forge-color-input>
+    <forge-textarea label="Default" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"></forge-textarea>
+    <forge-textarea label="Disabled" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" disabled></forge-textarea>
+    <forge-textarea label="Read only" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" readonly></forge-textarea>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Date input</h3>
-  <div class="input-grid">
-    <forge-date-input label="Default" value="12/10/2026"></forge-date-input>
-    <forge-date-input label="With clear" value="12/10/2026" clear></forge-date-input>
-    <forge-date-input label="With picker" value="12/10/2026" id="date-picker-input">
-      <forge-calendar slot="picker"></forge-calendar>
-    </forge-date-input>
-    <forge-date-input label="Required" value="12/10/2026" required></forge-date-input>
-    <forge-date-input label="Warning" value="12/10/2026" warning></forge-date-input>
-    <forge-date-input label="Disabled" value="12/10/2026" disabled>
-      <forge-calendar slot="picker"></forge-calendar>
-    </forge-date-input>
-    <forge-date-input label="Read only" value="12/10/2026" readonly>
-      <forge-calendar slot="picker"></forge-calendar>
-    </forge-date-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Time input</h3>
-  <div class="input-grid">
-    <forge-time-input label="Default" value="12:00"></forge-time-input>
-    <forge-time-input label="With clear" value="12:00" clear></forge-time-input>
-    <forge-time-input id="time-picker-input" label="With picker" value="12:00">
-      <div slot="picker" class="time-picker-placeholder">Time picker</div>
-    </forge-time-input>
-    <forge-time-input label="Required" value="12:00" required></forge-time-input>
-    <forge-time-input label="Warning" value="12:00" warning></forge-time-input>
-    <forge-time-input label="Disabled" value="12:00" disabled>
-      <div slot="picker" class="time-picker-placeholder">Time picker</div>
-    </forge-time-input>
-    <forge-time-input label="Read only" value="12:00" readonly>
-      <div slot="picker" class="time-picker-placeholder">Time picker</div>
-    </forge-time-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Datetime input</h3>
-  <div class="input-grid">
-    <forge-datetime-input label="Default" value="12/10/2026 12:00"></forge-datetime-input>
-    <forge-datetime-input label="With clear" value="12/10/2026 12:00" clear></forge-datetime-input>
-    <forge-datetime-input id="datetime-picker-input" label="With picker" value="12/10/2026 12:00">
-      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
-    </forge-datetime-input>
-    <forge-datetime-input label="Required" value="12/10/2026 12:00" required></forge-datetime-input>
-    <forge-datetime-input label="Warning" value="12/10/2026 12:00" warning></forge-datetime-input>
-    <forge-datetime-input label="Disabled" value="12/10/2026 12:00" disabled>
-      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
-    </forge-datetime-input>
-    <forge-datetime-input label="Read only" value="12/10/2026 12:00" readonly>
-      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
-    </forge-datetime-input>
-  </div>
-</section>
-
-<section>
+<section id="select-inputs">
   <h3 class="forge-typography--heading2">Select input</h3>
   <div class="input-grid">
     <forge-select-input label="Default" value="apple">
-      <forge-option value="apple">Apple</forge-option>
-      <forge-option value="banana">Banana</forge-option>
-      <forge-option-group>
-        <div slot="label">Citrus</div>
-        <forge-option value="lemon">Lemon</forge-option>
-        <forge-option value="orange" disabled>Orange</forge-option>
-      </forge-option-group>
-    </forge-select-input>
-    <forge-select-input label="Multiple" multiple value="apple">
-      <forge-option value="apple">Apple</forge-option>
-      <forge-option value="banana">Banana</forge-option>
-      <forge-option-group>
-        <div slot="label">Citrus</div>
-        <forge-option value="lemon">Lemon</forge-option>
-        <forge-option value="orange" disabled>Orange</forge-option>
-      </forge-option-group>
-    </forge-select-input>
-    <forge-select-input label="Required" required value="apple">
-      <forge-option value="apple">Apple</forge-option>
-      <forge-option value="banana">Banana</forge-option>
-      <forge-option-group>
-        <div slot="label">Citrus</div>
-        <forge-option value="lemon">Lemon</forge-option>
-        <forge-option value="orange" disabled>Orange</forge-option>
-      </forge-option-group>
-    </forge-select-input>
-    <forge-select-input label="Warning" warning value="apple">
       <forge-option value="apple">Apple</forge-option>
       <forge-option value="banana">Banana</forge-option>
       <forge-option-group>
@@ -183,57 +76,81 @@
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Password input</h3>
+<section id="file-inputs">
+  <h3 class="forge-typography--heading2">File input</h3>
   <div class="input-grid">
-    <forge-password-input label="Default" value="Lorem ipsum"></forge-password-input>
-    <forge-password-input label="No toggle" value="Lorem ipsum" no-toggle></forge-password-input>
-    <forge-password-input label="Required" value="Lorem ipsum" required></forge-password-input>
-    <forge-password-input label="Warning" value="Lorem ipsum" warning></forge-password-input>
-    <forge-password-input label="Disabled" value="Lorem ipsum" disabled></forge-password-input>
-    <forge-password-input label="Read only" value="Lorem ipsum" readonly></forge-password-input>
+    <forge-file-input label="Default" placeholder="Choose a file"></forge-file-input>
+    <forge-file-input label="Disabled" placeholder="Choose a file" disabled></forge-file-input>
+    <forge-file-input label="Read only" placeholder="Choose a file" readonly></forge-file-input>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Search input</h3>
+<section id="color-inputs">
+  <h3 class="forge-typography--heading2">Color input</h3>
   <div class="input-grid">
-    <forge-search-input label="Default" value="Lorem ipsum"></forge-search-input>
-    <forge-search-input label="With clear" value="Lorem ipsum" clear></forge-search-input>
-    <forge-search-input label="Required" required></forge-search-input>
-    <forge-search-input label="Warning" value="Lorem ipsum" warning></forge-search-input>
-    <forge-search-input label="Incremental" incremental throttle="300"></forge-search-input>
-    <forge-search-input label="Disabled" value="Lorem ipsum" disabled></forge-search-input>
-    <forge-search-input label="Read only" value="Lorem ipsum" readonly></forge-search-input>
+    <forge-color-input label="Default" value="#1a73e8"></forge-color-input>
+    <forge-color-input label="Disabled" value="#1a73e8" disabled>
+      <forge-color-picker slot="picker"></forge-color-picker>
+    </forge-color-input>
+    <forge-color-input label="Read only" value="#1a73e8" readonly>
+      <forge-color-picker slot="picker"></forge-color-picker>
+    </forge-color-input>
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Textarea</h3>
+<section id="chip-inputs">
+  <h3 class="forge-typography--heading2">Chip input</h3>
   <div class="input-grid">
-    <forge-textarea label="Default" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua"></forge-textarea>
-    <forge-textarea label="No resize" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" resize="none"></forge-textarea>
-    <forge-textarea label="Required" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" required></forge-textarea>
-    <forge-textarea label="Warning" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" warning></forge-textarea>
-    <forge-textarea label="Disabled" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" disabled></forge-textarea>
-    <forge-textarea label="Read only" value="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua" readonly></forge-textarea>
+    <forge-chip-input label="Default"></forge-chip-input>
+    <forge-chip-input label="Disabled" disabled></forge-chip-input>
+    <forge-chip-input label="Read only" readonly></forge-chip-input>
   </div>
 </section>
 
-<section>
+<section id="date-inputs">
+  <h3 class="forge-typography--heading2">Date input</h3>
+  <div class="input-grid">
+    <forge-date-input label="Default" value="12/10/2026"></forge-date-input>
+    <forge-date-input label="Disabled" value="12/10/2026" disabled>
+      <forge-calendar slot="picker"></forge-calendar>
+    </forge-date-input>
+    <forge-date-input label="Read only" value="12/10/2026" readonly>
+      <forge-calendar slot="picker"></forge-calendar>
+    </forge-date-input>
+  </div>
+</section>
+
+<section id="time-inputs">
+  <h3 class="forge-typography--heading2">Time input</h3>
+  <div class="input-grid">
+    <forge-time-input label="Default" value="12:00"></forge-time-input>
+    <forge-time-input label="Disabled" value="12:00" disabled>
+      <div slot="picker" class="time-picker-placeholder">Time picker</div>
+    </forge-time-input>
+    <forge-time-input label="Read only" value="12:00" readonly>
+      <div slot="picker" class="time-picker-placeholder">Time picker</div>
+    </forge-time-input>
+  </div>
+</section>
+
+<section id="datetime-inputs">
+  <h3 class="forge-typography--heading2">Datetime input</h3>
+  <div class="input-grid">
+    <forge-datetime-input label="Default" value="12/10/2026 12:00"></forge-datetime-input>
+    <forge-datetime-input label="Disabled" value="12/10/2026 12:00" disabled>
+      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
+    </forge-datetime-input>
+    <forge-datetime-input label="Read only" value="12/10/2026 12:00" readonly>
+      <div slot="picker" class="time-picker-placeholder">Datetime picker</div>
+    </forge-datetime-input>
+  </div>
+</section>
+
+<section id="datalist-inputs">
   <h3 class="forge-typography--heading2">Datalist</h3>
   <div class="input-grid">
     <forge-text-input label="Default" list="fruit-list"></forge-text-input>
     <forge-datalist id="fruit-list">
-      <forge-option value="Apple">Apple</forge-option>
-      <forge-option value="Apricot">Apricot</forge-option>
-      <forge-option value="Banana">Banana</forge-option>
-      <forge-option value="Blueberry">Blueberry</forge-option>
-      <forge-option value="Cherry" disabled>Cherry</forge-option>
-      <forge-option value="Grape">Grape</forge-option>
-    </forge-datalist>
-    <forge-text-input label="Exclusive" list="exclusive-list"></forge-text-input>
-    <forge-datalist id="exclusive-list" exclusive>
       <forge-option value="Apple">Apple</forge-option>
       <forge-option value="Apricot">Apricot</forge-option>
       <forge-option value="Banana">Banana</forge-option>
@@ -286,18 +203,8 @@
   </div>
 </section>
 
-<section>
-  <h3 class="forge-typography--heading2">Density</h3>
-  <div class="input-grid density-grid">
-    <forge-text-input label="Label" density="extra-large" value="Extra large"></forge-text-input>
-    <forge-text-input label="Label" density="large" value="Large"></forge-text-input>
-    <forge-text-input label="Label" density="medium" value="Medium"></forge-text-input>
-    <forge-text-input label="Label" density="small" value="Small"></forge-text-input>
-  </div>
-</section>
-
-<section>
-  <h3 class="forge-typography--heading2">Range inputs (horizontal)</h3>
+<section id="range-inputs">
+  <h3 class="forge-typography--heading2">Range inputs</h3>
   <div class="input-grid">
     <forge-number-range-input label="Number range" min="0" max="100" step="5" support-text="Between 0 and 100">
       <forge-number-input slot="min" label="Minimum" value="10"></forge-number-input>
@@ -319,34 +226,13 @@
 </section>
 
 <section>
-  <h3 class="forge-typography--heading2">Range inputs (vertical)</h3>
-  <div class="input-grid">
-    <forge-number-range-input label="Number range" min="0" max="100" step="5" support-text="Between 0 and 100" orientation="vertical">
-      <forge-number-input slot="min" label="Minimum" value="10"></forge-number-input>
-      <forge-number-input slot="max" label="Maximum" value="50"></forge-number-input>
-    </forge-number-range-input>
-    <forge-date-range-input label="Date range" orientation="vertical">
-      <forge-date-input slot="min" label="Start date"></forge-date-input>
-      <forge-date-input slot="max" label="End date"></forge-date-input>
-    </forge-date-range-input>
-    <forge-time-range-input label="Time range" format="HH:mm" orientation="vertical">
-      <forge-time-input slot="min" label="Start time"></forge-time-input>
-      <forge-time-input slot="max" label="End time"></forge-time-input>
-    </forge-time-range-input>
-    <forge-datetime-range-input label="Datetime range" orientation="vertical">
-      <forge-datetime-input slot="min" label="Start"></forge-datetime-input>
-      <forge-datetime-input slot="max" label="End"></forge-datetime-input>
-    </forge-datetime-range-input>
-  </div>
-</section>
-
-<section>
   <h3 class="forge-typography--heading2">Slots</h3>
   <div class="input-grid">
     <forge-text-input><span slot="label">Label</span></forge-text-input>
     <forge-text-input label="Start"><span slot="start">$</span></forge-text-input>
     <forge-text-input label="End"><span slot="end">kg</span></forge-text-input>
     <forge-text-input label="Support text"><span slot="support-text">Support message</span></forge-text-input>
+    <forge-text-input label="Error text" id="invalid-input"><span slot="support-text">Error message</span></forge-text-input>
     <forge-text-input label="Warning text" warning><span slot="support-text">Warning message</span></forge-text-input>
   </div>
 </section>

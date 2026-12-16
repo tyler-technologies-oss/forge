@@ -370,14 +370,14 @@ describe('ChipInput', () => {
       expect(el.values).toEqual([]);
     });
 
-    it('should use regular size chips when the density is large', async () => {
-      const { el } = await setup(html`<forge-chip-input label="Tags" density="large"></forge-chip-input>`);
+    it('should use regular size chips when the size is large', async () => {
+      const { el } = await setup(html`<forge-chip-input label="Tags" size="large"></forge-chip-input>`);
       el.values = ['One'];
       await el.updateComplete;
       expect(getChips(el)[0].hasAttribute('dense')).toBe(false);
     });
 
-    it('should use dense chips when the density is medium', async () => {
+    it('should use dense chips when the size is medium', async () => {
       const { el } = await setup();
       el.values = ['One'];
       await el.updateComplete;

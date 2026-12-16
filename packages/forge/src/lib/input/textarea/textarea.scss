@@ -6,9 +6,9 @@
 .container.container {
   @include container;
 
-  @each $density, $_ in base.$densities {
-    &.#{$density} {
-      @include density($density);
+  @each $size, $_ in base.$sizes {
+    &.#{$size} {
+      @include size($size);
     }
   }
 }

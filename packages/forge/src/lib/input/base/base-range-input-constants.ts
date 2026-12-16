@@ -1,5 +1,5 @@
 import { createContext } from '@lit/context';
-import type { Density } from './base-input-constants.js';
+import type { InputSize } from './base-input-constants.js';
 
 export const RANGE_INPUT_MIN_SLOT = 'min';
 export const RANGE_INPUT_MAX_SLOT = 'max';
@@ -18,7 +18,7 @@ export interface RangeInputState {
   readonly?: boolean;
   required?: boolean;
   warning?: boolean;
-  density?: Density;
+  size?: InputSize;
   autocomplete?: string;
   min?: number | null;
   max?: number | null;

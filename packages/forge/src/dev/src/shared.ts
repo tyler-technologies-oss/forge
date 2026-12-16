@@ -23,6 +23,8 @@ import '@tylertech/forge/text-field';
 import '@tylertech/forge/select';
 import '@tylertech/forge/tooltip';
 import '@tylertech/forge/stack';
+import '@tylertech/forge/expansion-panel';
+import '@tylertech/forge/open-icon';
 
 // Icons
 import { tylIconForgeLogo, tylIconBrightness3, tylIconWbSunny, tylIconColorLens } from '@tylertech/tyler-icons';

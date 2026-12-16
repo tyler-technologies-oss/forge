@@ -5,7 +5,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
 import { removeEmptyAttribute } from '../../core/utils/lit-utils.js';
-import { Density } from './base-input-constants.js';
+import { InputSize } from './base-input-constants.js';
 import { RANGE_INPUT_CONTEXT, RANGE_INPUT_MAX_SLOT, RANGE_INPUT_MIN_SLOT, RangeInputOrientation, RangeInputState } from './base-range-input-constants.js';
 
 import styles from './base-range-input.scss';
@@ -129,7 +129,7 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
    * @attribute
    */
   @property()
-  public density: Density = 'medium';
+  public size: InputSize = 'medium';
 
   /**
    * The autofill behavior of both inputs, using the same tokens as the native `autocomplete` attribute.
@@ -258,8 +258,8 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
     if (this.warning) {
       rangeState.warning = true;
     }
-    if (this.density !== 'medium') {
-      rangeState.density = this.density;
+    if (this.size !== 'medium') {
+      rangeState.size = this.size;
     }
     if (this.autocomplete) {
       rangeState.autocomplete = this.autocomplete;
@@ -292,7 +292,7 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
         <div id=${LABEL_ID} class=${classMap({ label: true, required: this.required })} part="label" ?hidden=${!hasLabel} @click=${this.#onLabelClick}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </div>
-        <div class=${classMap({ inputs: true, [this.orientation]: true, [this.density]: true })} part="inputs">
+        <div class=${classMap({ inputs: true, [this.orientation]: true, [this.size]: true })} part="inputs">
           <slot name=${RANGE_INPUT_MIN_SLOT} @slotchange=${this.#scheduleValidity}></slot>
           <slot name=${RANGE_INPUT_MAX_SLOT} @slotchange=${this.#scheduleValidity}></slot>
         </div>

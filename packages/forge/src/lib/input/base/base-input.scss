@@ -29,9 +29,9 @@
 .container {
   @include container;
 
-  @each $density, $_ in $densities {
-    &.#{$density} {
-      @include density($density);
+  @each $size, $_ in $sizes {
+    &.#{$size} {
+      @include size($size);
     }
   }
 

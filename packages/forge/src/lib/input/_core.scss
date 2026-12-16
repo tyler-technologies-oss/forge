@@ -173,15 +173,15 @@
   color: #{theme.variable(text-critical)};
 }
 
-$densities: (
+$sizes: (
   'small': 32px,
   'medium': 40px,
   'large': 48px,
   'extra-large': 56px
 );
 
-@mixin density($density) {
-  block-size: map.get($densities, $density);
+@mixin size($size) {
+  block-size: map.get($sizes, $size);
 }
 
 @mixin description {

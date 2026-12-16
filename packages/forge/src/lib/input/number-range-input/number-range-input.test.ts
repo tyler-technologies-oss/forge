@@ -54,7 +54,7 @@ describe('NumberRangeInput', () => {
     expect(el.readonly).toBe(false);
     expect(el.required).toBe(false);
     expect(el.warning).toBe(false);
-    expect(el.density).toBe('medium');
+    expect(el.size).toBe('medium');
     expect(el.orientation).toBe('horizontal');
     expect(el.autocomplete).toBe('');
     expect(el.min).toBeNull();
@@ -187,7 +187,7 @@ describe('NumberRangeInput', () => {
       el.readonly = true;
       el.required = true;
       el.warning = true;
-      el.density = 'small';
+      el.size = 'small';
       el.autocomplete = 'off';
       await settle(ctx);
 
@@ -196,7 +196,7 @@ describe('NumberRangeInput', () => {
         expect(input.readonly).toBe(true);
         expect(input.required).toBe(true);
         expect(input.warning).toBe(true);
-        expect(input.density).toBe('small');
+        expect(input.size).toBe('small');
         expect(input.autocomplete).toBe('off');
       }
     });
@@ -220,7 +220,7 @@ describe('NumberRangeInput', () => {
 
     it('should apply properties set as attributes before the inputs render', async () => {
       const { min, max } = await setup(html`
-        <forge-number-range-input disabled min="2" max="9" step="any" density="large">
+        <forge-number-range-input disabled min="2" max="9" step="any" size="large">
           <forge-number-input slot="min"></forge-number-input>
           <forge-number-input slot="max"></forge-number-input>
         </forge-number-range-input>
@@ -230,48 +230,48 @@ describe('NumberRangeInput', () => {
         expect(input.min).toBe(2);
         expect(input.max).toBe(9);
         expect(input.step).toBe('any');
-        expect(input.density).toBe('large');
+        expect(input.size).toBe('large');
       }
     });
 
     it('should not override the own properties of an input when the range uses defaults', async () => {
       const { min, max } = await setup(html`
         <forge-number-range-input>
-          <forge-number-input slot="min" disabled min="3" density="large"></forge-number-input>
+          <forge-number-input slot="min" disabled min="3" size="large"></forge-number-input>
           <forge-number-input slot="max"></forge-number-input>
         </forge-number-range-input>
       `);
       expect(min.disabled).toBe(true);
       expect(min.min).toBe(3);
-      expect(min.density).toBe('large');
+      expect(min.size).toBe('large');
       expect(max.disabled).toBe(false);
     });
 
     it('should restore the own properties of an input when the range returns to defaults', async () => {
       const ctx = await setup(html`
         <forge-number-range-input>
-          <forge-number-input slot="min" min="3" density="large"></forge-number-input>
+          <forge-number-input slot="min" min="3" size="large"></forge-number-input>
           <forge-number-input slot="max"></forge-number-input>
         </forge-number-range-input>
       `);
       const { el, min, max } = ctx;
       el.min = 10;
-      el.density = 'small';
+      el.size = 'small';
       el.disabled = true;
       await settle(ctx);
       expect(min.min).toBe(10);
-      expect(min.density).toBe('small');
+      expect(min.size).toBe('small');
       expect(min.disabled).toBe(true);
 
       el.min = null;
-      el.density = 'medium';
+      el.size = 'medium';
       el.disabled = false;
       await settle(ctx);
       expect(min.min).toBe(3);
-      expect(min.density).toBe('large');
+      expect(min.size).toBe('large');
       expect(min.disabled).toBe(false);
       expect(max.min).toBeNull();
-      expect(max.density).toBe('medium');
+      expect(max.size).toBe('medium');
     });
 
     it('should apply properties when the range input is defined after its inputs', async () => {

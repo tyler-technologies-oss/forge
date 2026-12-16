@@ -38,14 +38,14 @@ $chip-heights: (
   min-inline-size: $control-min-inline-size;
 }
 
-@mixin densities {
-  @each $density, $min-block-size in input.$densities {
-    &.#{$density} {
+@mixin sizes {
+  @each $size, $min-block-size in input.$sizes {
+    &.#{$size} {
       block-size: auto;
       min-block-size: $min-block-size;
 
       .control {
-        block-size: map.get($chip-heights, $density);
+        block-size: map.get($chip-heights, $size);
       }
     }
   }

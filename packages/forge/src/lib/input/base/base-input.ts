@@ -12,7 +12,7 @@ import { IconRegistry } from '../../icon/index.js';
 import { DATALIST_TAG_NAME } from '../datalist/datalist-constants.js';
 import type { DatalistComponent } from '../datalist/datalist.js';
 import {
-  Density,
+  InputSize,
   INPUT_ARIA_REFERENCE_ATTRIBUTES,
   INPUT_CONTROL_ID,
   INPUT_FORWARDED_ARIA_ATTRIBUTES,
@@ -205,7 +205,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
    * @attribute
    */
   @property()
-  public density: Density = 'medium';
+  public size: InputSize = 'medium';
 
   /**
    * Whether to display a warning icon for the input.
@@ -554,7 +554,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
         <div class="description" part="description" ?hidden=${!hasDescription}>
           <slot name="description" @slotchange=${this.#onDescriptionSlotChange}>${this.description}</slot>
         </div>
-        <div class=${classMap({ container: true, [this.density]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
+        <div class=${classMap({ container: true, [this.size]: true, disabled, invalid: showInvalid, readonly: this.readonly })} part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           ${this._renderControl({
             disabled,

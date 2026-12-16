@@ -1,0 +1,16 @@
+<div class="option-group" role="group" aria-label="<%= control.label %>">
+  <% if (control.collapsable) { %>
+    <forge-expansion-panel<%- control.open ? ' open' : '' %>>
+      <div role="button" tabindex="0" slot="header" class="option-group__header">
+        <span class="forge-typography--overline option-group__label"><%= control.label %></span>
+        <forge-open-icon></forge-open-icon>
+      </div>
+      <div class="option-group__content">
+        <%- include('controls.ejs', { controls: control.options ?? [] }); %>
+      </div>
+    </forge-expansion-panel>
+  <% } else { %>
+    <h3 class="forge-typography--overline option-group__label"><%= control.label %></h3>
+    <%- include('controls.ejs', { controls: control.options ?? [] }); %>
+  <% } %>
+</div>

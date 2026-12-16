@@ -146,7 +146,7 @@ export class ChipInputComponent extends BaseInputComponent {
 
   protected override _renderControl(context: InputControlContext): TemplateResult {
     const hasChips = this.values.length > 0;
-    const dense = this.density === 'small' || this.density === 'medium';
+    const dense = this.size === 'small' || this.size === 'medium';
     return html`
       <div
         class=${classMap({ chips: true, readonly: this.readonly })}
