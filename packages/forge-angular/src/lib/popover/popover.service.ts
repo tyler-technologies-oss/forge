@@ -46,9 +46,9 @@ export class PopoverService {
   }
 
   /**
-   * @deprecated Will be removed in 4.x. Use a declarative `<forge-popover anchor>` placed directly after its trigger instead.
-   *
    * Displays a components within a Forge popover instance.
+   *
+   * @deprecated Will be removed in 4.x. Use a declarative `<forge-popover anchor>` placed directly after its trigger instead.
    * @param component The component reference.
    * @param options Sets attributes and properties on the `forge-popover` element. `targetElement` is required.
    * @param config The configuration to provide to the dynamic component as an injectable token.
