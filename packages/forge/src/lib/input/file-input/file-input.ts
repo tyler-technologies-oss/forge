@@ -1,7 +1,7 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconFolderOpen } from '@tylertech/tyler-icons';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { IconRegistry } from '../../icon/index.js';
@@ -35,6 +35,7 @@ declare global {
  * @csspart browse - The icon that opens the file picker when clicked.
  * @csspart state-layer - The state layer surface element.
  */
+@customElement(FILE_INPUT_TAG_NAME)
 export class FileInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = FILE_INPUT_TAG_NAME;
@@ -240,5 +241,3 @@ export class FileInputComponent extends BaseInputComponent {
     handler(event);
   }
 }
-
-tryDefine(FILE_INPUT_TAG_NAME, FileInputComponent);

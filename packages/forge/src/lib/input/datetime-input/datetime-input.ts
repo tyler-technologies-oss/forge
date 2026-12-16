@@ -1,13 +1,13 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
-import { tylIconCalendarClock } from '@tylertech/tyler-icons';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { customElement, property } from 'lit/decorators.js';
 import type { FactoryOpts } from 'imask';
-import { property } from 'lit/decorators.js';
 import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import { BaseDatetimeInputComponent } from '../base/base-datetime-input.js';
 import { createDatetimeInputMaskOptions } from './datetime-input-mask.js';
 import { DATETIME_INPUT_DEFAULT_FORMAT, DATETIME_INPUT_PICKER_LABEL, DATETIME_INPUT_TAG_NAME } from './datetime-input-constants.js';
+import { tylIconCalendarClock } from '@tylertech/tyler-icons';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -45,6 +45,7 @@ declare global {
  *
  * @slot picker - An element that is shown in a popover to pick a date and time.
  */
+@customElement(DATETIME_INPUT_TAG_NAME)
 export class DatetimeInputComponent extends BaseDatetimeInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = DATETIME_INPUT_TAG_NAME;
@@ -76,5 +77,3 @@ export class DatetimeInputComponent extends BaseDatetimeInputComponent {
     return createDatetimeInputMaskOptions(format);
   }
 }
-
-tryDefine(DATETIME_INPUT_TAG_NAME, DatetimeInputComponent);

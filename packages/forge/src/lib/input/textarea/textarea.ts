@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -24,6 +24,7 @@ declare global {
  * @description
  * Use a textarea to collect longer free-form text such as comments, descriptions, or messages.
  */
+@customElement(TEXTAREA_TAG_NAME)
 export class TextareaComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = TEXTAREA_TAG_NAME;
@@ -183,5 +184,3 @@ export class TextareaComponent extends BaseInputComponent {
     container.style.setProperty('--forge-textarea-end-inset', `${insets.end}px`);
   }
 }
-
-tryDefine(TEXTAREA_TAG_NAME, TextareaComponent);

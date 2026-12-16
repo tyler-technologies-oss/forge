@@ -1,5 +1,5 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
-import { property } from 'lit/decorators.js';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseRangeInputComponent } from '../base/base-range-input.js';
 import { RangeInputState } from '../base/base-range-input-constants.js';
 import { NumberInputComponent } from '../number-input/number-input.js';
@@ -23,6 +23,7 @@ declare global {
  *
  * @dependency forge-number-input
  */
+@customElement(NUMBER_RANGE_INPUT_TAG_NAME)
 export class NumberRangeInputComponent extends BaseRangeInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = NUMBER_RANGE_INPUT_TAG_NAME;
@@ -96,5 +97,3 @@ export class NumberRangeInputComponent extends BaseRangeInputComponent {
     return typeof valueAsNumber === 'number' && !Number.isNaN(valueAsNumber) ? valueAsNumber : null;
   }
 }
-
-tryDefine(NUMBER_RANGE_INPUT_TAG_NAME, NumberRangeInputComponent);

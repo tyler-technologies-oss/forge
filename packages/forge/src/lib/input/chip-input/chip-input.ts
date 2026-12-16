@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -40,6 +40,7 @@ declare global {
  *
  * @event {Event} change - Dispatches when the user adds or removes a chip.
  */
+@customElement(CHIP_INPUT_TAG_NAME)
 export class ChipInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = CHIP_INPUT_TAG_NAME;
@@ -294,5 +295,3 @@ export class ChipInputComponent extends BaseInputComponent {
     this.#getControl()?.focus();
   };
 }
-
-tryDefine(CHIP_INPUT_TAG_NAME, ChipInputComponent);

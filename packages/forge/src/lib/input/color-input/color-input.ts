@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { IColorPickerChangeEventData } from '../../color-picker/color-picker-constants.js';
@@ -60,6 +60,7 @@ const EXAMPLE_COLOR: Color = { r: 26 / 255, g: 115 / 255, b: 232 / 255, a: 1 };
  *
  * @slot picker - A `<forge-color-picker>` that is shown in a popover to pick a color.
  */
+@customElement(COLOR_INPUT_TAG_NAME)
 export class ColorInputComponent extends BasePickerInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = COLOR_INPUT_TAG_NAME;
@@ -254,5 +255,3 @@ export class ColorInputComponent extends BasePickerInputComponent {
     this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   };
 }
-
-tryDefine(COLOR_INPUT_TAG_NAME, ColorInputComponent);

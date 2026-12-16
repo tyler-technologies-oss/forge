@@ -1,5 +1,5 @@
-import { CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
-import { property } from 'lit/decorators.js';
+import { CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { customElement, property } from 'lit/decorators.js';
 import { PropertyValues } from 'lit';
 import { InputMask, type FactoryOpts } from 'imask';
 import { BaseInputComponent } from '../base/base-input.js';
@@ -19,6 +19,7 @@ declare global {
  * @description
  * Use a text input to collect short free-form text such as names, email addresses, or search terms.
  */
+@customElement(TEXT_INPUT_TAG_NAME)
 export class TextInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = TEXT_INPUT_TAG_NAME;
@@ -139,5 +140,3 @@ export class TextInputComponent extends BaseInputComponent {
     this.value = (event.target as HTMLInputElement).value;
   };
 }
-
-tryDefine(TEXT_INPUT_TAG_NAME, TextInputComponent);

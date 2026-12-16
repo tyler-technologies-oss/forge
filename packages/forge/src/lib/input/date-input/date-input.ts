@@ -1,8 +1,8 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconCalendarToday } from '@tylertech/tyler-icons';
 import type { FactoryOpts } from 'imask';
 import { PropertyValues } from 'lit';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import type { CalendarComponent } from '../../calendar/calendar.js';
 import type { ICalendarDateSelectEventData } from '../../calendar/calendar-constants.js';
 import { IconRegistry } from '../../icon/index.js';
@@ -54,6 +54,7 @@ const getToday = (): Date => {
  *
  * @slot picker - A `<forge-calendar>` that is shown in a popover to pick a date.
  */
+@customElement(DATE_INPUT_TAG_NAME)
 export class DateInputComponent extends BaseDatetimeInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = DATE_INPUT_TAG_NAME;
@@ -152,5 +153,3 @@ export class DateInputComponent extends BaseDatetimeInputComponent {
     }
   };
 }
-
-tryDefine(DATE_INPUT_TAG_NAME, DateInputComponent);

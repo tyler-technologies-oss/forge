@@ -1,5 +1,5 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
-import { property } from 'lit/decorators.js';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseRangeInputComponent } from '../base/base-range-input.js';
 import { RangeInputState } from '../base/base-range-input-constants.js';
 import { DatetimeInputComponent } from '../datetime-input/datetime-input.js';
@@ -24,6 +24,7 @@ declare global {
  *
  * @dependency forge-datetime-input
  */
+@customElement(DATETIME_RANGE_INPUT_TAG_NAME)
 export class DatetimeRangeInputComponent extends BaseRangeInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = DATETIME_RANGE_INPUT_TAG_NAME;
@@ -53,5 +54,3 @@ export class DatetimeRangeInputComponent extends BaseRangeInputComponent {
     return (input as DatetimeInputComponent).valueAsDate?.getTime() ?? null;
   }
 }
-
-tryDefine(DATETIME_RANGE_INPUT_TAG_NAME, DatetimeRangeInputComponent);

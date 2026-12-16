@@ -1,7 +1,7 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconSchedule } from '@tylertech/tyler-icons';
 import type { FactoryOpts } from 'imask';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
 import { PopoverComponent } from '../../popover/popover.js';
@@ -44,6 +44,7 @@ declare global {
  *
  * @slot picker - An element that is shown in a popover to pick a time.
  */
+@customElement(TIME_INPUT_TAG_NAME)
 export class TimeInputComponent extends BaseDatetimeInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = TIME_INPUT_TAG_NAME;
@@ -74,5 +75,3 @@ export class TimeInputComponent extends BaseDatetimeInputComponent {
     return createTimeInputMaskOptions(format);
   }
 }
-
-tryDefine(TIME_INPUT_TAG_NAME, TimeInputComponent);

@@ -1,7 +1,7 @@
 import { provide } from '@lit/context';
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
@@ -76,6 +76,7 @@ const isPrintableKey = (event: KeyboardEvent): boolean => event.key.length === 1
  *
  * @slot - The `<forge-option>`, `<forge-option-group>`, and `<forge-divider>` elements to choose from.
  */
+@customElement(SELECT_INPUT_TAG_NAME)
 export class SelectInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = SELECT_INPUT_TAG_NAME;
@@ -598,5 +599,3 @@ export class SelectInputComponent extends BaseInputComponent {
     }
   };
 }
-
-tryDefine(SELECT_INPUT_TAG_NAME, SelectInputComponent);

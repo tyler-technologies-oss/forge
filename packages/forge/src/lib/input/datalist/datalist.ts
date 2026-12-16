@@ -1,7 +1,7 @@
 import { provide } from '@lit/context';
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { customElement, property, query } from 'lit/decorators.js';
 import { SELECT_LIKE_MULTIPLE, toggleFocusIndicator } from '../../constants.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { OptionComponent } from '../../option/option/option.js';
@@ -54,6 +54,7 @@ const OPTION_TAG_NAME = 'forge-option';
  *
  * @slot - The `<forge-option>` elements to suggest.
  */
+@customElement(DATALIST_TAG_NAME)
 export class DatalistComponent extends BaseLitElement {
   public static styles = unsafeCSS(styles);
 
@@ -533,5 +534,3 @@ export class DatalistComponent extends BaseLitElement {
     }
   };
 }
-
-tryDefine(DATALIST_TAG_NAME, DatalistComponent);

@@ -1,7 +1,7 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, tryDefine } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconSearch } from '@tylertech/tyler-icons';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { property } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
 import { BaseInputComponent, InputControl } from '../base/base-input.js';
@@ -33,6 +33,7 @@ declare global {
  *
  * @event {Event} search - Dispatches when the user presses Enter, clicks the search button, or clears the text with the clear button or Escape. When `incremental` is set, also dispatches when the user changes the text.
  */
+@customElement(SEARCH_INPUT_TAG_NAME)
 export class SearchInputComponent extends BaseInputComponent {
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = SEARCH_INPUT_TAG_NAME;
@@ -227,5 +228,3 @@ export class SearchInputComponent extends BaseInputComponent {
     }
   };
 }
-
-tryDefine(SEARCH_INPUT_TAG_NAME, SearchInputComponent);
