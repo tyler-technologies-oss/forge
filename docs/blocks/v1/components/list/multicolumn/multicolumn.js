@@ -1,1 +1,1 @@
-import{en as e,i as t}from"../../../chunks/icon-D8XdUtFp.js";t.define([e]);
+import{en as e,i as t}from"../../../chunks/icon-BnVhfiiF.js";t.define([e]);

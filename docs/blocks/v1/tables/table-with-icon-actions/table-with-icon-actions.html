@@ -34,7 +34,7 @@
   <forge-card no-padding>
     <forge-scaffold>
       <forge-toolbar slot="header">
-        <h2 slot="start" class="text-heading3">Project Tasks</h2>
+        <h2 slot="start" id="tasks-title" class="text-heading3">Project Tasks</h2>
         <div slot="end" class="flex items-center gap-xsmall">
           <forge-icon-button density="medium" aria-label="Filter">
             <forge-icon name="filter_list"></forge-icon>
@@ -47,7 +47,7 @@
           </forge-icon-button>
         </div>
       </forge-toolbar>
-      <forge-table slot="body" id="tasks-table"></forge-table>
+      <forge-table slot="body" id="tasks-table" labelledby="tasks-title"></forge-table>
     </forge-scaffold>
   </forge-card>
 </div>

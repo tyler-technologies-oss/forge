@@ -1,1 +1,1 @@
-import{Br as e,E as t,Vt as n,Z as r,i,jr as a}from"../../../chunks/icon-D8XdUtFp.js";i.define([t,r,n,a,e]);
+import{Br as e,E as t,Vt as n,Z as r,i,jr as a}from"../../../chunks/icon-BnVhfiiF.js";i.define([t,r,n,a,e]);

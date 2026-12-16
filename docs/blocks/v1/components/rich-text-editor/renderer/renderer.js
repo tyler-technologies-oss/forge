@@ -1,4 +1,4 @@
-import{i as e,t}from"../../../chunks/esm-B-klDvYB.js";var n=t(`<h2>Release notes</h2>
+import{i as e,t}from"../../../chunks/esm-DwhSrDkm.js";var n=t(`<h2>Release notes</h2>
   <p>This content is displayed read-only through <code>forge-rich-text-renderer</code>.</p>
   <ul>
     <li><p>Displays saved content without a toolbar</p></li>

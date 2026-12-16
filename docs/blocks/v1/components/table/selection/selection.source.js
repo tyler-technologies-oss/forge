@@ -43,4 +43,3 @@ table.columnConfigurations = columnConfigurations;
 table.data = data;
 table.selectRows([data[1], data[4]]);
 updateHeader();
-table.querySelector("table")?.setAttribute("aria-labelledby", "orders-title");
