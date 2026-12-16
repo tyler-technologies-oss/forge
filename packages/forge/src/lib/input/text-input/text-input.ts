@@ -1,7 +1,7 @@
 import { CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { customElement, property } from 'lit/decorators.js';
 import { PropertyValues } from 'lit';
-import { InputMask, type FactoryOpts } from 'imask';
+import { createMask, InputMask, type FactoryOpts, type FactoryReturnMasked } from 'imask';
 import { BaseInputComponent } from '../base/base-input.js';
 import { TEXT_INPUT_TAG_NAME, TextInputType } from './text-input-constants.js';
 
@@ -83,6 +83,29 @@ export class TextInputComponent extends BaseInputComponent {
 
   #mask?: InputMask<FactoryOpts>;
   #maskedControl?: HTMLInputElement;
+  #valueMasker?: { options: FactoryOpts; masked: FactoryReturnMasked<FactoryOpts> };
+
+  public override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+    if (changedProperties.has('value') || changedProperties.has('mask') || changedProperties.has('type')) {
+      this.value = this.#applyMask(this.value);
+    }
+  }
+
+  #applyMask(value: string): string {
+    const options = this.type === 'email' ? null : this.mask;
+    if (!options) {
+      this.#valueMasker = undefined;
+      return value;
+    }
+    let valueMasker = this.#valueMasker;
+    if (!valueMasker || valueMasker.options !== options) {
+      valueMasker = { options, masked: createMask(options) };
+      this.#valueMasker = valueMasker;
+    }
+    valueMasker.masked.resolve(value);
+    return valueMasker.masked.displayValue;
+  }
 
   protected override _supportsClear(): boolean {
     return true;

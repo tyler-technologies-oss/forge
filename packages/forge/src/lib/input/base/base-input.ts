@@ -531,7 +531,8 @@ export abstract class BaseInputComponent extends BaseLitElement {
     this.#syncValidity();
 
     if (this.#interacted && control.validationMessage !== this.#renderedMessage) {
-      this.requestUpdate();
+      // The native control only reports its validity after it has been updated, so the message can only be rendered by a follow-up update.
+      queueMicrotask(() => this.requestUpdate());
     }
   }
 

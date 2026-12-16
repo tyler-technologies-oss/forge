@@ -64,8 +64,8 @@ export abstract class BasePickerInputComponent extends BaseInputComponent {
     this._onPickerClosed();
   }
 
-  public override updated(changedProperties: PropertyValues): void {
-    super.updated(changedProperties);
+  public override willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
     if (this._pickerOpen && !this._isInteractive()) {
       this.hidePicker();
     }

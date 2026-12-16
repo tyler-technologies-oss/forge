@@ -1,5 +1,5 @@
 import { DatetimeParseOptions, formatDate, isValidDatetimePattern, parseDate } from '@tylertech/forge-core';
-import { InputMask, type FactoryOpts } from 'imask';
+import { createMask, InputMask, type FactoryOpts, type FactoryReturnMasked } from 'imask';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 import { InputControl } from './base-input.js';
@@ -79,6 +79,7 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
   #mask?: InputMask<FactoryOpts>;
   #maskFormat?: string;
   #displayValue?: string;
+  #valueMasker?: { format: string; masked: FactoryReturnMasked<FactoryOpts> | null };
 
   constructor() {
     super();
@@ -105,6 +106,23 @@ export abstract class BaseDatetimeInputComponent extends BasePickerInputComponen
         this.value = this._format(date);
       }
     }
+    if (changedProperties.has('value') || changedProperties.has('format')) {
+      this.value = this.#applyMask(this.value);
+    }
+  }
+
+  #applyMask(value: string): string {
+    const format = this._resolveFormat();
+    if (this.#valueMasker?.format !== format) {
+      const options = this._createMaskOptions(format);
+      this.#valueMasker = { format, masked: options ? createMask({ ...options, lazy: true }) : null };
+    }
+    const masked = this.#valueMasker.masked;
+    if (!masked || !value) {
+      return value;
+    }
+    masked.resolve(value);
+    return this.#stripPlaceholders(masked.value);
   }
 
   /** Creates the IMask options for a valid `format`, or `null` when the format cannot be masked and the input accepts any text. */
