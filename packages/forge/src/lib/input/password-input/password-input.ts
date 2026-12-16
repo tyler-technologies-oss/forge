@@ -1,5 +1,5 @@
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
-import { tylIconVisibility, tylIconVisibilityOff } from '@tylertech/tyler-icons';
+import { tylIconEyeClosed, tylIconEyeOutline } from '@tylertech/tyler-icons';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { IconRegistry } from '../../icon/index.js';
@@ -37,7 +37,7 @@ export class PasswordInputComponent extends BaseInputComponent {
   public static override styles = [super.styles, unsafeCSS(styles)];
 
   static {
-    IconRegistry.define([tylIconVisibility, tylIconVisibilityOff]);
+    IconRegistry.define([tylIconEyeOutline, tylIconEyeClosed]);
   }
 
   /**
@@ -110,8 +110,8 @@ export class PasswordInputComponent extends BaseInputComponent {
         ?disabled=${this.disabled}
         .pressed=${this.showPassword}
         @forge-icon-button-toggle=${this.#onToggle}>
-        <forge-icon name="visibility"></forge-icon>
-        <forge-icon slot="on" name="visibility_off"></forge-icon>
+        <forge-icon name="eye_outline"></forge-icon>
+        <forge-icon slot="on" name="eye_closed"></forge-icon>
       </forge-icon-button>
     `;
   }
