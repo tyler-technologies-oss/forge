@@ -179,6 +179,7 @@ bindOption('opt-select-max', selectInputs, 'max', asNumber);
 
 const datalists = '#datalist-inputs forge-datalist';
 bindOption('opt-datalist-exclusive', datalists, 'exclusive');
+bindOption('opt-datalist-non-narrowing', datalists, 'nonNarrowing');
 bindOption('opt-datalist-multiple', datalists, 'multiple');
 bindOption('opt-datalist-min', datalists, 'min', asNumber);
 bindOption('opt-datalist-max', datalists, 'max', asNumber);

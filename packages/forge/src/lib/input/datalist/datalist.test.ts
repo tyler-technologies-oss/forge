@@ -518,6 +518,80 @@ describe('Datalist', () => {
     });
   });
 
+  describe('nonNarrowing', () => {
+    const setupNonNarrowing = async (options = FRUIT_OPTIONS): ReturnType<typeof setup> => {
+      const result = await setup(options);
+      result.datalist.nonNarrowing = true;
+      await result.datalist.updateComplete;
+      return result;
+    };
+
+    it('should reflect the non-narrowing attribute', async () => {
+      const { datalist } = await setupNonNarrowing();
+      expect(datalist.hasAttribute('non-narrowing')).toBe(true);
+    });
+
+    it('should not filter out options as the user types', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'ban');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
+    });
+
+    it('should keep the options visible when typed text matches no option', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'zzz');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getVisibleOptions(datalist)).toEqual(['Apple', 'Apricot', 'Banana', 'Cherry']);
+    });
+
+    it('should activate the first option that starts with the typed text', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'ap');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(input.value).toBe('apple'));
+    });
+
+    it('should move the active option as the typed text changes', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'apr');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      await vi.waitFor(() => expect(input.value).toBe('apricot'));
+    });
+
+    it('should not match an option that only contains the typed text', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'nan');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      expect(input.value).toBe('nan');
+    });
+
+    it('should not activate a disabled option', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      await type(input, 'che');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      expect(input.value).toBe('che');
+    });
+
+    it('should not activate an option when it opens without typing', async () => {
+      const { input, datalist } = await setupNonNarrowing();
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.keyboard('{Enter}');
+      expect(input.value).toBe('');
+    });
+
+    it('should still filter the options when it is not set', async () => {
+      const { input, datalist } = await setup();
+      await type(input, 'ban');
+      await vi.waitFor(() => expect(getVisibleOptions(datalist)).toEqual(['Banana']));
+    });
+  });
+
   it('should be shared by multiple inputs', async () => {
     const screen = render(html`
       <forge-text-input id="one" label="One" list="fruit"></forge-text-input>

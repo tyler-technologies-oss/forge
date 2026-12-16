@@ -36,6 +36,9 @@ const OPTION_TAG_NAME = 'forge-option';
  * To generate the suggestions from the input's value instead, set the `optionsCallback` property. Options returned by the callback
  * are displayed as-is, without any further filtering, and replace any slotted options.
  *
+ * Set `nonNarrowing` to keep every option visible while the user types. Instead of filtering, the first option that starts with the typed
+ * text becomes the active option.
+ *
  * Set `exclusive` to restrict the input to the values of the options. The first option is active when the suggestions open, and a value
  * that matches no option is cleared when the input loses focus or Enter is pressed.
  *
@@ -81,6 +84,15 @@ export class DatalistComponent extends BaseLitElement {
    */
   @property({ type: Boolean, reflect: true })
   public exclusive = false;
+
+  /**
+   * Whether typing keeps every option in the list instead of filtering out the ones that don't match. As the user types, the first option
+   * that starts with the typed text becomes the active option.
+   * @default false
+   * @attribute non-narrowing
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'non-narrowing' })
+  public nonNarrowing = false;
 
   /**
    * Whether more than one suggestion can be selected. The suggestions stay open when one is picked, and picking a selected suggestion deselects it. Only
@@ -193,6 +205,9 @@ export class DatalistComponent extends BaseLitElement {
     if (changedProperties.has('optionsCallback') && changedProperties.get('optionsCallback') !== undefined && this.#open && this.#activeInput) {
       this.#show(this.#activeInput);
     }
+    if (this.hasUpdated && changedProperties.has('nonNarrowing') && this.#open && this.#activeInput && !this.optionsCallback) {
+      this.#applyFilter(this.#activeInput.value);
+    }
   }
 
   public render(): TemplateResult {
@@ -293,12 +308,27 @@ export class DatalistComponent extends BaseLitElement {
         option.hidden = true;
         continue;
       }
+      if (this.nonNarrowing) {
+        option.hidden = false;
+        continue;
+      }
       const optionText = option.textContent?.trim().toLowerCase() ?? '';
       option.hidden = !!normalized && !this.#getValue(option).toLowerCase().includes(normalized) && !optionText.includes(normalized);
     }
   }
 
-  async #show(input: BaseInputComponent, activate?: 'first' | 'last'): Promise<void> {
+  #findPrefixMatch(text: string): OptionComponent | undefined {
+    const normalized = text.trim().toLowerCase();
+    if (!normalized) {
+      return undefined;
+    }
+    return this.#getSelectableOptions().find(option => {
+      const optionText = option.textContent?.trim().toLowerCase() ?? '';
+      return optionText.startsWith(normalized) || this.#getValue(option).toLowerCase().startsWith(normalized);
+    });
+  }
+
+  async #show(input: BaseInputComponent, activate?: 'first' | 'last' | 'match'): Promise<void> {
     if (input.disabled || input.readonly) {
       return;
     }
@@ -332,7 +362,10 @@ export class DatalistComponent extends BaseLitElement {
     this.#openPopover(input);
 
     const target = activate ?? (this.exclusive ? 'first' : undefined);
-    if (target) {
+    if (target === 'match') {
+      const match = this.#findPrefixMatch(input.value) ?? (this.exclusive ? this.#getSelectableOptions()[0] : undefined);
+      this.#setActiveOption(match ?? null);
+    } else if (target) {
       const selectable = this.#getSelectableOptions();
       this.#setActiveOption((target === 'first' ? selectable[0] : selectable[selectable.length - 1]) ?? null);
     }
@@ -468,7 +501,7 @@ export class DatalistComponent extends BaseLitElement {
     if (this.#selecting || !this.#isFromControl(event)) {
       return;
     }
-    this.#show(event.currentTarget as BaseInputComponent);
+    this.#show(event.currentTarget as BaseInputComponent, this.nonNarrowing ? 'match' : undefined);
   };
 
   readonly #onChange = (event: Event): void => {
