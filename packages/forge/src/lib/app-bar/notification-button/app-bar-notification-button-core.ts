@@ -7,6 +7,7 @@ export interface IAppBarNotificationButtonCore {
   theme: string;
   showBadge: boolean;
   icon: string;
+  tooltipText: string;
 }
 
 export class AppBarNotificationButtonCore implements IAppBarNotificationButtonCore {
@@ -16,6 +17,7 @@ export class AppBarNotificationButtonCore implements IAppBarNotificationButtonCo
   private _showBadge = false;
   private _isInitialized = false;
   private _icon = 'notifications';
+  private _tooltipText = APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.defaults.TOOLTIP_TEXT;
 
   constructor(private _adapter: IAppBarNotificationButtonAdapter) {}
 
@@ -26,6 +28,7 @@ export class AppBarNotificationButtonCore implements IAppBarNotificationButtonCo
     this._adapter.setBadgeTheme(this._theme);
     this._adapter.setBadgeVisible(this._showBadge);
     this._adapter.setIcon(this._icon);
+    this._adapter.setTooltipText(this._tooltipText);
     this._isInitialized = true;
   }
 
@@ -113,6 +116,19 @@ export class AppBarNotificationButtonCore implements IAppBarNotificationButtonCo
         this._adapter.setBadgeVisible(this._showBadge);
       }
       this._adapter.toggleHostAttribute(APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.SHOW_BADGE, this._showBadge);
+    }
+  }
+
+  public get tooltipText(): string {
+    return this._tooltipText;
+  }
+  public set tooltipText(value: string) {
+    const newValue = value ?? APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.defaults.TOOLTIP_TEXT;
+    if (this._tooltipText !== newValue) {
+      this._tooltipText = newValue;
+      if (this._isInitialized) {
+        this._adapter.setTooltipText(newValue);
+      }
     }
   }
 }

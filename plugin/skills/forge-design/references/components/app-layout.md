@@ -28,6 +28,8 @@ On small screens the navigation becomes a modal drawer. Add `data-forge-app-layo
 
 Set `use-mini-drawer` to collapse the drawer to an icon-only mini drawer, and add `mini-hover` to expand it while hovered.
 
+The layout renders its own menu and close buttons on small screens. Use `menu-tooltip-text` and `close-aria-label` to customize or localize their labels.
+
 ## Rules
 
 **Do**

@@ -14,6 +14,7 @@ import template from './app-bar-help-button.html';
 export interface IAppBarHelpButtonComponent extends IBaseComponent {
   options: IMenuOption[];
   icon: string;
+  tooltipText: string;
 }
 
 declare global {
@@ -29,8 +30,10 @@ declare global {
  *
  * @property {IMenuOption[]} [options=[]] - The menu options to display when the button is clicked
  * @property {string} [icon=help] - The name of an alternative icon to display.
+ * @property {string} [tooltipText="Help"] - The tooltip text, which is also the button's accessible name.
  *
  * @attribute {string} [icon=help] - The name of an alternative icon to display.
+ * @attribute {string} [tooltip-text="Help"] - The tooltip text, which is also the button's accessible name.
  * @attribute {string} [aria-label] - The aria-label to apply to the button.
  * @attribute {string} [aria-labelledby] - The id of an element to use as the aria-labelledby attribute.
  *
@@ -42,7 +45,7 @@ declare global {
 })
 export class AppBarHelpButtonComponent extends BaseComponent implements IAppBarHelpButtonComponent {
   public static get observedAttributes(): string[] {
-    return [APP_BAR_HELP_BUTTON_CONSTANTS.attributes.ICON];
+    return [APP_BAR_HELP_BUTTON_CONSTANTS.attributes.ICON, APP_BAR_HELP_BUTTON_CONSTANTS.attributes.TOOLTIP_TEXT];
   }
 
   private _core: AppBarHelpButtonCore;
@@ -70,6 +73,9 @@ export class AppBarHelpButtonComponent extends BaseComponent implements IAppBarH
       case APP_BAR_HELP_BUTTON_CONSTANTS.attributes.ICON:
         this.icon = newValue;
         break;
+      case APP_BAR_HELP_BUTTON_CONSTANTS.attributes.TOOLTIP_TEXT:
+        this.tooltipText = newValue;
+        break;
     }
   }
 
@@ -78,4 +84,7 @@ export class AppBarHelpButtonComponent extends BaseComponent implements IAppBarH
 
   @coreProperty()
   declare public icon: string;
+
+  @coreProperty()
+  declare public tooltipText: string;
 }

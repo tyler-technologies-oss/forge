@@ -74,6 +74,17 @@ export class AppBarNotificationButtonComponent {
     return this.nativeElement.showBadge;
   }
 
+  /** The tooltip text, which is also the button's accessible name. */
+  @Input()
+  public set tooltipText(value: AppBarNotificationButtonComponentCustomElement['tooltipText']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.tooltipText = value;
+    });
+  }
+  public get tooltipText(): AppBarNotificationButtonComponentCustomElement['tooltipText'] {
+    return this.nativeElement.tooltipText;
+  }
+
   constructor() {
     defineAppBarNotificationButtonComponent();
     const changeDetectorRef = inject(ChangeDetectorRef);
