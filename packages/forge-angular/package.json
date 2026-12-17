@@ -1,6 +1,6 @@
 {
   "name": "@tylertech/forge-angular",
-  "version": "9.5.0",
+  "version": "9.6.0",
   "description": "The official Tyler Forge™ components adapter library for Angular.",
   "author": "Tyler Technologies, Inc.",
   "license": "Apache-2.0",
@@ -17,6 +17,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/fesm2022/tylertech-forge-angular.mjs"
     },
+    "./*": {
+      "types": "./dist/*/index.d.ts",
+      "default": "./dist/fesm2022/tylertech-forge-angular-*.mjs"
+    },
     "./package.json": {
       "default": "./package.json"
     }
@@ -29,10 +33,12 @@
     "migrations": "./dist/schematics/migrations/migration.json"
   },
   "scripts": {
-    "build": "rimraf ./dist && ng build forge-angular --configuration production && tsc -p schematics/tsconfig.json",
+    "build": "rimraf ./dist && ng build forge-angular --configuration production && tsc -p schematics/tsconfig.json && node scripts/postbuild.mjs",
     "dev": "ng serve forge-angular-demo",
     "lint": "eslint",
-    "test": "ng test forge-angular",
+    "test": "ng test forge-angular && pnpm run test:schematics",
+    "test:bundle-size": "node fixtures/bundle-size/measure.mjs",
+    "test:schematics": "tsc -p schematics/tsconfig.json && node scripts/postbuild.mjs && vitest run --config schematics/vitest.config.mts",
     "format": "prettier --write \"**/*.{ts,html,scss,json}\"",
     "format:check": "prettier --check \"**/*.{ts,html,scss,json}\"",
     "generate-proxies": "ng generate @tylertech/forge-schematics:custom-elements --config generate-proxies.json --interactive=false"

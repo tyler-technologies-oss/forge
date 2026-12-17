@@ -28,9 +28,19 @@ async function renderTooltip(
 
 const overlayOf = (el: ForgeAiTooltipComponent): HTMLElement | null => el.shadowRoot!.querySelector<HTMLElement>('forge-ai-overlay');
 
+// The pointer stays where the previous test left it, often over the spot the next test's anchor renders at.
+async function parkPointer(): Promise<void> {
+  const parking = document.createElement('div');
+  parking.style.cssText = 'position: fixed; left: 0; top: 0; width: 10px; height: 10px;';
+  document.body.append(parking);
+  await userEvent.hover(parking);
+  parking.remove();
+}
+
 describe('ForgeAiTooltipComponent', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await parkPointer();
   });
 
   afterEach(() => {
@@ -357,7 +367,7 @@ describe('ForgeAiTooltipComponent', () => {
       await userEvent.hover(firstAnchor);
       await vi.waitFor(() => expect(first.open).toBe(true));
       await settle(first);
-      expect(tooltipAnimationName(first)).not.toBe('none');
+      await vi.waitFor(() => expect(tooltipAnimationName(first)).not.toBe('none'));
 
       await userEvent.hover(secondAnchor);
       await settle(second);

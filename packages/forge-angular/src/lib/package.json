@@ -1,0 +1,6 @@
+{
+  "name": "@tylertech/forge-angular",
+  "private": true,
+  "type": "module",
+  "sideEffects": false
+}

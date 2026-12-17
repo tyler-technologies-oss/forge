@@ -1,0 +1,41 @@
+<!--
+  @block Landing Page Layout — With Top Content
+  @type component
+  @description A row of highlight cards in the full-width top slot, above the two-thirds body columns.
+  @tags landing-page-layout, with-top-content, top, highlights, cards, storybook, component-example
+-->
+<body class="p-0">
+  <forge-landing-page-layout>
+    <span slot="secondary-title">Overview</span>
+    <h1 slot="main-title">Featured highlights above the fold</h1>
+    <forge-button slot="action" variant="filled">Get started</forge-button>
+
+    <div slot="top" class="grid grid-cols-1 gap-medium p-medium md:grid-cols-3">
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">120+</p>
+        <p class="m-0 text-body2">Services online</p>
+      </forge-card>
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">24/7</p>
+        <p class="m-0 text-body2">Self-service portal</p>
+      </forge-card>
+      <forge-card class="text-center">
+        <p class="m-0 mb-xxsmall text-heading4">98%</p>
+        <p class="m-0 text-body2">Satisfaction rating</p>
+      </forge-card>
+    </div>
+
+    <div
+      slot="left"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Left column
+    </div>
+    <div
+      slot="right"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Right column
+    </div>
+
+    <div slot="footer" class="my-large p-large text-center text-body2 border-2 border-dashed border-(--forge-theme-on-surface-inverse)">Footer</div>
+  </forge-landing-page-layout>
+</body>

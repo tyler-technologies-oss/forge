@@ -199,3 +199,11 @@ export interface ITableTemplateBuilderResult {
 }
 
 export interface ITableViewTemplateBuilderResult extends ITableTemplateBuilderResult {}
+
+export interface ITableAriaRelationships {
+  label: string;
+  labelledBy: string | string[] | null;
+  describedBy: string | string[] | null;
+  labelledByElements: Element[] | null;
+  describedByElements: Element[] | null;
+}

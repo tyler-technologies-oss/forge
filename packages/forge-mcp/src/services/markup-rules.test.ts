@@ -4,6 +4,10 @@ import { ComponentSource } from './component-source.js';
 import { CEMComponentDeclaration } from '../types/cem.js';
 
 const tags = [
+  'forge-list',
+  'forge-list-item',
+  'forge-icon',
+  'forge-badge',
   'forge-card',
   'forge-scaffold',
   'forge-toolbar',
@@ -120,6 +124,31 @@ describe('markup design rules', () => {
         'typography-role'
       ]);
       expect(await rulesFor('<h2 class="text-heading4 text-center text-sm">A</h2><span class="text-label3">B</span>')).toEqual([]);
+    });
+  });
+
+  describe('list item height', () => {
+    const stacked = `<div class="flex flex-col"><div><span>INC-2047</span></div><span>Replication lag</span><span>Details</span></div>`;
+
+    it('should reject a list item that stacks content without two-line, three-line or wrap', async () => {
+      expect(await rulesFor(`<forge-list><forge-list-item>${stacked}</forge-list-item></forge-list>`)).toEqual(['list-item-multi-line']);
+    });
+
+    it('should accept the same content when the item or its list sets a height', async () => {
+      expect(await rulesFor(`<forge-list><forge-list-item three-line>${stacked}</forge-list-item></forge-list>`)).toEqual([]);
+      expect(await rulesFor(`<forge-list wrap><forge-list-item>${stacked}</forge-list-item></forge-list>`)).toEqual([]);
+      expect(await rulesFor(`<forge-list><forge-list-item [attr.two-line]="true">${stacked}</forge-list-item></forge-list>`)).toEqual([]);
+    });
+
+    it('should accept single-line items and items that use the text slots', async () => {
+      expect(
+        await rulesFor(
+          '<forge-list><forge-list-item><forge-icon slot="start" name="home"></forge-icon><span>Home</span><forge-badge slot="end">New</forge-badge></forge-list-item></forge-list>'
+        )
+      ).toEqual([]);
+      expect(
+        await rulesFor('<forge-list><forge-list-item two-line><span>Title</span><span slot="secondary-text">Details</span></forge-list-item></forge-list>')
+      ).toEqual([]);
     });
   });
 

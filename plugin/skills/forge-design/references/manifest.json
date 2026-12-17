@@ -40,7 +40,7 @@
       "status": "stable",
       "source": "core",
       "category": "layout",
-      "hasAccessibilityDocs": false,
+      "hasAccessibilityDocs": true,
       "docsPath": "components/app-layout.md"
     },
     {
@@ -428,6 +428,17 @@
       "docsPath": "components/label-value.md"
     },
     {
+      "name": "landing-page-layout",
+      "title": "Landing Page Layout",
+      "description": "The landing page layout arranges a themed header, one to three body columns, and a page footer into a responsive starting point for citizen-facing landing pages.",
+      "status": "stable",
+      "source": "core",
+      "category": "layout",
+      "storybookId": "components-landing-page-layout--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/landing-page-layout.md"
+    },
+    {
       "name": "linear-progress",
       "title": "Linear Progress",
       "description": "Linear progress indicators display progress by animating along a horizontal track, for both determinate and indeterminate waits.",
@@ -481,6 +492,17 @@
       "storybookId": "components-meter--demo",
       "hasAccessibilityDocs": true,
       "docsPath": "components/meter.md"
+    },
+    {
+      "name": "multi-select-header",
+      "title": "Multi Select Header",
+      "description": "A multi select header shows how many items are selected and the actions that apply to them, in place of a table's or list's regular header.",
+      "status": "stable",
+      "source": "core",
+      "category": "layout",
+      "storybookId": "components-multi-select-header--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/multi-select-header.md"
     },
     {
       "name": "page-state",
@@ -863,6 +885,13 @@
       "description": "The anatomy, dimensions, and page patterns of a Forge application, for designers building screens by hand.",
       "status": "stable",
       "docsPath": "design/layout.md"
+    },
+    {
+      "name": "motion",
+      "title": "Motion",
+      "description": "How to choose easing and duration for Forge interfaces, and when not to animate at all.",
+      "status": "stable",
+      "docsPath": "design/motion.md"
     },
     {
       "name": "spacing",

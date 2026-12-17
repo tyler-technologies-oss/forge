@@ -15,6 +15,7 @@ export interface NavSection {
 
 export function buildNavigation(
   components: CollectionEntry<"components">[] = [],
+  labs: CollectionEntry<"labs">[] = [],
 ): NavSection[] {
   return [
     // Section 1: Home
@@ -57,6 +58,11 @@ export function buildNavigation(
               id: "design-spacing",
               label: "Spacing",
               href: "/designing/spacing/",
+            },
+            {
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
             },
             {
               id: "design-iconography",
@@ -209,6 +215,19 @@ export function buildNavigation(
           ],
         },
         {
+          id: "labs",
+          label: "Labs",
+          icon: "flask",
+          children: [
+            {
+              id: "labs-overview",
+              label: "Overview",
+              href: "/labs/",
+            },
+            ...buildLabItems(labs),
+          ],
+        },
+        {
           id: "tokens",
           label: "Tokens",
           icon: "text_shadow",
@@ -292,5 +311,15 @@ function buildComponentItems(
       id: `component-${c.id}`,
       label: c.data.title,
       href: `/components/${c.id}/usage/`,
+    }));
+}
+
+function buildLabItems(labs: CollectionEntry<"labs">[]): NavItem[] {
+  return labs
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `lab-${c.id}`,
+      label: c.data.title,
+      href: `/labs/${c.id}/usage/`,
     }));
 }

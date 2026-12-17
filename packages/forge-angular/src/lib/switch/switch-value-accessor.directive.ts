@@ -9,7 +9,7 @@ export const SWITCH_VALUE_ACCESSOR: StaticProvider = {
 };
 
 @Directive({
-  selector: 'forge-switch[formControlName],forge-switch[formControl],forge-switch[ngModel]',
+  selector: 'forge-switch[formControlName],forge-switch[formControl],forge-switch[ngModel],forge-switch[formField]',
   providers: [SWITCH_VALUE_ACCESSOR],
   standalone: false
 })

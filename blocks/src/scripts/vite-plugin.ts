@@ -6,7 +6,7 @@
  * ## Dev Server Features
  * - Compiles blocks with handlebars + base.html layout
  * - Serves dynamic manifest.json endpoint
- * - Rewrites /blocks/* URLs to /src/blocks/*
+ * - Rewrites /blocks/* URLs (block HTML and the images blocks reference) to /src/blocks/*
  * - Watches partials and triggers reloads
  */
 
@@ -84,6 +84,13 @@ export function blocksPlugin(options: BlocksPluginOptions): Plugin {
         const isBlockHtml = /^\/[^/@]+(?:\/[^/]+){2,}\.html$/.test(pathname);
         if (isBlockHtml && !pathname.includes('/src/blocks/')) {
           req.url = '/src/blocks' + pathname + (search ? `?${search}` : '');
+        }
+        // Image assets a block references relative to the base href (e.g.
+        // components/landing-page-layout/with-background-image/snowboarding-bg.webp), matching
+        // where build-blocks.ts copies them in dist.
+        const isBlockImage = /^\/[^/@]+(?:\/[^/]+){2,}\.(?:webp|png)$/.test(pathname);
+        if (isBlockImage && !pathname.includes('/src/blocks/') && fs.existsSync(path.join(blocksPath, pathname))) {
+          req.url = '/src/blocks' + pathname;
         }
         next();
       });

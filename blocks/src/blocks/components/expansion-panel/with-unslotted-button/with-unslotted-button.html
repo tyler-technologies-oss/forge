@@ -1,18 +1,18 @@
 <!--
   @block Expansion Panel — With Unslotted Button
   @type component
-  @description With Unslotted Button usage example for the forge-expansion-panel component.
-  @tags expansion-panel, with-unslotted-button, storybook, component-example
+  @description A button outside a card toggles the expansion panel inside it, with the card header's open icon synced through the open-icon attribute.
+  @tags expansion-panel, with-unslotted-button, trigger, storybook, component-example
 -->
 <div class="flex flex-col items-start gap-medium">
-  <button type="button" id="button-id" aria-expanded="false" aria-controls="forge-expansion-panel-content-t63ev">Toggle</button>
+  <button type="button" id="button-id">Toggle</button>
   <forge-card class="w-full">
-    <forge-expansion-panel trigger="button-id" orientation="vertical" animation-type="default" open-icon name>
-      <div slot="header" role="button" tabindex="0" style="display: flex; justify-content: space-between;">
-        <div>Header text</div>
-        <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
-      </div>
-      <p id="forge-expansion-panel-content-t63ev">Content text</p>
+    <div class="flex justify-between">
+      <div>Header text</div>
+      <forge-open-icon id="unslotted-button-open-icon" orientation="vertical" rotation="full"></forge-open-icon>
+    </div>
+    <forge-expansion-panel trigger="button-id" open-icon="unslotted-button-open-icon">
+      <p role="group">Content text</p>
     </forge-expansion-panel>
   </forge-card>
 </div>

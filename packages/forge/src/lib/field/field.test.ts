@@ -4,7 +4,7 @@ import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { userEvent } from 'vitest/browser';
 import { getShadowElement } from '@tylertech/forge-core';
-import { frame } from '../core/utils/utils.js';
+import { frame, task } from '../core/utils/utils.js';
 import { TestHarness } from '../core/testing/test-harness.js';
 import { FIELD_CONSTANTS, type IFieldComponent } from '../field/index.js';
 import type {
@@ -18,6 +18,9 @@ import type {
 } from './base/base-field-constants.js';
 
 import './field.js';
+
+// Floating label animation duration (100ms) plus a buffer
+const FLOAT_ANIMATION_TIMEOUT = 300;
 
 const READONLY_TEST_COLOR = 'rgb(1, 2, 3)';
 
@@ -579,12 +582,12 @@ describe('Field', () => {
         it(`should render the same as a non-readonly field when no readonly colors are set in the ${variant} variant with the ${theme} theme`, async () => {
           const readonlyHarness = await createFixture({ readonly: true, variant, theme });
           const editableHarness = await createFixture({ variant, theme });
-          expect(readonlyHarness.outlineColor).toBe(editableHarness.outlineColor);
-          expect(readonlyHarness.backgroundColor).toBe(editableHarness.backgroundColor);
-          await userEvent.hover(readonlyHarness.containerElement);
-          const readonlyHoverOutline = readonlyHarness.outlineColor;
+          await vi.waitFor(() => expect(readonlyHarness.outlineColor).toBe(editableHarness.outlineColor));
+          await vi.waitFor(() => expect(readonlyHarness.backgroundColor).toBe(editableHarness.backgroundColor));
           await userEvent.hover(editableHarness.containerElement);
-          expect(readonlyHoverOutline).toBe(editableHarness.outlineColor);
+          const editableHoverOutline = await settledOutlineColor(editableHarness);
+          await userEvent.hover(readonlyHarness.containerElement);
+          await vi.waitFor(() => expect(readonlyHarness.outlineColor).toBe(editableHoverOutline));
         });
       }
     }
@@ -649,6 +652,31 @@ describe('Field', () => {
 
       expect(animationSpy).toHaveBeenCalled();
       expect(animationSpy.mock.calls.some((call: [AnimationEvent]) => call[0].animationName === FIELD_CONSTANTS.animations.FLOAT_OUT_LABEL)).toBe(true);
+    });
+
+    it('should clear the float animation state when the label floats out before floating in finishes', async () => {
+      const harness = await createFixture({ labelPosition: 'inset' });
+      harness.addSlottedContent('label');
+      await frame();
+
+      harness.element.floatLabel = true;
+      await frame();
+      harness.element.floatLabel = false;
+      await task(FLOAT_ANIMATION_TIMEOUT);
+
+      expect(harness.rootElement.classList.contains(FIELD_CONSTANTS.classes.FLOATING_IN)).toBe(false);
+      expect(harness.rootElement.classList.contains(FIELD_CONSTANTS.classes.FLOATING_OUT)).toBe(false);
+    });
+
+    it('should not keep the float animation state when the label position does not animate', async () => {
+      const harness = await createFixture({ labelPosition: 'block-start' });
+      harness.addSlottedContent('label');
+      await frame();
+
+      harness.element.floatLabel = true;
+      await task(FLOAT_ANIMATION_TIMEOUT);
+
+      expect(harness.rootElement.classList.contains(FIELD_CONSTANTS.classes.FLOATING_IN)).toBe(false);
     });
 
     it('should float label in without animation', async () => {
@@ -789,6 +817,17 @@ async function createFixture({
   `);
   const el = screen.container.querySelector('forge-field') as IFieldComponent;
   return new FieldHarness(el);
+}
+
+async function settledOutlineColor(harness: FieldHarness): Promise<string> {
+  let previous = harness.outlineColor;
+  await vi.waitFor(() => {
+    const current = harness.outlineColor;
+    const isSettled = current === previous;
+    previous = current;
+    expect(isSettled).toBe(true);
+  });
+  return previous;
 }
 
 async function createDefaultFixture(): Promise<FieldHarness> {
