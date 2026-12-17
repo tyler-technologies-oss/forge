@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Forge preview</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="https://forge.tylerdev.io/blocks/v1/theme.css" />
+    <link rel="stylesheet" href="https://forge.tylerdev.io/blocks/v1/styles.css" />
+    <script type="module" src="https://forge.tylerdev.io/blocks/v1/forge-register.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--forge-theme-surface-dim);
+        color: var(--forge-theme-text-high);
+        font-family: Roboto, sans-serif;
+      }
+      .preview-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--forge-spacing-small);
+        padding: var(--forge-spacing-xsmall) var(--forge-spacing-medium);
+        background: var(--forge-theme-surface);
+        border-bottom: var(--forge-border-thin) solid var(--forge-theme-outline);
+      }
+      .preview-status {
+        flex: 1;
+        min-width: 12rem;
+      }
+      .preview-stage {
+        padding: var(--forge-spacing-medium);
+      }
+      .preview-frame {
+        margin-inline: auto;
+        max-width: 100%;
+      }
+      .preview-frame[data-width='tablet'] {
+        max-width: 768px;
+      }
+      .preview-frame[data-width='phone'] {
+        max-width: 390px;
+      }
+      .preview-frame.is-app {
+        height: 720px;
+        overflow: hidden;
+        border: var(--forge-border-thin) solid var(--forge-theme-outline);
+      }
+      .preview-empty {
+        padding: var(--forge-spacing-xlarge);
+        text-align: center;
+        color: var(--forge-theme-text-medium);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="preview-bar">
+      <span class="preview-status forge-typography--body1" id="status" role="status">Waiting for markup…</span>
+      <forge-button-toggle-group id="width" aria-label="Preview width" dense mandatory>
+        <forge-button-toggle value="desktop" selected>Desktop</forge-button-toggle>
+        <forge-button-toggle value="tablet">Tablet</forge-button-toggle>
+        <forge-button-toggle value="phone">Phone</forge-button-toggle>
+      </forge-button-toggle-group>
+      <forge-button-toggle-group id="theme" aria-label="Theme" dense mandatory>
+        <forge-button-toggle value="light" selected>Light</forge-button-toggle>
+        <forge-button-toggle value="dark">Dark</forge-button-toggle>
+      </forge-button-toggle-group>
+    </div>
+    <main class="preview-stage">
+      <div class="preview-frame" id="frame" data-width="desktop">
+        <p class="preview-empty forge-typography--body2">The Forge preview appears here.</p>
+      </div>
+    </main>
+    <script type="module">
+      const PROTOCOL_VERSION = '2026-01-26';
+      const APP_HEIGHT_PX = 720;
+      const frame = document.getElementById('frame');
+      const status = document.getElementById('status');
+      const pending = new Map();
+      let nextId = 1;
+      let validation;
+      let renderedHtml;
+
+      const send = message => window.parent.postMessage({ jsonrpc: '2.0', ...message }, '*');
+      const request = (method, params) =>
+        new Promise((resolve, reject) => {
+          const id = nextId++;
+          pending.set(id, { resolve, reject });
+          send({ id, method, params });
+        });
+      const notify = (method, params) => send({ method, params });
+
+      const setTheme = theme => {
+        const dark = theme === 'dark';
+        if (dark) {
+          document.documentElement.setAttribute('data-forge-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-forge-theme');
+        }
+        document.getElementById('theme').value = dark ? 'dark' : 'light';
+      };
+
+      const reportSize = () => notify('ui/notifications/size-changed', { height: Math.ceil(document.documentElement.getBoundingClientRect().height) });
+
+      // Accepts a fragment or a whole document. Head styles are kept; the page's own Forge and font loading is
+      // replaced by this view's, so only inline scripts run.
+      const toFragment = html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fragment = document.createDocumentFragment();
+        doc.head.querySelectorAll('style').forEach(style => fragment.append(style));
+        doc.body.childNodes.forEach(node => fragment.append(document.importNode(node, true)));
+        return fragment;
+      };
+
+      const runScripts = root => {
+        root.querySelectorAll('script').forEach(original => {
+          if (original.src) {
+            original.remove();
+            return;
+          }
+          const script = document.createElement('script');
+          if (original.type) {
+            script.type = original.type;
+          }
+          script.textContent = original.textContent;
+          original.replaceWith(script);
+        });
+      };
+
+      const describe = () => {
+        const tags = [...new Set([...frame.querySelectorAll('*')].map(el => el.localName).filter(tag => tag.startsWith('forge-')))];
+        const unknown = tags.filter(tag => !customElements.get(tag));
+        const parts = [];
+        if (validation) {
+          parts.push(validation.valid ? 'Valid Forge markup' : `${validation.errors} validation error${validation.errors === 1 ? '' : 's'}, details in the chat`);
+        }
+        if (unknown.length) {
+          parts.push(`Not Forge components: ${unknown.join(', ')}`);
+        }
+        status.textContent = parts.join(' · ') || `${tags.length} Forge component${tags.length === 1 ? '' : 's'}`;
+      };
+
+      const render = async html => {
+        if (!html || html === renderedHtml) {
+          return;
+        }
+        renderedHtml = html;
+        frame.replaceChildren(toFragment(html));
+        frame.querySelectorAll('forge-icon[name]').forEach(icon => icon.setAttribute('external', ''));
+        frame.classList.toggle('is-app', Boolean(frame.querySelector('forge-app-layout')));
+        frame.style.height = frame.classList.contains('is-app') ? `${APP_HEIGHT_PX}px` : '';
+        runScripts(frame);
+        await customElements.whenDefined('forge-button').catch(() => undefined);
+        // Block documents hide the body until `.ready`, which the blocks' ready-transition script adds.
+        document.body.classList.add('ready');
+        describe();
+        reportSize();
+      };
+
+      window.addEventListener('message', ({ source, data }) => {
+        if (source !== window.parent || data?.jsonrpc !== '2.0') {
+          return;
+        }
+        if (data.id !== undefined && pending.has(data.id)) {
+          const { resolve, reject } = pending.get(data.id);
+          pending.delete(data.id);
+          data.error ? reject(new Error(data.error.message)) : resolve(data.result);
+          return;
+        }
+        if (data.method === 'ui/notifications/tool-input') {
+          render(data.params?.arguments?.html);
+        } else if (data.method === 'ui/notifications/tool-result') {
+          validation = data.params?.structuredContent?.validation;
+          describe();
+        } else if (data.method === 'ui/notifications/host-context-changed' && data.params?.theme) {
+          setTheme(data.params.theme);
+        }
+      });
+
+      document.getElementById('theme').addEventListener('forge-button-toggle-group-change', ({ target }) => setTheme(target.value));
+      document.getElementById('width').addEventListener('forge-button-toggle-group-change', ({ target }) => {
+        frame.dataset.width = target.value;
+        reportSize();
+      });
+      new ResizeObserver(reportSize).observe(document.body);
+
+      const { hostContext } = await request('ui/initialize', {
+        appInfo: { name: 'forge-preview', version: '1.0.0' },
+        appCapabilities: {},
+        protocolVersion: PROTOCOL_VERSION
+      }).catch(() => ({}));
+      setTheme(hostContext?.theme);
+      notify('ui/notifications/initialized');
+    </script>
+  </body>
+</html>

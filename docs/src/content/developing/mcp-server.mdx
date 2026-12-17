@@ -252,6 +252,7 @@ The MCP server provides these key capabilities:
 - **Planning**: `plan_forge_ui` — one call with the scope, features and icons returns the matching blocks with their code, each component's do/don't rules, verified icons and the imports
 - **Blocks**: `get_forge_blocks` — fetch one block by id, or find blocks for one component
 - **Validation**: `validate_markup` — checks a whole page in one call: every Forge tag, attribute, slot, event and icon, plus the design rules (inline styles, heading styles, Forge components over styled divs and native tables)
+- **Preview**: `preview_forge_ui` — renders a page's HTML live in the chat, in light or dark and at desktop, tablet or phone width, in clients that show MCP Apps such as claude.ai and Claude Desktop. It also returns the validation report, so other clients still get it
 - **Component Discovery**: `find_components`, `get_component_docs`, `find_icons`
 - **Guidance**: `get_forge_guidance` — any docs page, including installation, framework, icon and typography setup
 - **Design System Access**: `get_design_tokens`

@@ -253,6 +253,7 @@ See [ADR-0002](docs/adr/0002-plan-forge-ui-server-does-lookups.md) for why the s
 | `plan_forge_ui` | Blocks with code, component rules, verified icons and imports for a page or feature in one call (call first) |
 | `get_forge_blocks` | Fetch one block by id, or search blocks by functionality, component or category |
 | `validate_markup` | Check a whole page: component API (tags, attributes, slots, events, icons) and the Forge design rules |
+| `preview_forge_ui` | Render plain HTML live in the chat, with light and dark themes and three widths, in clients that show MCP Apps (claude.ai, Claude Desktop, VS Code, Cursor). Also returns the `validate_markup` report |
 | `find_components` | Search components by name or functionality, or list them all |
 | `get_component_docs` | One component's API documentation (full or summary) |
 | `find_icons` | Search icons and verify icon names |

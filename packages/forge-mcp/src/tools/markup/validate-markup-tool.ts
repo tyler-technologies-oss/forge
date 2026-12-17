@@ -54,8 +54,14 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   }
 
   public async execute(args: ValidateMarkupInput): Promise<CallToolResult> {
-    const { html, framework = 'html', version } = args;
+    return this._createTextResponse((await this.validate(args)).text);
+  }
 
+  /**
+   * Validates the markup and renders the report `validate_markup` returns, with the counts alongside.
+   * @throws Error for an unsupported framework or a version that can't be fetched
+   */
+  public async validate({ html, framework = 'html', version }: ValidateMarkupInput): Promise<MarkupValidationSummary> {
     if (!FRAMEWORKS.includes(framework)) {
       throw new Error(`Unsupported framework "${framework}". Use one of: ${FRAMEWORKS.join(', ')}.`);
     }
@@ -70,7 +76,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
     });
 
     if (result.elementCount === 0 && result.issues.length === 0) {
-      return this._createTextResponse('No <forge-*> elements found in the markup.');
+      return { text: 'No <forge-*> elements found in the markup.', valid: true, elementCount: 0, errors: 0, warnings: 0 };
     }
 
     const errors = result.issues.filter(issue => issue.severity === 'error');
@@ -88,8 +94,17 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
       checkedAgainst: manifestSource ? describeSource(manifestSource) : undefined
     });
 
-    return this._createTextResponse(text.trimEnd());
+    return { text: text.trimEnd(), valid: errors.length === 0, elementCount: result.elementCount, errors: errors.length, warnings: warnings.length };
   }
+}
+
+/** What a validation found: the report text and its counts. */
+export interface MarkupValidationSummary {
+  text: string;
+  valid: boolean;
+  elementCount: number;
+  errors: number;
+  warnings: number;
 }
 
 interface RuleGroup {

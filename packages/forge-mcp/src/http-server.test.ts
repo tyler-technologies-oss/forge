@@ -211,6 +211,17 @@ describe('createHttpServer protocol eras', () => {
     expect(error?.code).toBe(-32602);
   });
 
+  it('should advertise MCP Apps and serve the preview view with its CSP', async () => {
+    const { result: discover } = await postModern('server/discover');
+    const { result } = await postModern('resources/read', { uri: 'ui://forge/preview.html' }, 'ui://forge/preview.html');
+    const [view] = result?.contents as { mimeType: string; text: string; _meta: { ui: { csp: { resourceDomains: string[] } } } }[];
+
+    expect(discover?.capabilities).toMatchObject({ extensions: { 'io.modelcontextprotocol/ui': {} } });
+    expect(view.mimeType).toBe('text/html;profile=mcp-app');
+    expect(view.text).toContain('ui/initialize');
+    expect(view._meta.ui.csp.resourceDomains).toContain('https://forge.tylerdev.io');
+  });
+
   it('should still serve a 2025-era initialize handshake', async () => {
     const { result } = await postLegacy('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
 

@@ -9,6 +9,7 @@ const LEAN_TOOL_NAMES = [
   'get_component_docs',
   'find_icons',
   'validate_markup',
+  'preview_forge_ui',
   'get_forge_guidance',
   'get_design_tokens',
   'get_version_migration_guide'

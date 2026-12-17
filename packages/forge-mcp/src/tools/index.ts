@@ -33,6 +33,9 @@ export * from './plan/index.js';
 // Guidance tools
 export * from './guidance/index.js';
 
+// Preview tools
+export * from './preview/preview-forge-ui-tool.js';
+
 // Registry factory function
 import { ToolRegistry } from './tool-registry.js';
 
@@ -69,6 +72,9 @@ import { PlanForgeUITool } from './plan/plan-forge-ui-tool.js';
 // Guidance tools
 import { GetGuidanceTool } from './guidance/get-guidance-tool.js';
 
+// Preview tools
+import { PreviewForgeUITool } from './preview/preview-forge-ui-tool.js';
+
 /** Tools replaced by plan_forge_ui, validate_markup, find_components, find_icons and get_forge_guidance, kept for plugins that still call them. */
 export const LEGACY_TOOL_NAMES = [
   'generate_ui_plan',
@@ -101,6 +107,7 @@ export function createToolRegistry({ legacyTools = isLegacyToolsEnabled() }: Too
   registry.register(new FindIconsTool());
   // Keyed on the whole page's markup, so a cached result is almost never reused.
   registry.register(new ValidateMarkupTool(), { cacheResults: false });
+  registry.register(new PreviewForgeUITool(), { cacheResults: false });
   // Guidance comes live from the docs site, which has its own cache.
   registry.register(new GetGuidanceTool(), { cacheResults: false });
   registry.register(new DesignTokensTool());
