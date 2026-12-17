@@ -36,6 +36,8 @@ Until the new table is available, use `forge-table`, or a dedicated grid library
 - Use sentence case for column headers.
 - Use the dense variant for data-dense applications where more rows need to fit on screen.
 - Pair a table with a paginator when the data set is too large to show all at once.
+- When a row opens a detail view, end the row with a `forge-icon-button` holding a `chevron_right` icon, with an `aria-label` that names the row, like "View details for Jordan Rivera".
+- When a row has several actions, end the row with a `more_vert` icon button that opens a `forge-menu`, with an `aria-label` that names the row, like "More actions for ORD-101".
 
 **Don't**
 
@@ -44,6 +46,7 @@ Until the new table is available, use `forge-table`, or a dedicated grid library
 - Don't display more than two custom header actions inline — tuck the rest into an overflow menu.
 - Avoid using excessive visual elements like unnecessary separators, row striping, shadows, or 3D effects.
 - Don’t use ALL CAPS in table data — use sentence case for readability.
+- Don't open a row's detail view with a text button, like "View", or a text button with a chevron — use the `chevron_right` icon button alone.
 
 ## How it works
 
@@ -81,27 +84,6 @@ Set `filter` on the table to add a filter row under the headers, then set `filte
 
 Example (A filter row with a text field and two selects. The forge-table-filter handler filters the rows.): `get_forge_blocks(blockId: "components/table/filtering/filtering")`
 
-```ts
-import { SelectComponentDelegate, TextFieldComponentDelegate, type IColumnConfiguration } from "@tylertech/forge";
-
-const columnConfigurations: IColumnConfiguration[] = [
-  {
-    property: "item",
-    header: "Item",
-    filter: true,
-    filterDelegate: () => new TextFieldComponentDelegate({ options: { label: "Filter items" }, props: { showClear: true } }),
-  },
-  {
-    property: "status",
-    header: "Status",
-    filter: true,
-    filterDebounceTime: 0,
-    filterDelegate: () =>
-      new SelectComponentDelegate({ props: { label: "Status", options: [{ label: "All", value: "" }, ...statusOptions] } }),
-  },
-];
-```
-
 - `TextFieldComponentDelegate` and `SelectComponentDelegate` cover most filters. For another input, extend `FormFieldComponentDelegate` or `BaseComponentDelegate`. A delegate is a consistent interface for getting and setting a value, and for toggling `invalid`, `disabled`, and `required` on the element it wraps.
 - Give every filter input a `label`, so each one has an accessible name.
 - The table waits 750ms after the last change before it emits `forge-table-filter`. That suits typing, but feels slow for a select, so set `filterDebounceTime: 0` on select columns.
@@ -122,27 +104,18 @@ A column's `template` callback builds the cell's content. It receives the row in
 
 Example (Templates that render an avatar with a name, a link, a status badge, and a row actions button, plus transforms that format dates and currency.): `get_forge_blocks(blockId: "components/table/cell-templates/cell-templates")`
 
-```ts
-{
-  property: "status",
-  header: "Status",
-  template: (rowIndex, div, rowData) => {
-    const badge = document.createElement("forge-badge");
-    badge.textContent = rowData.status;
-    return badge;
-  },
-},
-{
-  property: "total",
-  header: "Total",
-  align: CellAlign.Right,
-  transform: (value) => currencyFormatter.format(value),
-},
-```
-
 - A string returned from `template` is inserted as HTML. Build elements and set `textContent` for anything that comes from user data.
 - Give icon buttons and other interactive cell content an accessible label that names the row, like "More actions for ORD-101".
 - Right-align numeric columns with `align: CellAlign.Right`, so the digits line up.
+
+## Row actions
+
+End a row with one trailing icon button in its own column. When the row opens a detail view, like a side sheet or a detail page, use a `forge-icon-button` with a `chevron_right` icon. When the row has several actions, use a `more_vert` icon button that opens a `forge-menu`, as in the [cell templates](#cell-templates) example.
+
+Example (A trailing chevron icon button on each row opens the row's details in a side sheet.): `get_forge_blocks(blockId: "application-layout/table-with-detail-sidesheet/table-with-detail-sidesheet")`
+
+- Give the icon button an `aria-label` that names the row, like "View details for Jordan Rivera", so screen reader users can tell the buttons apart.
+- Don't add a text label, like "View", or combine a text button with a chevron. The chevron alone is the pattern for opening a row.
 
 ## Long text
 
@@ -193,16 +166,6 @@ Let users choose which columns they see. Put an icon button in the card's header
 
 Example (A columns button in the header toolbar opens a popover with a checkbox for each column.): `get_forge_blocks(blockId: "components/table/column-visibility/column-visibility")`
 
-```ts
-checkbox.addEventListener("change", () => {
-  if (checkbox.checked) {
-    table.showColumn(columnIndex);
-  } else {
-    table.hideColumn(columnIndex);
-  }
-});
-```
-
 - Set `hidden: true` on a column to hide it on first render, and use `isColumnHidden()` to set each checkbox's starting state.
 - Keep at least one column visible by disabling the checkbox of the last visible column.
 - Give the icon button an `aria-label`, like "Show or hide columns", and label the group of checkboxes, so screen reader users know what they control.
@@ -224,6 +187,18 @@ Example (Sorting, search, and pagination driven by an async API, with a loading 
 Place a table in a `forge-card no-padding` with a `forge-scaffold`, so it runs edge to edge. Put the table title and icon actions (filter, export, more) in the header toolbar, and a `forge-paginator` in an `inverted` footer toolbar. The primary page action, like "New order", goes in the page's body header, not the card.
 
 Example (A table in a card, with the card title in a header toolbar.): `get_forge_blocks(blockId: "tables/simple/simple")`
+
+## Search and filters
+
+Choose where search and filters go by how users narrow the rows.
+
+| Use            | When                                  | Where                                                                                                                        |
+| -------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Header search  | One free-text query across all rows   | A search `forge-text-field` in the card header toolbar's `end` slot, as in the [server-side data](#server-side-data) example |
+| Column filters | Each column needs its own input       | The table's `filter` row, with one input per column. See [Filtering](#filtering)                                             |
+| Filter drawer  | Many facets, or multi-select criteria | A side sheet that opens from a filter icon button in the card header, as in the example below                                |
+
+Example (A paginated table in an app layout, with a filter icon button that opens a filter side sheet of facets.): `get_forge_blocks(blockId: "application-layout/table-with-filters/table-with-filters")`
 
 ## Footer row
 
@@ -330,12 +305,40 @@ The filter delegates are exported with the elements they build, `TextFieldCompon
 
 ### Give the table a name
 
-A name tells screen reader users what a table holds before they start reading its cells, and lets them pick it out of a page's list of tables. `forge-table` renders its own `<table>` element, so `aria-label` on `forge-table` doesn't reach it. Set `aria-labelledby` on the rendered `<table>` instead, pointing at the visible title. The table keeps the same `<table>` element when `data` changes, so this only needs to be set once.
+A name tells screen reader users what a table holds before they start reading its cells, and lets them pick it out of a page's list of tables. `forge-table` renders its own `<table>` element, so `aria-label` or `aria-labelledby` on `<forge-table>` doesn't reach it. Use `labelledby` instead: the id (or space-separated ids) of the visible title, such as the heading in the card's header toolbar. The table applies it to its `<table>` as `aria-labelledby` and keeps it there when `data` changes. Note there's no `aria-` prefix.
+
+```html
+<forge-toolbar>
+  <h2 slot="start" id="orders-title" class="text-heading3">Orders</h2>
+</forge-toolbar>
+<forge-table labelledby="orders-title"></forge-table>
+```
+
+For a table without a visible title, set `label` to a plain-text name instead. When both are set, `labelledby` takes precedence. When a visible title exists, point `labelledby` at it rather than copying its text into `label`, so the name stays in sync with what sighted users see.
+
+```html
+<forge-table label="Recent orders"></forge-table>
+```
+
+`label`, `labelledby`, and `describedby` were added in Forge 3.29.0. On earlier versions, set `aria-labelledby` on the rendered `<table>` with `table.querySelector("table")` after the table first renders.
+
+### Describe the table
+
+Use `describedby` to point at text that explains what the table shows, such as which records it includes or how it's sorted. Screen readers read the description after the name, so keep it to a sentence.
+
+```html
+<h2 id="orders-title" class="text-heading3">Orders</h2>
+<p id="orders-summary">Orders placed in the last 30 days, newest first.</p>
+<forge-table labelledby="orders-title" describedby="orders-summary"></forge-table>
+```
+
+### Element references
+
+When the title or description has no id, such as an element you hold as a framework ref, set the `labelledByElements` and `describedByElements` properties to the elements themselves. They take precedence over `labelledby` and `describedby`.
 
 ```ts
-table.columnConfigurations = columnConfigurations;
-table.data = data;
-table.querySelector("table")?.setAttribute("aria-labelledby", "orders-title");
+table.labelledByElements = [titleElement];
+table.describedByElements = [summaryElement];
 ```
 
 ### Don't use a table for layout

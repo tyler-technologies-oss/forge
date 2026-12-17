@@ -44,7 +44,7 @@ export interface IBaseDatePickerComponent<TValue> extends IBaseComponent {
 
 /**
  * @property {boolean} [allowInvalidDate=false] - Whether to allow an invalid date to be input. When true, the date picker will not clear out the value of the input if the date was invalid (i.e. could not be parsed).
- * @property {DatePickerCalendarDropdownText} calendarText - Customized strings to display in the calendar dropdown UI.
+ * @property {IDatePickerCalendarDropdownText} calendarText - Customized strings to display in the calendar dropdown UI.
  * @property {boolean} [disabled=false] - Whether the date picker is disabled or not.
  * @property {(date: Date) => boolean} disableDayCallback - The callback to use for testing whether a specific date should be disabled or not.
  * @property {Date | Date[] | null | undefined} disabledDates - The dates that are restricted from being selected.
@@ -70,7 +70,7 @@ export interface IBaseDatePickerComponent<TValue> extends IBaseComponent {
  * @property {string} yearRange - The year range.
  *
  * @attribute {boolean} [allow-invalid-date=false] - Whether to allow an invalid date to be input. When true, the date picker will not clear out the value of the input if the date was invalid (i.e. could not be parsed).
- * @attribute {DatePickerCalendarDropdownText} [calendar-text] - Customized strings to display in the calendar dropdown UI.
+ * @attribute {IDatePickerCalendarDropdownText} [calendar-text] - Customized strings to display in the calendar dropdown UI.
  * @attribute {boolean} [disabled=false] - Whether the date picker is disabled or not.
  * @attribute {string} [disabled-days-of-week] - The days of the week to disable from selection.
  * @attribute {string} [locale] - The locale to use.

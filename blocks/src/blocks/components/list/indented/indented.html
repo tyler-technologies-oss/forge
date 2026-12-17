@@ -1,0 +1,39 @@
+<!--
+  @block List — Indented
+  @type component
+  @description A hierarchical list with indented set on each nested list, placed in its parent item's additional-content slot so the child items sit inset from the parent items.
+  @tags list, indented, nested, sub-list, hierarchy, hierarchical, component-example
+-->
+<forge-list class="max-w-[500px]">
+  <forge-list-item>
+    <forge-icon slot="start" name="rocket_launch"></forge-icon>
+    <button type="button">Getting started</button>
+    <forge-list indented slot="additional-content">
+      <forge-list-item>
+        <button type="button">Installation</button>
+      </forge-list-item>
+      <forge-list-item>
+        <button type="button">Configuration</button>
+      </forge-list-item>
+    </forge-list>
+  </forge-list-item>
+  <forge-list-item>
+    <forge-icon slot="start" name="widgets"></forge-icon>
+    <button type="button">Components</button>
+    <forge-list indented slot="additional-content">
+      <forge-list-item>
+        <button type="button">Button</button>
+      </forge-list-item>
+      <forge-list-item>
+        <button type="button">Card</button>
+      </forge-list-item>
+      <forge-list-item>
+        <button type="button">Dialog</button>
+      </forge-list-item>
+    </forge-list>
+  </forge-list-item>
+  <forge-list-item>
+    <forge-icon slot="start" name="new_releases"></forge-icon>
+    <button type="button">Release notes</button>
+  </forge-list-item>
+</forge-list>

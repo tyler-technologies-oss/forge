@@ -40,7 +40,7 @@
       "status": "stable",
       "source": "core",
       "category": "layout",
-      "hasAccessibilityDocs": false,
+      "hasAccessibilityDocs": true,
       "docsPath": "components/app-layout.md"
     },
     {
@@ -494,6 +494,17 @@
       "docsPath": "components/meter.md"
     },
     {
+      "name": "multi-select-header",
+      "title": "Multi Select Header",
+      "description": "A multi select header shows how many items are selected and the actions that apply to them, in place of a table's or list's regular header.",
+      "status": "stable",
+      "source": "core",
+      "category": "layout",
+      "storybookId": "components-multi-select-header--demo",
+      "hasAccessibilityDocs": true,
+      "docsPath": "components/multi-select-header.md"
+    },
+    {
       "name": "page-state",
       "title": "Page State",
       "description": "Page state displays a full-height message — for an empty result, an error, or general information — with an optional graphic and actions.",
@@ -874,6 +885,13 @@
       "description": "The anatomy, dimensions, and page patterns of a Forge application, for designers building screens by hand.",
       "status": "stable",
       "docsPath": "design/layout.md"
+    },
+    {
+      "name": "motion",
+      "title": "Motion",
+      "description": "How to choose easing and duration for Forge interfaces, and when not to animate at all.",
+      "status": "stable",
+      "docsPath": "design/motion.md"
     },
     {
       "name": "spacing",

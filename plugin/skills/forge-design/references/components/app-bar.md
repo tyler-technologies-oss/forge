@@ -59,7 +59,7 @@ forge-app-bar forge-avatar {
 
 ## Menu button
 
-`forge-app-bar-menu-button` is a preset icon button — defaulting to a hamburger `icon` — for opening navigation from the `start` slot.
+`forge-app-bar-menu-button` is a preset icon button — defaulting to a hamburger `icon` — for opening navigation from the `start` slot. Its tooltip is also its accessible name; use `tooltip-text` to customize or localize it. The help and notification buttons support `tooltip-text` too.
 
 Example (A menu button in the start slot, ready to open a drawer.): `get_forge_blocks(blockId: "components/app-bar/menu-button/demo/demo")`
 
@@ -96,6 +96,18 @@ Example (A user profile in the end slot, opening a popover with profile links, a
 ### Keyboard interaction
 
 Every sub-component slotted into the app bar — menu button, search, help, notifications, profile — needs to be reachable and operable using only the keyboard.
+
+### Labeling
+
+The menu, help, and notification buttons are icon-only, so each one uses its tooltip as its accessible name. The defaults are "Menu", "Help", and "Notifications". Set `tooltip-text` to change or translate the name. It updates the tooltip and the announced name together, so what sighted users see matches what screen readers say.
+
+```html
+<forge-app-bar-menu-button tooltip-text="Menú"></forge-app-bar-menu-button>
+<forge-app-bar-help-button tooltip-text="Ayuda"></forge-app-bar-help-button>
+<forge-app-bar-notification-button tooltip-text="Notificaciones"></forge-app-bar-notification-button>
+```
+
+`tooltip-text` was added in Forge 3.30.0.
 
 ### Heading hierarchy
 

@@ -347,6 +347,48 @@ describe('GetBlocksTool', () => {
     });
   });
 
+  describe('block scripts', () => {
+    const scriptedManifest = {
+      ...mockManifest,
+      blocks: [...mockManifest.blocks, { ...mockManifest.blocks[2], id: 'tables/scripted/scripted', file: 'tables/scripted/scripted.html', hasScript: true }]
+    };
+    const scriptedDocument = `<!doctype html>
+<html>
+  <head><script type="module" src="/forge-register.js"></script></head>
+  <body>
+    <forge-table id="orders"></forge-table>
+    <script type="module" src="/blocks/v1/tables/scripted/scripted.js"></script>
+  </body>
+</html>`;
+    const source = "import { CellAlign } from '@tylertech/forge';\ndocument.getElementById('orders').columnConfigurations = [];";
+
+    beforeEach(() => {
+      vi.spyOn(global, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        return {
+          ok: true,
+          json: () => Promise.resolve(scriptedManifest),
+          text: () => Promise.resolve(url.endsWith('.source.js') ? source : scriptedDocument)
+        } as Response;
+      });
+    });
+
+    it('should inline the readable script in place of its script tag when a block is configured in JS', async () => {
+      const text = textOf(await tool.execute({ blockId: 'tables/scripted/scripted' }));
+
+      expect(text).toContain('<forge-table id="orders"></forge-table>\n```');
+      expect(text).not.toContain('scripted.js');
+      expect(text).toContain(`\`\`\`js\n${source}\n\`\`\``);
+    });
+
+    it('should not fetch a script for a block without one', async () => {
+      const text = textOf(await tool.execute({ blockId: 'tables/data-table/data-table' }));
+
+      expect(text).not.toContain('```js');
+      expect(vi.mocked(fetch).mock.calls.map(([url]) => String(url))).not.toContainEqual(expect.stringContaining('.source.js'));
+    });
+  });
+
   describe('relevance cutoff', () => {
     beforeEach(() => {
       vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: () => Promise.resolve(mockManifest), text: () => Promise.resolve('') } as Response);
