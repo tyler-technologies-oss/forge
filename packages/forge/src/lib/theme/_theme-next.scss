@@ -804,6 +804,10 @@ $_role-properties: (
     --forge-icon-button-icon-color: #{theme.variable(text-medium)};
   }
 
+  :where(forge-icon-button[variant='outlined']:not([disabled]):state(toggle):state(pressed)) {
+    --forge-icon-button-icon-color: var(--forge-icon-button-outlined-toggle-on-icon-color);
+  }
+
   :where(forge-icon-button[variant='outlined'], .forge-icon-button--outlined) {
     --forge-icon-button-background-color: #{theme.variable(surface-container-minimum)};
   }

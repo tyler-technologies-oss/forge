@@ -417,6 +417,14 @@ describe('forge-next stylesheets', () => {
     }
   });
 
+  it('should use the outlined toggle on icon color for outlined toggle icon buttons that are on', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(getRule(stylesheet, ':where(forge-icon-button[variant=outlined]:not([disabled]):state(toggle):state(pressed))')).toContain(
+        '--forge-icon-button-icon-color: var(--forge-icon-button-outlined-toggle-on-icon-color);'
+      );
+    }
+  });
+
   it('should give outlined icon buttons the same background as outlined buttons', () => {
     for (const stylesheet of [light, dark]) {
       expect(getRule(stylesheet, ':where(forge-icon-button[variant=outlined], .forge-icon-button--outlined)')).toContain(
