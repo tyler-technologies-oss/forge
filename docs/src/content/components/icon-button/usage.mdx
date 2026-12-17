@@ -71,6 +71,18 @@ Icon buttons default to a neutral theme. Use `theme="primary"` to match primary 
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/icon-button/themed/themed.html"
 />
 
+### Default or primary
+
+Icon buttons are often tools rather than calls to action, so the neutral default theme fits most of them. Choose the theme by the job the icon button does in the layout, then pick the variant for its emphasis.
+
+| Theme | Use for | Examples |
+|---|---|---|
+| `default` | Tools and utility actions that sit alongside content and shouldn't compete with the main action | Toolbars, rich text editor formatting controls, overflow and context menu triggers, table row actions, close and dismiss buttons |
+| `primary` | An icon-only action that carries the same emphasis as a primary button | The main action in a compact header, a send button in a message composer |
+| `error` | Destructive actions | Delete, remove |
+
+In a toolbar where icon toggles switch formatting on and off, keep the default theme so the toggles that are on read as selected state instead of as a call to action. With `forge-next.css` loaded, the default theme's tonal and filled variants and its toggles that are on use the neutral surface colors.
+
 ## Toggle
 
 Set `toggle` for an icon button that represents a persistent on/off state — such as marking a favorite — and provide an `on` slot icon to swap in when `pressed` is true. Any icon can technically fill either slot, but the convention is an outlined-style icon for the default "off" state and a filled-style version of the same icon for the "on" slot, so the visual weight itself reinforces the state change.
