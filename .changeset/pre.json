@@ -17,13 +17,22 @@
     "@tylertech/forge-schematics": "2.1.0",
     "@tylertech/forge-tailwind": "0.1.0",
     "@tylertech/forge-tokens": "0.2.0",
-    "@tylertech/forge-plugin": "1.7.0"
+    "@tylertech/forge-plugin": "1.7.0",
+    "@tylertech/forge-labs": "0.3.1"
   },
   "changesets": [
+    "chip-migrate-to-lit",
+    "chip-set-migrate-to-lit",
+    "deprecate-app-bar-help-menu-button",
     "forge-angular-requires-forge-4",
+    "forge-labs-requires-forge-4",
     "forge-react-requires-forge-4",
     "forge-rich-text-editor-requires-forge-4",
     "forge-tailwind-requires-forge-4",
+    "inline-message-migrate-to-lit",
+    "label-value-migrate-to-lit",
+    "page-state-migrate-to-lit",
+    "scaffold-migrate-to-lit",
     "start-4x-prerelease-line",
     "view-switcher-migrate-to-lit"
   ]

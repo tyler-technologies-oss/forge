@@ -1,5 +1,16 @@
 # @tylertech/forge-labs
 
+## 0.4.0-next.0
+
+### Breaking Changes
+
+- 95f6d4d: require @tylertech/forge 4
+
+### Dependencies
+
+- Updated dependencies [ba4bc98, a5bb89b, ba4bc98, 83b9bd2, ba4bc98, b3d0011, d670e95]
+  - @tylertech/forge@4.0.0-next.1
+
 ## 0.3.1
 
 ### Features
