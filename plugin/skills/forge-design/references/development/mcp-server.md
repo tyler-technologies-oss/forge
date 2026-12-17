@@ -190,7 +190,7 @@ The `[scope]` must be `user` or `project`.
 
 Once the Forge MCP server is set up in your AI client, you can start interacting with it using natural language prompts.
 
-The server sends Forge's rules and workflow to your client when it connects, so you don't need to select the `forge_mode` prompt below for most tasks. If you
+The server sends Forge's rules and workflow to your client when it connects, so you don't need to select the `mode` prompt below for most tasks. If you
 installed the [Claude Code plugin](./claude-code-plugin.md), the `forge-design` skill also activates whenever you mention Forge components or ask to
 build UI with them.
 
@@ -200,10 +200,13 @@ Prompts are selected by the user and are sent as a message. They can be used to 
 
 You can activate prompts in your AI client (if supported) by specifying the prompt name, typically via a slash command, or via prompt selection UI.
 
-- `forge_mode`: Sets baseline rules when running Forge-specific task.
+- `mode`: Sets baseline rules when running Forge-specific task.
 
   This prompt accepts a `[task]` parameter where you can describe your specific request/query. This helps guide the LLM to use the correct MCP
   server tools, as well as includes some rules and best practices when outputting Tyler Forge-related code.
+
+- `build`, `prototype`, `review`, `setup` and `migrate`: The Forge skills, as prompts. Clients that load skills over MCP, such as Claude Code, show
+  these as skills instead (`/forge:build`), so they don't list the prompts. Each accepts an optional `[task]` parameter.
 
 Learn more about MCP prompts [here](https://modelcontextprotocol.io/specification/2025-06-18/server/prompts).
 

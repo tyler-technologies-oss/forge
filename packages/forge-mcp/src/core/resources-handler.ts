@@ -1,4 +1,4 @@
-import { ResourceNotFoundError, Server } from '@modelcontextprotocol/server';
+import { McpServer, ResourceNotFoundError, ResourceTemplate } from '@modelcontextprotocol/server';
 import { getResourceManager } from '../resources/index.js';
 
 export class ResourcesHandler {
@@ -8,21 +8,20 @@ export class ResourcesHandler {
     await this._resourceManager.initialize();
   }
 
-  public registerHandlers(server: Server): void {
-    server.setRequestHandler('resources/list', async () => {
-      try {
-        const resources = await this._resourceManager.listResources();
-        return { resources };
-      } catch (error) {
-        throw new Error(`Failed to list resources: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  /** Serves every `forge://` resource through one template, so `resources/list` and the skills share McpServer's handlers. */
+  public registerHandlers(mcp: McpServer): void {
+    const template = new ResourceTemplate('forge://{+path}', {
+      list: async () => {
+        try {
+          return { resources: await this._resourceManager.listResources() };
+        } catch (error) {
+          throw new Error(`Failed to list resources: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
       }
     });
 
-    // The resources capability must answer every resources list, even with an empty one.
-    server.setRequestHandler('resources/templates/list', async () => ({ resourceTemplates: [] }));
-
     // An unknown URI is InvalidParams (-32602), as the 2026-07-28 spec requires.
-    server.setRequestHandler('resources/read', async ({ params: { uri } }) => {
+    mcp.registerResource('forge', template, { description: 'Forge component docs, framework guides, icons and design tokens.' }, async ({ href: uri }) => {
       if (!(await this._resourceManager.isValidResourceUri(uri))) {
         throw new ResourceNotFoundError(uri);
       }

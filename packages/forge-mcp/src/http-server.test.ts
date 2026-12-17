@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { AddressInfo } from 'net';
 import { request } from 'http';
+import { createHash } from 'crypto';
 import { createHttpServer, HttpServerOptions } from './http-server.js';
+import { _resetGuidanceCacheForTests, getGuidanceUrl } from './services/guidance-service.js';
+import { _resetSkillsForTests } from './services/skills-service.js';
 
 interface TestResponse {
   status: number;
@@ -19,6 +22,43 @@ interface SendOptions {
   headers?: Record<string, string>;
   body?: string;
 }
+
+type Send = (path: string, sendOptions?: SendOptions) => Promise<TestResponse>;
+
+// A 2025-era response may arrive as an SSE event; a 2026-07-28 one is plain JSON.
+const parseBody = (body: string): JsonRpcReply => {
+  const data = body.split('\n').find(line => line.startsWith('data: '));
+  return JSON.parse(data ? data.slice('data: '.length) : body);
+};
+
+/** Posts a 2026-07-28 request: the standard headers, plus `_meta` with the protocol version and client capabilities. */
+const postModernRequest = async (
+  send: Send,
+  method: string,
+  params: Record<string, unknown> = {},
+  { name, clientCapabilities = {} }: { name?: string; clientCapabilities?: Record<string, unknown> } = {}
+): Promise<JsonRpcReply> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json, text/event-stream',
+    'Mcp-Protocol-Version': '2026-07-28',
+    'Mcp-Method': method,
+    ...(name ? { 'Mcp-Name': name } : {})
+  };
+  const _meta = {
+    'io.modelcontextprotocol/protocolVersion': '2026-07-28',
+    'io.modelcontextprotocol/clientCapabilities': clientCapabilities,
+    'io.modelcontextprotocol/clientInfo': { name: 'test', version: '0' }
+  };
+  const { body } = await send('/mcp', { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta } }) });
+  return parseBody(body);
+};
+
+const postLegacyRequest = async (send: Send, method: string, params: Record<string, unknown> = {}): Promise<JsonRpcReply> => {
+  const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2025-11-25' };
+  const { body } = await send('/mcp', { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  return parseBody(body);
+};
 
 /** Starts the server on a free port for the suite and returns a request helper. */
 const useServer = (options: HttpServerOptions): ((path: string, sendOptions?: SendOptions) => Promise<TestResponse>) => {
@@ -125,12 +165,6 @@ describe('createHttpServer rate limiting', () => {
 
 describe('createHttpServer protocol eras', () => {
   const send = useServer({});
-  const MODERN_META = {
-    'io.modelcontextprotocol/protocolVersion': '2026-07-28',
-    'io.modelcontextprotocol/clientCapabilities': {},
-    'io.modelcontextprotocol/clientInfo': { name: 'test', version: '0' }
-  };
-
   beforeAll(() => {
     // Instructions come from the docs site; keep the suite offline.
     vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
@@ -140,39 +174,15 @@ describe('createHttpServer protocol eras', () => {
     vi.unstubAllGlobals();
   });
 
-  // A 2025-era response may arrive as an SSE event; a 2026-07-28 one is plain JSON.
-  const parseBody = (body: string): JsonRpcReply => {
-    const data = body.split('\n').find(line => line.startsWith('data: '));
-    return JSON.parse(data ? data.slice('data: '.length) : body);
-  };
-
-  const postModern = async (method: string, params: Record<string, unknown> = {}, name?: string): Promise<JsonRpcReply> => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json, text/event-stream',
-      'Mcp-Protocol-Version': '2026-07-28',
-      'Mcp-Method': method,
-      ...(name ? { 'Mcp-Name': name } : {})
-    };
-    const { body } = await send('/mcp', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: MODERN_META } })
-    });
-    return parseBody(body);
-  };
-
-  const postLegacy = async (method: string, params: Record<string, unknown> = {}): Promise<JsonRpcReply> => {
-    const headers = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'Mcp-Protocol-Version': '2025-11-25' };
-    const { body } = await send('/mcp', { method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
-    return parseBody(body);
-  };
+  const postModern = (method: string, params: Record<string, unknown> = {}, name?: string): Promise<JsonRpcReply> =>
+    postModernRequest(send, method, params, { name });
+  const postLegacy = (method: string, params: Record<string, unknown> = {}): Promise<JsonRpcReply> => postLegacyRequest(send, method, params);
 
   it('should advertise 2026-07-28 from server/discover with public cache hints', async () => {
     const { result } = await postModern('server/discover');
 
     expect(result?.supportedVersions).toEqual(['2026-07-28']);
-    expect(result?.capabilities).toEqual({ tools: {}, resources: {}, prompts: {} });
+    expect(result?.capabilities).toMatchObject({ tools: {}, resources: {}, prompts: {} });
     expect(result?.cacheScope).toBe('public');
     expect(result?.ttlMs).toBeGreaterThan(0);
   });
@@ -213,5 +223,93 @@ describe('createHttpServer protocol eras', () => {
 
     expect((result?.tools as unknown[]).length).toBeGreaterThan(0);
     expect(result?.ttlMs).toBeUndefined();
+  });
+});
+
+describe('createHttpServer skills', () => {
+  const send = useServer({});
+  const SKILLS_CLIENT = { extensions: { 'io.modelcontextprotocol/skills': {} } };
+  const REVIEW_SKILL = '---\nname: review\ndescription: Review Forge UI.\n---\n\n# Review\n\nUse [the checklist](references/checklist.md).\n';
+  const CHECKLIST = '# Checklist\n\n- Tokens, not custom styles.\n';
+  const GUIDANCE: Record<string, string> = {
+    'rules.md': '# Tyler Forge rules\n',
+    'skills/index.json': JSON.stringify({ schemaVersion: 1, skills: [{ name: 'review', files: ['SKILL.md', 'references/checklist.md'] }] }),
+    'skills/review/SKILL.md': REVIEW_SKILL,
+    'skills/review/references/checklist.md': CHECKLIST
+  };
+
+  const post = (
+    method: string,
+    params: Record<string, unknown> = {},
+    options: { name?: string; clientCapabilities?: Record<string, unknown> } = {}
+  ): Promise<JsonRpcReply> => postModernRequest(send, method, params, options);
+  const sha256 = (text: string): string => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+
+  beforeAll(() => {
+    _resetGuidanceCacheForTests();
+    _resetSkillsForTests();
+    const byUrl = new Map(Object.entries(GUIDANCE).map(([path, text]) => [getGuidanceUrl(path), text]));
+    vi.stubGlobal('fetch', async (url: string) => {
+      const text = byUrl.get(url);
+      return text === undefined ? new Response('Not found', { status: 404 }) : new Response(text);
+    });
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    _resetGuidanceCacheForTests();
+    _resetSkillsForTests();
+  });
+
+  it('should declare the skills extension and point the instructions at the skills', async () => {
+    const { result } = await post('server/discover', {}, { clientCapabilities: SKILLS_CLIENT });
+
+    expect(result?.capabilities).toMatchObject({ extensions: { 'io.modelcontextprotocol/skills': {} } });
+    expect(result?.instructions).toContain('skill://forge/<name>/SKILL.md');
+    expect(result?.instructions).toContain('review');
+  });
+
+  it('should list each skill with a digest for every file it serves', async () => {
+    const { result } = await post('skills/list', {}, { clientCapabilities: SKILLS_CLIENT });
+    const [skill] = result?.skills as { uri: string; frontmatter: Record<string, string>; resources: { uri: string; digest: string }[] }[];
+
+    expect(skill.uri).toBe('skill://forge/review/SKILL.md');
+    expect(skill.frontmatter).toEqual({ name: 'review', description: 'Review Forge UI.' });
+    expect(skill.resources).toEqual([
+      expect.objectContaining({ uri: 'skill://forge/review/SKILL.md', digest: sha256(REVIEW_SKILL) }),
+      expect.objectContaining({ uri: 'skill://forge/review/references/checklist.md', digest: sha256(CHECKLIST) })
+    ]);
+    expect(result?.cacheScope).toBe('public');
+  });
+
+  it('should serve a skill file as a resource', async () => {
+    const uri = 'skill://forge/review/references/checklist.md';
+    const { result } = await post('resources/read', { uri }, { name: uri, clientCapabilities: SKILLS_CLIENT });
+
+    expect((result?.contents as { text: string }[])[0].text).toBe(CHECKLIST);
+  });
+
+  it('should answer an unknown skill with invalid params', async () => {
+    const { error } = await post('skills/get', { uri: 'skill://forge/nope/SKILL.md' }, { clientCapabilities: SKILLS_CLIENT });
+
+    expect(error?.code).toBe(-32602);
+  });
+
+  it('should offer each skill as a prompt to clients that cannot load skills', async () => {
+    const prompts = async (clientCapabilities: Record<string, unknown>): Promise<string[]> =>
+      ((await post('prompts/list', {}, { clientCapabilities })).result?.prompts as { name: string }[]).map(({ name }) => name);
+
+    expect(await prompts({})).toEqual(['mode', 'review']);
+    expect(await prompts(SKILLS_CLIENT)).toEqual(['mode']);
+  });
+
+  it('should put the skill, its references and the task in the skill prompt', async () => {
+    const { result } = await post('prompts/get', { name: 'review', arguments: { task: 'Review the permits page' } }, { name: 'review' });
+    const [message] = result?.messages as { content: { text: string } }[];
+
+    expect(message.content.text).toContain('# Review');
+    expect(message.content.text).not.toContain('description: Review Forge UI.');
+    expect(message.content.text).toContain('- Tokens, not custom styles.');
+    expect(message.content.text).toContain('Review the permits page');
   });
 });

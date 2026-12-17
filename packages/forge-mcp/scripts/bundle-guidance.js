@@ -52,6 +52,29 @@ async function bundleGuidance() {
   }
 }
 
+// The MCP skills: skills/index.json and every file it lists. Skills are optional, so a failure only warns.
+async function bundleSkills() {
+  try {
+    const { content: indexJson, source } = await readGuidanceFile('skills/index.json');
+    const index = JSON.parse(indexJson);
+    const files = [];
+    for (const { name, files: skillFiles } of index.skills) {
+      for (const file of skillFiles) {
+        const path = `skills/${name}/${file}`;
+        const { content } = await readGuidanceFile(path);
+        files.push([path, content]);
+      }
+    }
+    for (const [path, content] of [['skills/index.json', indexJson], ...files]) {
+      await mkdir(dirname(join(outputDir, path)), { recursive: true });
+      await writeFile(join(outputDir, path), content, 'utf-8');
+    }
+    console.log(`✓ Bundled ${index.skills.length} MCP skill(s) from ${source}`);
+  } catch (error) {
+    console.warn(`Warning: could not bundle MCP skills (${error.message}); the server will rely on the live site.`);
+  }
+}
+
 async function bundleLocalGuidance() {
   await access(join(localDocsDir, 'rules.md')).catch(() => {
     throw new Error(`No local docs build at ${localDocsDir}. Run: mkdir -p docs/dist && (cd docs && node scripts/build-forge-skill.mjs --site)`);
@@ -60,7 +83,7 @@ async function bundleLocalGuidance() {
   console.log(`✓ Bundled the whole guidance tree from the local docs build (${localDocsDir})`);
 }
 
-(process.argv.includes('--local') ? bundleLocalGuidance() : bundleGuidance()).catch(error => {
+(process.argv.includes('--local') ? bundleLocalGuidance() : bundleGuidance().then(bundleSkills)).catch(error => {
   console.error('Bundle guidance script failed:', error);
   process.exit(1);
 });

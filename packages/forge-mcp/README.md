@@ -287,7 +287,8 @@ Set `FORGE_GUIDANCE_URL` to serve guidance from somewhere else, such as a docs p
 
 | Prompt | Description |
 |--------|-------------|
-| `forge_mode` | Sets baseline rules for Forge-specific tasks |
+| `mode` | Sets baseline rules for Forge-specific tasks |
+| `build`, `prototype`, `review`, `setup`, `migrate` | The Forge skills, for clients that can't load MCP skills. Hidden from clients that can. |
 
 ## Recommended Workflow
 

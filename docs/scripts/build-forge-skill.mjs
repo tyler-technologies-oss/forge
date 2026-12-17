@@ -25,6 +25,7 @@ import remarkParse from "remark-parse";
 import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkStringify from "remark-stringify";
+import { SkillBuildError, writeMcpSkills } from "./build-mcp-skills.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -816,6 +817,7 @@ async function writeSiteGuidance(index) {
   await writeFile(path.join(SITE_OUT_DIR, "rules.json"), json(rules), "utf8");
   await writeFile(path.join(SITE_OUT_DIR, "rules.md"), buildRulesMd(await readFile(TEMPLATE_PATH, "utf8")), "utf8");
   await writeFile(path.join(SITE_DIST_DIR, "llms.txt"), buildLlmsTxt(index), "utf8");
+  await writeMcpSkills({ outDir: path.join(SITE_OUT_DIR, "skills"), manifest, blockCatalogue: await readBlockCatalogue() });
 }
 
 /** Mirrors get_forge_blocks' lookup: a block matches on `id`, `file`, or `file` minus `.html`. */
@@ -894,7 +896,7 @@ async function main() {
 
   if (process.argv.includes("--site")) {
     await writeSiteGuidance(manifest);
-    console.log(`Published guidance to ${path.relative(ROOT, SITE_OUT_DIR)}/ and ${path.relative(ROOT, SITE_DIST_DIR)}/llms.txt`);
+    console.log(`Published guidance and MCP skills to ${path.relative(ROOT, SITE_OUT_DIR)}/ and ${path.relative(ROOT, SITE_DIST_DIR)}/llms.txt`);
   }
   return examples;
 }
@@ -905,7 +907,7 @@ async function run() {
     const manifest = await readBlockCatalogue();
     if (reportExamples(examples, manifest, process.argv.includes("--strict"))) process.exitCode = 1;
   } catch (e) {
-    if (!(e instanceof BuildError)) throw e;
+    if (!(e instanceof BuildError) && !(e instanceof SkillBuildError)) throw e;
     console.error(e.message);
     process.exitCode = 1;
   }

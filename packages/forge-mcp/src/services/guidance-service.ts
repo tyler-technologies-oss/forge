@@ -82,7 +82,11 @@ function refresh(path: string, timeoutMs: number): Promise<string> {
   return request;
 }
 
-const isBundledFile = (path: string): path is BundledGuidanceFile => (BUNDLED_GUIDANCE_FILES as readonly string[]).includes(path);
+/** Skill files are bundled alongside the rules, under `skills/`. */
+export const BUNDLED_SKILLS_DIR = 'skills';
+
+const isBundledFile = (path: string): boolean =>
+  (BUNDLED_GUIDANCE_FILES as readonly string[]).includes(path) || (path.startsWith(`${BUNDLED_SKILLS_DIR}/`) && !path.split('/').includes('..'));
 
 /** `FORGE_GUIDANCE_SOURCE=bundled` serves only the guidance bundled at build time (`build:staging` bundles the whole tree) and never fetches. */
 export const isBundledGuidanceOnly = (): boolean => process.env.FORGE_GUIDANCE_SOURCE?.trim().toLowerCase() === 'bundled';
