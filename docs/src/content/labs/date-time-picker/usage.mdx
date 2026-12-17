@@ -36,64 +36,63 @@ The component renders inline by default — suited for scheduling views, booking
 Use the named slots to place custom headings, a caption above the time controls, or footer actions (when `show-footer` is enabled). The component also exposes `today-button-text`, `clear-button-text`, `previous-month-button-text`, and `next-month-button-text` slots for overriding button labels.
 
 <AnatomyDemo>
-  <forge-date-time-picker
-    time-mode="slots"
-    min-time="09:00"
-    max-time="11:00"
-    step="30"
-    show-footer
-    class="my-large">
-    <div slot="header" class="relative">
-      <div class="striped-box h-8"></div>
-      <AnatomyMarker
-        label={1}
-        title="header"
-        description="Optional content rendered above the calendar and time region."
-        placement="top-start"
-        outside
-      />
-    </div>
-    <div slot="time-label" class="relative">
-      <span class="text-label2 text-medium">Available times</span>
-      <AnatomyMarker
-        label={2}
-        title="time-label"
-        description="Optional caption rendered directly above the time inputs or slot list."
-        placement="top-end"
-        outside
-      />
-    </div>
-    <div slot="footer-start" class="relative inline-flex">
-      <forge-button variant="text">Cancel</forge-button>
-      <AnatomyMarker
-        label={3}
-        title="footer-start"
-        description="Inline-start footer zone (shown when show-footer is set)."
-        placement="bottom-start"
-        outside
-      />
-    </div>
-    <div slot="footer-center" class="relative inline-flex">
-      <div class="striped-box h-8 w-20"></div>
-      <AnatomyMarker
-        label={4}
-        title="footer-center"
-        description="Centered footer zone for status or helper text."
-        placement="bottom"
-        outside
-      />
-    </div>
-    <div slot="footer-end" class="relative inline-flex">
-      <forge-button variant="raised">Continue</forge-button>
-      <AnatomyMarker
-        label={5}
-        title="footer-end"
-        description="Inline-end footer zone, commonly used for primary confirmation actions."
-        placement="bottom-end"
-        outside
-      />
-    </div>
-  </forge-date-time-picker>
+  <forge-card class="my-large" style="--forge-card-overflow: visible">
+    <forge-date-time-picker
+      time-mode="slots"
+      min-time="09:00"
+      max-time="11:00"
+      step="30"
+      show-footer>
+      <div slot="header" class="relative">
+        <div class="striped-box h-10"></div>
+        <AnatomyMarker
+          label={1}
+          title="header"
+          description="Optional content rendered above the calendar and time region."
+          placement="center"
+        />
+      </div>
+      <div slot="time-label" class="relative">
+        <span class="text-label2 text-medium">Available times</span>
+        <AnatomyMarker
+          label={2}
+          title="time-label"
+          description="Optional caption rendered directly above the time inputs or slot list."
+          placement="top"
+          outside
+        />
+      </div>
+      <div slot="footer-start" class="relative inline-flex">
+        <forge-button variant="text">Cancel</forge-button>
+        <AnatomyMarker
+          label={3}
+          title="footer-start"
+          description="Inline-start footer zone (shown when show-footer is set)."
+          placement="top-end"
+          outside
+        />
+      </div>
+      <div slot="footer-center" class="relative inline-flex">
+        <div class="striped-box h-9 w-24"></div>
+        <AnatomyMarker
+          label={4}
+          title="footer-center"
+          description="Centered footer zone for status or helper text."
+          placement="center"
+        />
+      </div>
+      <div slot="footer-end" class="relative inline-flex">
+        <forge-button variant="raised">Continue</forge-button>
+        <AnatomyMarker
+          label={5}
+          title="footer-end"
+          description="Inline-end footer zone, commonly used for primary confirmation actions."
+          placement="top-start"
+          outside
+        />
+      </div>
+    </forge-date-time-picker>
+  </forge-card>
 </AnatomyDemo>
 
 ## Rules
