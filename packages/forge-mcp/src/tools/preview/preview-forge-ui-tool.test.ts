@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { MARKUP_VALIDATION_META_KEY } from '../markup/validate-markup-tool.js';
 import { PREVIEW_RESOURCE_URI, PreviewForgeUITool } from './preview-forge-ui-tool.js';
 
 describe('PreviewForgeUITool', () => {
@@ -8,16 +9,22 @@ describe('PreviewForgeUITool', () => {
     expect(tool.getTool()._meta).toEqual({ ui: { resourceUri: PREVIEW_RESOURCE_URI }, 'ui/resourceUri': PREVIEW_RESOURCE_URI });
   });
 
-  it('should return the validation counts for the view and the report for the model', async () => {
+  it('should give the model the report and the view the findings, without structured content', async () => {
     const result = await tool.execute({ html: '<forge-card><forge-buton>Save</forge-buton></forge-card>' });
 
-    expect(result.structuredContent).toEqual({ validation: { valid: false, elementCount: 2, errors: 1, warnings: 0 } });
     expect(result.content[0]).toMatchObject({ type: 'text', text: expect.stringContaining('forge-buton') });
+    expect(result.structuredContent).toBeUndefined();
+    expect(result._meta?.[MARKUP_VALIDATION_META_KEY]).toMatchObject({
+      valid: false,
+      elementCount: 2,
+      errors: 1,
+      issues: [expect.objectContaining({ rule: 'unknown-tag', tag: 'forge-buton', suggestions: expect.arrayContaining(['forge-button']) })]
+    });
   });
 
   it('should report valid markup as valid', async () => {
     const result = await tool.execute({ html: '<forge-button variant="raised">Save</forge-button>' });
 
-    expect(result.structuredContent).toEqual({ validation: { valid: true, elementCount: 1, errors: 0, warnings: 0 } });
+    expect(result._meta?.[MARKUP_VALIDATION_META_KEY]).toMatchObject({ valid: true, elementCount: 1, errors: 0, warnings: 0, issues: [] });
   });
 });

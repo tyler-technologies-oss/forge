@@ -1,18 +1,12 @@
 import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
-import { readTemplateResource } from '../../resources/base/base-template-resource.js';
+import { getResourceManager } from '../../resources/index.js';
 
 export interface FrameworkSetupInput extends ToolInput {
   framework: 'angular' | 'react' | 'vue' | 'svelte' | 'lit';
 }
 
-const FRAMEWORK_TEMPLATE_PATHS: Record<FrameworkSetupInput['framework'], string> = {
-  angular: 'frameworks/framework-angular.md',
-  react: 'frameworks/framework-react.md',
-  vue: 'frameworks/framework-vue.md',
-  svelte: 'frameworks/framework-svelte.md',
-  lit: 'frameworks/framework-lit.md'
-};
+const FRAMEWORKS: readonly FrameworkSetupInput['framework'][] = ['angular', 'react', 'vue', 'svelte', 'lit'];
 
 export class FrameworkSetupTool extends BaseToolHandler<FrameworkSetupInput> {
   constructor() {
@@ -32,7 +26,7 @@ export class FrameworkSetupTool extends BaseToolHandler<FrameworkSetupInput> {
         properties: {
           framework: {
             type: 'string',
-            enum: ['angular', 'react', 'vue', 'svelte', 'lit'],
+            enum: [...FRAMEWORKS],
             description: 'Target framework for Tyler Forge setup and integration'
           }
         },
@@ -44,13 +38,13 @@ export class FrameworkSetupTool extends BaseToolHandler<FrameworkSetupInput> {
   public async execute(args: FrameworkSetupInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { framework } = args;
 
-    const templatePath = FRAMEWORK_TEMPLATE_PATHS[framework];
-    if (!templatePath) {
-      throw new Error(`Framework guide not found for ${framework}. Supported frameworks: angular, react, vue, svelte, lit`);
+    if (!FRAMEWORKS.includes(framework)) {
+      throw new Error(`Framework guide not found for ${framework}. Supported frameworks: ${FRAMEWORKS.join(', ')}`);
     }
 
     try {
-      const content = await readTemplateResource(templatePath);
+      // The same guide as the forge://framework/<name> resource, from the docs site where it has one.
+      const content = await getResourceManager().readResource(`forge://framework/${framework}`);
       return this._createTextResponse(content);
     } catch (error) {
       throw new Error(`Failed to load ${framework} framework guide: ${error instanceof Error ? error.message : 'Unknown error'}`);

@@ -222,6 +222,25 @@ describe('createHttpServer protocol eras', () => {
     expect(view._meta.ui.csp.resourceDomains).toContain('https://forge.tylerdev.io');
   });
 
+  it('should serve components, framework guides and design tokens through templates with completion', async () => {
+    const { result: templates } = await postModern('resources/templates/list');
+    const { result: completion } = await postModern('completion/complete', {
+      ref: { type: 'ref/resource', uri: 'forge://component/{tag}' },
+      argument: { name: 'tag', value: 'forge-butt' }
+    });
+
+    expect((templates?.resourceTemplates as { uriTemplate: string }[]).map(({ uriTemplate }) => uriTemplate)).toEqual(
+      expect.arrayContaining(['forge://component/{tag}', 'forge://framework/{name}', 'forge://design-tokens/{category}'])
+    );
+    expect((completion?.completion as { values: string[] }).values).toContain('forge-button');
+  });
+
+  it('should answer an unknown component with invalid params', async () => {
+    const { error } = await postModern('resources/read', { uri: 'forge://component/forge-nope' }, 'forge://component/forge-nope');
+
+    expect(error?.code).toBe(-32602);
+  });
+
   it('should still serve a 2025-era initialize handshake', async () => {
     const { result } = await postLegacy('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'test', version: '0' } });
 
@@ -246,7 +265,8 @@ describe('createHttpServer skills', () => {
     'rules.md': '# Tyler Forge rules\n',
     'skills/index.json': JSON.stringify({ schemaVersion: 1, skills: [{ name: 'review', files: ['SKILL.md', 'references/checklist.md'] }] }),
     'skills/review/SKILL.md': REVIEW_SKILL,
-    'skills/review/references/checklist.md': CHECKLIST
+    'skills/review/references/checklist.md': CHECKLIST,
+    'references/development/installation.md': '# Installation\n\nInstall @tylertech/forge from npm.\n'
   };
 
   const post = (
@@ -298,6 +318,14 @@ describe('createHttpServer skills', () => {
     const { result } = await post('resources/read', { uri }, { name: uri, clientCapabilities: SKILLS_CLIENT });
 
     expect((result?.contents as { text: string }[])[0].text).toBe(CHECKLIST);
+  });
+
+  it('should serve a guide resource from the docs page, with its source', async () => {
+    const { result } = await post('resources/read', { uri: 'forge://installation' }, { name: 'forge://installation' });
+    const [page] = result?.contents as { text: string }[];
+
+    expect(page.text).toContain('Install @tylertech/forge from npm.');
+    expect(page.text).toContain(`**Source:** ${getGuidanceUrl('references/development/installation.md')}`);
   });
 
   it('should answer an unknown skill with invalid params', async () => {

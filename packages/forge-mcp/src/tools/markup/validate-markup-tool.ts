@@ -54,11 +54,12 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
   }
 
   public async execute(args: ValidateMarkupInput): Promise<CallToolResult> {
-    return this._createTextResponse((await this.validate(args)).text);
+    const { text, ...findings } = await this.validate(args);
+    return { content: [{ type: 'text', text }], _meta: { [MARKUP_VALIDATION_META_KEY]: findings } };
   }
 
   /**
-   * Validates the markup and renders the report `validate_markup` returns, with the counts alongside.
+   * Validates the markup and renders the report `validate_markup` returns, with the findings as data alongside.
    * @throws Error for an unsupported framework or a version that can't be fetched
    */
   public async validate({ html, framework = 'html', version }: ValidateMarkupInput): Promise<MarkupValidationSummary> {
@@ -76,7 +77,7 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
     });
 
     if (result.elementCount === 0 && result.issues.length === 0) {
-      return { text: 'No <forge-*> elements found in the markup.', valid: true, elementCount: 0, errors: 0, warnings: 0 };
+      return { text: 'No <forge-*> elements found in the markup.', valid: true, elementCount: 0, errors: 0, warnings: 0, tags: [], issues: [] };
     }
 
     const errors = result.issues.filter(issue => issue.severity === 'error');
@@ -94,17 +95,45 @@ export class ValidateMarkupTool extends BaseToolHandler<ValidateMarkupInput> {
       checkedAgainst: manifestSource ? describeSource(manifestSource) : undefined
     });
 
-    return { text: text.trimEnd(), valid: errors.length === 0, elementCount: result.elementCount, errors: errors.length, warnings: warnings.length };
+    return {
+      text: text.trimEnd(),
+      valid: errors.length === 0,
+      elementCount: result.elementCount,
+      errors: errors.length,
+      warnings: warnings.length,
+      tags: result.tags,
+      ...(manifestSource?.version ? { forgeVersion: manifestSource.version } : {}),
+      issues: result.issues.map(toStructuredIssue)
+    };
   }
 }
 
-/** What a validation found: the report text and its counts. */
+/** An issue as structured content: where it is, what's wrong, and how to fix it. */
+export type StructuredMarkupIssue = Omit<MarkupIssue, 'fix' | 'topic'> & { fix?: string; topic?: string };
+
+const toStructuredIssue = ({ fix, topic, ...issue }: MarkupIssue): StructuredMarkupIssue => ({
+  ...issue,
+  ...(fix ? { fix } : {}),
+  ...(topic ? { topic } : {})
+});
+
+/**
+ * The result `_meta` key holding the findings as data (a `MarkupValidationSummary` without its text), for MCP Apps
+ * views, CI and evals. The findings stay out of `structuredContent` because Claude Code shows the model only
+ * `structuredContent` when it's present, which would replace the report the model acts on.
+ */
+export const MARKUP_VALIDATION_META_KEY = 'design.tylerforge/markup-validation';
+
+/** What a validation found: the report text, and the same findings as data. */
 export interface MarkupValidationSummary {
   text: string;
   valid: boolean;
   elementCount: number;
   errors: number;
   warnings: number;
+  tags: string[];
+  forgeVersion?: string;
+  issues: StructuredMarkupIssue[];
 }
 
 interface RuleGroup {

@@ -276,13 +276,15 @@ Set `FORGE_GUIDANCE_URL` to serve guidance from somewhere else, such as a docs p
 | URI | Description |
 |-----|-------------|
 | `forge://components` | All components overview |
-| `forge://component/{tagName}` | Specific component documentation |
-| `forge://installation` | Installation guide |
-| `forge://usage` | Usage guide |
-| `forge://framework/{name}` | Framework guides (angular, react, vue, svelte, lit) |
+| `forge://component/{tag}` | Specific component documentation (template, with tag completion) |
+| `forge://installation` | Installation guide, from the docs site |
+| `forge://usage` | Usage guide, from the docs site |
+| `forge://framework/{name}` | Framework guides: angular, react, vue, svelte and blazor from the docs site, plus a bundled lit guide (template, with completion) |
 | `forge://design-tokens` | All design tokens |
-| `forge://design-tokens/{category}` | Token categories (color, spacing, typography, animation, border, elevation, shape, layering) |
-| `forge://icons` | Icons guide |
+| `forge://design-tokens/{category}` | Token categories: color, spacing, typography, animation, border, elevation, shape, layering (template, with completion) |
+| `forge://icons` | Icons guide, from the docs site |
+| `skill://forge/{name}/…` | The Forge skills' files, for clients that support skills over MCP |
+| `ui://forge/preview.html` | The `preview_forge_ui` view, for clients that show MCP Apps |
 
 ### Prompts
 

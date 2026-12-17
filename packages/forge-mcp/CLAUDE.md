@@ -30,9 +30,9 @@ The Claude Code plugin (`plugin/`) that registers this server is versioned separ
 ### Data Flow
 
 1. Server initialization loads CEM data from filesystem
-2. **Optimized Resource Listing**: Returns streamlined set of 8 core resources plus individual components
-3. **Consolidated Resource Reading**: Generates markdown documentation with intelligent consolidation
-4. **Tool-Based Granular Access**: Tools provide filtered access to specific sections when needed
+2. **Resources** (`src/core/resources-handler.ts`): components, framework guides and design token categories are each served through a URI template with completion (`FORGE_RESOURCE_TEMPLATES`); the rest are fixed resources. Guides the docs cover (`docsPath` in `src/resources/static-resources.ts`) come live from the docs site; only content the docs lack (design tokens, the Lit guide) stays in `templates/`.
+3. **Tool-Based Granular Access**: Tools provide filtered access to specific sections when needed
+4. **Results for programs**: tools return the report the model reads as text content, and data for apps, CI and evals in the result's `_meta` (e.g. `design.tylerforge/markup-validation`), never in `structuredContent`. When `structuredContent` is present, Claude Code shows the model only that, which would hide the report.
 
 ### Key Patterns
 

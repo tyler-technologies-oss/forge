@@ -47,6 +47,15 @@
         overflow: hidden;
         border: var(--forge-border-thin) solid var(--forge-theme-outline);
       }
+      .preview-issues {
+        padding: var(--forge-spacing-xsmall) var(--forge-spacing-medium);
+        background: var(--forge-theme-surface);
+        border-bottom: var(--forge-border-thin) solid var(--forge-theme-outline);
+      }
+      .preview-issues ul {
+        margin: var(--forge-spacing-xsmall) 0 0;
+        padding-inline-start: var(--forge-spacing-large);
+      }
       .preview-empty {
         padding: var(--forge-spacing-xlarge);
         text-align: center;
@@ -67,6 +76,10 @@
         <forge-button-toggle value="dark">Dark</forge-button-toggle>
       </forge-button-toggle-group>
     </div>
+    <details class="preview-issues forge-typography--body1" id="issues" hidden>
+      <summary id="issues-summary"></summary>
+      <ul id="issues-list"></ul>
+    </details>
     <main class="preview-stage">
       <div class="preview-frame" id="frame" data-width="desktop">
         <p class="preview-empty forge-typography--body2">The Forge preview appears here.</p>
@@ -75,6 +88,8 @@
     <script type="module">
       const PROTOCOL_VERSION = '2026-01-26';
       const APP_HEIGHT_PX = 720;
+      // MARKUP_VALIDATION_META_KEY in validate-markup-tool.ts.
+      const VALIDATION_META_KEY = 'design.tylerforge/markup-validation';
       const frame = document.getElementById('frame');
       const status = document.getElementById('status');
       const pending = new Map();
@@ -133,12 +148,27 @@
         const unknown = tags.filter(tag => !customElements.get(tag));
         const parts = [];
         if (validation) {
-          parts.push(validation.valid ? 'Valid Forge markup' : `${validation.errors} validation error${validation.errors === 1 ? '' : 's'}, details in the chat`);
+          parts.push(validation.valid ? 'Valid Forge markup' : `${validation.errors} validation error${validation.errors === 1 ? '' : 's'}`);
         }
         if (unknown.length) {
           parts.push(`Not Forge components: ${unknown.join(', ')}`);
         }
         status.textContent = parts.join(' · ') || `${tags.length} Forge component${tags.length === 1 ? '' : 's'}`;
+        showIssues(validation?.issues ?? []);
+      };
+
+      const showIssues = issues => {
+        const panel = document.getElementById('issues');
+        panel.hidden = issues.length === 0;
+        document.getElementById('issues-summary').textContent = `${issues.length} issue${issues.length === 1 ? '' : 's'} found by validate_markup`;
+        document.getElementById('issues-list').replaceChildren(
+          ...issues.map(({ severity, line, col, tag, message }) => {
+            const item = document.createElement('li');
+            item.textContent = `${severity === 'warning' ? 'Warning, ' : ''}line ${line}:${col}, <${tag}>: ${message}`;
+            return item;
+          })
+        );
+        reportSize();
       };
 
       const render = async html => {
@@ -171,7 +201,7 @@
         if (data.method === 'ui/notifications/tool-input') {
           render(data.params?.arguments?.html);
         } else if (data.method === 'ui/notifications/tool-result') {
-          validation = data.params?.structuredContent?.validation;
+          validation = data.params?._meta?.[VALIDATION_META_KEY];
           describe();
         } else if (data.method === 'ui/notifications/host-context-changed' && data.params?.theme) {
           setTheme(data.params.theme);

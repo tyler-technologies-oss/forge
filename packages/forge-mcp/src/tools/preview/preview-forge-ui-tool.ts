@@ -1,6 +1,6 @@
 import { Tool, CallToolResult } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
-import { ValidateMarkupTool } from '../markup/validate-markup-tool.js';
+import { MARKUP_VALIDATION_META_KEY, ValidateMarkupTool } from '../markup/validate-markup-tool.js';
 
 /** The MCP Apps view that renders the preview (see templates/apps/forge-preview.html). */
 export const PREVIEW_RESOURCE_URI = 'ui://forge/preview.html';
@@ -12,8 +12,9 @@ export interface PreviewForgeUIInput extends ToolInput {
 
 /**
  * Renders Forge markup in the chat through MCP Apps (`io.modelcontextprotocol/ui`). The host loads
- * {@link PREVIEW_RESOURCE_URI} and passes it this tool's arguments. The result is the same report
- * `validate_markup` gives, so clients without MCP Apps still get something useful.
+ * {@link PREVIEW_RESOURCE_URI} and passes it this tool's arguments and result. The result is the same report
+ * `validate_markup` gives, so clients without MCP Apps still get something useful, and the view reads the
+ * findings from its `_meta`.
  */
 export class PreviewForgeUITool extends BaseToolHandler<PreviewForgeUIInput> {
   private readonly _validator = new ValidateMarkupTool();
@@ -45,22 +46,7 @@ export class PreviewForgeUITool extends BaseToolHandler<PreviewForgeUIInput> {
         },
         required: ['html']
       },
-      outputSchema: {
-        type: 'object',
-        properties: {
-          validation: {
-            type: 'object',
-            properties: {
-              valid: { type: 'boolean' },
-              elementCount: { type: 'number' },
-              errors: { type: 'number' },
-              warnings: { type: 'number' }
-            },
-            required: ['valid', 'elementCount', 'errors', 'warnings']
-          }
-        },
-        required: ['validation']
-      },
+
       _meta: {
         ui: { resourceUri: PREVIEW_RESOURCE_URI },
         // The key MCP Apps hosts read before `ui.resourceUri`.
@@ -70,10 +56,10 @@ export class PreviewForgeUITool extends BaseToolHandler<PreviewForgeUIInput> {
   }
 
   public async execute({ html, version }: PreviewForgeUIInput): Promise<CallToolResult> {
-    const { text, ...validation } = await this._validator.validate({ html, version });
+    const { text, ...findings } = await this._validator.validate({ html, version });
     return {
       content: [{ type: 'text', text: `Showing the preview in clients that display MCP Apps.\n\n${text}` }],
-      structuredContent: { validation }
+      _meta: { [MARKUP_VALIDATION_META_KEY]: findings }
     };
   }
 }

@@ -14,7 +14,7 @@ export async function createForgeDocsServer(mcp: McpServer): Promise<void> {
   const promptsHandler = new PromptsHandler();
 
   await resourcesHandler.initialize();
-  resourcesHandler.registerHandlers(mcp);
+  await resourcesHandler.registerHandlers(mcp);
   new AppsHandler().registerHandlers(mcp);
 
   mcp.server.registerCapabilities({ tools: {}, prompts: {} });
