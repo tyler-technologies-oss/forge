@@ -65,5 +65,4 @@ const buildColumnToggles = (): void => {
 
 table.columnConfigurations = columnConfigurations;
 table.data = data;
-table.querySelector('table')?.setAttribute('aria-labelledby', 'inventory-title');
 buildColumnToggles();

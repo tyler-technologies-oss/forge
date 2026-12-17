@@ -7,7 +7,7 @@
 
 <div class="p-medium">
   <forge-structured-card heading-level="2" body-spacing="none">
-    <div slot="title">Forge Orders</div>
+    <div slot="title" id="orders-title">Forge Orders</div>
     <forge-icon-button aria-label="Filter" slot="after-header-actions">
       <forge-icon name="filter_list"></forge-icon>
     </forge-icon-button>
@@ -18,7 +18,7 @@
       <forge-icon name="more_vert"></forge-icon>
     </forge-icon-button>
 
-    <forge-table slot="body" id="orders-table"></forge-table>
+    <forge-table slot="body" id="orders-table" labelledby="orders-title"></forge-table>
 
     <forge-paginator
       slot="footer-primary-action"
