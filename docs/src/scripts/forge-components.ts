@@ -311,10 +311,17 @@ IconRegistry.define([
 // The rich text editor bundles Tiptap, so it only loads on pages that render one.
 const RICH_TEXT_SELECTOR = 'forge-rich-text-editor, forge-rich-text-renderer';
 
+// Lab components live in @tylertech/forge-labs and load only on pages that render them.
+const DATE_TIME_PICKER_SELECTOR = 'forge-date-time-picker';
+
 document.addEventListener('astro:page-load', async () => {
-  if (!document.querySelector(RICH_TEXT_SELECTOR)) {
-    return;
+  if (document.querySelector(RICH_TEXT_SELECTOR)) {
+    await import('@tylertech/forge-rich-text-editor');
+    await import('@tylertech/forge-rich-text-editor/features');
   }
-  await import('@tylertech/forge-rich-text-editor');
-  await import('@tylertech/forge-rich-text-editor/features');
+
+  if (document.querySelector(DATE_TIME_PICKER_SELECTOR)) {
+    const { defineDateTimePickerComponent } = await import('@tylertech/forge-labs/date-time-picker');
+    defineDateTimePickerComponent();
+  }
 });

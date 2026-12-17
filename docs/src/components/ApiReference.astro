@@ -16,12 +16,13 @@ import type {
   ComponentCssPart,
   ComponentCssProperty,
   ComponentMethod,
+  Source,
 } from "../data/components";
 import { Code } from "astro:components";
 
 interface Props {
   api: ComponentApi;
-  source?: "core" | "block";
+  source?: Source;
   /** Prefixes the section ids, so several references can share a page. */
   idPrefix?: string;
 }
