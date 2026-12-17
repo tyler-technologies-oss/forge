@@ -172,6 +172,19 @@ Pushing requires the Heroku CLI to be logged in with access to the app. The apps
 
 The server speaks MCP 2026-07-28 and the 2025-era protocols from the same URL. A 2026-07-28 client can start with `server/discover`; an older client opens with `initialize` as before. Either way the server is stateless (no session is issued, and a fresh server handles each request), so it scales horizontally with no session affinity required. `GET /healthz` returns `200 ok` for platform health checks. The stdio binary negotiates the protocol the same way.
 
+The server publishes a [Server Card](https://modelcontextprotocol.io/seps/2127-mcp-server-cards) at `GET /mcp/server-card`. It's public metadata (name, version, endpoint URL and supported protocol versions) that clients and registries can read before connecting. The card advertises the URL the request came in on, or `FORGE_MCP_PUBLIC_URL` when that's set, for example after moving to a custom domain.
+
+### MCP Registry
+
+The server is listed in the [MCP Registry](https://registry.modelcontextprotocol.io) as `io.github.tyler-technologies-oss/forge-mcp`, from `server.json`. That file lists the npm package (stdio) and the production remote. The registry checks npm ownership through `mcpName` in `package.json`, so publish an npm release that includes `mcpName` first, then publish the entry from this folder as a member of the `tyler-technologies-oss` GitHub org:
+
+```bash
+mcp-publisher login github
+mcp-publisher publish
+```
+
+`pnpm version-packages` copies the package version into `server.json` (`scripts/sync-server-json.mjs`), so the entry matches each release.
+
 Once deployed, point any Streamable HTTP-capable client at `https://<your-deployed-url>/mcp`, e.g.:
 
 ```json

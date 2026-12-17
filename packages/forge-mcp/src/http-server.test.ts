@@ -352,3 +352,40 @@ describe('createHttpServer skills', () => {
     expect(message.content.text).toContain('Review the permits page');
   });
 });
+
+describe('createHttpServer Server Card', () => {
+  const send = useServer({ allowedOrigins: [], trustProxy: true });
+  const sendWithPublicUrl = useServer({ publicUrl: 'https://mcp.tylerforge.example/mcp' });
+
+  it('should serve the card to any origin with the card media type and caching headers', async () => {
+    const { status, headers, body } = await send('/mcp/server-card', {
+      headers: { Origin: 'https://registry.example', Host: 'forge.example', 'X-Forwarded-Proto': 'https' }
+    });
+
+    expect(status).toBe(200);
+    expect(headers['content-type']).toBe('application/mcp-server-card+json');
+    expect(headers['access-control-allow-origin']).toBe('*');
+    expect(headers['cache-control']).toBe('public, max-age=3600');
+    expect(headers.etag).toBeTruthy();
+    expect(JSON.parse(body).remotes[0].url).toBe('https://forge.example/mcp');
+  });
+
+  it('should answer 304 when the client already has this version', async () => {
+    const { headers } = await send('/mcp/server-card');
+    const { status, body } = await send('/mcp/server-card', { headers: { 'If-None-Match': String(headers.etag) } });
+
+    expect(status).toBe(304);
+    expect(body).toBe('');
+  });
+
+  it('should answer a preflight and refuse other methods', async () => {
+    expect((await send('/mcp/server-card', { method: 'OPTIONS', headers: { Origin: 'https://registry.example' } })).status).toBe(204);
+    expect((await send('/mcp/server-card', { method: 'POST' })).status).toBe(405);
+  });
+
+  it('should advertise the configured public URL', async () => {
+    const { body } = await sendWithPublicUrl('/mcp/server-card');
+
+    expect(JSON.parse(body).remotes[0].url).toBe('https://mcp.tylerforge.example/mcp');
+  });
+});

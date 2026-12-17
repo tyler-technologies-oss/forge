@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tyler-technologies-oss/forge-mcp",
+  "title": "Tyler Forge",
+  "description": "Build Tyler Forge UI from blocks, with component APIs, icons, design rules and markup validation.",
+  "version": "1.5.1",
+  "websiteUrl": "https://tylerforge.design/developing/mcp-server/",
+  "repository": {
+    "url": "https://github.com/tyler-technologies-oss/forge",
+    "source": "github",
+    "subfolder": "packages/forge-mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@tylertech/forge-mcp",
+      "version": "1.5.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://forge-mcp-6ea25f585a82.herokuapp.com/mcp"
+    }
+  ]
+}

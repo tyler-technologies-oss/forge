@@ -10,7 +10,8 @@ const httpServer = createHttpServer({
   allowedOrigins: parseAllowedOrigins(process.env.FORGE_MCP_ALLOWED_ORIGINS),
   rateLimitPerMinute: parseRateLimit(process.env.FORGE_MCP_RATE_LIMIT),
   // Heroku sets DYNO, and its router appends the client's address to X-Forwarded-For.
-  trustProxy: Boolean(process.env.DYNO) || process.env.FORGE_MCP_TRUST_PROXY === 'true'
+  trustProxy: Boolean(process.env.DYNO) || process.env.FORGE_MCP_TRUST_PROXY === 'true',
+  publicUrl: process.env.FORGE_MCP_PUBLIC_URL?.trim() || undefined
 });
 
 async function primeCEMData(): Promise<void> {

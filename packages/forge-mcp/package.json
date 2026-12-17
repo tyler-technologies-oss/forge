@@ -2,6 +2,7 @@
   "name": "@tylertech/forge-mcp",
   "version": "1.5.1",
   "description": "MCP server for Tyler Forge™ web component library documentation",
+  "mcpName": "io.github.tyler-technologies-oss/forge-mcp",
   "main": "dist/index.js",
   "type": "module",
   "bin": {
