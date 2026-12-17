@@ -1,4 +1,5 @@
 @use 'sass:map';
+@use '../config';
 @use '../utils';
 @use '../tokens/color-palette' as palette;
 @use './tokens';
@@ -30,63 +31,63 @@ $_categorical-hues: (
   slate: palette.$blue-grey-500
 );
 
-@function _ref($token) {
-  @return utils.variable(theme, tokens.$tokens, $token);
+@function _ref($token, $prefix) {
+  @return utils.variable(theme, tokens.$tokens, $token, $prefix);
 }
 
-@function _build() {
+@function _build($prefix) {
   $ai-gradient-start: #e9c2ec;
   $ai-gradient-end: #cbcdff;
   $fallbacks: (
     control-bg: transparent,
-    control-bg-filled: _ref(surface-bright),
-    control-bg-tonal: _ref(surface-container-low),
-    control-bg-tonal-error: _ref(error-container-minimum),
-    control-bg-tonal-warning: _ref(warning-container-minimum),
-    surface-container-highest: _ref(surface-container-high),
-    surface-container-maximum: _ref(surface-container-high),
-    on-surface-container-highest: _ref(on-surface-container-high),
-    on-surface-container-maximum: _ref(on-surface-container-high),
-    surface-translucent: _ref(surface),
+    control-bg-filled: _ref(surface-bright, $prefix),
+    control-bg-tonal: _ref(surface-container-low, $prefix),
+    control-bg-tonal-error: _ref(error-container-minimum, $prefix),
+    control-bg-tonal-warning: _ref(warning-container-minimum, $prefix),
+    surface-container-highest: _ref(surface-container-high, $prefix),
+    surface-container-maximum: _ref(surface-container-high, $prefix),
+    on-surface-container-highest: _ref(on-surface-container-high, $prefix),
+    on-surface-container-maximum: _ref(on-surface-container-high, $prefix),
+    surface-translucent: _ref(surface, $prefix),
     surface-transparent: transparent,
-    surface-elevated: _ref(surface),
-    surface-elevated-translucent: _ref(surface),
+    surface-elevated: _ref(surface, $prefix),
+    surface-elevated-translucent: _ref(surface, $prefix),
     surface-elevated-ring: transparent,
     ai-gradient-start: $ai-gradient-start,
     ai-gradient-end: $ai-gradient-end,
-    ai-glow-start: utils.create-var(theme, ai-gradient-start, $ai-gradient-start),
-    ai-glow-end: utils.create-var(theme, ai-gradient-end, $ai-gradient-end),
-    ai-surface: color-mix(in srgb, _ref(surface) 85%, transparent),
-    on-surface-inverse-secondary: _ref(on-surface-inverse),
-    text-minimum: _ref(text-lowest),
-    text-minimum-inverse: _ref(text-lowest-inverse),
-    text-success: _ref(success),
-    text-informational: _ref(info),
-    text-warning: _ref(warning),
-    text-critical: _ref(error),
-    focus-indicator: _ref(primary),
-    bg-neutral-subtle: _ref(surface-container-minimum),
-    bg-neutral-default: _ref(surface-container-low),
-    border-neutral-subtle: _ref(outline-low),
-    border-neutral-default: _ref(outline-medium),
-    border-neutral-strong: _ref(outline-high),
-    border-neutral-strongest: _ref(outline-high)
+    ai-glow-start: utils.create-var(theme, ai-gradient-start, $ai-gradient-start, $prefix),
+    ai-glow-end: utils.create-var(theme, ai-gradient-end, $ai-gradient-end, $prefix),
+    ai-surface: color-mix(in srgb, _ref(surface, $prefix) 85%, transparent),
+    on-surface-inverse-secondary: _ref(on-surface-inverse, $prefix),
+    text-minimum: _ref(text-lowest, $prefix),
+    text-minimum-inverse: _ref(text-lowest-inverse, $prefix),
+    text-success: _ref(success, $prefix),
+    text-informational: _ref(info, $prefix),
+    text-warning: _ref(warning, $prefix),
+    text-critical: _ref(error, $prefix),
+    focus-indicator: _ref(primary, $prefix),
+    bg-neutral-subtle: _ref(surface-container-minimum, $prefix),
+    bg-neutral-default: _ref(surface-container-low, $prefix),
+    border-neutral-subtle: _ref(outline-low, $prefix),
+    border-neutral-default: _ref(outline-medium, $prefix),
+    border-neutral-strong: _ref(outline-high, $prefix),
+    border-neutral-strongest: _ref(outline-high, $prefix)
   );
 
   @each $role in $_roles {
     $fallbacks: map.merge(
       $fallbacks,
       (
-        '#{$role}-container-highest': _ref('#{$role}-container-high'),
-        '#{$role}-container-maximum': _ref('#{$role}-container-high'),
-        'on-#{$role}-container-highest': _ref('on-#{$role}-container-high'),
-        'on-#{$role}-container-maximum': _ref('on-#{$role}-container-high'),
-        'bg-#{$role}-subtle': _ref('#{$role}-container-minimum'),
-        'bg-#{$role}-default': _ref('#{$role}-container-low'),
-        'border-#{$role}-subtle': _ref('#{$role}-container-high'),
-        'border-#{$role}-default': _ref($role),
-        'border-#{$role}-strong': _ref($role),
-        'border-#{$role}-strongest': _ref($role)
+        '#{$role}-container-highest': _ref('#{$role}-container-high', $prefix),
+        '#{$role}-container-maximum': _ref('#{$role}-container-high', $prefix),
+        'on-#{$role}-container-highest': _ref('on-#{$role}-container-high', $prefix),
+        'on-#{$role}-container-maximum': _ref('on-#{$role}-container-high', $prefix),
+        'bg-#{$role}-subtle': _ref('#{$role}-container-minimum', $prefix),
+        'bg-#{$role}-default': _ref('#{$role}-container-low', $prefix),
+        'border-#{$role}-subtle': _ref('#{$role}-container-high', $prefix),
+        'border-#{$role}-default': _ref($role, $prefix),
+        'border-#{$role}-strong': _ref($role, $prefix),
+        'border-#{$role}-strongest': _ref($role, $prefix)
       )
     );
   }
@@ -98,5 +99,12 @@ $_categorical-hues: (
   @return $fallbacks;
 }
 
+///
+/// Gets the fallback values of the tokens that only the Forge next theme defines, referencing tokens with `$prefix`.
+///
+@function get($prefix: config.$prefix) {
+  @return _build($prefix);
+}
+
 /// The fallback values of the tokens that only the Forge next theme defines.
-$tokens: _build();
+$tokens: _build(config.$prefix);

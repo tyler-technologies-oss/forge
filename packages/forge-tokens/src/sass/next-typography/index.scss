@@ -12,6 +12,9 @@
   @if $property == font-family and $value == next.$font-family-mono {
     @return utils.create-var(typography, font-family-mono, $value);
   }
+  @if $property == font-family and $value == next.$font-family {
+    @return utils.create-var(typography, font-family, $value);
+  }
   @return $value;
 }
 

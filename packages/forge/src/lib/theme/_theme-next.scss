@@ -889,8 +889,8 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
 
   :where(forge-popover) {
     @include _popover;
-    --forge-theme-surface: #{theme.variable(surface-elevated)};
-    --forge-theme-surface-elevated-translucent: #{theme.variable(surface-elevated)};
+    --forge-theme-surface: var(--forge-theme-surface-elevated);
+    --forge-theme-surface-elevated-translucent: var(--forge-theme-surface-elevated);
   }
 
   :where(forge-toolbar) {

@@ -185,6 +185,12 @@ describe('sass', () => {
       expect(css).toContain('border-color: var(--forge-theme-border-error-default, var(--forge-theme-error, #b00020));');
     });
 
+    it('should reference fallback tokens with the requested prefix', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(surface-elevated, app); background: theme.variable(ai-glow-start, app); }`);
+      expect(css).toContain('color: var(--app-theme-surface-elevated, var(--app-theme-surface, #ffffff));');
+      expect(css).toContain('background: var(--app-theme-ai-glow-start, var(--app-theme-ai-gradient-start, #e9c2ec));');
+    });
+
     it('should not use a next palette color as a fallback', () => {
       const css = compile(`@use 'theme'; .a { ${nextOnlyTokenNames.map(name => `--${name}: #{theme.variable(${name})};`).join(' ')} }`);
       const values = nextPaletteValues();
@@ -214,6 +220,13 @@ describe('sass', () => {
         'font-family: var(--forge-typography-mono1-font-family, var(--forge-typography-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace));'
       );
       expect(css).toContain('font-weight: var(--forge-typography-numbers1-font-weight, ');
+    });
+
+    it('should read the next typography font families through the base font family tokens', () => {
+      const css = compile(`@use 'next-typography'; :root { @include next-typography.properties; }`);
+      expect(css).toContain('--forge-typography-numbers1-font-family: var(--forge-typography-font-family, "Roboto", sans-serif);');
+      expect(css).toContain('--forge-typography-mono1-font-family: var(--forge-typography-font-family-mono, ');
+      expect(css).not.toMatch(/-font-family: "Roboto"/);
     });
 
     it('should not emit classes for the next-only typography styles', () => {

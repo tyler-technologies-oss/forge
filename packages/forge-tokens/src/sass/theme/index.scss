@@ -51,20 +51,27 @@
 // Every token a theme can set: the default theme tokens plus those that only the Forge next theme defines.
 $_all-tokens: map.merge(next-fallbacks.$tokens, tokens.$tokens);
 
+@function _all-tokens($prefix) {
+  @if $prefix == config.$prefix {
+    @return $_all-tokens;
+  }
+  @return map.merge(next-fallbacks.get($prefix), tokens.$tokens);
+}
+
 ///
 /// Gets a CSS custom property declaration for a specific theme token, with its token value as the fallback value.
 ///
 /// Tokens that only the Forge next theme defines fall back to the closest default theme token.
 ///
 @function variable($key, $prefix: config.$prefix) {
-  @return utils.variable(theme, $_all-tokens, $key, $prefix);
+  @return utils.variable(theme, _all-tokens($prefix), $key, $prefix);
 }
 
 ///
 /// Generates CSS custom property declarations for the provided theme tokens.
 ///
 @mixin provide($tokens, $prefix: config.$prefix) {
-  @include utils.provide($_all-tokens, $tokens, theme, $prefix);
+  @include utils.provide(_all-tokens($prefix), $tokens, theme, $prefix);
 }
 
 ///
