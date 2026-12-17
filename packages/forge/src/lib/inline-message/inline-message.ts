@@ -8,14 +8,12 @@ import { InlineMessageTheme, InlineMessageVariant, INLINE_MESSAGE_CONSTANTS } fr
 import styles from './inline-message.scss';
 
 const DEFAULT_THEME = INLINE_MESSAGE_CONSTANTS.defaults.THEME as InlineMessageTheme;
-export interface IInlineMessageComponent extends BaseLitElement {
-  theme: InlineMessageTheme;
-  variant: InlineMessageVariant;
-}
+const DEFAULT_VARIANT = INLINE_MESSAGE_CONSTANTS.defaults.VARIANT as InlineMessageVariant;
 
 /** @deprecated - This will be removed in the future. Please switch to using InlineMessageComponent. */
 export interface IInlineMessageComponent extends BaseLitElement {
   theme: InlineMessageTheme;
+  variant: InlineMessageVariant;
 }
 
 /**
@@ -80,10 +78,17 @@ export class InlineMessageComponent extends BaseLitElement implements IInlineMes
 
   /**
    * The variant of the inline message.
+   * @default 'tonal'
    * @attribute
    */
-  @property({ reflect: true })
-  public variant: InlineMessageVariant = INLINE_MESSAGE_CONSTANTS.defaults.VARIANT;
+  @property({
+    reflect: true,
+    converter: {
+      fromAttribute: (value: string | null) => (value ?? DEFAULT_VARIANT) as InlineMessageVariant,
+      toAttribute: (value: InlineMessageVariant) => removeDefaultAttribute(value, DEFAULT_VARIANT)
+    }
+  })
+  public variant: InlineMessageVariant = DEFAULT_VARIANT;
 
   public render(): TemplateResult {
     return html`

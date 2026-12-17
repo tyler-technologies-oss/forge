@@ -314,6 +314,7 @@ describe('Chips', () => {
     it('should not tint the border by default', async () => {
       const screen = render(html`<forge-chip>Test</forge-chip>`);
       const el = screen.container.querySelector('forge-chip') as IChipComponent;
+      await el.updateComplete;
       const chip = el.shadowRoot?.querySelector('.forge-chip') as HTMLElement;
 
       expect(getComputedStyle(chip).borderTopColor).toBe('rgba(0, 0, 0, 0)');
@@ -322,6 +323,7 @@ describe('Chips', () => {
     it('should draw the border color over the border tint', async () => {
       const screen = render(html`<forge-chip>Test</forge-chip>`);
       const el = screen.container.querySelector('forge-chip') as IChipComponent;
+      await el.updateComplete;
       const chip = el.shadowRoot?.querySelector('.forge-chip') as HTMLElement;
 
       el.style.setProperty('--forge-chip-border-color', 'rgb(1, 2, 3)');
@@ -334,6 +336,7 @@ describe('Chips', () => {
     it('should use the border tint as the border color when set', async () => {
       const screen = render(html`<forge-chip>Test</forge-chip>`);
       const el = screen.container.querySelector('forge-chip') as IChipComponent;
+      await el.updateComplete;
       const chip = el.shadowRoot?.querySelector('.forge-chip') as HTMLElement;
 
       el.style.setProperty('--forge-chip-border-tint', 'rgb(4, 5, 6)');
@@ -344,6 +347,7 @@ describe('Chips', () => {
     it('should use the invalid border tint when invalid', async () => {
       const screen = render(html`<forge-chip invalid>Test</forge-chip>`);
       const el = screen.container.querySelector('forge-chip') as IChipComponent;
+      await el.updateComplete;
       const chip = el.shadowRoot?.querySelector('.forge-chip') as HTMLElement;
 
       el.style.setProperty('--forge-chip-border-tint', 'rgb(4, 5, 6)');
@@ -355,6 +359,7 @@ describe('Chips', () => {
     it('should not use the border tint for field chips', async () => {
       const screen = render(html`<forge-chip type="field">Test</forge-chip>`);
       const el = screen.container.querySelector('forge-chip') as IChipComponent;
+      await el.updateComplete;
       const chip = el.shadowRoot?.querySelector('.forge-chip') as HTMLElement;
 
       expect(getComputedStyle(chip).borderTopColor).toBe('rgba(0, 0, 0, 0)');
