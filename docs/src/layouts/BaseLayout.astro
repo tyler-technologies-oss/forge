@@ -59,6 +59,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = image ? new URL(image, Astro.site) : undefined;
 
 const components = await getCollection("components");
+const labs = await getCollection("labs");
 
 const SEARCH_SECTIONS: Record<string, string> = {
   blocks: "Blocks",
@@ -68,6 +69,7 @@ const SEARCH_SECTIONS: Record<string, string> = {
   designing: "Designing",
   developing: "Developing",
   icons: "Icons",
+  labs: "Labs",
   tokens: "Tokens",
 };
 
@@ -355,7 +357,7 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
         slot="left"
         data-sidenav
         transition:persist>
-        <Sidenav components={components} />
+        <Sidenav components={components} labs={labs} />
       </div>
 
       <main

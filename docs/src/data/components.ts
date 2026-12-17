@@ -1,12 +1,13 @@
 /**
  * Component API data auto-generated from Custom Elements Manifest (CEM).
  *
- * The CEMs are read at build time from @tylertech/forge and
- * @tylertech/forge-rich-text-editor and transformed into a documentation-friendly
- * format. No manual API data maintenance required.
+ * The CEMs are read at build time from @tylertech/forge,
+ * @tylertech/forge-rich-text-editor, and @tylertech/forge-labs and transformed
+ * into a documentation-friendly format. No manual API data maintenance required.
  */
 
 import forgeCem from "@tylertech/forge/custom-elements.json";
+import forgeLabsCem from "@tylertech/forge-labs/custom-elements.json";
 import richTextEditorCem from "@tylertech/forge-rich-text-editor/custom-elements.json";
 
 // ============================================================================
@@ -274,6 +275,13 @@ const CEM_SOURCES: CemSource[] = [
         ? `${RICH_TEXT_EDITOR_PACKAGE}/features`
         : RICH_TEXT_EDITOR_PACKAGE,
   },
+  {
+    cem: forgeLabsCem as CustomElementsManifest,
+    importPath: (modulePath) => {
+      const subpath = extractImportSubpath(modulePath);
+      return subpath ? `@tylertech/forge-labs/${subpath}` : undefined;
+    },
+  },
 ];
 
 /** Transforms a CEM declaration into our ComponentApi format */
@@ -415,11 +423,13 @@ export { categories, type Category } from "./component-categories";
 export const sourceLabels = {
   core: "Core",
   block: "Block",
+  lab: "Lab",
 } as const;
 
 export const statusLabels = {
   stable: "Stable",
   beta: "Beta",
+  experimental: "Experimental",
   deprecated: "Deprecated",
   planned: "Planned",
 } as const;

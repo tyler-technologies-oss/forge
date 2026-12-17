@@ -1,0 +1,250 @@
+---
+title: Date Time Picker
+description: A composite calendar and time picker for selecting a single date and time, a time range, a bookable time slot, or a date and time range.
+status: experimental
+source: lab
+category: forms
+storybookId: lab-date-time-picker--demo
+---
+
+import Header from "./header.astro";
+import Example from "../../../components/Example.astro";
+import Rules from "../../../components/Rules.astro";
+import Rule from "../../../components/Rule.astro";
+import InlineMessage from "../../../components/docs/InlineMessage.astro";
+import AnatomyDemo from "../../../components/docs/AnatomyDemo.astro";
+import AnatomyMarker from "../../../components/docs/AnatomyMarker.astro";
+
+<InlineMessage theme="warning" title="Experimental (Lab)">
+  Date Time Picker ships in `@tylertech/forge-labs`, Forge's experimental package. Lab is never stable: any release, including a patch, may contain breaking changes. Pin an exact version and expect to adapt when upgrading. If the component graduates to `@tylertech/forge`, the `forge-date-time-picker` tag stays the same and only the import changes.
+</InlineMessage>
+
+<Header />
+
+## Overview
+
+Date time pickers combine an interactive calendar with time selection controls in a single composite surface so users can choose a date and time together. They support choosing a single date and time, a start and end time range, a list of bookable time slots, or a full multi-day date and time range.
+
+The component renders inline by default — suited for scheduling views, booking flows, and side panels — and can also anchor to a trigger element to open as a popover on desktop or a fullscreen bottom sheet on phone-sized viewports.
+
+## Usage
+
+`forge-date-time-picker` combines a calendar and time UI through `time-mode` (`single`, `range`, or `slots`), `date-mode` (`single` or `range`), `value-mode` (`temporal`, `iso`, or `date`), `min`/`max`, `min-time`/`max-time`/`step`, `orientation`, `summary`, `today-button`/`clear-button`, `show-footer`, and `anchor`. Use it when a user needs to pick both a date and a time as one coordinated selection — such as scheduling a meeting, booking an appointment slot, or filtering an activity window. For a date without a time, use a <a href={`${import.meta.env.BASE_URL}components/date-picker/usage/`}>date picker</a> or <a href={`${import.meta.env.BASE_URL}components/date-range-picker/usage/`}>date range picker</a> instead; for a time without a date, use a <a href={`${import.meta.env.BASE_URL}components/time-picker/usage/`}>time picker</a>.
+
+## Slot locations
+
+Use the named slots to place custom headings, a caption above the time controls, or footer actions (when `show-footer` is enabled). The component also exposes `today-button-text`, `clear-button-text`, `previous-month-button-text`, and `next-month-button-text` slots for overriding button labels.
+
+<AnatomyDemo>
+  <forge-card class="my-large" style="--forge-card-overflow: visible">
+    <forge-date-time-picker
+      time-mode="slots"
+      min-time="09:00"
+      max-time="11:00"
+      step="30"
+      show-footer>
+      <div slot="header" class="relative">
+        <div class="striped-box h-10"></div>
+        <AnatomyMarker
+          label={1}
+          title="header"
+          description="Optional content rendered above the calendar and time region."
+          placement="center"
+        />
+      </div>
+      <div slot="time-label" class="relative">
+        <span class="text-label2 text-medium">Available times</span>
+        <AnatomyMarker
+          label={2}
+          title="time-label"
+          description="Optional caption rendered directly above the time inputs or slot list."
+          placement="top"
+          outside
+        />
+      </div>
+      <div slot="footer-start" class="relative inline-flex">
+        <forge-button variant="text">Cancel</forge-button>
+        <AnatomyMarker
+          label={3}
+          title="footer-start"
+          description="Inline-start footer zone (shown when show-footer is set)."
+          placement="top-end"
+          outside
+        />
+      </div>
+      <div slot="footer-center" class="relative inline-flex">
+        <div class="striped-box h-9 w-24"></div>
+        <AnatomyMarker
+          label={4}
+          title="footer-center"
+          description="Centered footer zone for status or helper text."
+          placement="center"
+        />
+      </div>
+      <div slot="footer-end" class="relative inline-flex">
+        <forge-button variant="raised">Continue</forge-button>
+        <AnatomyMarker
+          label={5}
+          title="footer-end"
+          description="Inline-end footer zone, commonly used for primary confirmation actions."
+          placement="top-start"
+          outside
+        />
+      </div>
+    </forge-date-time-picker>
+  </forge-card>
+</AnatomyDemo>
+
+## Rules
+
+<Rules>
+  <Rule
+    variant="do"
+    rules={[
+      "Use time-mode=\"slots\" for appointment or booking flows where only discrete, pre-defined times are valid.",
+      "Provide clear labels via single-label, from-label, and to-label when capturing a specific start or end time.",
+      "Display the relevant time zone in surrounding copy or a header slot when users and events can span time zones.",
+      "Check event.detail.complete on forge-date-time-picker-change before committing a selection, since partial edits also emit change events.",
+    ]}
+  />
+
+  <Rule
+    variant="dont"
+    rules={[
+      "Don't use a date time picker when only a date or only a time is needed — use a date picker, date range picker, or time picker instead.",
+      "Don't combine date-mode=\"range\" with time-mode=\"slots\" — slot lists apply to a single date.",
+      "Don't rely on the visual summary panel as the sole confirmation of a selection; it is aria-hidden and decorative.",
+      "Don't build critical production workflows on a lab component without pinning an exact version of @tylertech/forge-labs.",
+    ]}
+  />
+</Rules>
+
+## Basic usage
+
+By default, `forge-date-time-picker` renders a single-date calendar paired with a single time input (`time-mode="single"`, `date-mode="single"`).
+
+<Example description="A default date time picker for selecting a single date and time.">
+  <forge-date-time-picker></forge-date-time-picker>
+</Example>
+
+## Time slots
+
+Set `time-mode="slots"` to render a scrollable listbox of bookable time pills generated from `min-time`, `max-time`, and `step` (or pass a custom `slots` array in JavaScript). Pair it with the `time-label` and `footer-*` slots (with `show-footer`) for appointment booking flows.
+
+<Example description="A booking-style date time picker with 30-minute time slots, a time label, and a footer action.">
+  <forge-date-time-picker time-mode="slots" min-time="09:00" max-time="17:00" step="30" show-footer>
+    <span slot="time-label">Available times</span>
+    <forge-button slot="footer-end" variant="raised">Continue</forge-button>
+  </forge-date-time-picker>
+</Example>
+
+## Time range
+
+Set `time-mode="range"` to capture a start and end time on a single date. Use `from-label` and `to-label` to caption the two time inputs. Once a valid range is selected, the picker displays the calculated duration below the inputs.
+
+<Example description="A date time picker capturing a start and end time on a single date.">
+  <forge-date-time-picker time-mode="range" from-label="Start time" to-label="End time"></forge-date-time-picker>
+</Example>
+
+## Date range
+
+Set `date-mode="range"` to let users pick a start and end date on the calendar. A quick-range sidebar offers presets for Today, This week, Next 7 days, and This month; add `no-presets` to hide it. Combine with `time-mode="range"` to capture a full date and time window.
+
+<Example description="A date and time range picker with quick-range presets.">
+  <forge-date-time-picker date-mode="range" time-mode="range"></forge-date-time-picker>
+</Example>
+
+## Working with values
+
+<InlineMessage theme="info" title="Value modes and Temporal">
+  The `value-mode` attribute controls the shape of `picker.value` and `event.detail.value`:
+
+  - `"temporal"` (default) — returns a `Temporal.PlainDateTime` (or `{ from, to }` in range modes). In browsers without native `Temporal`, the component lazily loads `temporal-polyfill/global`; until it resolves, `value` falls back to an ISO string.
+  - `"iso"` — returns a local `YYYY-MM-DDTHH:mm` (or with seconds) string without loading a polyfill.
+  - `"date"` — returns a standard JavaScript `Date` instance (or `{ from, to }`) without loading a polyfill.
+
+  Listen to `forge-date-time-picker-change` for user updates, and check `event.detail.complete` to distinguish complete selections from partial edits. Because the element is form-associated, setting `name` and `required` participates in native form submission and constraint validation.
+</InlineMessage>
+
+```js
+const picker = document.querySelector("forge-date-time-picker");
+picker.valueMode = "iso";
+
+picker.addEventListener("forge-date-time-picker-change", (event) => {
+  const { value, complete, source } = event.detail;
+  if (complete) {
+    console.log("Selected:", value, "via", source);
+  }
+});
+```
+
+## Summary panel
+
+Add `summary` to display a branded side panel echoing the active date selection. It is useful as a visual anchor in scheduling flows and can be customized with the `--forge-date-time-picker-summary-*` CSS custom properties.
+
+<Example description="A date time picker with the optional summary side panel enabled.">
+  <forge-date-time-picker summary></forge-date-time-picker>
+</Example>
+
+## Orientation
+
+By default, `orientation="auto"` places the calendar and time controls side by side in `slots` mode and stacks them in `single` and `range` modes. Set `orientation="horizontal"` or `orientation="vertical"` to force a specific layout.
+
+<Example description="A single-time picker forced into a horizontal side-by-side layout.">
+  <forge-date-time-picker orientation="horizontal"></forge-date-time-picker>
+</Example>
+
+## Format, today, and clear
+
+Set `use-24-hour-time` for 24-hour display, `allow-seconds` to include seconds, and `today-button` / `clear-button` to render action buttons below the calendar and time controls.
+
+<Example description="A 24-hour date time picker with Today and Clear buttons.">
+  <forge-date-time-picker use-24-hour-time today-button clear-button></forge-date-time-picker>
+</Example>
+
+## Constraints
+
+Set `min` and `max` to bound selectable dates and times (as ISO strings or `Date` objects). On the `min` and `max` boundary dates, time inputs and slots are automatically constrained to the allowed time of day.
+
+<Example description="A date time picker constrained to a bounded date and time window.">
+  <forge-date-time-picker
+    min="2026-06-10T09:00"
+    max="2026-06-20T17:00"
+    time-mode="slots"
+    min-time="08:00"
+    max-time="18:00"
+    step="30"></forge-date-time-picker>
+</Example>
+
+For dynamic rules such as excluding weekends, holidays, or already-booked time slots, set `disabledDates`, `disabledDaysOfWeek`, `disableDayCallback`, or `disableSlotCallback` in JavaScript:
+
+```js
+const picker = document.querySelector("forge-date-time-picker");
+
+// Disable Saturdays (6) and Sundays (0)
+picker.disabledDaysOfWeek = [0, 6];
+
+// Disable individual slots dynamically for a given date
+picker.disableSlotCallback = (date, slot) => {
+  return date.getDay() === 5 && slot.value >= "15:00";
+};
+```
+
+## Overlay and pairing with a date time field
+
+Set `anchor` (an element ID) or `anchorElement` along with `open` to render the picker inside a <a href={`${import.meta.env.BASE_URL}components/popover/usage/`}>popover</a> anchored to a trigger control. On phone-sized viewports (`599px` and narrower), an anchored picker automatically switches to a fullscreen `forge-bottom-sheet` with a close button.
+
+```html
+<forge-button id="schedule-trigger" variant="outlined">Pick date &amp; time</forge-button>
+<forge-date-time-picker anchor="schedule-trigger" placement="bottom-start"></forge-date-time-picker>
+```
+
+For a complete text input experience with masked typing and a dropdown trigger, pair `forge-date-time-picker` with `@tylertech/forge-labs/date-time-field` by setting the field's `picker` attribute to the picker's `id`.
+
+## Disabled and read-only
+
+Set `disabled` to prevent interaction and exclude the picker from form submission, or `readonly` to display the current selection without allowing changes.
+
+<Example description="A disabled date time picker.">
+  <forge-date-time-picker disabled orientation="horizontal"></forge-date-time-picker>
+</Example>
