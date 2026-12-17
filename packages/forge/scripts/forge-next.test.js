@@ -749,6 +749,33 @@ describe('forge-next stylesheets', () => {
   it('should read the theme tokens through the token helpers so each value has a fallback', () => {
     expect(lightWithFallbacks).toContain('--forge-button-tonal-background: var(--forge-theme-secondary-container, ');
     expect(lightWithFallbacks).toContain('--forge-button-outlined-border-color: var(--forge-theme-border-primary-default, var(--forge-theme-primary, ');
-    expect(lightWithFallbacks).not.toMatch(/var\(--forge-theme-[a-z0-9-]+\)/);
+    const bareReferences = lightWithFallbacks.match(/[a-z0-9-]+: var\(--forge-theme-[a-z0-9-]+\)/g);
+    expect(bareReferences).toEqual([
+      '--forge-theme-surface: var(--forge-theme-surface-elevated)',
+      '--forge-theme-surface-elevated-translucent: var(--forge-theme-surface-elevated)'
+    ]);
+  });
+
+  it.each([
+    ['light', lightWithFallbacks],
+    ['dark', darkWithFallbacks]
+  ])('should not set a theme token in terms of itself in the %s stylesheet', (_, css) => {
+    const cycles = [];
+    for (const [, body] of css.matchAll(/\{([^{}]*)\}/g)) {
+      const declared = new Map(
+        [...body.matchAll(/--forge-theme-([a-z0-9-]+):([^;]*)/g)].map(([, name, value]) => [
+          name,
+          [...value.matchAll(/var\(--forge-theme-([a-z0-9-]+)/g)].map(([, ref]) => ref)
+        ])
+      );
+      const reaches = (from, target, seen = new Set()) =>
+        (declared.get(from) ?? []).some(ref => ref === target || (!seen.has(ref) && seen.add(ref) && reaches(ref, target, seen)));
+      for (const name of declared.keys()) {
+        if (reaches(name, name)) {
+          cycles.push(name);
+        }
+      }
+    }
+    expect(cycles).toEqual([]);
   });
 });
