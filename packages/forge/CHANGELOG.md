@@ -12,7 +12,95 @@
   - The `slide` and `fade` classes are no longer added to the host element. Use the `:state(slide)` and `:state(fade)` custom states instead.
   - Changing `index` or `animationType` now updates the views as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the views after changing a property.
   - `index` and `animation-type` are no longer reflected as attributes when they are set to their default values.
-  
+
+## 3.30.0
+
+### Features
+
+- f04b63a: **app-layout**: add `close-aria-label` and `menu-tooltip-text` so the built-in navigation button labels can be translated, and add `tooltip-text` to the app bar menu, help and notification buttons
+
+### Bug Fixes
+
+- 0d6fc72: **app-bar-profile-button**: stop moving focus to the profile button on Escape after the profile card closes. The button's document `keydown` listener is now removed when the card closes, instead of staying attached until the element is destroyed.
+- b2f82cc: correct JSDoc types that don't match the component APIs
+
+  The custom elements manifest now lists the real types for attributes and properties that were documented with the wrong type, such as `forge-overlay`'s `open` (`boolean`, not `string`), `forge-popover`'s `preset` (`PopoverPreset`) and `forge-linear-progress`'s `theme` (`LinearProgressTheme`). `forge-file-picker`'s attribute is now listed as `max-size` instead of `maxSize`.
+- 32318e8: **list**: document `focusPropagation` on `forge-list-item` as `'allow' | 'off'` instead of boolean
+- 459de33: **multi-select-header**: hide the header when the `hidden` attribute is set
+
+### Documentation
+
+- 84dbf20: **list**: explain that multi-line list items need `two-line`, `three-line` or `wrap`, link those attributes to the `secondary-text` and `tertiary-text` slots, and add multi-line and status list blocks
+
+### Dependencies
+
+- Updated dependencies [2b5a888, 2b5a888, 92e400f]
+  - @tylertech/forge-tokens@0.4.0
+  - @tylertech/forge-core@3.7.0
+
+### Other Changes
+
+- 2b5a888: Add easing tokens named for what they're for, and retune the defaults so interface motion starts fast and settles gently.
+  - New `easing-move` (`cubic-bezier(0.77, 0, 0.175, 1)`) for things that move, resize or rotate while on screen.
+  - New `easing-drawer` (`cubic-bezier(0.32, 0.72, 0, 1)`) for drawers and sheets sliding in from an edge.
+  - New `easing-gentle` (`cubic-bezier(0.25, 0.1, 0.25, 1)`) for color, hover and other soft changes.
+  - `easing-standard` is now `cubic-bezier(0.23, 1, 0.32, 1)` (was `cubic-bezier(0.2, 0, 0, 1)`), the default for anything entering or leaving.
+  - `easing-decelerate` now matches `easing-standard`. Its old curve (`cubic-bezier(0, 0, 0, 1)`) jumped most of the way in the first few frames and then stalled.
+  - `easing-decelerate`, `easing-accelerate`, `easing-emphasized`, `easing-emphasized-accelerate` and `easing-emphasized-decelerate` are deprecated and will be removed in the next major version. Use `easing-standard` in place of the first four, and `easing-drawer` in place of `easing-emphasized-decelerate`. They still work until then.
+  - Every easing token now has a description, which shows on the docs site.
+
+  Components now use the token that fits each motion: `standard` for enter and exit (popover, dialog, tooltip, backdrop, toast, badge, radio and the checkbox mark); `move` for on-screen movement (open icon, switch handle, expansion panel, view switcher, mini drawer, meter, dialog dragging, avatar size, table sort icon, color picker handle and the CSS-only field label); `drawer` for drawers, sheet dialogs, the bottom sheet and split view panels; and `gentle` for color and hover changes (buttons, icon buttons, FAB, button toggle, chips, field surface, checkbox background, step icons, table rows, progress theme changes and the secret reveal).
+- 2b5a888: Stop animating things that happen on every key press.
+  - The focus indicator now appears at its final width instead of playing a 600ms grow-and-shrink each time something gets keyboard focus. `--forge-focus-indicator-duration` now defaults to `0s`; set it, for example to `600ms`, to bring the animation back.
+  - Selecting a tab with the keyboard (Enter, Space, or arrow keys with `auto-activate`) moves the indicator and scrolls the tab into view at once. Clicking a tab still slides the indicator and scrolls smoothly.
+  - Tab bar scrolling now actually skips smooth scrolling when the user prefers reduced motion. Before, the scroll container's `scroll-behavior: smooth` still applied.
+- 2b5a888: State layers no longer show a ripple by default. Pressing an element now shows a flat pressed overlay across the element, which fades in over `--forge-state-layer-pressed-duration` and stays for at least 225ms. To keep the ripple, set the new `ripple` attribute on a `forge-state-layer`, or turn it on for every state layer with `window.TylerForgeGlobalConfiguration = { 'forge-state-layer': { ripple: true } }`. The ripple is not shown when the user prefers reduced motion.
+- 2b5a888: Toasts now slide and fade in and out over 400ms with `easing-gentle`, using CSS transitions instead of keyframe animations. Showing a toast again while it's closing turns it around from where it is, instead of restarting the animation. Under reduced motion, toasts fade without sliding. The default `--forge-toast-enter-duration` and `--forge-toast-exit-duration` are now 400ms, and `--forge-toast-enter-timing` and `--forge-toast-exit-timing` default to `easing-gentle`.
+- 2b5a888: Tree items now grow open and shrink closed over 200ms with `easing-move` when opened or closed by pointer or from code, and the default expand icon turns in step. Opening and closing with the keyboard stays instant, and so does everything under reduced motion. Collapsed children are still removed from layout once closed, so large trees stay fast. The `children` part now wraps a new inner element that holds the header, children and footer.
+- 2b5a888: Dragging a bottom sheet does less work per move. It updates the sheet's height at most once per frame, and sets it on the dialog surface directly instead of through an inherited `--forge-dialog-max-height` custom property, which made the browser recalculate styles for everything inside the sheet on every move.
+- 2b5a888: The `design-tokens.json` manifest (schema 1.3.0) now marks deprecated tokens with a `deprecated` message taken from `@tylertech/forge-tokens`, such as `"Use standard instead"` for `--forge-animation-easing-accelerate`. The easing token descriptions now match how each curve is meant to be used, and the new `move`, `drawer` and `gentle` easing tokens have descriptions, which the manifest build requires.
+- 2b5a888: Drawers, modal drawers and sheet dialogs (the `left-sheet`, `right-sheet`, `top-sheet` and `bottom-sheet` presets) now open in 500ms and close in 400ms, instead of 250ms and 200ms (300ms and 200ms for sheets), so large surfaces sliding in from an edge feel calm rather than abrupt. Centered and full-screen dialogs open in 250ms and close in 200ms, instead of 200ms and 150ms.
+- 2b5a888: Replace slow-starting (ease-in) curves and shorten animations that ran longer than 300ms.
+  - Toast and backdrop exits, the checkbox check mark, and the CSS-only field label now use `easing-decelerate` instead of an accelerating curve.
+  - The table sort icon and column resize indicator use `easing-standard` instead of `easing-accelerate`, and the resize indicator takes 150ms instead of 250ms.
+  - The skeleton shimmer moves at a constant speed (`linear`) instead of `ease-in`.
+  - The open icon (for example the select and autocomplete chevron) and expansion panel open and close in 250ms instead of 400ms, so they stay in step with each other.
+  - Step icons change color in 200ms instead of 400ms.
+  - The color picker slider handle moves in 200ms with `easing-standard` instead of a hand-written 400ms curve.
+- 2b5a888: Fix icons that stayed blank when moved while waiting for their icon to be registered. For example, the text field's clear button icon could be invisible when the field started with a value. An icon now picks up its icon again when it's reconnected.
+- 2b5a888: Fix components that ended in the wrong state when reopened or closed during an animation.
+  - Popover, dialog and toast now stay open when reopened while animating closed. Before, they finished closing anyway, and the dialog was left with `open` set while hidden.
+  - Popover and toast `open` now report `false` as soon as they start closing, the same as dialog.
+  - Dialog no longer fires `forge-dialog-open` or `forge-dialog-close` for a close that was undone by reopening, and popover no longer fires `forge-popover-toggle` for one.
+  - Calendar month and year menus stay open, without leftover content, when reopened while closing.
+  - Split view panels end in the state that was asked for last when toggled during an animation.
+  - Expansion panels hide closed content (`hidden="until-found"`) when the user prefers reduced motion. Before, it stayed in the tab order and the accessibility tree.
+  - Banner fires `forge-banner-dismissed` when its transition is turned off, and no longer fires it early when content inside the banner finishes a transition.
+  - View switcher no longer adds a new `transitionend` listener on every height change, and no longer keeps a fixed height when the height doesn't transition.
+- 2b5a888: Use animation tokens for motion that had hand-written timing, and give panels consistent timing.
+  - The tab indicator slides with `easing-move`, read from the token so apps can change it. Tab text color changes use `easing-gentle` over 150ms.
+  - The calendar month and year menus, the calendar menu button's arrow and the range date highlight use duration and easing tokens.
+  - The circular progress value change uses `duration-long2` (500ms) and `easing-standard`.
+  - The autocomplete's legacy dropdown icon rotates with `easing-move`.
+  - Panels that resize in place (banner, view switcher and mini drawer, including its hover expansion) now take 250ms like the expansion panel. Split view panels now open in 500ms and close in 400ms like drawers and sheets.
+- 2b5a888: Elements no longer grow from or shrink to nothing. The slider value label and hidden badges now fade while scaling between 90% and 100%, instead of scaling from 0, and fade without scaling when the user prefers reduced motion. The calendar month and year menus zoom from 96% instead of 40%.
+- 2b5a888: Popovers and dialogs now open and close with subtler, faster motion. Zoom animations start from 96% scale instead of 80%, and exits use the `easing-decelerate` curve instead of an accelerating curve. Dialogs enter in 200ms (was 250ms) and exit in 150ms (was 100ms). Fullscreen dialogs fade in with a short rise instead of zooming, and fade out. The `slide` animation type now moves dialogs 16px instead of 30% of their height, and popovers 8px instead of 24px. The popover `fade` type now enters in 150ms (was 300ms), matching the other types. Sheet presets slide without fading, over 300ms in and 200ms out with `easing-emphasized-decelerate`. With reduced motion, popovers fade instead of not animating. Adds the `--forge-dialog-fullscreen-translate`, `--forge-dialog-preset-sheet-enter-animation-easing`, and `--forge-dialog-preset-sheet-exit-animation-easing` tokens.
+- 2b5a888: Popovers now fade out when the user prefers reduced motion, matching how they fade in, instead of disappearing at once. The popover docs now list the animation tokens that exist (`--forge-popover-animation-enter-duration`, `--forge-popover-zoom-exit-timing` and so on). The old names in the docs, such as `--forge-popover-zoom-duration`, never had any effect.
+- 2b5a888: Respect reduced motion in more components, fading instead of moving where possible.
+  - Tooltips fade in without sliding.
+  - Drawers and modal drawers fade in place instead of sliding in and out.
+  - Split view panels fade instead of sliding when they open and close.
+  - View switchers with the slide animation switch views at once, without animating height. The fade animation still fades.
+  - Tab bars scroll to the selected tab, and with the scroll buttons, without smooth scrolling.
+  - Skeletons no longer show the loading shimmer.
+  - Checkboxes and switches keep their color fade, but the checkmark appears at once and the switch handle moves without sliding or scaling. Before, reduced motion turned off every transition.
+  - Expansion panel content fades in instead of opening and closing with no transition.
+  - View switchers no longer wait forever for a transition that doesn't run, such as when the duration is set to 0.
+- 2b5a888: Respect reduced motion in the focus indicator, open icon and slider. The focus indicator no longer animates its ring, the open icon no longer animates its rotation, and the slider value label appears without scaling when the user prefers reduced motion. Previously these rules were ignored.
+- 2b5a888: Fix two animations that misbehaved when interrupted.
+  - The tab bar indicator no longer jumps when the active tab changes while it's still sliding. It now continues from where it is on screen.
+  - Fields no longer keep their floating label animation state when the label floats back before the animation finishes, or when the label can't animate (it isn't inset, or the density is extra small). That leftover state could keep the wrong input styles applied.
+
 ## 3.29.0
 
 ### Features
@@ -21,6 +109,7 @@
 - e928a5e: **landing-page-layout**: migrate landing page layout component from forge-extended
 
   Import it from its own subpath: `import '@tylertech/forge/landing-page-layout';`
+
 - ad86a6f: **table**: add `label`, `labelledby`, `describedby`, `labelledByElements`, and `describedByElements` to `forge-table`, applied to its rendered `<table>`, so apps can name and describe a table without reaching into its markup
 
 ### Bug Fixes

@@ -24,6 +24,51 @@ describe('sass', () => {
       expect(css).toContain('color: var(--forge-theme-primary, #3f51b5);');
     });
 
+    it('should fall back to the closest legacy token for a token that only the radix theme defines', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(border-neutral-subtle); }`);
+      expect(css).toContain('color: var(--forge-theme-border-neutral-subtle, var(--forge-theme-outline-low, #9e9e9e));');
+    });
+
+    it('should fall back to a literal value for a radix-only token without a legacy equivalent', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(categorical-indigo); background: theme.variable(surface-transparent); }`);
+      expect(css).toContain('color: var(--forge-theme-categorical-indigo, #3f51b5);');
+      expect(css).toContain('background: var(--forge-theme-surface-transparent, transparent);');
+    });
+
+    it('should use the custom prefix for radix-only tokens and their fallbacks', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(text-critical, custom); }`);
+      expect(css).toContain('color: var(--custom-theme-text-critical, var(--custom-theme-error, #b00020));');
+    });
+
+    it('should provide radix-only tokens', () => {
+      const css = compile(`@use 'theme'; .a { @include theme.provide((border-neutral-subtle: red, primary: blue)); }`);
+      expect(css).toContain('--forge-theme-border-neutral-subtle: red;');
+      expect(css).toContain('--forge-theme-primary: blue;');
+    });
+
+    it('should throw when providing an unknown token', () => {
+      expect(() => compile(`@use 'theme'; .a { @include theme.provide((border-danger-default: red)); }`)).toThrow(/Invalid token/);
+    });
+
+    it.each(['radix-light', 'radix-dark'])('should have a fallback for every token defined by the %s theme', name => {
+      const { theme } = JSON.parse(readFileSync(`tokens/theme/${name}.json`, 'utf-8'));
+      const tokens = Object.keys(theme).filter(token => !token.startsWith('$'));
+      const declarations = tokens.map(token => `--#{'${token}'}: #{theme.variable(${token})};`).join('\n');
+      const css = compile(`@use 'theme'; .a { ${declarations} }`);
+      tokens.forEach(token => expect(css).toContain(`--${token}: var(--forge-theme-${token}, `));
+    });
+
+    it('should only fall back to legacy tokens that exist', () => {
+      const css = compile(`
+        @use 'sass:map';
+        @use 'theme/tokens';
+        @each $token, $legacy in tokens.$legacy-tokens {
+          .#{$token} { --exists: #{map.has-key(tokens.$tokens, $legacy)}; }
+        }
+      `);
+      expect(css).not.toContain('--exists: false');
+    });
+
     it('should emit custom properties for the light theme', () => {
       const css = compile(`@use 'theme'; :root { @include theme.properties; }`);
       expect(css).toContain('--forge-theme-primary: #3f51b5;');

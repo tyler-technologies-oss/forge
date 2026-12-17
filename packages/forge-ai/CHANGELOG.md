@@ -1,5 +1,11 @@
 # @tylertech/forge-ai
 
+## 0.16.3
+
+### Other Changes
+
+- 2b5a888: Pick up the Forge motion refresh in the styles forge-ai compiles from Forge: the retuned and new easing tokens, the flat pressed state instead of the ripple, the focus indicator appearing without animation, and reduced-motion fades.
+
 ## 0.16.2
 
 ### Features

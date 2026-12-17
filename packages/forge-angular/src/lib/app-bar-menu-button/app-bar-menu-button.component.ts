@@ -60,6 +60,17 @@ export class AppBarMenuButtonComponent {
     return this.nativeElement.hasPopup;
   }
 
+  /** The tooltip text, which is also the button's accessible name. */
+  @Input()
+  public set tooltipText(value: AppBarMenuButtonComponentCustomElement['tooltipText']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.tooltipText = value;
+    });
+  }
+  public get tooltipText(): AppBarMenuButtonComponentCustomElement['tooltipText'] {
+    return this.nativeElement.tooltipText;
+  }
+
   constructor() {
     defineAppBarMenuButtonComponent();
     const changeDetectorRef = inject(ChangeDetectorRef);

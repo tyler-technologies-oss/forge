@@ -1,0 +1,20 @@
+---
+import ComponentHeader from "../../../components/ComponentHeader.astro";
+
+const { thumbnail = false } = Astro.props;
+---
+
+<ComponentHeader {thumbnail}>
+  <forge-multi-select-header text="3 items selected" class="w-[560px]">
+    <span slot="select-all-button-text">Select all</span>
+    <forge-icon-button slot="actions" aria-label="Download selected">
+      <forge-icon name="download"></forge-icon>
+    </forge-icon-button>
+    <forge-icon-button slot="actions" aria-label="Delete selected">
+      <forge-icon name="delete"></forge-icon>
+    </forge-icon-button>
+    <forge-icon-button slot="actions" aria-label="More actions">
+      <forge-icon name="more_vert"></forge-icon>
+    </forge-icon-button>
+  </forge-multi-select-header>
+</ComponentHeader>
