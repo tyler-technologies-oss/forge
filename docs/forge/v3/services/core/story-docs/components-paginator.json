@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-paginator": {
+      "id": "components-paginator",
+      "name": "Paginator",
+      "path": "./src/stories/components/paginator/Paginator.stories.ts",
+      "stories": {
+        "components-paginator--demo": {
+          "id": "components-paginator--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

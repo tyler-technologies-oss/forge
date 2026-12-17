@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-landing-page-layout": {
+      "id": "components-landing-page-layout",
+      "name": "Landing Page Layout",
+      "path": "./src/stories/components/landing-page-layout/LandingPageLayout.stories.ts",
+      "stories": {
+        "components-landing-page-layout--demo": {
+          "id": "components-landing-page-layout--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

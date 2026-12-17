@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-skip-link": {
+      "id": "components-skip-link",
+      "name": "Skip Link",
+      "path": "./src/stories/components/skip-link/SkipLink.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

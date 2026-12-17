@@ -1,0 +1,17 @@
+{
+  "components": {
+    "rich-text-editor-renderer": {
+      "id": "rich-text-editor-renderer",
+      "name": "Renderer",
+      "path": "./src/stories/rich-text-editor/Renderer.stories.ts",
+      "stories": {
+        "rich-text-editor-renderer--renderer": {
+          "id": "rich-text-editor-renderer--renderer",
+          "name": "Renderer",
+          "warning": "No static snippet: `meta.component` is not set."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

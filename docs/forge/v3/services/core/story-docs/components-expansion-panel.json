@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-expansion-panel": {
+      "id": "components-expansion-panel",
+      "name": "Expansion Panel",
+      "path": "./src/stories/components/expansion-panel/ExpansionPanel.stories.ts",
+      "stories": {
+        "components-expansion-panel--demo": {
+          "id": "components-expansion-panel--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

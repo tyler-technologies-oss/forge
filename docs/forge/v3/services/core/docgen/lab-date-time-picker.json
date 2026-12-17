@@ -1,0 +1,14 @@
+{
+  "components": {
+    "lab-date-time-picker": {
+      "id": "lab-date-time-picker",
+      "name": "Date Time Picker",
+      "path": "./src/stories/labs/date-time-picker/DateTimePicker.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

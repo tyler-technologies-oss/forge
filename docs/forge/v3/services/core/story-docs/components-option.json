@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-option": {
+      "id": "components-option",
+      "name": "Option",
+      "path": "./src/stories/components/option/Option.stories.ts",
+      "stories": {
+        "components-option--demo": {
+          "id": "components-option--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

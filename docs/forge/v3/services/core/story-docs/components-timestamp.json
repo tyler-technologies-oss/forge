@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-timestamp": {
+      "id": "components-timestamp",
+      "name": "Timestamp",
+      "path": "./src/stories/components/timestamp/Timestamp.stories.ts",
+      "stories": {
+        "components-timestamp--demo": {
+          "id": "components-timestamp--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

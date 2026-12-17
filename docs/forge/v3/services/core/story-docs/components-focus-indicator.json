@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-focus-indicator": {
+      "id": "components-focus-indicator",
+      "name": "Focus Indicator",
+      "path": "./src/stories/components/focus-indicator/FocusIndicator.stories.ts",
+      "stories": {
+        "components-focus-indicator--demo": {
+          "id": "components-focus-indicator--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

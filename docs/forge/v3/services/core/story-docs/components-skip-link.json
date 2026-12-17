@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-skip-link": {
+      "id": "components-skip-link",
+      "name": "Skip Link",
+      "path": "./src/stories/components/skip-link/SkipLink.stories.ts",
+      "stories": {
+        "components-skip-link--demo": {
+          "id": "components-skip-link--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

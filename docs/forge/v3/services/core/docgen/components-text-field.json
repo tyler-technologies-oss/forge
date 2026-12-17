@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-text-field": {
+      "id": "components-text-field",
+      "name": "Text Field",
+      "path": "./src/stories/components/text-field/TextField.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

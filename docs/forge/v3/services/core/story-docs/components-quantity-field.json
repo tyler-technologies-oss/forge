@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-quantity-field": {
+      "id": "components-quantity-field",
+      "name": "Quantity Field",
+      "path": "./src/stories/components/quantity-field/QuantityField.stories.ts",
+      "stories": {
+        "components-quantity-field--demo": {
+          "id": "components-quantity-field--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

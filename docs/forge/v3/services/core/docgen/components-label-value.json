@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-label-value": {
+      "id": "components-label-value",
+      "name": "Label Value",
+      "path": "./src/stories/components/label-value/LabelValue.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

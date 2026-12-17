@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-confirmation-dialog": {
+      "id": "components-confirmation-dialog",
+      "name": "Confirmation Dialog",
+      "path": "./src/stories/components/confirmation-dialog/ConfirmationDialog.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

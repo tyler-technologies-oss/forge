@@ -1,0 +1,22 @@
+{
+  "components": {
+    "rich-text-editor-recipes": {
+      "id": "rich-text-editor-recipes",
+      "name": "Recipes",
+      "path": "./src/stories/rich-text-editor/Recipes.stories.ts",
+      "stories": {
+        "rich-text-editor-recipes--form-integration": {
+          "id": "rich-text-editor-recipes--form-integration",
+          "name": "Form Integration",
+          "warning": "No static snippet: `meta.component` is not set."
+        },
+        "rich-text-editor-recipes--output-formats": {
+          "id": "rich-text-editor-recipes--output-formats",
+          "name": "Output Formats",
+          "warning": "No static snippet: `meta.component` is not set."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-drawer-modal-drawer": {
+      "id": "components-drawer-modal-drawer",
+      "name": "Modal Drawer",
+      "path": "./src/stories/components/drawer/modal-drawer/ModalDrawer.stories.ts",
+      "stories": {
+        "components-drawer-modal-drawer--demo": {
+          "id": "components-drawer-modal-drawer--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-linear-progress": {
+      "id": "components-linear-progress",
+      "name": "Linear Progress",
+      "path": "./src/stories/components/linear-progress/LinearProgress.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

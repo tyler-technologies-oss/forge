@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-structured-card": {
+      "id": "components-structured-card",
+      "name": "Structured Card",
+      "path": "./src/stories/components/structured-card/StructuredCard.stories.ts",
+      "stories": {
+        "components-structured-card--demo": {
+          "id": "components-structured-card--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

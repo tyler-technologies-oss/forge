@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-toolbar": {
+      "id": "components-toolbar",
+      "name": "Toolbar",
+      "path": "./src/stories/components/toolbar/Toolbar.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

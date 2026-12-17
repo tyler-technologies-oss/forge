@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-app-layout": {
+      "id": "components-app-layout",
+      "name": "App Layout",
+      "path": "./src/stories/components/app-layout/AppLayout.stories.ts",
+      "stories": {
+        "components-app-layout--demo": {
+          "id": "components-app-layout--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

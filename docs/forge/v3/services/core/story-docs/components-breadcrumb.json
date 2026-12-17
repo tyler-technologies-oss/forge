@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-breadcrumb": {
+      "id": "components-breadcrumb",
+      "name": "Breadcrumb",
+      "path": "./src/stories/components/breadcrumb/Breadcrumb.stories.ts",
+      "stories": {
+        "components-breadcrumb--demo": {
+          "id": "components-breadcrumb--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

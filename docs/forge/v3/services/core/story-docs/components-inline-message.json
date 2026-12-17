@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-inline-message": {
+      "id": "components-inline-message",
+      "name": "Inline Message",
+      "path": "./src/stories/components/inline-message/InlineMessage.stories.ts",
+      "stories": {
+        "components-inline-message--demo": {
+          "id": "components-inline-message--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

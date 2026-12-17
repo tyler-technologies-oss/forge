@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-date-range-picker": {
+      "id": "components-date-range-picker",
+      "name": "Date Range Picker",
+      "path": "./src/stories/components/date-range-picker/DateRangePicker.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

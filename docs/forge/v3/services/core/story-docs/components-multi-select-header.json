@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-multi-select-header": {
+      "id": "components-multi-select-header",
+      "name": "Multi Select Header",
+      "path": "./src/stories/components/multi-select-header/MultiSelectHeader.stories.ts",
+      "stories": {
+        "components-multi-select-header--demo": {
+          "id": "components-multi-select-header--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

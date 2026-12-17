@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-button-area": {
+      "id": "components-button-area",
+      "name": "Button Area",
+      "path": "./src/stories/components/button-area/ButtonArea.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

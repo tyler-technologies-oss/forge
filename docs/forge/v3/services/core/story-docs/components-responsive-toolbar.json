@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-responsive-toolbar": {
+      "id": "components-responsive-toolbar",
+      "name": "Responsive Toolbar",
+      "path": "./src/stories/components/responsive-toolbar/ResponsiveToolbar.stories.ts",
+      "stories": {
+        "components-responsive-toolbar--demo": {
+          "id": "components-responsive-toolbar--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

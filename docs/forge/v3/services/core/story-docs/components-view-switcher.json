@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-view-switcher": {
+      "id": "components-view-switcher",
+      "name": "View Switcher",
+      "path": "./src/stories/components/view-switcher/ViewSwitcher.stories.ts",
+      "stories": {
+        "components-view-switcher--demo": {
+          "id": "components-view-switcher--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

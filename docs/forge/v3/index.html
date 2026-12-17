@@ -48,19 +48,21 @@
     
     <link href="./sb-addons/storybook-core-server-presets-0/common-manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/links-1/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/storybook-web-components-docs-1/register-print-hole-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/a11y-2/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/links-2/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/themes-3/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/a11y-3/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/vueless-storybook-dark-mode-4/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/themes-4/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/docs-5/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/vueless-storybook-dark-mode-5/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/tag-badges-6/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/docs-6/manager-bundle.js" rel="modulepreload" />
     
-    <link href="./sb-addons/storybook-7/manager-bundle.js" rel="modulepreload" />
+    <link href="./sb-addons/tag-badges-7/manager-bundle.js" rel="modulepreload" />
+    
+    <link href="./sb-addons/storybook-8/manager-bundle.js" rel="modulepreload" />
       <script src="docs-redirect.js"></script>
 
 <style>
@@ -125,16 +127,15 @@
         
           window['FEATURES'] = {
   "actions": true,
-  "argTypeTargetsV7": true,
   "babelRemoveBugfixes": false,
   "backgrounds": true,
-  "changeDetection": true,
-  "componentsManifest": false,
+  "componentsManifest": true,
+  "experimentalChunkedPreviewRuntime": false,
+  "experimentalLiveServerSnippets": true,
   "controls": true,
-  "disallowImplicitActionsInRenderV8": true,
+  "docgenServer": true,
   "highlight": true,
   "interactions": true,
-  "legacyDecoratorFileOrder": false,
   "measure": true,
   "outline": true,
   "menuOnboardingChecklist": true,
@@ -168,9 +169,11 @@
         
       
         
-      
-        
-          window['TAGS_OPTIONS'] = {};
+          window['TAGS_OPTIONS'] = {
+  "hidden": {
+    "hideFromSidebar": true
+  }
+};
         
       
         
@@ -196,19 +199,21 @@
       
         import './sb-addons/storybook-core-server-presets-0/common-manager-bundle.js';
       
-        import './sb-addons/links-1/manager-bundle.js';
+        import './sb-addons/storybook-web-components-docs-1/register-print-hole-bundle.js';
       
-        import './sb-addons/a11y-2/manager-bundle.js';
+        import './sb-addons/links-2/manager-bundle.js';
       
-        import './sb-addons/themes-3/manager-bundle.js';
+        import './sb-addons/a11y-3/manager-bundle.js';
       
-        import './sb-addons/vueless-storybook-dark-mode-4/manager-bundle.js';
+        import './sb-addons/themes-4/manager-bundle.js';
       
-        import './sb-addons/docs-5/manager-bundle.js';
+        import './sb-addons/vueless-storybook-dark-mode-5/manager-bundle.js';
       
-        import './sb-addons/tag-badges-6/manager-bundle.js';
+        import './sb-addons/docs-6/manager-bundle.js';
       
-        import './sb-addons/storybook-7/manager-bundle.js';
+        import './sb-addons/tag-badges-7/manager-bundle.js';
+      
+        import './sb-addons/storybook-8/manager-bundle.js';
       
 
       import './sb-manager/runtime.js';

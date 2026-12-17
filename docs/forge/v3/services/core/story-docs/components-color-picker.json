@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-color-picker": {
+      "id": "components-color-picker",
+      "name": "Color Picker",
+      "path": "./src/stories/components/color-picker/ColorPicker.stories.ts",
+      "stories": {
+        "components-color-picker--demo": {
+          "id": "components-color-picker--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

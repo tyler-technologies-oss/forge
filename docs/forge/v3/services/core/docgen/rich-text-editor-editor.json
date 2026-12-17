@@ -1,0 +1,14 @@
+{
+  "components": {
+    "rich-text-editor-editor": {
+      "id": "rich-text-editor-editor",
+      "name": "Editor",
+      "path": "./src/stories/rich-text-editor/Editor.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

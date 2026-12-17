@@ -1,0 +1,22 @@
+{
+  "components": {
+    "components-tree": {
+      "id": "components-tree",
+      "name": "Tree",
+      "path": "./src/stories/components/tree/Tree.stories.ts",
+      "stories": {
+        "components-tree--demo": {
+          "id": "components-tree--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "components-tree--reorderable": {
+          "id": "components-tree--reorderable",
+          "name": "Reorderable",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

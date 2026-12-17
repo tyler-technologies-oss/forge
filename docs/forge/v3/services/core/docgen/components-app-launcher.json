@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-app-launcher": {
+      "id": "components-app-launcher",
+      "name": "App Launcher",
+      "path": "./src/stories/components/app-launcher/AppLauncher.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

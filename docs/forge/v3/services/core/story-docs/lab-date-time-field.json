@@ -1,0 +1,47 @@
+{
+  "components": {
+    "lab-date-time-field": {
+      "id": "lab-date-time-field",
+      "name": "Date Time Field",
+      "path": "./src/stories/labs/date-time-field/DateTimeField.stories.ts",
+      "stories": {
+        "lab-date-time-field--demo": {
+          "id": "lab-date-time-field--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--date-and-time-range": {
+          "id": "lab-date-time-field--date-and-time-range",
+          "name": "Date And Time Range",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--time-range": {
+          "id": "lab-date-time-field--time-range",
+          "name": "Time Range",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--date-range-shared-time": {
+          "id": "lab-date-time-field--date-range-shared-time",
+          "name": "Date Range Shared Time",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--slots": {
+          "id": "lab-date-time-field--slots",
+          "name": "Slots",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--standalone": {
+          "id": "lab-date-time-field--standalone",
+          "name": "Standalone",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "lab-date-time-field--consumer-toggle-and-separator": {
+          "id": "lab-date-time-field--consumer-toggle-and-separator",
+          "name": "Consumer Toggle And Separator",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

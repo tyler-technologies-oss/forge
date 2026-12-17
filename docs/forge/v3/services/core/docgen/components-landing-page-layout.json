@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-landing-page-layout": {
+      "id": "components-landing-page-layout",
+      "name": "Landing Page Layout",
+      "path": "./src/stories/components/landing-page-layout/LandingPageLayout.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

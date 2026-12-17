@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-popover": {
+      "id": "components-popover",
+      "name": "Popover",
+      "path": "./src/stories/components/popover/Popover.stories.ts",
+      "stories": {
+        "components-popover--demo": {
+          "id": "components-popover--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

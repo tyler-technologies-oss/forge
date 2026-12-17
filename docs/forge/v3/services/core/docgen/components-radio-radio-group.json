@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-radio-radio-group": {
+      "id": "components-radio-radio-group",
+      "name": "Radio Group",
+      "path": "./src/stories/components/radio/radio-group/RadioGroup.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

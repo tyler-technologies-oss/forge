@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-radio-radio-group": {
+      "id": "components-radio-radio-group",
+      "name": "Radio Group",
+      "path": "./src/stories/components/radio/radio-group/RadioGroup.stories.ts",
+      "stories": {
+        "components-radio-radio-group--demo": {
+          "id": "components-radio-radio-group--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

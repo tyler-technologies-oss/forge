@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-page-state": {
+      "id": "components-page-state",
+      "name": "Page State",
+      "path": "./src/stories/components/page-state/PageState.stories.ts",
+      "stories": {
+        "components-page-state--demo": {
+          "id": "components-page-state--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

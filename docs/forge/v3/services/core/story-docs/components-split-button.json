@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-split-button": {
+      "id": "components-split-button",
+      "name": "Split Button",
+      "path": "./src/stories/components/split-button/SplitButton.stories.ts",
+      "stories": {
+        "components-split-button--demo": {
+          "id": "components-split-button--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

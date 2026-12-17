@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-icon-button": {
+      "id": "components-icon-button",
+      "name": "Icon Button",
+      "path": "./src/stories/components/icon-button/IconButton.stories.ts",
+      "stories": {
+        "components-icon-button--demo": {
+          "id": "components-icon-button--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

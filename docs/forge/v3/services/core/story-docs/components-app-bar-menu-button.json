@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-app-bar-menu-button": {
+      "id": "components-app-bar-menu-button",
+      "name": "Menu Button",
+      "path": "./src/stories/components/app-bar/menu-button/MenuButton.stories.ts",
+      "stories": {
+        "components-app-bar-menu-button--demo": {
+          "id": "components-app-bar-menu-button--demo",
+          "name": "Demo",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

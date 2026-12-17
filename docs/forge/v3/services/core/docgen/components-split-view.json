@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-split-view": {
+      "id": "components-split-view",
+      "name": "Split View",
+      "path": "./src/stories/components/split-view/SplitView.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

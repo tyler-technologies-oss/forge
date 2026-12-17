@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-select": {
+      "id": "components-select",
+      "name": "Select",
+      "path": "./src/stories/components/select/Select.stories.ts",
+      "stories": {
+        "components-select--demo": {
+          "id": "components-select--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

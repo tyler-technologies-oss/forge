@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-content-scaffold": {
+      "id": "components-content-scaffold",
+      "name": "Content Scaffold",
+      "path": "./src/stories/components/content-scaffold/ContentScaffold.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

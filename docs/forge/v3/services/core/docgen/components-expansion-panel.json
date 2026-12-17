@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-expansion-panel": {
+      "id": "components-expansion-panel",
+      "name": "Expansion Panel",
+      "path": "./src/stories/components/expansion-panel/ExpansionPanel.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

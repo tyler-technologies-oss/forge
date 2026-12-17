@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-tree": {
+      "id": "components-tree",
+      "name": "Tree",
+      "path": "./src/stories/components/tree/Tree.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

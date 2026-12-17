@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-listbox": {
+      "id": "components-listbox",
+      "name": "Listbox",
+      "path": "./src/stories/components/listbox/Listbox.stories.ts",
+      "stories": {
+        "components-listbox--demo": {
+          "id": "components-listbox--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

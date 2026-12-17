@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-meter": {
+      "id": "components-meter",
+      "name": "Meter",
+      "path": "./src/stories/components/meter/Meter.stories.ts",
+      "stories": {
+        "components-meter--demo": {
+          "id": "components-meter--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

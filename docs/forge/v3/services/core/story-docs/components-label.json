@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-label": {
+      "id": "components-label",
+      "name": "Label",
+      "path": "./src/stories/components/label/Label.stories.ts",
+      "stories": {
+        "components-label--id-associated": {
+          "id": "components-label--id-associated",
+          "name": "ID Associated",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-floating-action-button": {
+      "id": "components-floating-action-button",
+      "name": "Floating Action Button",
+      "path": "./src/stories/components/floating-action-button/FloatingActionButton.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

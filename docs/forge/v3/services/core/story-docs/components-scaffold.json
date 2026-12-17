@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-scaffold": {
+      "id": "components-scaffold",
+      "name": "Scaffold",
+      "path": "./src/stories/components/scaffold/Scaffold.stories.ts",
+      "stories": {
+        "components-scaffold--demo": {
+          "id": "components-scaffold--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

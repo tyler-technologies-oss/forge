@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-app-bar-search": {
+      "id": "components-app-bar-search",
+      "name": "Search",
+      "path": "./src/stories/components/app-bar/Search/search.stories.ts",
+      "stories": {
+        "components-app-bar-search--demo": {
+          "id": "components-app-bar-search--demo",
+          "name": "Demo",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

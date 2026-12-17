@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-state-layer": {
+      "id": "components-state-layer",
+      "name": "State Layer",
+      "path": "./src/stories/components/state-layer/StateLayer.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

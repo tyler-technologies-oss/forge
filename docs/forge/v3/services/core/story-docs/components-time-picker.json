@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-time-picker": {
+      "id": "components-time-picker",
+      "name": "Time Picker",
+      "path": "./src/stories/components/time-picker/TimePicker.stories.ts",
+      "stories": {
+        "components-time-picker--demo": {
+          "id": "components-time-picker--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

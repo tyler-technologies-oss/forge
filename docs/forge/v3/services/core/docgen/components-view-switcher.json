@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-view-switcher": {
+      "id": "components-view-switcher",
+      "name": "View Switcher",
+      "path": "./src/stories/components/view-switcher/ViewSwitcher.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}
