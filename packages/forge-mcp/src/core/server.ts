@@ -1,4 +1,4 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { Server } from '@modelcontextprotocol/server';
 import { ResourcesHandler } from './resources-handler.js';
 import { ToolsHandler } from './tools-handler.js';
 import { PromptsHandler } from './prompts-handler.js';

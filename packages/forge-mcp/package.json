@@ -45,12 +45,14 @@
     "templates"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.0",
+    "@modelcontextprotocol/node": "~2.1.2",
+    "@modelcontextprotocol/server": "~2.4.0",
     "handlebars": "^4.7.10",
     "js-levenshtein-esm": "^2.0.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/inspector": "^0.17.2",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "@tylertech-eslint/eslint-plugin": "catalog:",
     "@tylertech/forge": "workspace:*",
     "@types/node": "catalog:",

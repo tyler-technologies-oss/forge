@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult } from '@modelcontextprotocol/server';
 import { createToolRegistry, isLegacyToolsEnabled, LEGACY_TOOL_NAMES } from './index.js';
 
 const LEAN_TOOL_NAMES = [

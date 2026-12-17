@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getComponentSource, ManifestSourceContext } from '../../services/component-source.js';
 import { getApiValidationService, ComponentApiValidationInput, ComponentValidationResults } from '../../services/api-validation-service.js';
@@ -99,7 +99,7 @@ export class ValidateComponentApiTool extends BaseToolHandler<ComponentApiValida
     };
   }
 
-  public async execute(args: ComponentApiValidationToolInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: ComponentApiValidationToolInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { component, apis = {}, version } = args;
 
     this._validateRequired(args, ['component']);

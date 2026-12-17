@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { readFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
@@ -41,7 +41,7 @@ export class VersionMigrationTool extends BaseToolHandler<VersionMigrationInput>
     };
   }
 
-  public async execute(args: VersionMigrationInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: VersionMigrationInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { from = 'v2', to = 'v3' } = args;
 
     // Validate supported version combinations

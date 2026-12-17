@@ -1,6 +1,6 @@
-import { Tool, CallToolResult, ErrorCode, McpError, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js';
-import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
-import type { JsonSchemaType, JsonSchemaValidator } from '@modelcontextprotocol/sdk/validation';
+import { Tool, CallToolResult, ProtocolError, ProtocolErrorCode, ToolAnnotations } from '@modelcontextprotocol/server';
+import { AjvJsonSchemaValidator } from '@modelcontextprotocol/server/validators/ajv';
+import type { JsonSchemaType, JsonSchemaValidator } from '@modelcontextprotocol/server';
 import { ToolHandler, ToolInput } from './tool-handler.js';
 import { getToolCallCache, ToolCallCache } from '../services/tool-call-cache.js';
 
@@ -95,13 +95,13 @@ export class ToolRegistry {
 
   /**
    * Run a tool by name. Results from cacheable tools are reused for repeat calls; error results never are.
-   * @throws McpError (InvalidParams) when no tool has this name
+   * @throws ProtocolError (InvalidParams) when no tool has this name
    */
   public async execute(name: string, args: ToolInput | undefined): Promise<CallToolResult> {
     const handler = this._handlers.get(name);
     const tool = this._tools.get(name);
     if (!handler || !tool) {
-      throw new McpError(ErrorCode.InvalidParams, `Unknown tool: ${name}. Available tools: ${[...this._tools.keys()].join(', ')}`);
+      throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}. Available tools: ${[...this._tools.keys()].join(', ')}`);
     }
 
     const normalizedArgs = args ?? {};

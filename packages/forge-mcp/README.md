@@ -170,7 +170,7 @@ node scripts/deploy-heroku.js --push --app forge-mcp # also force-push it to the
 
 Pushing requires the Heroku CLI to be logged in with access to the app. The apps live in the `forge-mcp` pipeline on the `tyler-forge-prototyping` team: `forge-mcp-next` is staging, for testing a branch before release, and `forge-mcp` is production. Deploy a branch to staging with `--app forge-mcp-next`, then promote it with `heroku pipelines:promote -a forge-mcp-next` once it's tested and merged.
 
-The server is stateless (no `Mcp-Session-Id` is issued; a fresh server/transport pair handles each request), so it scales horizontally with no session affinity required. `GET /healthz` returns `200 ok` for platform health checks.
+The server speaks MCP 2026-07-28 and the 2025-era protocols from the same URL. A 2026-07-28 client can start with `server/discover`; an older client opens with `initialize` as before. Either way the server is stateless (no session is issued, and a fresh server handles each request), so it scales horizontally with no session affinity required. `GET /healthz` returns `200 ok` for platform health checks. The stdio binary negotiates the protocol the same way.
 
 Once deployed, point any Streamable HTTP-capable client at `https://<your-deployed-url>/mcp`, e.g.:
 

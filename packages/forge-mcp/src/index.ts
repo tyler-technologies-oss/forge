@@ -1,12 +1,9 @@
 #!/usr/bin/env node
 
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { createForgeServer } from './server.js';
 
-async function main(): Promise<void> {
-  const server = await createForgeServer();
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-}
-
-main().catch(() => process.exit(1));
+// serveStdio answers both a 2026-07-28 `server/discover` opening and a 2025-era `initialize` handshake.
+serveStdio(createForgeServer, {
+  onerror: error => console.error(`Forge MCP: ${error.message}`)
+});

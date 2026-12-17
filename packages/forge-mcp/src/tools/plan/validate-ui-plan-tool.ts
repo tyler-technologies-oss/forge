@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getCEMLoader } from '../../services/cem-loader.js';
 import { getIconSearchService } from '../../services/icon-search-service.js';
@@ -53,7 +53,7 @@ export class ValidateUIPlanTool extends BaseToolHandler<ValidateUIPlanInput> {
     };
   }
 
-  public async execute(args: ValidateUIPlanInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: ValidateUIPlanInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     this._validateRequired(args, ['plan']);
 
     const parsed = this._parsePlan(args.plan);

@@ -1,4 +1,4 @@
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult } from '@modelcontextprotocol/server';
 import { REMOTE_CACHE_TTL_MS } from './remote-data-settings.js';
 
 const DEFAULT_MAX_ENTRIES = 500;

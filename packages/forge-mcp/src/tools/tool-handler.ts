@@ -1,4 +1,4 @@
-import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { Tool, CallToolResult } from '@modelcontextprotocol/server';
 
 /**
  * Base interface for tool input validation and processing

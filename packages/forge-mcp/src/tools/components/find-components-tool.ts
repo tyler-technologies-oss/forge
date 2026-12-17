@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getResourceManager } from '../../resources/index.js';
 import { getCEMLoader } from '../../services/cem-loader.js';
@@ -88,7 +88,7 @@ export class SearchComponentsTool extends BaseToolHandler<SearchComponentsInput>
     };
   }
 
-  public async execute(args: SearchComponentsInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: SearchComponentsInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { query, searchIn, limit, matchAll = false, includeRelated = false } = args;
 
     await this._resourceManager.initialize();

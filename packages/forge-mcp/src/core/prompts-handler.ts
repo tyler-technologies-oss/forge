@@ -1,5 +1,4 @@
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { ListPromptsRequestSchema, GetPromptRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { Server } from '@modelcontextprotocol/server';
 import { getTemplateEngine } from '../services/handlebars-template-engine.js';
 import { getGuidanceRulesMd } from '../services/guidance-service.js';
 
@@ -31,7 +30,7 @@ export class PromptsHandler {
 
   public registerHandlers(server: Server): void {
     // Handle prompt listing
-    server.setRequestHandler(ListPromptsRequestSchema, async () => {
+    server.setRequestHandler('prompts/list', async () => {
       try {
         return {
           prompts: this._prompts.map(prompt => ({
@@ -46,7 +45,7 @@ export class PromptsHandler {
     });
 
     // Handle prompt retrieval
-    server.setRequestHandler(GetPromptRequestSchema, async request => {
+    server.setRequestHandler('prompts/get', async request => {
       try {
         const { name, arguments: args } = request.params;
 

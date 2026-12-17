@@ -64,6 +64,7 @@ When suggesting code changes or additions, please adhere to the following guidel
 
 ## Hosted deployment
 
+- The server is on SDK v2 (`@modelcontextprotocol/server`) and serves MCP 2026-07-28 and the 2025-era protocols from one factory, `createForgeServer()` in `src/server.ts`: `createMcpHandler` for HTTP and `serveStdio` for the bin. Don't wire a transport with `server.connect()`, which only serves 2025-era clients and refuses `server/discover`, so clients would list no skills. Cache hints (`ttlMs`/`cacheScope`) are `CACHE_HINTS` in `src/server.ts`. `@modelcontextprotocol/sdk` (v1) is only a dev dependency, for the evals client.
 - The hosted HTTP server (`dist/http.js`) runs on Heroku and is deployed manually with `node scripts/deploy-heroku.js --push --app <app>`. It builds the package and force-pushes a minimal artifact, not the monorepo. `src/http.ts` only primes caches and listens; request handling (Origin check, CORS, rate limiting, routing) is `createHttpServer()` in `src/http-server.ts`, tested over a real socket in `http-server.test.ts`.
 - Heroku pipeline `forge-mcp` (team `tyler-forge-prototyping`): `forge-mcp-next` is staging, `forge-mcp` is production. Deploy branches to staging only; production gets what's on `main`.
 

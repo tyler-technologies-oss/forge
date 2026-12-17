@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { CallToolResult, ErrorCode, McpError, Tool } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult, ProtocolError, ProtocolErrorCode, Tool } from '@modelcontextprotocol/server';
 import { ToolRegistry } from './tool-registry.js';
 import { ToolHandler, ToolInput } from './tool-handler.js';
 
@@ -35,8 +35,8 @@ describe('ToolRegistry', () => {
   it('should throw an InvalidParams protocol error when the tool is unknown', async () => {
     const error = await registry.execute('missing_tool', {}).catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(McpError);
-    expect((error as McpError).code).toBe(ErrorCode.InvalidParams);
+    expect(error).toBeInstanceOf(ProtocolError);
+    expect((error as ProtocolError).code).toBe(ProtocolErrorCode.InvalidParams);
   });
 
   it('should return an isError result when the tool throws', async () => {

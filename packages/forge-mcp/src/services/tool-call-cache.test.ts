@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult } from '@modelcontextprotocol/server';
 import { ToolCallCache } from './tool-call-cache.js';
 
 const result = (text: string): CallToolResult => ({ content: [{ type: 'text', text }] });

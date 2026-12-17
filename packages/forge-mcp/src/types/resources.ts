@@ -1,4 +1,4 @@
-import { Resource } from '@modelcontextprotocol/sdk/types.js';
+import { Resource } from '@modelcontextprotocol/server';
 
 export interface ForgeResource extends Resource {
   uri: string;

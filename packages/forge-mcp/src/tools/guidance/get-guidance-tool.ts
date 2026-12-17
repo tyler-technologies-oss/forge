@@ -1,4 +1,4 @@
-import { CallToolResult, Tool } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult, Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { GuidanceManifest, GuidancePage, getGuidanceManifest, getGuidancePage, getGuidanceRulesMd, getGuidanceUrl } from '../../services/guidance-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';

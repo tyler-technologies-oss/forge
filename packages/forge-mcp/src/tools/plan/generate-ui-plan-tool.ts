@@ -1,5 +1,5 @@
 /* eslint-disable camelcase -- plan JSON keys (page_type, spacing_scale, block_id, etc.) are the documented on-wire schema; renaming them would break the plan contract. */
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { PAGE_TYPES, HEADING_ROLES, BODY_ROLES, SPACING_SCALES, REGION_NAMES } from './plan-types.js';
 import { getGuidanceRules } from '../../services/guidance-service.js';
@@ -55,7 +55,7 @@ export class GenerateUIPlanTool extends BaseToolHandler<GenerateUIPlanInput> {
     };
   }
 
-  public async execute(args: GenerateUIPlanInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: GenerateUIPlanInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     this._validateRequired(args, ['description']);
     const { description, framework, page_type_hint } = args;
 

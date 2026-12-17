@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getResourceManager } from '../../resources/index.js';
 import { ComponentSummaryResource } from '../../resources/components/component-summary-resource.js';
@@ -57,7 +57,7 @@ export class ComponentDocumentationTool extends BaseToolHandler<ComponentDocumen
     };
   }
 
-  public async execute(args: ComponentDocumentationInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: ComponentDocumentationInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     this._validateRequired(args, ['component']);
     const { component, sections, format = 'full' } = args;
 

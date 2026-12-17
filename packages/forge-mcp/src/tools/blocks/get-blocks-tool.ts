@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import {
   BlockInfo,
@@ -80,7 +80,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
     };
   }
 
-  public async execute(args: GetBlocksInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: GetBlocksInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { query, blockId, category, component, limit = 20, format = 'fragment', include_code: includeCode = false } = args;
 
     if (!BLOCK_FORMATS.includes(format)) {
@@ -106,7 +106,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
     blockId: string,
     manifest: BlocksManifest,
     format: BlockFormat
-  ): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  ): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     // Find the block in the manifest
     const block = manifest.blocks.find(b => b.id === blockId || b.file === blockId || b.file === `${blockId}.html`);
 
@@ -127,7 +127,7 @@ export class GetBlocksTool extends BaseToolHandler<GetBlocksInput> {
   private async _listBlocks(
     manifest: BlocksManifest,
     options: { query?: string; category?: string; component?: string; limit: number; format: BlockFormat; includeCode: boolean }
-  ): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  ): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { query, category, component, limit, format, includeCode } = options;
     let blocks = manifest.blocks;
     const scores = new Map<string, number>();

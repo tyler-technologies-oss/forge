@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult } from '@modelcontextprotocol/server';
 import { GetBlocksTool } from './get-blocks-tool.js';
 import { _resetBlocksManifestCacheForTests } from '../../services/blocks-manifest-service.js';
 

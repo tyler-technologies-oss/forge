@@ -1,4 +1,4 @@
-import { Tool, CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { Tool, CallToolResult } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getComponentSource } from '../../services/component-source.js';
 import { getIconSearchService } from '../../services/icon-search-service.js';

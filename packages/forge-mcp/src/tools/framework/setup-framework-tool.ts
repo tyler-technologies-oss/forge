@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { readTemplateResource } from '../../resources/base/base-template-resource.js';
 
@@ -41,7 +41,7 @@ export class FrameworkSetupTool extends BaseToolHandler<FrameworkSetupInput> {
     };
   }
 
-  public async execute(args: FrameworkSetupInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: FrameworkSetupInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { framework } = args;
 
     const templatePath = FRAMEWORK_TEMPLATE_PATHS[framework];

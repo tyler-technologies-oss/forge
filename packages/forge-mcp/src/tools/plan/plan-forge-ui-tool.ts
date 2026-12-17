@@ -1,4 +1,4 @@
-import { CallToolResult, Tool } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolResult, Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { BlockInfo, filterBlocksByCategory, getBlockCode, getBlocksManifest, searchBlocks } from '../../services/blocks-manifest-service.js';
 import { ComponentRules, getGuidanceManifest, getGuidanceRules, GuidanceRules } from '../../services/guidance-service.js';

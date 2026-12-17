@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getResourceManager } from '../../resources/index.js';
 
@@ -32,7 +32,7 @@ export class DesignTokensTool extends BaseToolHandler<DesignTokensInput> {
     };
   }
 
-  public async execute(args: DesignTokensInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: DesignTokensInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { category } = args;
 
     await this._resourceManager.initialize();

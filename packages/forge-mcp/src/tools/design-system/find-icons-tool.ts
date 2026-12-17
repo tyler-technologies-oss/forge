@@ -1,4 +1,4 @@
-import { Tool } from '@modelcontextprotocol/sdk/types.js';
+import { Tool } from '@modelcontextprotocol/server';
 import { BaseToolHandler, ToolInput } from '../tool-handler.js';
 import { getIconSearchService, IconSearchResult } from '../../services/icon-search-service.js';
 import { getTemplateEngine } from '../../services/handlebars-template-engine.js';
@@ -63,7 +63,7 @@ export class FindIconsTool extends BaseToolHandler<FindIconsInput> {
     };
   }
 
-  public async execute(args: FindIconsInput): Promise<import('@modelcontextprotocol/sdk/types.js').CallToolResult> {
+  public async execute(args: FindIconsInput): Promise<import('@modelcontextprotocol/server').CallToolResult> {
     const { query, queries = [], verify = [], limit = DEFAULT_LIMIT, include_usage: includeUsage = false } = args;
     const searches = [...new Set([...(query ? [query] : []), ...queries].map(q => q.trim()).filter(Boolean))];
     const names = verify.map(name => name.trim()).filter(Boolean);
