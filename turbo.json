@@ -16,6 +16,7 @@
     "format": {},
     "format:check": {},
     "test": {
+      "dependsOn": ["^build"],
       "outputs": []
     },
     "build:storybook": {
