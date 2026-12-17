@@ -208,10 +208,10 @@ describe('sass', () => {
 
     it('should accept the typography styles that only the next type scale defines', () => {
       const css = collapseWhitespace(
-        compile(`@use 'typography'; .a { @include typography.style(code1); } .b { font-weight: typography.variable(numbers1, font-weight); }`)
+        compile(`@use 'typography'; .a { @include typography.style(mono1); } .b { font-weight: typography.variable(numbers1, font-weight); }`)
       );
       expect(css).toContain(
-        'font-family: var(--forge-typography-code1-font-family, var(--forge-typography-font-family-mono, "Cascadia Code", ui-monospace, monospace));'
+        'font-family: var(--forge-typography-mono1-font-family, var(--forge-typography-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace));'
       );
       expect(css).toContain('font-weight: var(--forge-typography-numbers1-font-weight, ');
     });
@@ -219,7 +219,7 @@ describe('sass', () => {
     it('should not emit classes for the next-only typography styles', () => {
       const css = compile(`@use 'typography'; @include typography.classes;`);
       expect(css).toContain('.forge-typography--body1');
-      expect(css).not.toContain('.forge-typography--code1');
+      expect(css).not.toContain('.forge-typography--mono1');
     });
   });
 

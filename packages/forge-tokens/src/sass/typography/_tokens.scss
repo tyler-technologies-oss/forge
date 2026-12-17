@@ -69,7 +69,7 @@ $tokens: ();
   $tokens: map.set($tokens, $style, _style($style, $raw-style));
 }
 
-// The default styles plus those that only the Forge next type scale defines, such as `code1` and `numbers1`.
+// The default styles plus those that only the Forge next type scale defines, such as `mono1` and `numbers1`.
 // The next styles are not emitted as classes with the default styles, but can be used with `style()` and `variable()`.
 $all-tokens: $tokens;
 @each $style, $raw-style in next-raw.$styles {

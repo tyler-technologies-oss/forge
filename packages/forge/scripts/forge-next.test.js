@@ -43,7 +43,9 @@ describe('forge-next stylesheets', () => {
     for (const stylesheet of [lightWithFallbacks, darkWithFallbacks]) {
       expect(stylesheet).toContain('--forge-typography-heading1-font-weight: 600;');
       expect(stylesheet).toContain('--forge-typography-heading1-letter-spacing: 0em;');
-      expect(stylesheet).toContain('--forge-typography-code1-font-family: var(--forge-typography-font-family-mono, "Cascadia Code", ui-monospace, monospace);');
+      expect(stylesheet).toContain(
+        '--forge-typography-mono1-font-family: var(--forge-typography-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);'
+      );
     }
   });
 
