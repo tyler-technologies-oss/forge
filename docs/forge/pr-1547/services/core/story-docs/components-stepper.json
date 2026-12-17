@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-stepper": {
+      "id": "components-stepper",
+      "name": "Stepper",
+      "path": "./src/stories/components/stepper/Stepper.stories.ts",
+      "stories": {
+        "components-stepper--demo": {
+          "id": "components-stepper--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

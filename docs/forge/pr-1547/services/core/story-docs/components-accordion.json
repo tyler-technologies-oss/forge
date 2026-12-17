@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-accordion": {
+      "id": "components-accordion",
+      "name": "Accordion",
+      "path": "./src/stories/components/accordion/Accordion.stories.ts",
+      "stories": {
+        "components-accordion--demo": {
+          "id": "components-accordion--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

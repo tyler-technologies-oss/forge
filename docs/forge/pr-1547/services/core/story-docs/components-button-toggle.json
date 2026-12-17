@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-button-toggle": {
+      "id": "components-button-toggle",
+      "name": "Button Toggle",
+      "path": "./src/stories/components/button-toggle/ButtonToggle.stories.ts",
+      "stories": {
+        "components-button-toggle--demo": {
+          "id": "components-button-toggle--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `groupComponent`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

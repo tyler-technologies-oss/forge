@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-app-bar-notifications": {
+      "id": "components-app-bar-notifications",
+      "name": "Notifications",
+      "path": "./src/stories/components/app-bar/notifications/notifications.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

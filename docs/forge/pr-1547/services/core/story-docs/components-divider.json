@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-divider": {
+      "id": "components-divider",
+      "name": "Divider",
+      "path": "./src/stories/components/divider/Divider.stories.ts",
+      "stories": {
+        "components-divider--demo": {
+          "id": "components-divider--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

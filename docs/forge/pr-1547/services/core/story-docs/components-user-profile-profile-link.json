@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-user-profile-profile-link": {
+      "id": "components-user-profile-profile-link",
+      "name": "Profile Link",
+      "path": "./src/stories/components/user-profile/ProfileLink.stories.ts",
+      "stories": {
+        "components-user-profile-profile-link--demo": {
+          "id": "components-user-profile-profile-link--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

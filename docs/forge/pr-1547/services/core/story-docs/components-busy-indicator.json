@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-busy-indicator": {
+      "id": "components-busy-indicator",
+      "name": "Busy Indicator",
+      "path": "./src/stories/components/busy-indicator/BusyIndicator.stories.ts",
+      "stories": {
+        "components-busy-indicator--demo": {
+          "id": "components-busy-indicator--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

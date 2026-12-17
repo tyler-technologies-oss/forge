@@ -1,0 +1,2604 @@
+{
+  "components": {
+    "components-dialog": {
+      "id": "components-dialog",
+      "name": "forge-dialog",
+      "path": "./src/stories/components/dialog/Dialog.stories.ts",
+      "summary": "Dialogs are temporary UI elements that are used to display information, ask for input, or confirm actions. Dialogs can be modal or non-modal.",
+      "jsDocTags": {
+        "summary": [
+          "Dialogs are temporary UI elements that are used to display information, ask for input, or confirm actions. Dialogs can be modal or non-modal."
+        ]
+      },
+      "argTypes": {
+        "forge-dialog-open-event": {
+          "name": "forge-dialog-open",
+          "description": "Dispatched when the dialog is opened.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<void>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<void>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-close-event": {
+          "name": "forge-dialog-close",
+          "description": "Dispatched when the dialog is closed.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<void>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<void>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-before-close-event": {
+          "name": "forge-dialog-before-close",
+          "description": "Dispatched before the dialog is closed. This event is cancelable.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<IDialogBeforeCloseEventData>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<IDialogBeforeCloseEventData>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-move-start-event": {
+          "name": "forge-dialog-move-start",
+          "description": "Dispatched when the dialog is first moved.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<IDialogMoveStartEventData>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<IDialogMoveStartEventData>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-move-event": {
+          "name": "forge-dialog-move",
+          "description": "Dispatched when the dialog is being moved.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<IDialogMoveEventData>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<IDialogMoveEventData>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-move-end-event": {
+          "name": "forge-dialog-move-end",
+          "description": "Dispatched when the dialog is done being moved.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<void>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<void>"
+            },
+            "category": "events"
+          }
+        },
+        "forge-dialog-fullscreen-change-event": {
+          "name": "forge-dialog-fullscreen-change",
+          "description": "Dispatched when the dialog's fullscreen state changes.",
+          "type": {
+            "name": "other",
+            "value": "CustomEvent<boolean>"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "CustomEvent<boolean>"
+            },
+            "category": "events"
+          }
+        },
+        "show-method": {
+          "name": "show",
+          "description": "Shows the dialog.",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "category": "methods"
+          }
+        },
+        "hide-method": {
+          "name": "hide",
+          "description": "Hides the dialog.",
+          "type": {
+            "name": "function"
+          },
+          "table": {
+            "type": {
+              "summary": "() => void"
+            },
+            "category": "methods"
+          }
+        },
+        "default-slot": {
+          "name": "default",
+          "description": "The content of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "slots"
+          }
+        },
+        "move-handle-slot": {
+          "name": "move-handle",
+          "description": "The move handle content.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "slots"
+          }
+        },
+        "root-part": {
+          "name": "root",
+          "description": "The dialog container element.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "backdrop-part": {
+          "name": "backdrop",
+          "description": "The backdrop element.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "surface-part": {
+          "name": "surface",
+          "description": "The dialog surface element.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "move-handle-container-part": {
+          "name": "move-handle-container",
+          "description": "The alignment container for the move handle.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "move-handle-part": {
+          "name": "move-handle",
+          "description": "The move handle element.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "move-handle-icon-part": {
+          "name": "move-handle-icon",
+          "description": "The move handle icon element.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "category": "css shadow parts"
+          }
+        },
+        "--forge-dialog-background": {
+          "name": "--forge-dialog-background",
+          "description": "The background color of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-shape": {
+          "name": "--forge-dialog-shape",
+          "description": "The shape of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-elevation": {
+          "name": "--forge-dialog-elevation",
+          "description": "The elevation of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-spacing": {
+          "name": "--forge-dialog-spacing",
+          "description": "The spacing between elements inside the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-block-start-spacing": {
+          "name": "--forge-dialog-block-start-spacing",
+          "description": "The spacing at the start of the dialog block.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-block-end-spacing": {
+          "name": "--forge-dialog-block-end-spacing",
+          "description": "The spacing at the end of the dialog block.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-inline-start-spacing": {
+          "name": "--forge-dialog-inline-start-spacing",
+          "description": "The spacing at the start of the dialog inline.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-inline-end-spacing": {
+          "name": "--forge-dialog-inline-end-spacing",
+          "description": "The spacing at the end of the dialog inline.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-padding": {
+          "name": "--forge-dialog-padding",
+          "description": "The padding of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-width": {
+          "name": "--forge-dialog-width",
+          "description": "The width of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-height": {
+          "name": "--forge-dialog-height",
+          "description": "The height of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-min-width": {
+          "name": "--forge-dialog-min-width",
+          "description": "The minimum width of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-max-width": {
+          "name": "--forge-dialog-max-width",
+          "description": "The maximum width of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-min-height": {
+          "name": "--forge-dialog-min-height",
+          "description": "The minimum height of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-max-height": {
+          "name": "--forge-dialog-max-height",
+          "description": "The maximum height of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-z-index": {
+          "name": "--forge-dialog-z-index",
+          "description": "The z-index of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-handle-color": {
+          "name": "--forge-dialog-move-handle-color",
+          "description": "The color of the move handle.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-handle-size": {
+          "name": "--forge-dialog-move-handle-size",
+          "description": "The size of the move handle.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-handle-hover-cursor": {
+          "name": "--forge-dialog-move-handle-hover-cursor",
+          "description": "The cursor style when hovering over the move handle.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-handle-active-cursor": {
+          "name": "--forge-dialog-move-handle-active-cursor",
+          "description": "The cursor style when the move handle is active.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-handle-spacing": {
+          "name": "--forge-dialog-move-handle-spacing",
+          "description": "The spacing around the move handle.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-transition-duration": {
+          "name": "--forge-dialog-move-transition-duration",
+          "description": "The duration of the move transition.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-move-transition-easing": {
+          "name": "--forge-dialog-move-transition-easing",
+          "description": "The easing function of the move transition.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-moving-opacity": {
+          "name": "--forge-dialog-moving-opacity",
+          "description": "The opacity of the dialog when it is being moved.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-enter-animation-duration": {
+          "name": "--forge-dialog-enter-animation-duration",
+          "description": "The duration of the enter animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-enter-animation-easing": {
+          "name": "--forge-dialog-enter-animation-easing",
+          "description": "The easing function of the enter animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-exit-animation-duration": {
+          "name": "--forge-dialog-exit-animation-duration",
+          "description": "The duration of the exit animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-exit-animation-easing": {
+          "name": "--forge-dialog-exit-animation-easing",
+          "description": "The easing function of the exit animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-zoom-opacity": {
+          "name": "--forge-dialog-zoom-opacity",
+          "description": "The opacity of the dialog during zoom animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-zoom-scale": {
+          "name": "--forge-dialog-zoom-scale",
+          "description": "The scale of the dialog during zoom animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-fade-opacity": {
+          "name": "--forge-dialog-fade-opacity",
+          "description": "The opacity of the dialog during fade animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-slide-opacity": {
+          "name": "--forge-dialog-slide-opacity",
+          "description": "The opacity of the dialog during slide animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-slide-translate": {
+          "name": "--forge-dialog-slide-translate",
+          "description": "The translation distance of the dialog during slide animation.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-backdrop-opacity": {
+          "name": "--forge-dialog-backdrop-opacity",
+          "description": "The opacity of the dialog backdrop.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-nonmodal-elevation": {
+          "name": "--forge-dialog-nonmodal-elevation",
+          "description": "The elevation of non-modal dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-fullscreen-enter-animation-duration": {
+          "name": "--forge-dialog-fullscreen-enter-animation-duration",
+          "description": "The duration of the enter animation for fullscreen dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-fullscreen-exit-animation-duration": {
+          "name": "--forge-dialog-fullscreen-exit-animation-duration",
+          "description": "The duration of the exit animation for fullscreen dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-fullscreen-translate": {
+          "name": "--forge-dialog-fullscreen-translate",
+          "description": "The starting translation of the enter animation for fullscreen dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-position-x": {
+          "name": "--forge-dialog-position-x",
+          "description": "The x-axis position of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-position-y": {
+          "name": "--forge-dialog-position-y",
+          "description": "The y-axis position of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-preset-sheet-enter-animation-duration": {
+          "name": "--forge-dialog-preset-sheet-enter-animation-duration",
+          "description": "The duration of the enter animation for preset sheet dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-preset-sheet-enter-animation-easing": {
+          "name": "--forge-dialog-preset-sheet-enter-animation-easing",
+          "description": "The easing function of the enter animation for preset sheet dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-preset-sheet-exit-animation-duration": {
+          "name": "--forge-dialog-preset-sheet-exit-animation-duration",
+          "description": "The duration of the exit animation for preset sheet dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "--forge-dialog-preset-sheet-exit-animation-easing": {
+          "name": "--forge-dialog-preset-sheet-exit-animation-easing",
+          "description": "The easing function of the exit animation for preset sheet dialogs.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {},
+            "defaultValue": {},
+            "category": "css custom properties"
+          }
+        },
+        "animationType": {
+          "name": "animationType",
+          "description": "The animation type of the dialog.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "zoom",
+              "slide",
+              "fade"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogAnimationType"
+            },
+            "defaultValue": {
+              "summary": "'zoom'"
+            },
+            "category": "properties"
+          }
+        },
+        "fullscreenThreshold": {
+          "name": "fullscreenThreshold",
+          "description": "The screen width at which the dialog will switch to fullscreen.",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "599"
+            },
+            "category": "properties"
+          }
+        },
+        "triggerElement": {
+          "name": "triggerElement",
+          "description": "The element that triggers the dialog.",
+          "type": {
+            "name": "other",
+            "value": "HTMLElement"
+          },
+          "control": false,
+          "table": {
+            "type": {
+              "summary": "HTMLElement | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "positionStrategy": {
+          "name": "positionStrategy",
+          "description": "Controls whether the dialog is rendered relative to the viewport or its nearest containing block.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "viewport",
+              "container"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogPositionStrategy"
+            },
+            "defaultValue": {
+              "summary": "'viewport'"
+            },
+            "category": "properties"
+          }
+        },
+        "sizeStrategy": {
+          "name": "sizeStrategy",
+          "description": "Controls the block and/or inline size of the dialog. Defaults to the size of the content it contains.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "content",
+              "container-inline",
+              "container-block"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogSizeStrategy"
+            },
+            "defaultValue": {
+              "summary": "'content'"
+            },
+            "category": "properties"
+          }
+        },
+        "labelledBy": {
+          "name": "labelledBy",
+          "description": "The id or ids of elements in the dialog's root node that label the dialog. Takes precedence over `label`.\n\nUse this to associate elements by id across the shadow boundary.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string | string[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "describedBy": {
+          "name": "describedBy",
+          "description": "The id or ids of elements in the dialog's root node that describe the dialog. Takes precedence over `description`.\n\nUse this to associate elements by id across the shadow boundary.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string | string[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "labelledByElements": {
+          "name": "labelledByElements",
+          "description": "The elements that label the dialog. Takes precedence over `labelledBy` and `label`.",
+          "type": {
+            "name": "array",
+            "value": {
+              "name": "other",
+              "value": "Element"
+            }
+          },
+          "table": {
+            "type": {
+              "summary": "Element[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "describedByElements": {
+          "name": "describedByElements",
+          "description": "The elements that describe the dialog. Takes precedence over `describedBy` and `description`.",
+          "type": {
+            "name": "array",
+            "value": {
+              "name": "other",
+              "value": "Element"
+            }
+          },
+          "table": {
+            "type": {
+              "summary": "Element[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "properties"
+          }
+        },
+        "open": {
+          "name": "open",
+          "description": "Indicates whether the dialog is open.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "mode": {
+          "name": "mode",
+          "description": "The mode of the dialog.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "modal",
+              "inline-modal",
+              "nonmodal"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogMode"
+            },
+            "defaultValue": {
+              "summary": "'modal'"
+            },
+            "category": "attributes"
+          }
+        },
+        "type": {
+          "name": "type",
+          "description": "The type of the dialog.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "dialog",
+              "alertdialog"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogType"
+            },
+            "defaultValue": {
+              "summary": "'dialog'"
+            },
+            "category": "attributes"
+          }
+        },
+        "animation-type": {
+          "name": "animation-type",
+          "description": "The animation type of the dialog.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "none",
+              "zoom",
+              "slide",
+              "fade"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogAnimationType"
+            },
+            "defaultValue": {
+              "summary": "'zoom'"
+            },
+            "category": "attributes"
+          }
+        },
+        "preset": {
+          "name": "preset",
+          "description": "The preset design that the dialog will apply.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "dialog",
+              "bottom-sheet",
+              "top-sheet",
+              "left-sheet",
+              "right-sheet"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogPreset"
+            },
+            "defaultValue": {
+              "summary": "'dialog'"
+            },
+            "category": "attributes"
+          }
+        },
+        "persistent": {
+          "name": "persistent",
+          "description": "Indicates whether the dialog is dismissible via escape and backdrop click or not.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "fullscreen": {
+          "name": "fullscreen",
+          "description": "Indicates whether the dialog is fullscreen or not.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "fullscreen-threshold": {
+          "name": "fullscreen-threshold",
+          "description": "The screen width at which the dialog will switch to fullscreen.",
+          "type": {
+            "name": "number"
+          },
+          "table": {
+            "type": {
+              "summary": "number"
+            },
+            "defaultValue": {
+              "summary": "599"
+            },
+            "category": "attributes"
+          }
+        },
+        "trigger": {
+          "name": "trigger",
+          "description": "The selector of the element that triggers the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "''"
+            },
+            "category": "attributes"
+          }
+        },
+        "moveable": {
+          "name": "moveable",
+          "description": "Indicates whether the dialog is moveable or not.",
+          "type": {
+            "name": "boolean"
+          },
+          "table": {
+            "type": {
+              "summary": "boolean"
+            },
+            "defaultValue": {
+              "summary": "false"
+            },
+            "category": "attributes"
+          }
+        },
+        "position-strategy": {
+          "name": "position-strategy",
+          "description": "Controls whether the dialog is rendered relative to the viewport or its nearest containing block.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "viewport",
+              "container"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogPositionStrategy"
+            },
+            "defaultValue": {
+              "summary": "'viewport'"
+            },
+            "category": "attributes"
+          }
+        },
+        "size-strategy": {
+          "name": "size-strategy",
+          "description": "Controls the block and/or inline size of the dialog. Defaults to the size of the content it contains.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "content",
+              "container-inline",
+              "container-block"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogSizeStrategy"
+            },
+            "defaultValue": {
+              "summary": "'content'"
+            },
+            "category": "attributes"
+          }
+        },
+        "placement": {
+          "name": "placement",
+          "description": "The placement of the dialog.",
+          "type": {
+            "name": "enum",
+            "value": [
+              "top",
+              "right",
+              "bottom",
+              "left",
+              "custom",
+              "center",
+              "top-right",
+              "top-left",
+              "bottom-right",
+              "bottom-left"
+            ]
+          },
+          "table": {
+            "type": {
+              "summary": "DialogPlacement"
+            },
+            "defaultValue": {
+              "summary": "'center'"
+            },
+            "category": "attributes"
+          }
+        },
+        "label": {
+          "name": "label",
+          "description": "The accessible label of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "''"
+            },
+            "category": "attributes"
+          }
+        },
+        "description": {
+          "name": "description",
+          "description": "The accessible description of the dialog.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string"
+            },
+            "defaultValue": {
+              "summary": "''"
+            },
+            "category": "attributes"
+          }
+        },
+        "labelledby": {
+          "name": "labelledby",
+          "description": "The id or ids of elements in the dialog's root node that label the dialog. Takes precedence over `label`.\n\nUse this to associate elements by id across the shadow boundary.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string | string[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "attributes"
+          }
+        },
+        "describedby": {
+          "name": "describedby",
+          "description": "The id or ids of elements in the dialog's root node that describe the dialog. Takes precedence over `description`.\n\nUse this to associate elements by id across the shadow boundary.",
+          "type": {
+            "name": "string"
+          },
+          "table": {
+            "type": {
+              "summary": "string | string[] | null"
+            },
+            "defaultValue": {
+              "summary": "null"
+            },
+            "category": "attributes"
+          }
+        }
+      },
+      "apiDescription": "## Attributes\n\n```\nexport type DialogComponentAttributes = {\n  /** Indicates whether the dialog is open. */\n  open?: boolean = false;\n  /** The mode of the dialog. */\n  mode?: 'modal' | 'inline-modal' | 'nonmodal' = 'modal';\n  /** The type of the dialog. */\n  type?: 'dialog' | 'alertdialog' = 'dialog';\n  /** The animation type of the dialog. */\n  'animation-type'?: 'none' | 'zoom' | 'slide' | 'fade' = 'zoom'; // property: animationType\n  /** The preset design that the dialog will apply. */\n  preset?: 'dialog' | 'bottom-sheet' | 'top-sheet' | 'left-sheet' | 'right-sheet' = 'dialog';\n  /** Indicates whether the dialog is dismissible via escape and backdrop click or not. */\n  persistent?: boolean = false;\n  /** Indicates whether the dialog is fullscreen or not. */\n  fullscreen?: boolean = false;\n  /** The screen width at which the dialog will switch to fullscreen. */\n  'fullscreen-threshold'?: number = 599; // property: fullscreenThreshold\n  /** The selector of the element that triggers the dialog. */\n  trigger?: string = '';\n  /** Indicates whether the dialog is moveable or not. */\n  moveable?: boolean = false;\n  /** Controls whether the dialog is rendered relative to the viewport or its nearest containing block. */\n  'position-strategy'?: 'viewport' | 'container' = 'viewport'; // property: positionStrategy\n  /** Controls the block and/or inline size of the dialog. Defaults to the size of the content it contains. */\n  'size-strategy'?: 'content' | 'container-inline' | 'container-block' = 'content'; // property: sizeStrategy\n  /** The placement of the dialog. */\n  placement?: 'top' | 'right' | 'bottom' | 'left' | 'custom' | 'center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' = 'center';\n  /** The accessible label of the dialog. */\n  label?: string = '';\n  /** The accessible description of the dialog. */\n  description?: string = '';\n  /**\n   * The id or ids of elements in the dialog's root node that label the dialog. Takes precedence over `label`.\n   *\n   * Use this to associate elements by id across the shadow boundary.\n   */\n  labelledby?: string | string[] | null = null; // property: labelledBy\n  /**\n   * The id or ids of elements in the dialog's root node that describe the dialog. Takes precedence over `description`.\n   *\n   * Use this to associate elements by id across the shadow boundary.\n   */\n  describedby?: string | string[] | null = null; // property: describedBy\n}\n```\n\n## Properties\n\n```\nexport type DialogComponentProperties = {\n  /** The element that triggers the dialog. */\n  triggerElement?: HTMLElement | null = null;\n  /** The elements that label the dialog. Takes precedence over `labelledBy` and `label`. */\n  labelledByElements?: Element[] | null = null;\n  /** The elements that describe the dialog. Takes precedence over `describedBy` and `description`. */\n  describedByElements?: Element[] | null = null;\n}\n```\n\n## Events\n\n```\nexport type DialogComponentEvents = {\n  /** Dispatched when the dialog is opened. */\n  'forge-dialog-open': CustomEvent<void>;\n  /** Dispatched when the dialog is closed. */\n  'forge-dialog-close': CustomEvent<void>;\n  /** Dispatched before the dialog is closed. This event is cancelable. */\n  'forge-dialog-before-close': CustomEvent<IDialogBeforeCloseEventData>;\n  /** Dispatched when the dialog is first moved. */\n  'forge-dialog-move-start': CustomEvent<IDialogMoveStartEventData>;\n  /** Dispatched when the dialog is being moved. */\n  'forge-dialog-move': CustomEvent<IDialogMoveEventData>;\n  /** Dispatched when the dialog is done being moved. */\n  'forge-dialog-move-end': CustomEvent<void>;\n  /** Dispatched when the dialog's fullscreen state changes. */\n  'forge-dialog-fullscreen-change': CustomEvent<boolean>;\n}\n```\n\n## Methods\n\n```\nexport type DialogComponentMethods = {\n  /** Shows the dialog. */\n  show(): void;\n  /** Hides the dialog. */\n  hide(): void;\n}\n```\n\n## Slots\n\n- default: The content of the dialog.\n- move-handle: The move handle content.\n\n## CSS Custom Properties\n\n- --forge-dialog-background: The background color of the dialog.\n- --forge-dialog-shape: The shape of the dialog.\n- --forge-dialog-elevation: The elevation of the dialog.\n- --forge-dialog-spacing: The spacing between elements inside the dialog.\n- --forge-dialog-block-start-spacing: The spacing at the start of the dialog block.\n- --forge-dialog-block-end-spacing: The spacing at the end of the dialog block.\n- --forge-dialog-inline-start-spacing: The spacing at the start of the dialog inline.\n- --forge-dialog-inline-end-spacing: The spacing at the end of the dialog inline.\n- --forge-dialog-padding: The padding of the dialog.\n- --forge-dialog-width: The width of the dialog.\n- --forge-dialog-height: The height of the dialog.\n- --forge-dialog-min-width: The minimum width of the dialog.\n- --forge-dialog-max-width: The maximum width of the dialog.\n- --forge-dialog-min-height: The minimum height of the dialog.\n- --forge-dialog-max-height: The maximum height of the dialog.\n- --forge-dialog-z-index: The z-index of the dialog.\n- --forge-dialog-move-handle-color: The color of the move handle.\n- --forge-dialog-move-handle-size: The size of the move handle.\n- --forge-dialog-move-handle-hover-cursor: The cursor style when hovering over the move handle.\n- --forge-dialog-move-handle-active-cursor: The cursor style when the move handle is active.\n- --forge-dialog-move-handle-spacing: The spacing around the move handle.\n- --forge-dialog-move-transition-duration: The duration of the move transition.\n- --forge-dialog-move-transition-easing: The easing function of the move transition.\n- --forge-dialog-moving-opacity: The opacity of the dialog when it is being moved.\n- --forge-dialog-enter-animation-duration: The duration of the enter animation.\n- --forge-dialog-enter-animation-easing: The easing function of the enter animation.\n- --forge-dialog-exit-animation-duration: The duration of the exit animation.\n- --forge-dialog-exit-animation-easing: The easing function of the exit animation.\n- --forge-dialog-zoom-opacity: The opacity of the dialog during zoom animation.\n- --forge-dialog-zoom-scale: The scale of the dialog during zoom animation.\n- --forge-dialog-fade-opacity: The opacity of the dialog during fade animation.\n- --forge-dialog-slide-opacity: The opacity of the dialog during slide animation.\n- --forge-dialog-slide-translate: The translation distance of the dialog during slide animation.\n- --forge-dialog-backdrop-opacity: The opacity of the dialog backdrop.\n- --forge-dialog-nonmodal-elevation: The elevation of non-modal dialogs.\n- --forge-dialog-fullscreen-enter-animation-duration: The duration of the enter animation for fullscreen dialogs.\n- --forge-dialog-fullscreen-exit-animation-duration: The duration of the exit animation for fullscreen dialogs.\n- --forge-dialog-fullscreen-translate: The starting translation of the enter animation for fullscreen dialogs.\n- --forge-dialog-position-x: The x-axis position of the dialog.\n- --forge-dialog-position-y: The y-axis position of the dialog.\n- --forge-dialog-preset-sheet-enter-animation-duration: The duration of the enter animation for preset sheet dialogs.\n- --forge-dialog-preset-sheet-enter-animation-easing: The easing function of the enter animation for preset sheet dialogs.\n- --forge-dialog-preset-sheet-exit-animation-duration: The duration of the exit animation for preset sheet dialogs.\n- --forge-dialog-preset-sheet-exit-animation-easing: The easing function of the exit animation for preset sheet dialogs.\n\n## CSS Parts\n\n- root: The dialog container element.\n- backdrop: The backdrop element.\n- surface: The dialog surface element.\n- move-handle-container: The alignment container for the move handle.\n- move-handle: The move handle element.\n- move-handle-icon: The move handle icon element.",
+      "renderer": "web-components",
+      "customElementsManifest": {
+        "manifestPath": "custom-elements.json",
+        "declaration": {
+          "kind": "class",
+          "description": "",
+          "name": "DialogComponent",
+          "cssProperties": [
+            {
+              "description": "The background color of the dialog.",
+              "name": "--forge-dialog-background"
+            },
+            {
+              "description": "The shape of the dialog.",
+              "name": "--forge-dialog-shape"
+            },
+            {
+              "description": "The elevation of the dialog.",
+              "name": "--forge-dialog-elevation"
+            },
+            {
+              "description": "The spacing between elements inside the dialog.",
+              "name": "--forge-dialog-spacing"
+            },
+            {
+              "description": "The spacing at the start of the dialog block.",
+              "name": "--forge-dialog-block-start-spacing"
+            },
+            {
+              "description": "The spacing at the end of the dialog block.",
+              "name": "--forge-dialog-block-end-spacing"
+            },
+            {
+              "description": "The spacing at the start of the dialog inline.",
+              "name": "--forge-dialog-inline-start-spacing"
+            },
+            {
+              "description": "The spacing at the end of the dialog inline.",
+              "name": "--forge-dialog-inline-end-spacing"
+            },
+            {
+              "description": "The padding of the dialog.",
+              "name": "--forge-dialog-padding"
+            },
+            {
+              "description": "The width of the dialog.",
+              "name": "--forge-dialog-width"
+            },
+            {
+              "description": "The height of the dialog.",
+              "name": "--forge-dialog-height"
+            },
+            {
+              "description": "The minimum width of the dialog.",
+              "name": "--forge-dialog-min-width"
+            },
+            {
+              "description": "The maximum width of the dialog.",
+              "name": "--forge-dialog-max-width"
+            },
+            {
+              "description": "The minimum height of the dialog.",
+              "name": "--forge-dialog-min-height"
+            },
+            {
+              "description": "The maximum height of the dialog.",
+              "name": "--forge-dialog-max-height"
+            },
+            {
+              "description": "The z-index of the dialog.",
+              "name": "--forge-dialog-z-index"
+            },
+            {
+              "description": "The color of the move handle.",
+              "name": "--forge-dialog-move-handle-color"
+            },
+            {
+              "description": "The size of the move handle.",
+              "name": "--forge-dialog-move-handle-size"
+            },
+            {
+              "description": "The cursor style when hovering over the move handle.",
+              "name": "--forge-dialog-move-handle-hover-cursor"
+            },
+            {
+              "description": "The cursor style when the move handle is active.",
+              "name": "--forge-dialog-move-handle-active-cursor"
+            },
+            {
+              "description": "The spacing around the move handle.",
+              "name": "--forge-dialog-move-handle-spacing"
+            },
+            {
+              "description": "The duration of the move transition.",
+              "name": "--forge-dialog-move-transition-duration"
+            },
+            {
+              "description": "The easing function of the move transition.",
+              "name": "--forge-dialog-move-transition-easing"
+            },
+            {
+              "description": "The opacity of the dialog when it is being moved.",
+              "name": "--forge-dialog-moving-opacity"
+            },
+            {
+              "description": "The duration of the enter animation.",
+              "name": "--forge-dialog-enter-animation-duration"
+            },
+            {
+              "description": "The easing function of the enter animation.",
+              "name": "--forge-dialog-enter-animation-easing"
+            },
+            {
+              "description": "The duration of the exit animation.",
+              "name": "--forge-dialog-exit-animation-duration"
+            },
+            {
+              "description": "The easing function of the exit animation.",
+              "name": "--forge-dialog-exit-animation-easing"
+            },
+            {
+              "description": "The opacity of the dialog during zoom animation.",
+              "name": "--forge-dialog-zoom-opacity"
+            },
+            {
+              "description": "The scale of the dialog during zoom animation.",
+              "name": "--forge-dialog-zoom-scale"
+            },
+            {
+              "description": "The opacity of the dialog during fade animation.",
+              "name": "--forge-dialog-fade-opacity"
+            },
+            {
+              "description": "The opacity of the dialog during slide animation.",
+              "name": "--forge-dialog-slide-opacity"
+            },
+            {
+              "description": "The translation distance of the dialog during slide animation.",
+              "name": "--forge-dialog-slide-translate"
+            },
+            {
+              "description": "The opacity of the dialog backdrop.",
+              "name": "--forge-dialog-backdrop-opacity"
+            },
+            {
+              "description": "The elevation of non-modal dialogs.",
+              "name": "--forge-dialog-nonmodal-elevation"
+            },
+            {
+              "description": "The duration of the enter animation for fullscreen dialogs.",
+              "name": "--forge-dialog-fullscreen-enter-animation-duration"
+            },
+            {
+              "description": "The duration of the exit animation for fullscreen dialogs.",
+              "name": "--forge-dialog-fullscreen-exit-animation-duration"
+            },
+            {
+              "description": "The starting translation of the enter animation for fullscreen dialogs.",
+              "name": "--forge-dialog-fullscreen-translate"
+            },
+            {
+              "description": "The x-axis position of the dialog.",
+              "name": "--forge-dialog-position-x"
+            },
+            {
+              "description": "The y-axis position of the dialog.",
+              "name": "--forge-dialog-position-y"
+            },
+            {
+              "description": "The duration of the enter animation for preset sheet dialogs.",
+              "name": "--forge-dialog-preset-sheet-enter-animation-duration"
+            },
+            {
+              "description": "The easing function of the enter animation for preset sheet dialogs.",
+              "name": "--forge-dialog-preset-sheet-enter-animation-easing"
+            },
+            {
+              "description": "The duration of the exit animation for preset sheet dialogs.",
+              "name": "--forge-dialog-preset-sheet-exit-animation-duration"
+            },
+            {
+              "description": "The easing function of the exit animation for preset sheet dialogs.",
+              "name": "--forge-dialog-preset-sheet-exit-animation-easing"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The dialog container element.",
+              "name": "root"
+            },
+            {
+              "description": "The backdrop element.",
+              "name": "backdrop"
+            },
+            {
+              "description": "The dialog surface element.",
+              "name": "surface"
+            },
+            {
+              "description": "The alignment container for the move handle.",
+              "name": "move-handle-container"
+            },
+            {
+              "description": "The move handle element.",
+              "name": "move-handle"
+            },
+            {
+              "description": "The move handle icon element.",
+              "name": "move-handle-icon"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The content of the dialog.",
+              "name": ""
+            },
+            {
+              "description": "The move handle content.",
+              "name": "move-handle"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "_dialogElement",
+              "type": {
+                "text": "HTMLDialogElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_surfaceElement",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_moveHandleElement",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_backdropElement",
+              "type": {
+                "text": "IBackdropComponent"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_accessibleLabelElement",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_accessibleDescriptionElement",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#moveController",
+              "privacy": "private",
+              "type": {
+                "text": "MoveController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fullscreenMediaQuery",
+              "privacy": "private",
+              "type": {
+                "text": "MediaQueryList | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#originalFullscreenValue",
+              "privacy": "private",
+              "type": {
+                "text": "boolean | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#escapeDismissListener",
+              "privacy": "private",
+              "type": {
+                "text": "EventListener"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#backdropDismissListener",
+              "privacy": "private",
+              "type": {
+                "text": "EventListener"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#dialogFormSubmitListener",
+              "privacy": "private",
+              "type": {
+                "text": "EventListener"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#triggerClickListener",
+              "privacy": "private",
+              "type": {
+                "text": "EventListener"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fullscreenListener",
+              "privacy": "private",
+              "type": {
+                "text": "(value: boolean) => void"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#triggerElement",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "privacy": "public",
+              "description": "Indicates whether the dialog is open.",
+              "default": "false",
+              "attribute": "open",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#open",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#exitId",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "#exiting",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "mode",
+              "type": {
+                "text": "DialogMode"
+              },
+              "privacy": "public",
+              "description": "The mode of the dialog.",
+              "default": "'modal'",
+              "attribute": "mode",
+              "parsedType": {
+                "text": "'modal' | 'inline-modal' | 'nonmodal'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "DialogType"
+              },
+              "privacy": "public",
+              "description": "The type of the dialog.",
+              "default": "'dialog'",
+              "attribute": "type",
+              "parsedType": {
+                "text": "'dialog' | 'alertdialog'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "animationType",
+              "type": {
+                "text": "DialogAnimationType"
+              },
+              "privacy": "public",
+              "description": "The animation type of the dialog.",
+              "default": "'zoom'",
+              "attribute": "animation-type",
+              "parsedType": {
+                "text": "'none' | 'zoom' | 'slide' | 'fade'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "preset",
+              "type": {
+                "text": "DialogPreset"
+              },
+              "privacy": "public",
+              "description": "The preset design that the dialog will apply.",
+              "default": "'dialog'",
+              "attribute": "preset",
+              "parsedType": {
+                "text": "'dialog' | 'bottom-sheet' | 'top-sheet' | 'left-sheet' | 'right-sheet'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "persistent",
+              "privacy": "public",
+              "description": "Indicates whether the dialog is dismissible via escape and backdrop click or not.",
+              "default": "false",
+              "attribute": "persistent",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#persistent",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "fullscreen",
+              "privacy": "public",
+              "description": "Indicates whether the dialog is fullscreen or not.",
+              "default": "false",
+              "attribute": "fullscreen",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fullscreen",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "fullscreenThreshold",
+              "privacy": "public",
+              "description": "The screen width at which the dialog will switch to fullscreen.",
+              "default": "599",
+              "attribute": "fullscreen-threshold",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fullscreenThreshold",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "trigger",
+              "privacy": "public",
+              "description": "The selector of the element that triggers the dialog.",
+              "default": "''",
+              "attribute": "trigger",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#trigger",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "triggerElement",
+              "privacy": "public",
+              "description": "The element that triggers the dialog.",
+              "default": "null",
+              "type": {
+                "text": "HTMLElement | null"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "moveable",
+              "privacy": "public",
+              "description": "Indicates whether the dialog is moveable or not.",
+              "default": "false",
+              "attribute": "moveable",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#moveable",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "positionStrategy",
+              "type": {
+                "text": "DialogPositionStrategy"
+              },
+              "privacy": "public",
+              "description": "Controls whether the dialog is rendered relative to the viewport or its nearest containing block.",
+              "default": "'viewport'",
+              "attribute": "position-strategy",
+              "parsedType": {
+                "text": "'viewport' | 'container'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "sizeStrategy",
+              "type": {
+                "text": "DialogSizeStrategy"
+              },
+              "privacy": "public",
+              "description": "Controls the block and/or inline size of the dialog. Defaults to the size of the content it contains.",
+              "default": "'content'",
+              "attribute": "size-strategy",
+              "parsedType": {
+                "text": "'content' | 'container-inline' | 'container-block'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "DialogPlacement"
+              },
+              "privacy": "public",
+              "description": "The placement of the dialog.",
+              "default": "'center'",
+              "attribute": "placement",
+              "parsedType": {
+                "text": "'top' | 'right' | 'bottom' | 'left' | 'custom' | 'center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "description": "The accessible label of the dialog.",
+              "default": "''",
+              "attribute": "label",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#label",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "description": "The accessible description of the dialog.",
+              "default": "''",
+              "attribute": "description",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#description",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "labelledBy",
+              "type": {
+                "text": "string | string[] | null"
+              },
+              "privacy": "public",
+              "default": "null",
+              "description": "The id or ids of elements in the dialog's root node that label the dialog. Takes precedence over `label`.\n\nUse this to associate elements by id across the shadow boundary.",
+              "attribute": "labelledby"
+            },
+            {
+              "kind": "field",
+              "name": "describedBy",
+              "type": {
+                "text": "string | string[] | null"
+              },
+              "privacy": "public",
+              "default": "null",
+              "description": "The id or ids of elements in the dialog's root node that describe the dialog. Takes precedence over `description`.\n\nUse this to associate elements by id across the shadow boundary.",
+              "attribute": "describedby"
+            },
+            {
+              "kind": "field",
+              "name": "labelledByElements",
+              "type": {
+                "text": "Element[] | null"
+              },
+              "privacy": "public",
+              "default": "null",
+              "description": "The elements that label the dialog. Takes precedence over `labelledBy` and `label`."
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[] | null"
+              },
+              "privacy": "public",
+              "default": "null",
+              "description": "The elements that describe the dialog. Takes precedence over `describedBy` and `description`."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "privacy": "public",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Shows the dialog."
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "privacy": "public",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Hides the dialog."
+            },
+            {
+              "kind": "method",
+              "name": "#dispatchBeforeCloseEvent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "DialogCloseReason"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#show",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#hide",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#release",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#cancelExit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#forceClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#hideOtherBackdrops",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#showMostRecentBackdrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#tryResetFullscreenValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#applyOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#tryAutofocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onEscapeDismiss",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "evt",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onBackdropDismiss",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onDialogFormSubmit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "evt",
+                  "type": {
+                    "text": "SubmitEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onFullscreenChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#tryClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "DialogCloseReason"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onTriggerClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#applyAriaRelationships",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#resolveElements",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "elements",
+                  "type": {
+                    "text": "Element[] | null"
+                  }
+                },
+                {
+                  "name": "ids",
+                  "type": {
+                    "text": "string | string[] | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#tryLocateTriggerElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#initializeMoveController",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#destroyMoveController",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#applyMoveable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ enabled }",
+                  "default": "{ enabled: this.moveable }"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#addFullscreenListener",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#removeFullscreenListener",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#applyGlobalConfiguration",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Dispatched when the dialog is opened.",
+              "name": "forge-dialog-open"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Dispatched when the dialog is closed.",
+              "name": "forge-dialog-close"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<IDialogBeforeCloseEventData>"
+              },
+              "description": "Dispatched before the dialog is closed. This event is cancelable.",
+              "name": "forge-dialog-before-close"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<IDialogMoveStartEventData>"
+              },
+              "description": "Dispatched when the dialog is first moved.",
+              "name": "forge-dialog-move-start"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<IDialogMoveEventData>"
+              },
+              "description": "Dispatched when the dialog is being moved.",
+              "name": "forge-dialog-move"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<void>"
+              },
+              "description": "Dispatched when the dialog is done being moved.",
+              "name": "forge-dialog-move-end"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<boolean>"
+              },
+              "description": "Dispatched when the dialog's fullscreen state changes.",
+              "name": "forge-dialog-fullscreen-change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "open",
+              "description": "Indicates whether the dialog is open.",
+              "default": "false",
+              "fieldName": "open"
+            },
+            {
+              "name": "mode",
+              "type": {
+                "text": "DialogMode"
+              },
+              "description": "The mode of the dialog.",
+              "default": "'modal'",
+              "fieldName": "mode",
+              "parsedType": {
+                "text": "'modal' | 'inline-modal' | 'nonmodal'"
+              }
+            },
+            {
+              "name": "type",
+              "type": {
+                "text": "DialogType"
+              },
+              "description": "The type of the dialog.",
+              "default": "'dialog'",
+              "fieldName": "type",
+              "parsedType": {
+                "text": "'dialog' | 'alertdialog'"
+              }
+            },
+            {
+              "name": "animation-type",
+              "type": {
+                "text": "DialogAnimationType"
+              },
+              "description": "The animation type of the dialog.",
+              "default": "'zoom'",
+              "fieldName": "animationType",
+              "parsedType": {
+                "text": "'none' | 'zoom' | 'slide' | 'fade'"
+              }
+            },
+            {
+              "name": "preset",
+              "type": {
+                "text": "DialogPreset"
+              },
+              "description": "The preset design that the dialog will apply.",
+              "default": "'dialog'",
+              "fieldName": "preset",
+              "parsedType": {
+                "text": "'dialog' | 'bottom-sheet' | 'top-sheet' | 'left-sheet' | 'right-sheet'"
+              }
+            },
+            {
+              "name": "persistent",
+              "description": "Indicates whether the dialog is dismissible via escape and backdrop click or not.",
+              "default": "false",
+              "fieldName": "persistent"
+            },
+            {
+              "name": "fullscreen",
+              "description": "Indicates whether the dialog is fullscreen or not.",
+              "default": "false",
+              "fieldName": "fullscreen"
+            },
+            {
+              "name": "fullscreen-threshold",
+              "description": "The screen width at which the dialog will switch to fullscreen.",
+              "default": "599",
+              "fieldName": "fullscreenThreshold"
+            },
+            {
+              "name": "trigger",
+              "description": "The selector of the element that triggers the dialog.",
+              "default": "''",
+              "fieldName": "trigger"
+            },
+            {
+              "name": "moveable",
+              "description": "Indicates whether the dialog is moveable or not.",
+              "default": "false",
+              "fieldName": "moveable"
+            },
+            {
+              "name": "position-strategy",
+              "type": {
+                "text": "DialogPositionStrategy"
+              },
+              "description": "Controls whether the dialog is rendered relative to the viewport or its nearest containing block.",
+              "default": "'viewport'",
+              "fieldName": "positionStrategy",
+              "parsedType": {
+                "text": "'viewport' | 'container'"
+              }
+            },
+            {
+              "name": "size-strategy",
+              "type": {
+                "text": "DialogSizeStrategy"
+              },
+              "description": "Controls the block and/or inline size of the dialog. Defaults to the size of the content it contains.",
+              "default": "'content'",
+              "fieldName": "sizeStrategy",
+              "parsedType": {
+                "text": "'content' | 'container-inline' | 'container-block'"
+              }
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "DialogPlacement"
+              },
+              "description": "The placement of the dialog.",
+              "default": "'center'",
+              "fieldName": "placement",
+              "parsedType": {
+                "text": "'top' | 'right' | 'bottom' | 'left' | 'custom' | 'center' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'"
+              }
+            },
+            {
+              "name": "label",
+              "description": "The accessible label of the dialog.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "description",
+              "description": "The accessible description of the dialog.",
+              "default": "''",
+              "fieldName": "description"
+            },
+            {
+              "name": "labelledby",
+              "type": {
+                "text": "string | string[] | null"
+              },
+              "default": "null",
+              "description": "The id or ids of elements in the dialog's root node that label the dialog. Takes precedence over `label`.\n\nUse this to associate elements by id across the shadow boundary.",
+              "fieldName": "labelledBy"
+            },
+            {
+              "name": "describedby",
+              "type": {
+                "text": "string | string[] | null"
+              },
+              "default": "null",
+              "description": "The id or ids of elements in the dialog's root node that describe the dialog. Takes precedence over `description`.\n\nUse this to associate elements by id across the shadow boundary.",
+              "fieldName": "describedBy"
+            }
+          ],
+          "superclass": {
+            "name": "BaseLitElement",
+            "module": "/src/lib/core/base/base-lit-element.js"
+          },
+          "tagName": "forge-dialog",
+          "customElement": true,
+          "summary": "Dialogs are temporary UI elements that are used to display information, ask for input, or confirm actions. Dialogs can be modal or non-modal.",
+          "dependencies": [
+            {
+              "name": "forge-backdrop",
+              "description": ""
+            }
+          ],
+          "globalConfigProperties": [
+            {
+              "name": "mode",
+              "description": ""
+            },
+            {
+              "name": "animationType",
+              "description": ""
+            },
+            {
+              "name": "positionStrategy",
+              "description": ""
+            },
+            {
+              "name": "sizeStrategy",
+              "description": ""
+            },
+            {
+              "name": "persistent",
+              "description": ""
+            },
+            {
+              "name": "moveable",
+              "description": ""
+            },
+            {
+              "name": "fullscreenThreshold",
+              "description": ""
+            }
+          ],
+          "cssClasses": [
+            {
+              "name": "forge-dialog",
+              "description": "Apply to the root `<dialog>` element _(required)_."
+            },
+            {
+              "name": "forge-dialog--fullscreen",
+              "description": "Renders the dialog in fullscreen mode."
+            },
+            {
+              "name": "forge-dialog--top",
+              "description": "Places the dialog at the top of the screen."
+            },
+            {
+              "name": "forge-dialog--top-right",
+              "description": "Places the dialog at the top right of the screen."
+            },
+            {
+              "name": "forge-dialog--top-left",
+              "description": "Places the dialog at the top left of the screen."
+            },
+            {
+              "name": "forge-dialog--right",
+              "description": "Places the dialog at the right of the screen."
+            },
+            {
+              "name": "forge-dialog--left",
+              "description": "Places the dialog at the left of the screen."
+            },
+            {
+              "name": "forge-dialog--bottom",
+              "description": "Places the dialog at the bottom of the screen."
+            },
+            {
+              "name": "forge-dialog--bottom-right",
+              "description": "Places the dialog at the bottom right of the screen."
+            },
+            {
+              "name": "forge-dialog--bottom-left",
+              "description": "Places the dialog at the bottom left of the screen."
+            },
+            {
+              "name": "forge-dialog--custom",
+              "description": "Allows for custom placement of the dialog."
+            },
+            {
+              "name": "forge-dialog--bottom-sheet",
+              "description": "Renders the dialog as a bottom sheet."
+            },
+            {
+              "name": "forge-dialog--top-sheet",
+              "description": "Renders the dialog as a top sheet."
+            },
+            {
+              "name": "forge-dialog--left-sheet",
+              "description": "Renders the dialog as a left sheet."
+            },
+            {
+              "name": "forge-dialog--right-sheet",
+              "description": "Renders the dialog as a right sheet."
+            },
+            {
+              "name": "forge-dialog--animation-fade",
+              "description": "Sets to dialog to open and close with a fade animation."
+            },
+            {
+              "name": "forge-dialog--animation-slide",
+              "description": "Sets to dialog to open and close with a slide animation."
+            },
+            {
+              "name": "forge-dialog--animation-none",
+              "description": "Sets to dialog to open and close without any animation."
+            },
+            {
+              "name": "forge-dialog--moveable",
+              "description": "Applies moveable dialog styles."
+            },
+            {
+              "name": "forge-dialog--moving",
+              "description": "Apply to the dialog when it is being moved."
+            },
+            {
+              "name": "forge-dialog--moved",
+              "description": "Apply to the dialog after it has been moved."
+            },
+            {
+              "name": "forge-dialog__move-handle",
+              "description": "Apply to the move handle element."
+            },
+            {
+              "name": "forge-dialog__move-handle-container",
+              "description": "Apply to the parent of the move handle element."
+            }
+          ]
+        }
+      }
+    }
+  }
+}

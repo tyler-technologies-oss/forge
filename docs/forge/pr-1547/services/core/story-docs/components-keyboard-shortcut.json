@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-keyboard-shortcut": {
+      "id": "components-keyboard-shortcut",
+      "name": "Keyboard Shortcut",
+      "path": "./src/stories/components/keyboard-shortcut/KeyboardShortcut.stories.ts",
+      "stories": {
+        "components-keyboard-shortcut--demo": {
+          "id": "components-keyboard-shortcut--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-table": {
+      "id": "components-table",
+      "name": "Table",
+      "path": "./src/stories/components/table/Table.stories.ts",
+      "stories": {
+        "components-table--demo": {
+          "id": "components-table--demo",
+          "name": "Demo",
+          "snippet": "<forge-table></forge-table>"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

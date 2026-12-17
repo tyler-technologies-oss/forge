@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-select": {
+      "id": "components-select",
+      "name": "Select",
+      "path": "./src/stories/components/select/Select.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

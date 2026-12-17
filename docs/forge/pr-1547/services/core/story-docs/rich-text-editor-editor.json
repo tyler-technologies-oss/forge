@@ -1,0 +1,52 @@
+{
+  "components": {
+    "rich-text-editor-editor": {
+      "id": "rich-text-editor-editor",
+      "name": "Editor",
+      "path": "./src/stories/rich-text-editor/Editor.stories.ts",
+      "stories": {
+        "rich-text-editor-editor--demo": {
+          "id": "rich-text-editor-editor--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--basic-usage": {
+          "id": "rich-text-editor-editor--basic-usage",
+          "name": "Basic Usage",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--full-featured": {
+          "id": "rich-text-editor-editor--full-featured",
+          "name": "Full Featured",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--content-validation": {
+          "id": "rich-text-editor-editor--content-validation",
+          "name": "Content Validation",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--disabled-state": {
+          "id": "rich-text-editor-editor--disabled-state",
+          "name": "Disabled State",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--read-only-state": {
+          "id": "rich-text-editor-editor--read-only-state",
+          "name": "Read Only State",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--pre-populated-content": {
+          "id": "rich-text-editor-editor--pre-populated-content",
+          "name": "Pre Populated Content",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        },
+        "rich-text-editor-editor--paste-handling": {
+          "id": "rich-text-editor-editor--paste-handling",
+          "name": "Paste Handling",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

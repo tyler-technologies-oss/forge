@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-badge": {
+      "id": "components-badge",
+      "name": "Badge",
+      "path": "./src/stories/components/badge/Badge.stories.ts",
+      "stories": {
+        "components-badge--demo": {
+          "id": "components-badge--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

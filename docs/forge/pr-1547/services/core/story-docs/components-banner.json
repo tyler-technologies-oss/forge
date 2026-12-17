@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-banner": {
+      "id": "components-banner",
+      "name": "Banner",
+      "path": "./src/stories/components/banner/Banner.stories.ts",
+      "stories": {
+        "components-banner--default": {
+          "id": "components-banner--default",
+          "name": "Default",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-bottom-sheet": {
+      "id": "components-bottom-sheet",
+      "name": "Bottom Sheet",
+      "path": "./src/stories/components/bottom-sheet/BottomSheet.stories.ts",
+      "stories": {
+        "components-bottom-sheet--demo": {
+          "id": "components-bottom-sheet--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

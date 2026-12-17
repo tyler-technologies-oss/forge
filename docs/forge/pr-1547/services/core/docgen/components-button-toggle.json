@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-button-toggle": {
+      "id": "components-button-toggle",
+      "name": "Button Toggle",
+      "path": "./src/stories/components/button-toggle/ButtonToggle.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `groupComponent`"
+      }
+    }
+  }
+}

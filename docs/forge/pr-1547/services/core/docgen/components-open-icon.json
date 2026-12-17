@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-open-icon": {
+      "id": "components-open-icon",
+      "name": "Open Icon",
+      "path": "./src/stories/components/open-icon/OpenIcon.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

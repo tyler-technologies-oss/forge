@@ -1,0 +1,395 @@
+{
+  "components": {
+    "components-dialog": {
+      "id": "components-dialog",
+      "name": "forge-dialog",
+      "path": "./src/stories/components/dialog/Dialog.stories.ts",
+      "stories": {
+        "components-dialog--demo": {
+          "id": "components-dialog--demo",
+          "name": "Demo",
+          "snippet": "<forge-dialog label=\"My dialog title\" description=\"My dialog description\"></forge-dialog>",
+          "template": [
+            {
+              "kind": "guard",
+              "arg": "triggerElement",
+              "text": ""
+            },
+            {
+              "kind": "guard",
+              "arg": "labelledByElements",
+              "text": ""
+            },
+            {
+              "kind": "guard",
+              "arg": "describedByElements",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(root)",
+              "arg": "root-part",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(backdrop)",
+              "arg": "backdrop-part",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(surface)",
+              "arg": "surface-part",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(move-handle-container)",
+              "arg": "move-handle-container-part",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(move-handle)",
+              "arg": "move-handle-part",
+              "text": ""
+            },
+            {
+              "kind": "style",
+              "selector": "forge-dialog::part(move-handle-icon)",
+              "arg": "move-handle-icon-part",
+              "text": ""
+            },
+            "<forge-dialog",
+            {
+              "kind": "attr",
+              "arg": "label",
+              "mode": "field",
+              "text": " label=\"My dialog title\"",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "description",
+              "mode": "field",
+              "text": " description=\"My dialog description\"",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "open",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "persistent",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "fullscreen",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "moveable",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "fullscreenThreshold",
+              "name": "fullscreen-threshold",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "mode",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "type",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "animationType",
+              "name": "animation-type",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "preset",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "sizeStrategy",
+              "name": "size-strategy",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "positionStrategy",
+              "name": "position-strategy",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "placement",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "labelledBy",
+              "name": "labelledby",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "describedBy",
+              "name": "describedby",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "attr",
+              "arg": "trigger",
+              "mode": "field",
+              "text": "",
+              "space": " "
+            },
+            {
+              "kind": "cssattr",
+              "spread": true,
+              "properties": [
+                {
+                  "arg": "--forge-dialog-background",
+                  "property": "--forge-dialog-background"
+                },
+                {
+                  "arg": "--forge-dialog-shape",
+                  "property": "--forge-dialog-shape"
+                },
+                {
+                  "arg": "--forge-dialog-elevation",
+                  "property": "--forge-dialog-elevation"
+                },
+                {
+                  "arg": "--forge-dialog-spacing",
+                  "property": "--forge-dialog-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-block-start-spacing",
+                  "property": "--forge-dialog-block-start-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-block-end-spacing",
+                  "property": "--forge-dialog-block-end-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-inline-start-spacing",
+                  "property": "--forge-dialog-inline-start-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-inline-end-spacing",
+                  "property": "--forge-dialog-inline-end-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-padding",
+                  "property": "--forge-dialog-padding"
+                },
+                {
+                  "arg": "--forge-dialog-width",
+                  "property": "--forge-dialog-width"
+                },
+                {
+                  "arg": "--forge-dialog-height",
+                  "property": "--forge-dialog-height"
+                },
+                {
+                  "arg": "--forge-dialog-min-width",
+                  "property": "--forge-dialog-min-width"
+                },
+                {
+                  "arg": "--forge-dialog-max-width",
+                  "property": "--forge-dialog-max-width"
+                },
+                {
+                  "arg": "--forge-dialog-min-height",
+                  "property": "--forge-dialog-min-height"
+                },
+                {
+                  "arg": "--forge-dialog-max-height",
+                  "property": "--forge-dialog-max-height"
+                },
+                {
+                  "arg": "--forge-dialog-z-index",
+                  "property": "--forge-dialog-z-index"
+                },
+                {
+                  "arg": "--forge-dialog-move-handle-color",
+                  "property": "--forge-dialog-move-handle-color"
+                },
+                {
+                  "arg": "--forge-dialog-move-handle-size",
+                  "property": "--forge-dialog-move-handle-size"
+                },
+                {
+                  "arg": "--forge-dialog-move-handle-hover-cursor",
+                  "property": "--forge-dialog-move-handle-hover-cursor"
+                },
+                {
+                  "arg": "--forge-dialog-move-handle-active-cursor",
+                  "property": "--forge-dialog-move-handle-active-cursor"
+                },
+                {
+                  "arg": "--forge-dialog-move-handle-spacing",
+                  "property": "--forge-dialog-move-handle-spacing"
+                },
+                {
+                  "arg": "--forge-dialog-move-transition-duration",
+                  "property": "--forge-dialog-move-transition-duration"
+                },
+                {
+                  "arg": "--forge-dialog-move-transition-easing",
+                  "property": "--forge-dialog-move-transition-easing"
+                },
+                {
+                  "arg": "--forge-dialog-moving-opacity",
+                  "property": "--forge-dialog-moving-opacity"
+                },
+                {
+                  "arg": "--forge-dialog-enter-animation-duration",
+                  "property": "--forge-dialog-enter-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-enter-animation-easing",
+                  "property": "--forge-dialog-enter-animation-easing"
+                },
+                {
+                  "arg": "--forge-dialog-exit-animation-duration",
+                  "property": "--forge-dialog-exit-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-exit-animation-easing",
+                  "property": "--forge-dialog-exit-animation-easing"
+                },
+                {
+                  "arg": "--forge-dialog-zoom-opacity",
+                  "property": "--forge-dialog-zoom-opacity"
+                },
+                {
+                  "arg": "--forge-dialog-zoom-scale",
+                  "property": "--forge-dialog-zoom-scale"
+                },
+                {
+                  "arg": "--forge-dialog-fade-opacity",
+                  "property": "--forge-dialog-fade-opacity"
+                },
+                {
+                  "arg": "--forge-dialog-slide-opacity",
+                  "property": "--forge-dialog-slide-opacity"
+                },
+                {
+                  "arg": "--forge-dialog-slide-translate",
+                  "property": "--forge-dialog-slide-translate"
+                },
+                {
+                  "arg": "--forge-dialog-backdrop-opacity",
+                  "property": "--forge-dialog-backdrop-opacity"
+                },
+                {
+                  "arg": "--forge-dialog-nonmodal-elevation",
+                  "property": "--forge-dialog-nonmodal-elevation"
+                },
+                {
+                  "arg": "--forge-dialog-fullscreen-enter-animation-duration",
+                  "property": "--forge-dialog-fullscreen-enter-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-fullscreen-exit-animation-duration",
+                  "property": "--forge-dialog-fullscreen-exit-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-fullscreen-translate",
+                  "property": "--forge-dialog-fullscreen-translate"
+                },
+                {
+                  "arg": "--forge-dialog-position-x",
+                  "property": "--forge-dialog-position-x"
+                },
+                {
+                  "arg": "--forge-dialog-position-y",
+                  "property": "--forge-dialog-position-y"
+                },
+                {
+                  "arg": "--forge-dialog-preset-sheet-enter-animation-duration",
+                  "property": "--forge-dialog-preset-sheet-enter-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-preset-sheet-enter-animation-easing",
+                  "property": "--forge-dialog-preset-sheet-enter-animation-easing"
+                },
+                {
+                  "arg": "--forge-dialog-preset-sheet-exit-animation-duration",
+                  "property": "--forge-dialog-preset-sheet-exit-animation-duration"
+                },
+                {
+                  "arg": "--forge-dialog-preset-sheet-exit-animation-easing",
+                  "property": "--forge-dialog-preset-sheet-exit-animation-easing"
+                }
+              ],
+              "text": "",
+              "space": " "
+            },
+            ">",
+            {
+              "kind": "slot",
+              "arg": "default-slot",
+              "name": "default",
+              "text": ""
+            },
+            {
+              "kind": "slot",
+              "arg": "move-handle-slot",
+              "name": "move-handle",
+              "text": ""
+            },
+            "</forge-dialog>"
+          ],
+          "warning": "Incomplete snippet: `Dialog` could not be resolved statically.\nIncomplete snippet: `DIALOG_CONSTANTS.defaults.FULLSCREEN_THRESHOLD`, `DIALOG_CONSTANTS.defaults.MODE`, `DIALOG_CONSTANTS.defaults.TYPE`, `DIALOG_CONSTANTS.defaults.ANIMATION_TYPE`, `DIALOG_CONSTANTS.defaults.PRESET`, `DIALOG_CONSTANTS.defaults.SIZE_STRATEGY`, `DIALOG_CONSTANTS.defaults.POSITION_STRATEGY`, `DIALOG_CONSTANTS.defaults.PLACEMENT` could not be resolved statically."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-app-bar-profile": {
+      "id": "components-app-bar-profile",
+      "name": "Profile",
+      "path": "./src/stories/components/app-bar/profile/profile.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

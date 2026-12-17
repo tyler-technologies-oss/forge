@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-chips": {
+      "id": "components-chips",
+      "name": "Chips",
+      "path": "./src/stories/components/chips/Chips.stories.ts",
+      "stories": {
+        "components-chips--demo": {
+          "id": "components-chips--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

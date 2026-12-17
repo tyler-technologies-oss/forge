@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-app-bar": {
+      "id": "components-app-bar",
+      "name": "App Bar",
+      "path": "./src/stories/components/app-bar/AppBar.stories.ts",
+      "stories": {
+        "components-app-bar--demo": {
+          "id": "components-app-bar--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

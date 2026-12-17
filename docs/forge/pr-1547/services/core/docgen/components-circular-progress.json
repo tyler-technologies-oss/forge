@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-circular-progress": {
+      "id": "components-circular-progress",
+      "name": "Circular Progress",
+      "path": "./src/stories/components/circular-progress/CircularProgress.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

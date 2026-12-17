@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-backdrop": {
+      "id": "components-backdrop",
+      "name": "Backdrop",
+      "path": "./src/stories/components/backdrop/Backdrop.stories.ts",
+      "stories": {
+        "components-backdrop--demo": {
+          "id": "components-backdrop--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-list": {
+      "id": "components-list",
+      "name": "List",
+      "path": "./src/stories/components/list/List.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `listComponent`"
+      }
+    }
+  }
+}

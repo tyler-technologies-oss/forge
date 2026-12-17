@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-footer": {
+      "id": "components-footer",
+      "name": "Footer",
+      "path": "./src/stories/components/footer/Footer.stories.ts",
+      "stories": {
+        "components-footer--demo": {
+          "id": "components-footer--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

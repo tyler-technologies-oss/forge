@@ -1,0 +1,1048 @@
+{
+  "v": 1,
+  "components": {
+    "components-accordion": {
+      "id": "components-accordion",
+      "name": "Accordion",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-accordion.json#/components/components-accordion"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-accordion.json#/components/components-accordion"
+      }
+    },
+    "components-app-bar": {
+      "id": "components-app-bar",
+      "name": "App Bar",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar.json#/components/components-app-bar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar.json#/components/components-app-bar"
+      }
+    },
+    "components-app-bar-help-button": {
+      "id": "components-app-bar-help-button",
+      "name": "Help Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar-help-button.json#/components/components-app-bar-help-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar-help-button.json#/components/components-app-bar-help-button"
+      }
+    },
+    "components-app-bar-menu-button": {
+      "id": "components-app-bar-menu-button",
+      "name": "Menu Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar-menu-button.json#/components/components-app-bar-menu-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar-menu-button.json#/components/components-app-bar-menu-button"
+      }
+    },
+    "components-app-bar-notifications": {
+      "id": "components-app-bar-notifications",
+      "name": "Notifications",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar-notifications.json#/components/components-app-bar-notifications"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar-notifications.json#/components/components-app-bar-notifications"
+      }
+    },
+    "components-app-bar-profile": {
+      "id": "components-app-bar-profile",
+      "name": "Profile",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar-profile.json#/components/components-app-bar-profile"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar-profile.json#/components/components-app-bar-profile"
+      }
+    },
+    "components-app-bar-search": {
+      "id": "components-app-bar-search",
+      "name": "Search",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-bar-search.json#/components/components-app-bar-search"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-bar-search.json#/components/components-app-bar-search"
+      }
+    },
+    "components-app-launcher": {
+      "id": "components-app-launcher",
+      "name": "App Launcher",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-launcher.json#/components/components-app-launcher"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-launcher.json#/components/components-app-launcher"
+      }
+    },
+    "components-app-layout": {
+      "id": "components-app-layout",
+      "name": "App Layout",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-app-layout.json#/components/components-app-layout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-app-layout.json#/components/components-app-layout"
+      }
+    },
+    "components-autocomplete": {
+      "id": "components-autocomplete",
+      "name": "Autocomplete",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-autocomplete.json#/components/components-autocomplete"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-autocomplete.json#/components/components-autocomplete"
+      }
+    },
+    "components-avatar": {
+      "id": "components-avatar",
+      "name": "Avatar",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-avatar.json#/components/components-avatar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-avatar.json#/components/components-avatar"
+      }
+    },
+    "components-backdrop": {
+      "id": "components-backdrop",
+      "name": "Backdrop",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-backdrop.json#/components/components-backdrop"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-backdrop.json#/components/components-backdrop"
+      }
+    },
+    "components-badge": {
+      "id": "components-badge",
+      "name": "Badge",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-badge.json#/components/components-badge"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-badge.json#/components/components-badge"
+      }
+    },
+    "components-banner": {
+      "id": "components-banner",
+      "name": "Banner",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-banner.json#/components/components-banner"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-banner.json#/components/components-banner"
+      }
+    },
+    "components-bottom-sheet": {
+      "id": "components-bottom-sheet",
+      "name": "Bottom Sheet",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-bottom-sheet.json#/components/components-bottom-sheet"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-bottom-sheet.json#/components/components-bottom-sheet"
+      }
+    },
+    "components-breadcrumb": {
+      "id": "components-breadcrumb",
+      "name": "Breadcrumb",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-breadcrumb.json#/components/components-breadcrumb"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-breadcrumb.json#/components/components-breadcrumb"
+      }
+    },
+    "components-busy-indicator": {
+      "id": "components-busy-indicator",
+      "name": "Busy Indicator",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-busy-indicator.json#/components/components-busy-indicator"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-busy-indicator.json#/components/components-busy-indicator"
+      }
+    },
+    "components-button": {
+      "id": "components-button",
+      "name": "Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-button.json#/components/components-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-button.json#/components/components-button"
+      }
+    },
+    "components-button-area": {
+      "id": "components-button-area",
+      "name": "Button Area",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-button-area.json#/components/components-button-area"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-button-area.json#/components/components-button-area"
+      }
+    },
+    "components-button-toggle": {
+      "id": "components-button-toggle",
+      "name": "Button Toggle",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-button-toggle.json#/components/components-button-toggle"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-button-toggle.json#/components/components-button-toggle"
+      }
+    },
+    "components-calendar": {
+      "id": "components-calendar",
+      "name": "Calendar",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-calendar.json#/components/components-calendar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-calendar.json#/components/components-calendar"
+      }
+    },
+    "components-card": {
+      "id": "components-card",
+      "name": "Card",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-card.json#/components/components-card"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-card.json#/components/components-card"
+      }
+    },
+    "components-checkbox": {
+      "id": "components-checkbox",
+      "name": "Checkbox",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-checkbox.json#/components/components-checkbox"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-checkbox.json#/components/components-checkbox"
+      }
+    },
+    "components-chip-field": {
+      "id": "components-chip-field",
+      "name": "Chip Field",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-chip-field.json#/components/components-chip-field"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-chip-field.json#/components/components-chip-field"
+      }
+    },
+    "components-chips": {
+      "id": "components-chips",
+      "name": "Chips",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-chips.json#/components/components-chips"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-chips.json#/components/components-chips"
+      }
+    },
+    "components-circular-progress": {
+      "id": "components-circular-progress",
+      "name": "Circular Progress",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-circular-progress.json#/components/components-circular-progress"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-circular-progress.json#/components/components-circular-progress"
+      }
+    },
+    "components-color-picker": {
+      "id": "components-color-picker",
+      "name": "Color Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-color-picker.json#/components/components-color-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-color-picker.json#/components/components-color-picker"
+      }
+    },
+    "components-confirmation-dialog": {
+      "id": "components-confirmation-dialog",
+      "name": "Confirmation Dialog",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-confirmation-dialog.json#/components/components-confirmation-dialog"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-confirmation-dialog.json#/components/components-confirmation-dialog"
+      }
+    },
+    "components-content-scaffold": {
+      "id": "components-content-scaffold",
+      "name": "Content Scaffold",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-content-scaffold.json#/components/components-content-scaffold"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-content-scaffold.json#/components/components-content-scaffold"
+      }
+    },
+    "components-count-card": {
+      "id": "components-count-card",
+      "name": "Count Card",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-count-card.json#/components/components-count-card"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-count-card.json#/components/components-count-card"
+      }
+    },
+    "components-date-picker": {
+      "id": "components-date-picker",
+      "name": "Date Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-date-picker.json#/components/components-date-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-date-picker.json#/components/components-date-picker"
+      }
+    },
+    "components-date-range-picker": {
+      "id": "components-date-range-picker",
+      "name": "Date Range Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-date-range-picker.json#/components/components-date-range-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-date-range-picker.json#/components/components-date-range-picker"
+      }
+    },
+    "components-dialog": {
+      "id": "components-dialog",
+      "name": "forge-dialog",
+      "summary": "Dialogs are temporary UI elements that are used to display information, ask for input, or confirm actions. Dialogs can be modal or non-modal.",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-dialog.json#/components/components-dialog"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-dialog.json#/components/components-dialog"
+      }
+    },
+    "components-divider": {
+      "id": "components-divider",
+      "name": "Divider",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-divider.json#/components/components-divider"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-divider.json#/components/components-divider"
+      }
+    },
+    "components-drawer": {
+      "id": "components-drawer",
+      "name": "Drawer",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-drawer.json#/components/components-drawer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-drawer.json#/components/components-drawer"
+      }
+    },
+    "components-drawer-mini-drawer": {
+      "id": "components-drawer-mini-drawer",
+      "name": "Mini Drawer",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-drawer-mini-drawer.json#/components/components-drawer-mini-drawer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-drawer-mini-drawer.json#/components/components-drawer-mini-drawer"
+      }
+    },
+    "components-drawer-modal-drawer": {
+      "id": "components-drawer-modal-drawer",
+      "name": "Modal Drawer",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-drawer-modal-drawer.json#/components/components-drawer-modal-drawer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-drawer-modal-drawer.json#/components/components-drawer-modal-drawer"
+      }
+    },
+    "components-expansion-panel": {
+      "id": "components-expansion-panel",
+      "name": "Expansion Panel",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-expansion-panel.json#/components/components-expansion-panel"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-expansion-panel.json#/components/components-expansion-panel"
+      }
+    },
+    "components-field": {
+      "id": "components-field",
+      "name": "Field",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-field.json#/components/components-field"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-field.json#/components/components-field"
+      }
+    },
+    "components-file-picker": {
+      "id": "components-file-picker",
+      "name": "File Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-file-picker.json#/components/components-file-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-file-picker.json#/components/components-file-picker"
+      }
+    },
+    "components-floating-action-button": {
+      "id": "components-floating-action-button",
+      "name": "Floating Action Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-floating-action-button.json#/components/components-floating-action-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-floating-action-button.json#/components/components-floating-action-button"
+      }
+    },
+    "components-focus-indicator": {
+      "id": "components-focus-indicator",
+      "name": "Focus Indicator",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-focus-indicator.json#/components/components-focus-indicator"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-focus-indicator.json#/components/components-focus-indicator"
+      }
+    },
+    "components-footer": {
+      "id": "components-footer",
+      "name": "Footer",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-footer.json#/components/components-footer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-footer.json#/components/components-footer"
+      }
+    },
+    "components-icon": {
+      "id": "components-icon",
+      "name": "Icon",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-icon.json#/components/components-icon"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-icon.json#/components/components-icon"
+      }
+    },
+    "components-icon-button": {
+      "id": "components-icon-button",
+      "name": "Icon Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-icon-button.json#/components/components-icon-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-icon-button.json#/components/components-icon-button"
+      }
+    },
+    "components-inline-message": {
+      "id": "components-inline-message",
+      "name": "Inline Message",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-inline-message.json#/components/components-inline-message"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-inline-message.json#/components/components-inline-message"
+      }
+    },
+    "components-kbd": {
+      "id": "components-kbd",
+      "name": "Kbd",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-kbd.json#/components/components-kbd"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-kbd.json#/components/components-kbd"
+      }
+    },
+    "components-key": {
+      "id": "components-key",
+      "name": "Key",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-key.json#/components/components-key"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-key.json#/components/components-key"
+      }
+    },
+    "components-keyboard-shortcut": {
+      "id": "components-keyboard-shortcut",
+      "name": "Keyboard Shortcut",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-keyboard-shortcut.json#/components/components-keyboard-shortcut"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-keyboard-shortcut.json#/components/components-keyboard-shortcut"
+      }
+    },
+    "components-label": {
+      "id": "components-label",
+      "name": "Label",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-label.json#/components/components-label"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-label.json#/components/components-label"
+      }
+    },
+    "components-label-value": {
+      "id": "components-label-value",
+      "name": "Label Value",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-label-value.json#/components/components-label-value"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-label-value.json#/components/components-label-value"
+      }
+    },
+    "components-landing-page-layout": {
+      "id": "components-landing-page-layout",
+      "name": "Landing Page Layout",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-landing-page-layout.json#/components/components-landing-page-layout"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-landing-page-layout.json#/components/components-landing-page-layout"
+      }
+    },
+    "components-linear-progress": {
+      "id": "components-linear-progress",
+      "name": "Linear Progress",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-linear-progress.json#/components/components-linear-progress"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-linear-progress.json#/components/components-linear-progress"
+      }
+    },
+    "components-list": {
+      "id": "components-list",
+      "name": "List",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-list.json#/components/components-list"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-list.json#/components/components-list"
+      }
+    },
+    "components-listbox": {
+      "id": "components-listbox",
+      "name": "Listbox",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-listbox.json#/components/components-listbox"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-listbox.json#/components/components-listbox"
+      }
+    },
+    "components-menu": {
+      "id": "components-menu",
+      "name": "Menu",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-menu.json#/components/components-menu"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-menu.json#/components/components-menu"
+      }
+    },
+    "components-meter": {
+      "id": "components-meter",
+      "name": "Meter",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-meter.json#/components/components-meter"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-meter.json#/components/components-meter"
+      }
+    },
+    "components-multi-select-header": {
+      "id": "components-multi-select-header",
+      "name": "Multi Select Header",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-multi-select-header.json#/components/components-multi-select-header"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-multi-select-header.json#/components/components-multi-select-header"
+      }
+    },
+    "components-open-icon": {
+      "id": "components-open-icon",
+      "name": "Open Icon",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-open-icon.json#/components/components-open-icon"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-open-icon.json#/components/components-open-icon"
+      }
+    },
+    "components-option": {
+      "id": "components-option",
+      "name": "Option",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-option.json#/components/components-option"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-option.json#/components/components-option"
+      }
+    },
+    "components-overlay": {
+      "id": "components-overlay",
+      "name": "Overlay",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-overlay.json#/components/components-overlay"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-overlay.json#/components/components-overlay"
+      }
+    },
+    "components-page-state": {
+      "id": "components-page-state",
+      "name": "Page State",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-page-state.json#/components/components-page-state"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-page-state.json#/components/components-page-state"
+      }
+    },
+    "components-paginator": {
+      "id": "components-paginator",
+      "name": "Paginator",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-paginator.json#/components/components-paginator"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-paginator.json#/components/components-paginator"
+      }
+    },
+    "components-popover": {
+      "id": "components-popover",
+      "name": "Popover",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-popover.json#/components/components-popover"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-popover.json#/components/components-popover"
+      }
+    },
+    "components-process-stepper": {
+      "id": "components-process-stepper",
+      "name": "Process Stepper",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-process-stepper.json#/components/components-process-stepper"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-process-stepper.json#/components/components-process-stepper"
+      }
+    },
+    "components-quantity-field": {
+      "id": "components-quantity-field",
+      "name": "Quantity Field",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-quantity-field.json#/components/components-quantity-field"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-quantity-field.json#/components/components-quantity-field"
+      }
+    },
+    "components-radio": {
+      "id": "components-radio",
+      "name": "Radio",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-radio.json#/components/components-radio"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-radio.json#/components/components-radio"
+      }
+    },
+    "components-radio-radio-group": {
+      "id": "components-radio-radio-group",
+      "name": "Radio Group",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-radio-radio-group.json#/components/components-radio-radio-group"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-radio-radio-group.json#/components/components-radio-radio-group"
+      }
+    },
+    "components-responsive-toolbar": {
+      "id": "components-responsive-toolbar",
+      "name": "Responsive Toolbar",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-responsive-toolbar.json#/components/components-responsive-toolbar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-responsive-toolbar.json#/components/components-responsive-toolbar"
+      }
+    },
+    "components-scaffold": {
+      "id": "components-scaffold",
+      "name": "Scaffold",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-scaffold.json#/components/components-scaffold"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-scaffold.json#/components/components-scaffold"
+      }
+    },
+    "components-secret": {
+      "id": "components-secret",
+      "name": "Secret",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-secret.json#/components/components-secret"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-secret.json#/components/components-secret"
+      }
+    },
+    "components-select": {
+      "id": "components-select",
+      "name": "Select",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-select.json#/components/components-select"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-select.json#/components/components-select"
+      }
+    },
+    "components-skeleton": {
+      "id": "components-skeleton",
+      "name": "Skeleton",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-skeleton.json#/components/components-skeleton"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-skeleton.json#/components/components-skeleton"
+      }
+    },
+    "components-skip-link": {
+      "id": "components-skip-link",
+      "name": "Skip Link",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-skip-link.json#/components/components-skip-link"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-skip-link.json#/components/components-skip-link"
+      }
+    },
+    "components-slider": {
+      "id": "components-slider",
+      "name": "Slider",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-slider.json#/components/components-slider"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-slider.json#/components/components-slider"
+      }
+    },
+    "components-split-button": {
+      "id": "components-split-button",
+      "name": "Split Button",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-split-button.json#/components/components-split-button"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-split-button.json#/components/components-split-button"
+      }
+    },
+    "components-split-view": {
+      "id": "components-split-view",
+      "name": "Split View",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-split-view.json#/components/components-split-view"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-split-view.json#/components/components-split-view"
+      }
+    },
+    "components-stack": {
+      "id": "components-stack",
+      "name": "Stack",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-stack.json#/components/components-stack"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-stack.json#/components/components-stack"
+      }
+    },
+    "components-state-layer": {
+      "id": "components-state-layer",
+      "name": "State Layer",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-state-layer.json#/components/components-state-layer"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-state-layer.json#/components/components-state-layer"
+      }
+    },
+    "components-stepper": {
+      "id": "components-stepper",
+      "name": "Stepper",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-stepper.json#/components/components-stepper"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-stepper.json#/components/components-stepper"
+      }
+    },
+    "components-structured-card": {
+      "id": "components-structured-card",
+      "name": "Structured Card",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-structured-card.json#/components/components-structured-card"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-structured-card.json#/components/components-structured-card"
+      }
+    },
+    "components-switch": {
+      "id": "components-switch",
+      "name": "Switch",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-switch.json#/components/components-switch"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-switch.json#/components/components-switch"
+      }
+    },
+    "components-table": {
+      "id": "components-table",
+      "name": "Table",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-table.json#/components/components-table"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-table.json#/components/components-table"
+      }
+    },
+    "components-tabs": {
+      "id": "components-tabs",
+      "name": "Tabs",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-tabs.json#/components/components-tabs"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-tabs.json#/components/components-tabs"
+      }
+    },
+    "components-text-field": {
+      "id": "components-text-field",
+      "name": "Text Field",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-text-field.json#/components/components-text-field"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-text-field.json#/components/components-text-field"
+      }
+    },
+    "components-time-picker": {
+      "id": "components-time-picker",
+      "name": "Time Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-time-picker.json#/components/components-time-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-time-picker.json#/components/components-time-picker"
+      }
+    },
+    "components-timeline": {
+      "id": "components-timeline",
+      "name": "Timeline",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-timeline.json#/components/components-timeline"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-timeline.json#/components/components-timeline"
+      }
+    },
+    "components-timestamp": {
+      "id": "components-timestamp",
+      "name": "Timestamp",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-timestamp.json#/components/components-timestamp"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-timestamp.json#/components/components-timestamp"
+      }
+    },
+    "components-toast": {
+      "id": "components-toast",
+      "name": "Toast",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-toast.json#/components/components-toast"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-toast.json#/components/components-toast"
+      }
+    },
+    "components-toolbar": {
+      "id": "components-toolbar",
+      "name": "Toolbar",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-toolbar.json#/components/components-toolbar"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-toolbar.json#/components/components-toolbar"
+      }
+    },
+    "components-tooltip": {
+      "id": "components-tooltip",
+      "name": "Tooltip",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-tooltip.json#/components/components-tooltip"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-tooltip.json#/components/components-tooltip"
+      }
+    },
+    "components-tree": {
+      "id": "components-tree",
+      "name": "Tree",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-tree.json#/components/components-tree"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-tree.json#/components/components-tree"
+      }
+    },
+    "components-user-profile": {
+      "id": "components-user-profile",
+      "name": "User Profile",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-user-profile.json#/components/components-user-profile"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-user-profile.json#/components/components-user-profile"
+      }
+    },
+    "components-user-profile-profile-link": {
+      "id": "components-user-profile-profile-link",
+      "name": "Profile Link",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-user-profile-profile-link.json#/components/components-user-profile-profile-link"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-user-profile-profile-link.json#/components/components-user-profile-profile-link"
+      }
+    },
+    "view-all-components": {
+      "id": "view-all-components",
+      "name": "view-all-components",
+      "stories": {
+        "$ref": "../services/core/story-docs/view-all-components.json#/components/view-all-components"
+      }
+    },
+    "components-view-switcher": {
+      "id": "components-view-switcher",
+      "name": "View Switcher",
+      "docgen": {
+        "$ref": "../services/core/docgen/components-view-switcher.json#/components/components-view-switcher"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/components-view-switcher.json#/components/components-view-switcher"
+      }
+    },
+    "rich-text-editor-editor": {
+      "id": "rich-text-editor-editor",
+      "name": "Editor",
+      "docgen": {
+        "$ref": "../services/core/docgen/rich-text-editor-editor.json#/components/rich-text-editor-editor"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/rich-text-editor-editor.json#/components/rich-text-editor-editor"
+      },
+      "docs": {
+        "rich-text-editor-editor--richtexteditor": {
+          "id": "rich-text-editor-editor--richtexteditor",
+          "name": "RichTextEditor",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/rich-text-editor-editor.json#/components/rich-text-editor-editor/docs/rich-text-editor-editor--richtexteditor"
+          },
+          "summary": "The rich text editor provides a WYSIWYG editing surface built on [Tiptap](https://tiptap.d..."
+        }
+      }
+    },
+    "rich-text-editor-features": {
+      "id": "rich-text-editor-features",
+      "name": "rich-text-editor-features",
+      "stories": {
+        "$ref": "../services/core/story-docs/rich-text-editor-features.json#/components/rich-text-editor-features"
+      }
+    },
+    "rich-text-editor-renderer": {
+      "id": "rich-text-editor-renderer",
+      "name": "rich-text-editor-renderer",
+      "stories": {
+        "$ref": "../services/core/story-docs/rich-text-editor-renderer.json#/components/rich-text-editor-renderer"
+      }
+    },
+    "rich-text-editor-recipes": {
+      "id": "rich-text-editor-recipes",
+      "name": "rich-text-editor-recipes",
+      "stories": {
+        "$ref": "../services/core/story-docs/rich-text-editor-recipes.json#/components/rich-text-editor-recipes"
+      }
+    },
+    "lab-date-time-field": {
+      "id": "lab-date-time-field",
+      "name": "Date Time Field",
+      "docgen": {
+        "$ref": "../services/core/docgen/lab-date-time-field.json#/components/lab-date-time-field"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/lab-date-time-field.json#/components/lab-date-time-field"
+      },
+      "docs": {
+        "lab-date-time-field--docs": {
+          "id": "lab-date-time-field--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/lab-date-time-field.json#/components/lab-date-time-field/docs/lab-date-time-field--docs"
+          },
+          "summary": "🧪 **Lab** 🧪 This component ships in `@tylertech/forge-labs`, Forge's experimental packag..."
+        }
+      }
+    },
+    "lab-date-time-picker": {
+      "id": "lab-date-time-picker",
+      "name": "Date Time Picker",
+      "docgen": {
+        "$ref": "../services/core/docgen/lab-date-time-picker.json#/components/lab-date-time-picker"
+      },
+      "stories": {
+        "$ref": "../services/core/story-docs/lab-date-time-picker.json#/components/lab-date-time-picker"
+      },
+      "docs": {
+        "lab-date-time-picker--docs": {
+          "id": "lab-date-time-picker--docs",
+          "name": "Docs",
+          "mdx": {
+            "$ref": "../services/addon-docs/mdx/lab-date-time-picker.json#/components/lab-date-time-picker/docs/lab-date-time-picker--docs"
+          },
+          "summary": "🧪 **Lab** 🧪 This component ships in `@tylertech/forge-labs`, Forge's experimental packag..."
+        }
+      }
+    }
+  },
+  "meta": {
+    "docgen": "custom-elements-manifest",
+    "durationMs": 0
+  }
+}

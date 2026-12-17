@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-app-bar-search": {
+      "id": "components-app-bar-search",
+      "name": "Search",
+      "path": "./src/stories/components/app-bar/Search/search.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

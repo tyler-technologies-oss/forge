@@ -1,0 +1,22 @@
+{
+  "components": {
+    "rich-text-editor-features": {
+      "id": "rich-text-editor-features",
+      "name": "Features",
+      "path": "./src/stories/rich-text-editor/Features.stories.ts",
+      "stories": {
+        "rich-text-editor-features--links": {
+          "id": "rich-text-editor-features--links",
+          "name": "Links",
+          "warning": "No static snippet: `meta.component` is not set."
+        },
+        "rich-text-editor-features--composed-layout": {
+          "id": "rich-text-editor-features--composed-layout",
+          "name": "Composed Layout",
+          "warning": "No static snippet: `meta.component` is not set."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

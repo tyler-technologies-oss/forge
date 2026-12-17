@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-file-picker": {
+      "id": "components-file-picker",
+      "name": "File Picker",
+      "path": "./src/stories/components/file-picker/FilePicker.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

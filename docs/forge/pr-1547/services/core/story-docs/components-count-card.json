@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-count-card": {
+      "id": "components-count-card",
+      "name": "Count Card",
+      "path": "./src/stories/components/count-card/CountCard.stories.ts",
+      "stories": {
+        "components-count-card--demo": {
+          "id": "components-count-card--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

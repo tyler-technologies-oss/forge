@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-app-bar-notifications": {
+      "id": "components-app-bar-notifications",
+      "name": "Notifications",
+      "path": "./src/stories/components/app-bar/notifications/notifications.stories.ts",
+      "stories": {
+        "components-app-bar-notifications--demo": {
+          "id": "components-app-bar-notifications--demo",
+          "name": "Demo",
+          "warning": "Incomplete snippet: `...standaloneStoryParams` could not be resolved statically.\nNo static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

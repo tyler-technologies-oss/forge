@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-calendar": {
+      "id": "components-calendar",
+      "name": "Calendar",
+      "path": "./src/stories/components/calendar/Calendar.stories.ts",
+      "stories": {
+        "components-calendar--demo": {
+          "id": "components-calendar--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

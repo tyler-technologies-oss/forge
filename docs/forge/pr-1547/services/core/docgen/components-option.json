@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-option": {
+      "id": "components-option",
+      "name": "Option",
+      "path": "./src/stories/components/option/Option.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

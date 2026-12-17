@@ -1,0 +1,14 @@
+{
+  "components": {
+    "components-multi-select-header": {
+      "id": "components-multi-select-header",
+      "name": "Multi Select Header",
+      "path": "./src/stories/components/multi-select-header/MultiSelectHeader.stories.ts",
+      "jsDocTags": {},
+      "error": {
+        "name": "component-not-a-tag",
+        "message": "`meta.component` must be the element's tag name as a string, got `component`"
+      }
+    }
+  }
+}

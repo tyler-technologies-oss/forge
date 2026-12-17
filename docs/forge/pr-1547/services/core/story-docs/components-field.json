@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-field": {
+      "id": "components-field",
+      "name": "Field",
+      "path": "./src/stories/components/field/Field.stories.ts",
+      "stories": {
+        "components-field--demo": {
+          "id": "components-field--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

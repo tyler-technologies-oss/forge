@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-toast": {
+      "id": "components-toast",
+      "name": "Toast",
+      "path": "./src/stories/components/toast/Toast.stories.ts",
+      "stories": {
+        "components-toast--demo": {
+          "id": "components-toast--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

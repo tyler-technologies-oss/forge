@@ -1,0 +1,17 @@
+{
+  "components": {
+    "view-all-components": {
+      "id": "view-all-components",
+      "name": "View All",
+      "path": "./src/stories/components/view-all/ViewAll.stories.ts",
+      "stories": {
+        "view-all-components--placeholder": {
+          "id": "view-all-components--placeholder",
+          "name": "Placeholder",
+          "warning": "No static snippet: `meta.component` is not set."
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

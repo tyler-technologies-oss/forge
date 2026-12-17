@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-button-area": {
+      "id": "components-button-area",
+      "name": "Button Area",
+      "path": "./src/stories/components/button-area/ButtonArea.stories.ts",
+      "stories": {
+        "components-button-area--demo": {
+          "id": "components-button-area--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

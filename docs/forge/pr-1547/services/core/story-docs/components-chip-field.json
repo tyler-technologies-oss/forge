@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-chip-field": {
+      "id": "components-chip-field",
+      "name": "Chip Field",
+      "path": "./src/stories/components/chip-field/ChipField.stories.ts",
+      "stories": {
+        "components-chip-field--demo": {
+          "id": "components-chip-field--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

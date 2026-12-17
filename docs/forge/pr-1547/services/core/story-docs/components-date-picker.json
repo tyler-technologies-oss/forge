@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-date-picker": {
+      "id": "components-date-picker",
+      "name": "Date Picker",
+      "path": "./src/stories/components/date-picker/DatePicker.stories.ts",
+      "stories": {
+        "components-date-picker--demo": {
+          "id": "components-date-picker--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}

@@ -1,0 +1,17 @@
+{
+  "components": {
+    "components-kbd": {
+      "id": "components-kbd",
+      "name": "Kbd",
+      "path": "./src/stories/components/kbd/Kbd.stories.ts",
+      "stories": {
+        "components-kbd--demo": {
+          "id": "components-kbd--demo",
+          "name": "Demo",
+          "warning": "No static snippet: `meta.component` must be the element's tag name as a string, got `component`"
+        }
+      }
+    }
+  },
+  "nonManifestStories": {}
+}
