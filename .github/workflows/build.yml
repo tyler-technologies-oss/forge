@@ -18,8 +18,98 @@ env:
   PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
 
 jobs:
-  build:
-    name: Build
+  lint:
+    name: Format and Lint
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm run format:check
+
+      - name: Lint
+        run: pnpm run lint
+
+  packages:
+    name: Build Packages
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The docs and blocks sites are built and deployed by their own workflows
+      - name: Build
+        run: pnpm turbo run build --filter='!forge-docs' --filter='!blocks'
+
+      - name: Check forge-angular bundle size
+        run: pnpm --filter @tylertech/forge-angular run test:bundle-size
+
+  test-forge:
+    name: Test Forge (${{ matrix.shard }}/3)
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.59.0-jammy
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Fix Git Ownership
+        run: git config --global --add safe.directory '*'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Dependencies
+        run: pnpm turbo run build --filter='@tylertech/forge^...'
+
+      - name: Test
+        run: pnpm --filter @tylertech/forge run test:components --shard=${{ matrix.shard }}/3
+
+  test:
+    name: Test Packages
     timeout-minutes: 15
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.59.0-jammy
@@ -43,17 +133,27 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Format
-        run: pnpm run format:check
-
-      - name: Lint
-        run: pnpm run lint
-
-      - name: Build
-        run: pnpm run build
-
+      # Turbo builds each package's workspace dependencies before testing it
       - name: Test
-        run: pnpm run test
+        run: pnpm turbo run test --filter='!@tylertech/forge'
 
-      - name: Check forge-angular bundle size
-        run: pnpm --filter @tylertech/forge-angular run test:bundle-size
+      - name: Test Forge Scripts
+        run: pnpm --filter @tylertech/forge run test:scripts
+
+  build:
+    name: Build
+    if: always()
+    needs: [lint, packages, test-forge, test]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              exit 1
+            fi
+          done
