@@ -99,7 +99,7 @@ export interface IIconButtonComponent extends IBaseButton {
  * @cssclass forge-icon-button--outlined - The outlined variant.
  * @cssclass forge-icon-button--tonal - The tonal variant.
  * @cssclass forge-icon-button--filled - The filled variant.
- * @cssclass forge-icon-button--raised - The raised variant.
+ * @cssclass forge-icon-button--raised - The raised variant. Deprecated: use `forge-icon-button--filled` instead.
  * @cssclass forge-icon-button--small - The small density.
  * @cssclass forge-icon-button--medium - The medium density.
  * @cssclass forge-icon-button--squared - The squared shape.
@@ -153,7 +153,9 @@ export class IconButtonComponent extends BaseButton {
   }
 
   /**
-   * Gets/sets the variant of the button. Valid values are `text`, `outlined`, `filled`, and `raised`.
+   * Gets/sets the variant of the button. Valid values are `icon`, `outlined`, `tonal`, `filled`, and `raised`.
+   *
+   * The `raised` variant is deprecated: use `filled` instead.
    * @default "icon"
    * @attribute
    */
@@ -161,7 +163,9 @@ export class IconButtonComponent extends BaseButton {
   public variant: IconButtonVariant = ICON_BUTTON_CONSTANTS.defaults.DEFAULT_VARIANT;
 
   /**
-   * Gets/sets the theme of the button. Valid values are `text`, `outlined`, `filled`, and `raised`.
+   * Gets/sets the theme of the button. Valid values are `default`, `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`, and `app-bar`.
+   *
+   * Color themes other than `default`, `primary`, and `error` are deprecated: convey emphasis with the variant instead.
    * @default "default"
    * @attribute
    */

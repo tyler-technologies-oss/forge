@@ -29,14 +29,14 @@ declare global {
  *
  * @dependency forge-button
  *
- * @property {SplitButtonVariant} [variant="text"] - The variant of the buttons. Valid values are `text`, `outlined`, `tonal`, `filled`, and `raised`.
- * @property {ButtonTheme} [theme="primary"] - The theme of the buttons. Valid values are `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`.
+ * @property {SplitButtonVariant} [variant="text"] - The variant of the buttons. Valid values are `text`, `outlined`, `tonal`, `filled`, and `raised`. The `raised` variant is deprecated: use `filled` instead.
+ * @property {ButtonTheme} [theme="primary"] - The theme of the buttons. Valid values are `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`. Themes other than `primary` and `error` are deprecated: convey emphasis with the variant instead.
  * @property {boolean} [disabled=false] - Whether or not the buttons are disabled.
  * @property {boolean} [dense=false] - Whether or not the buttons are dense.
  * @property {boolean} [pill=false] - Whether or not the buttons are pill-shaped.
  *
- * @attribute {SplitButtonVariant} [variant="text"] - The variant of the buttons. Valid values are `text`, `outlined`, `tonal`, `filled`, and `raised`.
- * @attribute {ButtonTheme} [theme="primary"] - The theme of the buttons. Valid values are `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`.
+ * @attribute {SplitButtonVariant} [variant="text"] - The variant of the buttons. Valid values are `text`, `outlined`, `tonal`, `filled`, and `raised`. The `raised` variant is deprecated: use `filled` instead.
+ * @attribute {ButtonTheme} [theme="primary"] - The theme of the buttons. Valid values are `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`. Themes other than `primary` and `error` are deprecated: convey emphasis with the variant instead.
  * @attribute {boolean} [disabled=false] - Whether or not the buttons are disabled.
  * @attribute {boolean} [dense=false] - Whether or not the buttons are dense.
  * @attribute {boolean} [pill=false] - Whether or not the buttons are pill-shaped.

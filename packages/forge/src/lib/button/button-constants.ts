@@ -20,5 +20,15 @@ export const BUTTON_CONSTANTS = {
   attributes
 };
 
-export type ButtonVariant = 'text' | 'outlined' | 'tonal' | 'filled' | 'raised' | 'link';
-export type ButtonTheme = Theme | 'app-bar';
+/** @deprecated Use `filled` instead. The raised variant will be removed in the next major version. */
+export type ButtonRaisedVariant = 'raised';
+/** @deprecated Use a plain `<a>` element for navigation instead. The link variant will be removed in the next major version. */
+export type ButtonLinkVariant = 'link';
+export type ButtonVariant = 'text' | 'outlined' | 'tonal' | 'filled' | ButtonRaisedVariant | ButtonLinkVariant;
+
+/**
+ * @deprecated Use the `primary` theme and convey emphasis with the variant instead. Color themes other than `error` will be
+ * removed in the next major version.
+ */
+export type ButtonColorTheme = Exclude<Theme, 'primary' | 'error'>;
+export type ButtonTheme = 'primary' | 'error' | ButtonColorTheme | 'app-bar';

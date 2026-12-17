@@ -12,6 +12,7 @@ import Example from "../../../components/Example.astro";
 import Rules from "../../../components/Rules.astro";
 import Rule from "../../../components/Rule.astro";
 import TableGroup from "../../../components/docs/TableGroup.astro";
+import InlineMessage from "../../../components/docs/InlineMessage.astro";
 
 <Header />
 
@@ -20,7 +21,7 @@ Buttons communicate actions that users can take. They are typically placed throu
 
 ## Usage
 
-`forge-button` handles every level of action emphasis through variant, size, and theme, plus icons, anchor navigation, loading, and disabled states. Pick the variant that matches an action's importance, reserve `filled` for the one primary action per view, and let theme, icon, and state carry the rest.
+`forge-button` handles every level of action emphasis through its variant, plus icons, anchor navigation, loading, and disabled states. Pick the variant that matches an action's emphasis level, reserve `filled` for the one primary action per view, and use `theme="error"` only for destructive actions.
 
 ## Rules
 
@@ -41,7 +42,7 @@ Buttons communicate actions that users can take. They are typically placed throu
     rules={[
       "Don't use more than one filled button per page or dialog.",
       "Don't put two filled buttons next to each other.",
-      "Don't use success or warning colors — use primary.",
+      "Don't use color themes other than error — convey emphasis with the variant instead.",
       'Don\'t pair overlapping actions ("Start over" + "Cancel").',
     ]}
   />
@@ -49,52 +50,71 @@ Buttons communicate actions that users can take. They are typically placed throu
 
 ## Variants
 
-Pick one variant per action, based on its level. **Filled** is the primary action — never more than one per page or dialog. **Tonal** is for secondary actions, and **text** is for tertiary actions like dismiss or skip. **Outlined** and **raised** are available but aren't part of this hierarchy; see [Grouping](#grouping) for how to combine levels.
+Each variant maps to an emphasis level. Pick one per action, based on how important it is:
+
+| Level     | Variant    | Use for                                                  |
+| --------- | ---------- | -------------------------------------------------------- |
+| Primary   | `filled`   | The single main action. At most one per page or dialog.  |
+| Secondary | `tonal`    | An alternative to the primary action.                    |
+| Tertiary  | `outlined` | A supporting action, or equal actions with no primary.   |
+| Ghost     | `text`     | A low-emphasis action, such as dismiss, skip, or cancel. |
 
 <Example
-  description="The four button variants, ordered from lowest to highest emphasis."
+  description="The button variants, ordered from lowest to highest emphasis."
   class="border-0"
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/button/variants/variants.html"
 />
 
+<InlineMessage theme="warning" title="Deprecated">
+  The `raised` and `link` variants are deprecated and will be removed in the next major version. Use `filled` instead of `raised`, and a plain `<a>` element instead of `link`. The `forge-button--raised` and `forge-button--link` CSS-only classes are deprecated too.
+</InlineMessage>
+
 ## Theme
 
-Buttons default to the primary theme. Use `theme="error"` for destructive confirmations. Success and warning themes exist but should be reserved for status-conveying actions inside toolbars or lists — never for the primary submit on a form.
+Buttons use the primary theme. Use `theme="error"` for destructive actions (the danger level): it keeps the button's emphasis level and changes only its color.
+
+<InlineMessage theme="warning" title="Deprecated">
+  The `secondary`, `tertiary`, `success`, `warning`, and `info` themes are deprecated and will be removed in the next major version. Convey emphasis with the variant instead of color. To preview the change, load `forge-next.css` (or `forge-next-dark.css`): these themes then render as primary and `raised` renders as `filled`, with no markup changes.
+</InlineMessage>
 
 <Example
-  description="Primary is the default. Reserve error for destructive actions; the remaining themes exist but should be used sparingly."
+  description="Primary is the default, and error is for destructive actions. The other themes are deprecated."
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/button/themed/themed.html"
 />
 
 ## Grouping
 
-Buttons in a group follow an action hierarchy. Give each action a level, then use the matching variant:
+Buttons in a group follow the emphasis hierarchy. Give each action a level, then use the matching variant. A danger button is an error-themed button at the primary (`filled`) or tertiary (`outlined`) level.
 
-- **Primary** uses `filled`. This is the single main action. Use at most one per page or dialog.
-- **Secondary** uses `tonal`. This is an alternative to the primary action.
-- **Tertiary** uses `text`. This is a low-emphasis action.
+Order buttons by level from right to left: the highest emphasis at the end (right), lower levels to its left. Space buttons with `--forge-spacing-medium`. Groups have at most 3 buttons; move any extra actions into a `forge-menu`. Use at most one primary or danger primary button per group.
 
-Order buttons by level from right to left: primary at the end (right), secondary to its left, and tertiary leftmost. Space buttons with `--forge-spacing-medium`. For a destructive action, keep its level and add `theme="error"`. Groups have at most 3 buttons; move any extra actions into a `forge-menu`.
+<TableGroup widths={["40%", "35%"]}>
 
-<TableGroup widths={["35%", "35%"]}>
+### With a primary action
 
-### Action levels
+| Actions                              | Layout (left to right)                             | Example                      |
+| ------------------------------------ | -------------------------------------------------- | ---------------------------- |
+| Primary + secondary                  | `tonal`, `filled`                                  | Save draft, Submit           |
+| Primary + tertiary                   | `outlined`, `filled`                               | Back, Continue               |
+| Primary + ghost                      | `text`, `filled`                                   | Cancel, Save                 |
+| Primary + danger tertiary            | `outlined` + `theme="error"`, `filled`             | Delete, Save                 |
+| Danger primary + secondary           | `tonal`, `filled` + `theme="error"`                | Cancel, Delete               |
+| Danger primary + ghost               | `text`, `filled` + `theme="error"`                 | Not now, Delete              |
+| Primary + secondary + tertiary       | `outlined`, `tonal`, `filled`                      | Back, Save draft, Submit     |
+| Primary + secondary + ghost          | `text`, `tonal`, `filled`                          | Cancel, Save draft, Submit   |
+| Primary + 2 secondary                | `tonal`, `tonal`, `filled`                         | Preview, Save draft, Publish |
+| Primary + 2 tertiary                 | `outlined`, `outlined`, `filled`                   | Back, Export, Continue       |
+| Primary + tertiary + danger tertiary | `outlined` + `theme="error"`, `outlined`, `filled` | Delete, Export, Save         |
 
-| Level     | Variant  | Position        |
-| --------- | -------- | --------------- |
-| Primary   | `filled` | Rightmost (end) |
-| Secondary | `tonal`  | Left of primary |
-| Tertiary  | `text`   | Leftmost        |
+### Without a primary action
 
-### Combinations
-
-| Actions                        | Layout (left to right)              | Example                    |
-| ------------------------------ | ----------------------------------- | -------------------------- |
-| Primary + secondary (default)  | `tonal`, `filled`                   | Cancel, Save               |
-| Primary + tertiary             | `text`, `filled`                    | Skip, Continue             |
-| Primary + secondary + tertiary | `text`, `tonal`, `filled`           | Cancel, Save draft, Submit |
-| Secondary + tertiary           | `text`, `tonal`                     | Dismiss, View details      |
-| Destructive primary            | `tonal`, `filled` + `theme="error"` | Cancel, Delete             |
+| Actions                      | Layout (left to right)                               | Example               |
+| ---------------------------- | ---------------------------------------------------- | --------------------- |
+| 2 tertiary                   | `outlined`, `outlined`                               | Import, Export        |
+| Tertiary + ghost             | `text`, `outlined`                                   | Dismiss, View details |
+| 2 ghost                      | `text`, `text`                                       | Skip, Remind me later |
+| 3 tertiary                   | `outlined`, `outlined`, `outlined`                   | Copy, Move, Rename    |
+| 2 tertiary + danger tertiary | `outlined` + `theme="error"`, `outlined`, `outlined` | Delete, Move, Rename  |
 
 </TableGroup>
 

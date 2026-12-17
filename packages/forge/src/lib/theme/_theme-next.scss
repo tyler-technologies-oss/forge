@@ -1,4 +1,6 @@
 @use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
 @use '@tylertech/forge-tokens/sass/border';
 @use '@tylertech/forge-tokens/sass/elevation';
 @use '@tylertech/forge-tokens/sass/spacing';
@@ -47,6 +49,72 @@ $_legacy-neutral-themes: default, primary, secondary, tertiary, info-secondary;
 $_chip-themes: secondary, tertiary, success, warning, error, info;
 $_icon-themes: primary, secondary, tertiary, success, error, warning;
 $_icon-button-themes: primary, secondary, tertiary, success, error, warning, info;
+$_collapsed-button-themes: secondary, tertiary, success, warning, info;
+$_button-tonal-role: secondary;
+$_icon-button-filled-toggle-icon-role: on-primary-container-minimum;
+$_tonal-role-properties: ('ROLE-container', 'on-ROLE-container');
+$_emphasis-roles: (
+  text-color: 'on-ROLE-container-minimum',
+  outlined-background: 'ROLE-container-minimum',
+  outlined-color: 'on-ROLE-container-minimum',
+  outlined-border-color: 'border-ROLE-default',
+  tonal-background: 'ROLE-container',
+  tonal-color: 'on-ROLE-container'
+);
+$_role-properties: (
+  'ROLE',
+  'on-ROLE',
+  'ROLE-container',
+  'ROLE-container-minimum',
+  'ROLE-container-low',
+  'ROLE-container-high',
+  'ROLE-container-highest',
+  'ROLE-container-maximum',
+  'on-ROLE-container',
+  'on-ROLE-container-minimum',
+  'on-ROLE-container-low',
+  'on-ROLE-container-high',
+  'on-ROLE-container-highest',
+  'on-ROLE-container-maximum',
+  'bg-ROLE-default',
+  'bg-ROLE-subtle',
+  'border-ROLE-default',
+  'border-ROLE-subtle',
+  'border-ROLE-strong',
+  'border-ROLE-strongest'
+);
+
+@function _emphasis-theme($theme) {
+  @if list.index($_collapsed-button-themes, $theme) {
+    @return primary;
+  }
+  @return $theme;
+}
+
+@function _role-property($pattern, $role) {
+  $index: string.index($pattern, 'ROLE');
+  @return string.slice($pattern, 1, $index - 1) + $role + string.slice($pattern, $index + 4);
+}
+
+@function _emphasis($key, $role) {
+  @return theme.variable(_role-property(map.get($_emphasis-roles, $key), $role));
+}
+
+@mixin _remap-roles($from, $to, $patterns: $_role-properties, $exclude: ()) {
+  @each $pattern in $patterns {
+    @if not list.index($exclude, $pattern) {
+      --forge-theme-#{_role-property($pattern, $from)}: #{theme.variable(_role-property($pattern, $to))};
+    }
+  }
+}
+
+@mixin _button-emphasis-roles($theme) {
+  @include _remap-roles($theme, primary, $exclude: $_tonal-role-properties);
+
+  @if $theme != $_button-tonal-role {
+    @include _remap-roles($theme, $_button-tonal-role, $_tonal-role-properties);
+  }
+}
 
 @function _theme-selector($themes) {
   $selectors: ();
@@ -125,13 +193,16 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
 @mixin _button {
   @include button.provide-theme(
     (
-      text-color: theme.variable(on-primary-container-minimum),
-      link-color: theme.variable(on-primary-container-minimum),
-      outlined-background: theme.variable(primary-container-minimum),
-      outlined-color: theme.variable(on-primary-container-minimum),
-      outlined-border-color: theme.variable(border-primary-default),
-      tonal-background: theme.variable(secondary-container),
-      tonal-color: theme.variable(on-secondary-container)
+      text-color: _emphasis(text-color, primary),
+      link-color: _emphasis(text-color, primary),
+      outlined-background: _emphasis(outlined-background, primary),
+      outlined-color: _emphasis(outlined-color, primary),
+      outlined-border-color: _emphasis(outlined-border-color, primary),
+      tonal-background: _emphasis(tonal-background, $_button-tonal-role),
+      tonal-color: _emphasis(tonal-color, $_button-tonal-role),
+      raised-shadow: none,
+      raised-hover-shadow: none,
+      raised-active-shadow: none
     )
   );
 }
@@ -139,11 +210,13 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
 @mixin _button-theme($theme) {
   @include button.provide-theme(
     (
-      text-color: theme.variable(on-#{$theme}-container-minimum),
-      link-color: theme.variable(on-#{$theme}-container-minimum),
-      outlined-background: theme.variable(#{$theme}-container-minimum),
-      outlined-color: theme.variable(on-#{$theme}-container-minimum),
-      outlined-border-color: theme.variable(border-#{$theme}-default)
+      text-color: _emphasis(text-color, $theme),
+      link-color: _emphasis(text-color, $theme),
+      outlined-background: _emphasis(outlined-background, $theme),
+      outlined-color: _emphasis(outlined-color, $theme),
+      outlined-border-color: _emphasis(outlined-border-color, $theme),
+      tonal-background: _emphasis(tonal-background, $theme),
+      tonal-color: _emphasis(tonal-color, $theme)
     )
   );
 }
@@ -183,12 +256,49 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
 @mixin _icon-button {
   @include icon-button.provide-theme(
     (
-      toggle-on-icon-color: theme.variable(on-primary-container),
-      outlined-toggle-on-icon-color: theme.variable(on-primary-container),
-      tonal-toggle-on-icon-color: theme.variable(on-primary-container),
-      filled-toggle-icon-color: theme.variable(on-primary-container-minimum),
+      toggle-on-background-color: theme.variable(surface-container-high),
+      toggle-on-icon-color: theme.variable(on-surface-container-high),
+      outlined-toggle-on-background-color: theme.variable(surface-container-high),
+      outlined-toggle-on-icon-color: theme.variable(on-surface-container-high),
+      tonal-background-color: theme.variable(surface-container),
+      tonal-icon-color: theme.variable(on-surface-container),
+      tonal-toggle-on-background-color: theme.variable(surface-container-high),
+      tonal-toggle-on-icon-color: theme.variable(on-surface-container-high),
+      filled-background-color: theme.variable(surface-inverse),
+      filled-icon-color: theme.variable(on-surface-inverse),
+      filled-toggle-icon-color: theme.variable(text-medium),
+      filled-toggle-on-background-color: theme.variable(surface-inverse),
+      filled-toggle-on-icon-color: theme.variable(on-surface-inverse),
       outlined-border-color: theme.variable(border-neutral-default),
-      focus-indicator-color: theme.variable(focus-indicator)
+      focus-indicator-color: theme.variable(focus-indicator),
+      raised-shadow: none,
+      raised-hover-shadow: none,
+      raised-active-shadow: none
+    )
+  );
+}
+
+@mixin _icon-button-emphasis($role) {
+  $tonal-role: $role;
+  @if $role == primary {
+    $tonal-role: $_button-tonal-role;
+  }
+
+  @include icon-button.provide-theme(
+    (
+      toggle-on-background-color: theme.variable(#{$role}-container),
+      toggle-on-icon-color: theme.variable(on-#{$role}-container),
+      outlined-toggle-on-background-color: theme.variable(#{$role}-container),
+      outlined-toggle-on-icon-color: theme.variable(on-#{$role}-container),
+      tonal-background-color: _emphasis(tonal-background, $tonal-role),
+      tonal-icon-color: _emphasis(tonal-color, $tonal-role),
+      tonal-toggle-on-background-color: theme.variable(#{$role}-container),
+      tonal-toggle-on-icon-color: theme.variable(on-#{$role}-container),
+      filled-background-color: theme.variable($role),
+      filled-icon-color: theme.variable(on-#{$role}),
+      filled-toggle-icon-color: theme.variable($_icon-button-filled-toggle-icon-role),
+      filled-toggle-on-background-color: theme.variable($role),
+      filled-toggle-on-icon-color: theme.variable(on-#{$role})
     )
   );
 }
@@ -199,7 +309,7 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
       toggle-on-icon-color: theme.variable(on-#{$theme}-container),
       outlined-toggle-on-icon-color: theme.variable(on-#{$theme}-container),
       tonal-toggle-on-icon-color: theme.variable(on-#{$theme}-container),
-      outlined-border-color: theme.variable(border-#{$theme}-default)
+      outlined-border-color: _emphasis(outlined-border-color, $theme)
     )
   );
 }
@@ -688,29 +798,69 @@ $_icon-button-themes: primary, secondary, tertiary, success, error, warning, inf
     --forge-icon-button-icon-color: #{theme.variable(text-medium)};
   }
 
+  :where(forge-icon-button[variant='outlined'], .forge-icon-button--outlined) {
+    --forge-icon-button-background-color: #{theme.variable(surface-container-minimum)};
+  }
+
   @each $theme in $_icon-button-themes {
     :where(forge-icon-button[variant='outlined'][theme='#{$theme}']:not([disabled], :state(toggle):state(pressed))) {
-      --forge-icon-button-icon-color: #{theme.variable(on-#{$theme}-container-minimum)};
+      --forge-icon-button-icon-color: #{_emphasis(outlined-color, $theme)};
+    }
+
+    :where(forge-icon-button[variant='outlined'][theme='#{$theme}']) {
+      --forge-icon-button-background-color: #{_emphasis(outlined-background, $theme)};
     }
 
     :where(forge-icon-button[variant='icon'][theme='#{$theme}']:not(:state(toggle))) {
-      @if list.index((primary, secondary, tertiary), $theme) {
-        --forge-icon-button-icon-color: #{theme.variable(text-high)};
+      @if list.index((primary, secondary, tertiary), _emphasis-theme($theme)) {
+        --forge-icon-button-icon-color: #{theme.variable(text-medium)};
       } @else {
         --forge-icon-button-icon-color: #{theme.variable(on-#{$theme}-container-minimum)};
       }
     }
 
-    @if $theme != primary {
-      :where(forge-icon-button[variant='filled'][theme='#{$theme}']:not(:state(toggle))),
-      :where(forge-icon-button[variant='raised'][theme='#{$theme}']:not(:state(toggle))) {
-        --forge-icon-button-icon-color: #{theme.variable(on-#{$theme}-container)};
-        --forge-icon-button-background-color: #{theme.variable(#{$theme}-container)};
-      }
+    :where(forge-icon-button[theme='#{$theme}']) {
+      @include _icon-button-theme($theme);
+    }
+  }
+
+  :where(forge-icon-button:is([theme='primary'], #{_theme-selector($_collapsed-button-themes)})) {
+    @include _icon-button-emphasis(primary);
+  }
+
+  :where(forge-icon-button[theme='error']) {
+    @include _icon-button-emphasis(error);
+  }
+
+  @each $theme in $_collapsed-button-themes {
+    :where(forge-button[theme='#{$theme}']) {
+      @include _button-emphasis-roles($theme);
     }
 
     :where(forge-icon-button[theme='#{$theme}']) {
-      @include _icon-button-theme($theme);
+      @include _button-emphasis-roles($theme);
+    }
+
+    :where(forge-icon-button[theme='#{$theme}']:state(toggle):state(pressed)) {
+      @include _remap-roles($theme, primary, $_tonal-role-properties);
+    }
+
+    :where(forge-button-toggle-group[theme='#{$theme}'], forge-button-toggle[theme='#{$theme}']) {
+      @include _remap-roles($theme, primary);
+    }
+
+    :where(forge-icon-button[theme='#{$theme}']:state(toggle):not(:state(pressed))) {
+      --forge-theme-#{$theme}-container: #{theme.variable(surface-container-low)};
+    }
+
+    :where(forge-icon-button[theme='#{$theme}']:is([variant='filled'], [variant='raised']):state(toggle):not(:state(pressed))) {
+      --forge-theme-#{$theme}: #{theme.variable($_icon-button-filled-toggle-icon-role)};
+    }
+
+    @if $theme != secondary {
+      :where(forge-fab[theme='#{$theme}']) {
+        @include _remap-roles($theme, primary);
+      }
     }
   }
 

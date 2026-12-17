@@ -32,6 +32,20 @@ const getRule = (stylesheet, selector) => {
   return start === -1 ? '' : stylesheet.slice(start, stylesheet.indexOf('}', start));
 };
 
+/** Gets every rule for a selector, joined, for selectors that more than one rule declares. */
+const getRules = (stylesheet, selector) => {
+  const rules = [];
+  let start = stylesheet.indexOf(`\n${selector} {`);
+  while (start !== -1) {
+    rules.push(stylesheet.slice(start, stylesheet.indexOf('}', start)));
+    start = stylesheet.indexOf(`\n${selector} {`, start + 1);
+  }
+  return rules.join('\n');
+};
+
+const COLLAPSED_BUTTON_THEMES = ['secondary', 'tertiary', 'success', 'warning', 'info'];
+const remap = (from, to) => `--forge-theme-${from}: var(--forge-theme-${to});`;
+
 describe('forge-next stylesheets', () => {
   it('should set the next theme tokens on the root element', () => {
     expect(light).toContain(':root {');
@@ -403,6 +417,20 @@ describe('forge-next stylesheets', () => {
     }
   });
 
+  it('should give outlined icon buttons the same background as outlined buttons', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(getRule(stylesheet, ':where(forge-icon-button[variant=outlined], .forge-icon-button--outlined)')).toContain(
+        '--forge-icon-button-background-color: var(--forge-theme-surface-container-minimum);'
+      );
+      for (const theme of ['primary', 'secondary', 'tertiary', 'success', 'error', 'warning', 'info']) {
+        expect(getRule(stylesheet, `:where(forge-icon-button[variant=outlined][theme=${theme}])`)).toContain(
+          `--forge-icon-button-background-color: var(--forge-theme-${theme}-container-minimum);`
+        );
+      }
+      expect(getRule(stylesheet, ':root')).not.toContain('--forge-icon-button-background-color');
+    }
+  });
+
   it('should map legacy and semantic badge themes without touching strong badges', () => {
     const notStrong = ':not([strong], :state(strong))';
     for (const stylesheet of [light, dark]) {
@@ -481,23 +509,16 @@ describe('forge-next stylesheets', () => {
     }
   });
 
-  it('should set the themed icon button icon colors for the icon, filled, and raised variants', () => {
+  it('should set the themed icon button icon colors for the icon variant', () => {
     for (const stylesheet of [light, dark]) {
-      for (const theme of ['primary', 'secondary', 'tertiary']) {
+      for (const theme of ['primary', ...COLLAPSED_BUTTON_THEMES]) {
         expect(getRule(stylesheet, `:where(forge-icon-button[variant=icon][theme=${theme}]:not(:state(toggle)))`)).toContain(
-          '--forge-icon-button-icon-color: var(--forge-theme-text-high);'
+          '--forge-icon-button-icon-color: var(--forge-theme-text-medium);'
         );
       }
-      for (const theme of ['success', 'error', 'warning', 'info']) {
-        expect(getRule(stylesheet, `:where(forge-icon-button[variant=icon][theme=${theme}]:not(:state(toggle)))`)).toContain(
-          `--forge-icon-button-icon-color: var(--forge-theme-on-${theme}-container-minimum);`
-        );
-      }
-      expect(stylesheet).toContain(':where(forge-icon-button[variant=filled][theme=success]:not(:state(toggle))),');
-      const rule = getRule(stylesheet, ':where(forge-icon-button[variant=raised][theme=success]:not(:state(toggle)))');
-      expect(rule).toContain('--forge-icon-button-icon-color: var(--forge-theme-on-success-container);');
-      expect(rule).toContain('--forge-icon-button-background-color: var(--forge-theme-success-container);');
-      expect(stylesheet).not.toContain('forge-icon-button[variant=filled][theme=primary]');
+      expect(getRule(stylesheet, ':where(forge-icon-button[variant=icon][theme=error]:not(:state(toggle)))')).toContain(
+        '--forge-icon-button-icon-color: var(--forge-theme-on-error-container-minimum);'
+      );
     }
   });
 
@@ -512,6 +533,148 @@ describe('forge-next stylesheets', () => {
         expect(getRule(stylesheet, `:where(forge-chip[theme=${theme}])`)).toContain(`--forge-chip-border-tint: var(--forge-theme-${theme}-container-low);`);
       }
     }
+  });
+
+  describe('button emphasis preview', () => {
+    it('should render the collapsed button themes as primary', () => {
+      for (const stylesheet of [light, dark]) {
+        for (const theme of COLLAPSED_BUTTON_THEMES) {
+          const rule = getRules(stylesheet, `:where(forge-button[theme=${theme}])`);
+          expect(rule).toContain(remap(theme, 'primary'));
+          expect(rule).toContain(remap(`on-${theme}`, 'on-primary'));
+          expect(rule).toContain(remap(`${theme}-container-minimum`, 'primary-container-minimum'));
+          expect(rule).toContain(remap(`on-${theme}-container-minimum`, 'on-primary-container-minimum'));
+          expect(rule).toContain(remap(`border-${theme}-default`, 'border-primary-default'));
+        }
+      }
+    });
+
+    it('should map the collapsed button theme containers to the tonal button colors', () => {
+      for (const theme of COLLAPSED_BUTTON_THEMES.filter(name => name !== 'secondary')) {
+        const rule = getRules(light, `:where(forge-button[theme=${theme}])`);
+        expect(rule).toContain(remap(`${theme}-container`, 'secondary-container'));
+        expect(rule).toContain(remap(`on-${theme}-container`, 'on-secondary-container'));
+      }
+      const secondary = getRules(light, ':where(forge-button[theme=secondary])');
+      expect(secondary).not.toContain('--forge-theme-secondary-container:');
+      expect(secondary).not.toContain('--forge-theme-on-secondary-container:');
+    });
+
+    it('should render the collapsed icon button, button toggle, and FAB themes as primary', () => {
+      for (const stylesheet of [light, dark]) {
+        for (const theme of COLLAPSED_BUTTON_THEMES) {
+          const rule = getRule(stylesheet, `:where(forge-button-toggle-group[theme=${theme}], forge-button-toggle[theme=${theme}])`);
+          expect(rule).toContain(remap(theme, 'primary'));
+          expect(rule).toContain(remap(`${theme}-container`, 'primary-container'));
+          expect(rule).toContain(remap(`on-${theme}-container`, 'on-primary-container'));
+          expect(getRules(stylesheet, `:where(forge-icon-button[theme=${theme}])`)).toContain(remap(theme, 'primary'));
+          expect(getRule(stylesheet, `:where(forge-icon-button[theme=${theme}]:state(toggle):state(pressed))`)).toContain(
+            remap(`${theme}-container`, 'primary-container')
+          );
+        }
+        for (const theme of COLLAPSED_BUTTON_THEMES.filter(name => name !== 'secondary')) {
+          expect(getRule(stylesheet, `:where(forge-fab[theme=${theme}])`)).toContain(remap(theme, 'primary'));
+        }
+        expect(stylesheet).not.toContain(':where(forge-fab[theme=secondary])');
+      }
+    });
+
+    it('should keep the error theme as danger', () => {
+      for (const stylesheet of [light, dark]) {
+        expect(stylesheet).not.toMatch(/--forge-theme-[a-z-]*error[a-z-]*: var\(--forge-theme-[a-z-]*primary/);
+      }
+    });
+
+    it('should render error tonal buttons in the error container colors', () => {
+      for (const stylesheet of [light, dark]) {
+        const rule = getRule(stylesheet, ':where(forge-button[theme=error])');
+        expect(rule).toContain('--forge-button-tonal-background: var(--forge-theme-error-container);');
+        expect(rule).toContain('--forge-button-tonal-color: var(--forge-theme-on-error-container);');
+      }
+    });
+
+    it('should give icon buttons the same tonal colors as buttons', () => {
+      for (const stylesheet of [light, dark]) {
+        for (const theme of COLLAPSED_BUTTON_THEMES.filter(name => name !== 'secondary')) {
+          expect(getRules(stylesheet, `:where(forge-icon-button[theme=${theme}])`)).toContain(remap(`${theme}-container`, 'secondary-container'));
+        }
+      }
+    });
+
+    it('should not remap theme roles on CSS-only buttons, which have no theme attribute', () => {
+      for (const stylesheet of [light, dark]) {
+        expect(stylesheet).not.toContain(':where(.forge-button)');
+        expect(stylesheet).not.toContain(':where(.forge-icon-button)');
+      }
+    });
+
+    it('should render raised buttons and icon buttons, including the CSS-only classes, without elevation', () => {
+      for (const stylesheet of [light, dark]) {
+        for (const [selector, prefix] of [
+          [':root', 'button'],
+          [':root', 'icon-button'],
+          [':where(forge-button)', 'button'],
+          [':where(forge-icon-button)', 'icon-button']
+        ]) {
+          const rule = getRule(stylesheet, selector);
+          expect(rule).toContain(`--forge-${prefix}-raised-shadow: none;`);
+          expect(rule).toContain(`--forge-${prefix}-raised-hover-shadow: none;`);
+          expect(rule).toContain(`--forge-${prefix}-raised-active-shadow: none;`);
+        }
+      }
+    });
+
+    it('should render collapsed toggle icon buttons that are off like primary ones', () => {
+      for (const theme of COLLAPSED_BUTTON_THEMES) {
+        expect(getRule(light, `:where(forge-icon-button[theme=${theme}]:state(toggle):not(:state(pressed)))`)).toContain(
+          remap(`${theme}-container`, 'surface-container-low')
+        );
+        expect(getRule(light, `:where(forge-icon-button[theme=${theme}]:is([variant=filled], [variant=raised]):state(toggle):not(:state(pressed)))`)).toContain(
+          remap(theme, 'on-primary-container-minimum')
+        );
+      }
+    });
+
+    it('should render default theme tonal, filled, and raised icon buttons in the neutral colors', () => {
+      for (const stylesheet of [light, dark]) {
+        for (const selector of [':root', ':where(forge-icon-button)']) {
+          const rule = getRule(stylesheet, selector);
+          expect(rule).toContain('--forge-icon-button-tonal-background-color: var(--forge-theme-surface-container);');
+          expect(rule).toContain('--forge-icon-button-tonal-icon-color: var(--forge-theme-on-surface-container);');
+          expect(rule).toContain('--forge-icon-button-filled-background-color: var(--forge-theme-surface-inverse);');
+          expect(rule).toContain('--forge-icon-button-filled-icon-color: var(--forge-theme-on-surface-inverse);');
+          expect(rule).toContain('--forge-icon-button-filled-toggle-on-background-color: var(--forge-theme-surface-inverse);');
+          expect(rule).toContain('--forge-icon-button-toggle-on-background-color: var(--forge-theme-surface-container-high);');
+          expect(rule).toContain('--forge-icon-button-toggle-on-icon-color: var(--forge-theme-on-surface-container-high);');
+          expect(rule).toContain('--forge-icon-button-outlined-toggle-on-background-color: var(--forge-theme-surface-container-high);');
+          expect(rule).toContain('--forge-icon-button-outlined-toggle-on-icon-color: var(--forge-theme-on-surface-container-high);');
+        }
+      }
+    });
+
+    it('should keep the primary, collapsed, and error icon button themes colored', () => {
+      for (const stylesheet of [light, dark]) {
+        const primary = getRule(
+          stylesheet,
+          ':where(forge-icon-button:is([theme=primary], [theme=secondary], [theme=tertiary], [theme=success], [theme=warning], [theme=info]))'
+        );
+        expect(primary).toContain('--forge-icon-button-tonal-background-color: var(--forge-theme-secondary-container);');
+        expect(primary).toContain('--forge-icon-button-filled-background-color: var(--forge-theme-primary);');
+        expect(primary).toContain('--forge-icon-button-filled-toggle-on-background-color: var(--forge-theme-primary);');
+        expect(primary).toContain('--forge-icon-button-toggle-on-background-color: var(--forge-theme-primary-container);');
+        expect(primary).toContain('--forge-icon-button-outlined-toggle-on-background-color: var(--forge-theme-primary-container);');
+        const error = getRules(stylesheet, ':where(forge-icon-button[theme=error])');
+        expect(error).toContain('--forge-icon-button-filled-toggle-on-background-color: var(--forge-theme-error);');
+        expect(error).toContain('--forge-icon-button-tonal-toggle-on-background-color: var(--forge-theme-error-container);');
+        expect(error).toContain('--forge-icon-button-outlined-toggle-on-background-color: var(--forge-theme-error-container);');
+      }
+    });
+
+    it('should leave filled icon buttons, including danger ones, to the component theme colors like buttons', () => {
+      for (const stylesheet of [light, dark]) {
+        expect(stylesheet).not.toMatch(/:where\(forge-icon-button\[variant=(?:filled|raised)\]\[theme=[a-z]+\]:not\(:state\(toggle\)\)\)/);
+      }
+    });
   });
 
   it('should not emit global keyframes', () => {
