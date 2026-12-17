@@ -94,7 +94,7 @@ declare global {
  * @property {SelectOptionBuilder} optionBuilder - Gets/sets the option builder function.
  * @property {SelectSelectedTextBuilder} selectedTextBuilder - Gets/sets the selected text builder function.
  * @property {SelectBeforeValueChangeCallback<any>} beforeValueChange - Gets/sets the before value change callback.
- * @property {string | string[]; - } popupClasses - Gets/sets the list of classes to apply to the popup element.
+ * @property {string | string[]} popupClasses - Gets/sets the list of classes to apply to the popup element.
  * @property {ListDropdownHeaderBuilder} popupHeaderBuilder - Gets/sets the callback function for generating header content within the popup.
  * @property {ListDropdownFooterBuilder} popupFooterBuilder - Gets/sets the callback function for generating header content within the popup.
  * @property {boolean} [syncPopupWidth=false] - Gets/sets whether the popup width is synchronized with the popup target width.
@@ -107,7 +107,7 @@ declare global {
  * @property {IOverlayOffset} popoverOffset - Gets/sets the offset of the popover.
  * @property {OverlayFlipState} [popoverFlip="auto"] - Gets/sets the flip state of the popover.
  * @property {OverlayShiftState} [popoverShift="auto"] - Gets/sets whether the popover should shift to fit within the viewport.
- * @property {PositionPlacement | null} popoverFallbackPlacements - Gets/sets the fallback placements of the popover.
+ * @property {PositionPlacement[] | null} popoverFallbackPlacements - Gets/sets the fallback placements of the popover.
  *
  * @attribute {string} label - Controls the label text.
  * @attribute {string} placeholder - Controls the placeholder text.

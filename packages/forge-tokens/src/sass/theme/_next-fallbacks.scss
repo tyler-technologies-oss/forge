@@ -17,10 +17,10 @@ $_categorical-hues: (
   teal: palette.$teal-500,
   green: palette.$green-500,
   grass: palette.$light-green-500,
-  lime: palette.$lime-500,
-  yellow: palette.$yellow-500,
-  amber: palette.$amber-500,
-  orange: palette.$orange-500,
+  lime: palette.$lime-700,
+  yellow: palette.$yellow-700,
+  amber: palette.$amber-700,
+  orange: palette.$orange-700,
   tomato: palette.$deep-orange-500,
   red: palette.$red-500,
   pink: palette.$pink-500,
@@ -58,7 +58,7 @@ $_categorical-hues: (
     ai-glow-start: utils.create-var(theme, ai-gradient-start, $ai-gradient-start, $prefix),
     ai-glow-end: utils.create-var(theme, ai-gradient-end, $ai-gradient-end, $prefix),
     ai-surface: color-mix(in srgb, _ref(surface, $prefix) 85%, transparent),
-    on-surface-inverse-secondary: _ref(on-surface-inverse, $prefix),
+    on-surface-inverse-secondary: _ref(text-medium-inverse, $prefix),
     text-minimum: _ref(text-lowest, $prefix),
     text-minimum-inverse: _ref(text-lowest-inverse, $prefix),
     text-success: _ref(success, $prefix),
@@ -87,7 +87,7 @@ $_categorical-hues: (
         'border-#{$role}-subtle': _ref('#{$role}-container-high', $prefix),
         'border-#{$role}-default': _ref($role, $prefix),
         'border-#{$role}-strong': _ref($role, $prefix),
-        'border-#{$role}-strongest': _ref($role, $prefix)
+        'border-#{$role}-strongest': _ref('on-#{$role}-container', $prefix)
       )
     );
   }

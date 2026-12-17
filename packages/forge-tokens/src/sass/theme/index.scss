@@ -63,6 +63,12 @@ $_all-tokens: map.merge(next-fallbacks.$tokens, tokens.$tokens);
 ///
 /// Tokens that only the Forge next theme defines fall back to the closest default theme token.
 ///
+/// Example:
+/// ```scss
+/// theme.variable(primary); // => var(--forge-theme-primary, #3f51b5)
+/// theme.variable(border-neutral-subtle); // => var(--forge-theme-border-neutral-subtle, var(--forge-theme-outline-low, #9e9e9e))
+/// ```
+///
 @function variable($key, $prefix: config.$prefix) {
   @return utils.variable(theme, _all-tokens($prefix), $key, $prefix);
 }
