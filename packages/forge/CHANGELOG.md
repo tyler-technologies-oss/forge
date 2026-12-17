@@ -1,5 +1,46 @@
 # @tylertech/forge
 
+## 4.0.0-next.1
+
+### Breaking Changes
+
+- ba4bc98: **chip**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-chip` now extends `BaseLitElement` instead of `BaseComponent`. The public properties, attributes, methods, events, slots, parts, CSS properties, and CSS classes are unchanged.
+  - Removed the exported `ChipCore` and `ChipAdapter` classes (and their interfaces).
+  - `forge-chip-set` now shares its `type`, `dense`, `disabled`, `invalid`, and `theme` values with its chips using Lit context instead of reading from and writing to the chips directly.
+  - A chip no longer overwrites its own `type`, `dense`, `disabled`, `invalid`, or `theme` with the default value of its parent chip set when it connects.
+  - Changing chip properties now updates the rendered chip and reflected attributes as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the shadow DOM or attributes after changing a property.
+  - `type` and `theme` are no longer reflected as attributes when they are set to their default values.
+  - The optional `href`, `target`, `download`, `rel`, and `removeButtonLabel` properties on `IChipComponent` are now typed as optional.
+- a5bb89b: **chip-set**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-chip-set` now extends `BaseLitElement` instead of `BaseComponent`. The public properties, attributes, slots, parts, CSS properties, and CSS classes are unchanged.
+  - Changing `type`, `dense`, `disabled`, `invalid`, or `theme` now updates the child chips and reflects the attribute as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the chips or attributes after changing a property.
+  - `type` and `theme` are no longer reflected as attributes when they are set to their default values.
+  - The shadow DOM is now rendered as part of Lit's asynchronous update cycle. Await `updateComplete` after creating a chip set before focusing its chips.
+- 83b9bd2: **inline-message**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-inline-message` now extends `BaseLitElement` instead of `BaseComponent`. The `theme` property and attribute, slots, parts, CSS properties, and CSS classes are unchanged.
+  - The `theme` attribute is now reflected as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the attribute after setting the property.
+- ba4bc98: **label-value**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-label-value` now extends `BaseLitElement` instead of `BaseComponent`. The `empty`, `ellipsis`, `inline`, and deprecated `dense` properties and attributes, slots, parts, CSS properties, and CSS classes are unchanged.
+  - The `empty`, `ellipsis`, and `inline` attributes are now reflected as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the attributes after setting a property.
+- b3d0011: **page-state**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-page-state` now extends `BaseLitElement` instead of `BaseComponent`. The slots, parts, CSS properties, and CSS classes are unchanged.
+- d670e95: **scaffold**: migrate to Lit
+
+  **BREAKING CHANGE:** `forge-scaffold` now extends `BaseLitElement` instead of `BaseComponent`. The `viewport` property and attribute, slots, parts, CSS properties, and CSS classes are unchanged.
+  - The `viewport` attribute is now reflected as part of Lit's asynchronous update cycle. Await `updateComplete` before inspecting the attribute after setting the property.
+
+### Features
+
+- ba4bc98: **app-bar**: deprecate `forge-app-bar-menu-button` and `forge-app-bar-help-button`
+
+  `forge-app-bar-menu-button` and `forge-app-bar-help-button` are deprecated and will be removed in a future version. Use a `forge-icon-button` in the app bar's `start` slot in place of the menu button, and a `forge-icon-button` wrapped in a `forge-menu` in the `end` slot in place of the help button.
+
 ## 4.0.0-next.0
 
 ### Breaking Changes
@@ -25,6 +66,7 @@
 - b2f82cc: correct JSDoc types that don't match the component APIs
 
   The custom elements manifest now lists the real types for attributes and properties that were documented with the wrong type, such as `forge-overlay`'s `open` (`boolean`, not `string`), `forge-popover`'s `preset` (`PopoverPreset`) and `forge-linear-progress`'s `theme` (`LinearProgressTheme`). `forge-file-picker`'s attribute is now listed as `max-size` instead of `maxSize`.
+
 - 32318e8: **list**: document `focusPropagation` on `forge-list-item` as `'allow' | 'off'` instead of boolean
 - 459de33: **multi-select-header**: hide the header when the `hidden` attribute is set
 
@@ -50,6 +92,7 @@
   - Every easing token now has a description, which shows on the docs site.
 
   Components now use the token that fits each motion: `standard` for enter and exit (popover, dialog, tooltip, backdrop, toast, badge, radio and the checkbox mark); `move` for on-screen movement (open icon, switch handle, expansion panel, view switcher, mini drawer, meter, dialog dragging, avatar size, table sort icon, color picker handle and the CSS-only field label); `drawer` for drawers, sheet dialogs, the bottom sheet and split view panels; and `gentle` for color and hover changes (buttons, icon buttons, FAB, button toggle, chips, field surface, checkbox background, step icons, table rows, progress theme changes and the secret reveal).
+
 - 2b5a888: Stop animating things that happen on every key press.
   - The focus indicator now appears at its final width instead of playing a 600ms grow-and-shrink each time something gets keyboard focus. `--forge-focus-indicator-duration` now defaults to `0s`; set it, for example to `600ms`, to bring the animation back.
   - Selecting a tab with the keyboard (Enter, Space, or arrow keys with `auto-activate`) moves the indicator and scrolls the tab into view at once. Clicking a tab still slides the indicator and scrolls smoothly.
