@@ -1,5 +1,23 @@
 # @tylertech/forge-plugin
 
+## 1.10.0
+
+### Documentation
+
+- 8690486: **app-layout**: add accessibility guidance for the app layout, and document `tooltip-text` labeling for the app bar menu, help and notification buttons
+- f04b63a: **app-layout**: document how to localize the app layout and app bar button labels
+- 459de33: **multi-select-header**: add usage, rules, and accessibility guidance
+- 2b5a888: **tree**: add reorderable tree guidance to the forge skill
+- 32318e8: **list**: document list items, selection and focus behavior
+- 84dbf20: **list**: explain that multi-line list items need `two-line`, `three-line` or `wrap`, link those attributes to the `secondary-text` and `tertiary-text` slots, and add multi-line and status list blocks
+- 2b5a888: **motion**: add motion guidance (easing by use, durations, reduced motion, no animation on repeated keyboard actions) and use the new easing tokens in the Tailwind, Angular and usage examples
+- 2b5a888: **motion**: give dialogs 250ms to open and 200ms to close, drawers and sheets 500ms and 400ms, and list the longer duration tokens
+- 2b5a888: **motion**: add tree item and in-place panel timing, and note that keyboard tree opening is instant
+- a436018: **table**: name and describe a table with `labelledby`, `label`, and `describedby` instead of reaching into its rendered `<table>`
+- 320745f: **table**: add row navigation, search and filter placement, and toolbar back navigation guidance
+- b024e14: **list**: add expandable and indented list examples, and a tip on when to use a tree
+- a436018: **table**: remove code snippets that duplicate the examples' Code tab
+
 ## 1.9.0
 
 ### Documentation
