@@ -274,6 +274,9 @@ importers:
       '@tylertech/forge':
         specifier: workspace:*
         version: link:../packages/forge
+      '@tylertech/forge-labs':
+        specifier: workspace:*
+        version: link:../packages/forge-labs
       '@tylertech/forge-rich-text-editor':
         specifier: workspace:*
         version: link:../packages/forge-rich-text-editor
