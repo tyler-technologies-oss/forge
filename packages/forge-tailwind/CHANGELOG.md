@@ -11,6 +11,12 @@
 - Updated dependencies [da34707, b9084b7]
   - @tylertech/forge@4.0.0-next.0
 
+## 0.1.1
+
+### Other Changes
+
+- 2b5a888: Add `ease-move`, `ease-drawer` and `ease-gentle` utilities for the new Forge easing tokens.
+
 ## 0.1.0
 
 ### Minor Changes

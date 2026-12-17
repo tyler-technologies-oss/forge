@@ -38,6 +38,17 @@ export class AppBarHelpButtonComponent {
     return this.nativeElement.icon;
   }
 
+  /** The tooltip text, which is also the button's accessible name. */
+  @Input()
+  public set tooltipText(value: AppBarHelpButtonComponentCustomElement['tooltipText']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.tooltipText = value;
+    });
+  }
+  public get tooltipText(): AppBarHelpButtonComponentCustomElement['tooltipText'] {
+    return this.nativeElement.tooltipText;
+  }
+
   constructor() {
     defineAppBarHelpButtonComponent();
     const changeDetectorRef = inject(ChangeDetectorRef);

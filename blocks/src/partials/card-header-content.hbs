@@ -1,10 +1,10 @@
 {{#if titleIcon}}
 <div slot="start" class="flex items-center gap-xsmall">
-  <h2 class="text-heading3">{{title}}</h2>
+  <h2{{#if titleId}} id="{{titleId}}"{{/if}} class="text-heading3">{{title}}</h2>
   <forge-icon name="{{titleIcon}}" class="text-primary" aria-label="{{titleIconLabel}}"></forge-icon>
 </div>
 {{else}}
-<h2 slot="start" class="text-heading3">{{title}}</h2>
+<h2 slot="start"{{#if titleId}} id="{{titleId}}"{{/if}} class="text-heading3">{{title}}</h2>
 {{/if}}
 {{#if action1}}
 <div slot="end" class="flex items-center gap-xsmall">

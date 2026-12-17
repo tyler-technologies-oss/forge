@@ -146,9 +146,11 @@ describe('Inline Message', () => {
       const screen = render(html`<forge-inline-message>Test</forge-inline-message>`);
       const el = screen.container.querySelector('forge-inline-message') as IInlineMessageComponent;
       el.variant = 'outlined';
+      await el.updateComplete;
       expect(el.getAttribute(INLINE_MESSAGE_CONSTANTS.attributes.VARIANT)).toBe('outlined');
 
       el.variant = 'tonal' as InlineMessageVariant;
+      await el.updateComplete;
       expect(el.hasAttribute(INLINE_MESSAGE_CONSTANTS.attributes.VARIANT)).toBe(false);
     });
 

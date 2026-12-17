@@ -71,6 +71,28 @@ export class AppLayoutComponent {
     return this.nativeElement.miniHover;
   }
 
+  /** ARIA label for the button that closes the navigation drawer on small screens. */
+  @Input()
+  public set closeAriaLabel(value: AppLayoutComponentCustomElement['closeAriaLabel']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.closeAriaLabel = value;
+    });
+  }
+  public get closeAriaLabel(): AppLayoutComponentCustomElement['closeAriaLabel'] {
+    return this.nativeElement.closeAriaLabel;
+  }
+
+  /** Tooltip text for the menu button on small screens, which is also the button's accessible name. */
+  @Input()
+  public set menuTooltipText(value: AppLayoutComponentCustomElement['menuTooltipText']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.menuTooltipText = value;
+    });
+  }
+  public get menuTooltipText(): AppLayoutComponentCustomElement['menuTooltipText'] {
+    return this.nativeElement.menuTooltipText;
+  }
+
   /** Whether the current screen width is above the breakpoint. */
   public get isLargeScreen(): AppLayoutComponentCustomElement['isLargeScreen'] {
     return this.nativeElement.isLargeScreen;

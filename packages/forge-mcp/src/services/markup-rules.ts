@@ -10,6 +10,7 @@ export type MarkupRuleId =
   | 'no-inline-style'
   | 'no-internal-class-on-host'
   | 'no-native-table'
+  | 'list-item-multi-line'
   | 'typography-role';
 
 export interface MarkupRuleFinding {
@@ -251,6 +252,59 @@ const noNativeTable: MarkupRule = {
     })
 };
 
+const LIST_ITEM_HEIGHT_ATTRIBUTES = new Set(['twoline', 'threeline', 'wrap']);
+const BLOCK_CONTAINER_TAGS = new Set(['div', 'p', 'section', 'article', 'ul', 'ol', 'dl', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+
+/** `two-line`, `[two-line]`, `[attr.two-line]` and `[twoLine]` all name the same attribute. */
+const normalizeAttributeName = (name: string): string =>
+  name
+    .replace(/^\[(?:attr\.)?/, '')
+    .replace(/\]$/, '')
+    .replace(/-/g, '')
+    .toLowerCase();
+
+const setsListItemHeight = (element: ParsedElement): boolean =>
+  element.attributes.some(attribute => LIST_ITEM_HEIGHT_ATTRIBUTES.has(normalizeAttributeName(attribute.name)));
+
+const childrenOf = (element: ParsedElement, elements: ParsedElement[]): ParsedElement[] => elements.filter(candidate => candidate.parent === element);
+
+const listItemMultiLine: MarkupRule = {
+  id: 'list-item-multi-line',
+  fix: 'A list item is one line tall. For a title plus supporting lines, set two-line or three-line on the item (or its forge-list) and put the extra lines in slot="secondary-text" and slot="tertiary-text". Use wrap for text of unknown length.',
+  topic: 'components/list',
+  check: ({ elements }) =>
+    elements.flatMap(element => {
+      if (element.tag !== 'forge-list-item' || setsListItemHeight(element)) {
+        return [];
+      }
+      const list = ancestors(element).find(ancestor => ancestor.tag === 'forge-list');
+      if (list && setsListItemHeight(list)) {
+        return [];
+      }
+      const defaultSlotChildren = childrenOf(element, elements).filter(
+        child => !attributeValue(child, 'slot') && !child.attributes.some(attribute => attribute.name === 'slot')
+      );
+      const stacksContent =
+        defaultSlotChildren.filter(child => BLOCK_CONTAINER_TAGS.has(child.tag)).length > 1 ||
+        defaultSlotChildren.some(
+          child =>
+            BLOCK_CONTAINER_TAGS.has(child.tag) &&
+            childrenOf(child, elements).filter(grandchild => BLOCK_CONTAINER_TAGS.has(grandchild.tag) || grandchild.tag === 'span').length > 1
+        );
+      return stacksContent
+        ? [
+            {
+              index: element.index,
+              tag: 'forge-list-item',
+              name: 'two-line',
+              message:
+                '<forge-list-item> stacks several lines of content but is not two-line, three-line or wrap, so the row stays one line tall and the content overlaps its neighbors.'
+            }
+          ]
+        : [];
+    })
+};
+
 function suggestRole(family: string): string[] {
   const aliases: Record<string, string[]> = {
     caption: ['text-label3', 'text-body4'],
@@ -294,5 +348,6 @@ export const MARKUP_RULES: readonly MarkupRule[] = [
   noInlineStyle,
   noInternalClassOnHost,
   noNativeTable,
+  listItemMultiLine,
   typographyRole
 ];
