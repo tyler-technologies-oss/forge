@@ -178,6 +178,53 @@ const NATIVE_EVENTS = new Set([
   'transitioncancel'
 ]);
 
+/**
+ * Inputs and outputs of Angular's own form, router and common directives, which Angular templates put on Forge
+ * elements alongside the element's own API (e.g. Signal Forms' `[formField]`, `formControlName`, `[(ngModel)]`).
+ * Compared in lowercase, since some parsers lowercase attribute names.
+ */
+const ANGULAR_DIRECTIVE_BINDINGS = new Set(
+  [
+    'formField',
+    'formControl',
+    'formControlName',
+    'formGroup',
+    'formGroupName',
+    'formArrayName',
+    'ngModel',
+    'ngModelOptions',
+    'ngModelGroup',
+    'ngModelChange',
+    'ngClass',
+    'ngStyle',
+    'ngTemplateOutlet',
+    'ngTemplateOutletContext',
+    'ngComponentOutlet',
+    'ngSwitch',
+    'ngSwitchCase',
+    'ngSwitchDefault',
+    'ngPlural',
+    'ngPluralCase',
+    'ngNonBindable',
+    'routerLink',
+    'routerLinkActive',
+    'routerLinkActiveOptions',
+    'ariaCurrentWhenActive',
+    'queryParams',
+    'queryParamsHandling',
+    'fragment',
+    'preserveFragment',
+    'skipLocationChange',
+    'replaceUrl',
+    'state',
+    'relativeTo'
+  ].map(name => name.toLowerCase())
+);
+
+const isAngularDirectiveBinding = (name: string): boolean => ANGULAR_DIRECTIVE_BINDINGS.has(name.toLowerCase());
+
+const ANGULAR_DIRECTIVE_HINT = "Angular puts directive inputs on elements too, so if it's one, ignore this.";
+
 type ApiIssue = Omit<MarkupIssue, 'tag' | 'line' | 'col' | 'rule' | 'kind'> & { kind: Exclude<MarkupIssueKind, 'rule'> };
 
 interface BoundName {
@@ -253,6 +300,31 @@ function classifyAttribute(attribute: ParsedAttribute, framework: MarkupFramewor
     }
   }
   return { kind: 'attribute', name };
+}
+
+/**
+ * The issue for an attribute or property the component doesn't have. In an Angular template, a name with no close
+ * match may be another directive's input, so it's a warning there; a near miss is still a likely typo, so an error.
+ */
+function unknownBinding({
+  kind,
+  name,
+  tag,
+  framework,
+  candidates
+}: {
+  kind: 'attribute' | 'property';
+  name: string;
+  tag: string;
+  framework: MarkupFramework;
+  candidates: Set<string>;
+}): ApiIssue {
+  const suggestions = suggest(name, candidates);
+  const message = `${kind === 'property' ? 'Property' : 'Attribute'} "${name}" does not exist on <${tag}>.`;
+  if (framework === 'angular' && suggestions.length === 0) {
+    return { kind, severity: 'warning', name, message: `${message} ${ANGULAR_DIRECTIVE_HINT}`, suggestions };
+  }
+  return { kind, severity: 'error', name, message, suggestions };
 }
 
 const hasBinding = (value: string | undefined): boolean => !!value && /\{\{|\$\{|^\s*\{.*\}\s*$/.test(value);
@@ -351,6 +423,10 @@ export class MarkupValidationService {
       return;
     }
 
+    if (framework === 'angular' && bound.kind !== 'ignored' && isAngularDirectiveBinding(bound.name)) {
+      return;
+    }
+
     switch (bound.kind) {
       case 'ignored':
         return;
@@ -372,16 +448,7 @@ export class MarkupValidationService {
       }
       case 'property': {
         if (!propertyNames.has(bound.name) && !attributeNames.has(bound.name)) {
-          report(
-            {
-              kind: 'property',
-              severity: 'error',
-              name: bound.name,
-              message: `Property "${bound.name}" does not exist on <${element.tag}>.`,
-              suggestions: suggest(bound.name, propertyNames)
-            },
-            index
-          );
+          report(unknownBinding({ kind: 'property', name: bound.name, tag: element.tag, framework, candidates: propertyNames }), index);
           return;
         }
         this._reportDeprecation(component, bound.name, element, index, report);
@@ -389,16 +456,7 @@ export class MarkupValidationService {
       }
       default: {
         if (!attributeNames.has(bound.name)) {
-          report(
-            {
-              kind: 'attribute',
-              severity: 'error',
-              name: bound.name,
-              message: `Attribute "${bound.name}" does not exist on <${element.tag}>.`,
-              suggestions: suggest(bound.name, attributeNames)
-            },
-            index
-          );
+          report(unknownBinding({ kind: 'attribute', name: bound.name, tag: element.tag, framework, candidates: attributeNames }), index);
           return;
         }
         this._reportDeprecation(component, bound.name, element, index, report);

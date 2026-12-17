@@ -53,6 +53,37 @@ describe('MarkupValidationService', () => {
     expect(result.elementCount).toBe(1);
   });
 
+  it('should skip Angular form and router directive bindings on Forge elements', async () => {
+    const result = await validate(
+      [
+        '<forge-badge [formField]="form.priority"></forge-badge>',
+        '<forge-badge formControlName="priority" [(ngModel)]="priority" (ngModelChange)="save()"></forge-badge>',
+        '<forge-list-item routerLink="/users" [routerLinkActiveOptions]="{ exact: true }"></forge-list-item>'
+      ].join(''),
+      'angular'
+    );
+
+    expect(result.issues).toEqual([]);
+  });
+
+  it('should still flag a directive binding outside an Angular template', async () => {
+    const result = await validate('<forge-badge formField="priority"></forge-badge>');
+
+    expect(result.issues).toHaveLength(1);
+  });
+
+  it('should warn, not fail, on an unknown Angular input that may belong to another directive', async () => {
+    const result = await validate('<forge-badge [appTooltip]="help"></forge-badge>', 'angular');
+
+    expect(result.issues).toEqual([expect.objectContaining({ kind: 'property', severity: 'warning', name: 'appTooltip' })]);
+  });
+
+  it('should keep an Angular binding that looks like a typo as an error', async () => {
+    const result = await validate('<forge-badge [stong]="true"></forge-badge>', 'angular');
+
+    expect(result.issues).toEqual([expect.objectContaining({ severity: 'error', name: 'stong', suggestions: ['strong'] })]);
+  });
+
   it('should treat slot="default" as a real slot name that does not exist', async () => {
     const result = await validate('<forge-list><forge-list-item slot="default"></forge-list-item></forge-list>');
 
