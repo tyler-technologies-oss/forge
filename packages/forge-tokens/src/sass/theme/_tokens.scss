@@ -1,8 +1,161 @@
+@use 'sass:map';
 @use '../tokens/theme-light' as light;
 @use '../tokens/theme-dark' as dark;
+@use '../tokens/color-palette' as palette;
 
 // Forge default (light) theme
 $tokens: light.$tokens;
 
 // Forge dark theme
 $tokens-dark: dark.$tokens;
+
+///
+/// Maps each token that only the Forge next theme defines to the closest legacy theme token. The legacy token is the fallback
+/// when the Forge next theme isn't loaded, so apps that customize the legacy tokens keep their customizations. A few tokens
+/// map to another next-only token instead, such as the AI glow to the AI gradient, so they follow it.
+///
+$legacy-tokens: (
+  control-bg: surface,
+  control-bg-filled: surface-container-minimum,
+  control-bg-tonal: surface-container-low,
+  control-bg-tonal-error: error-container-minimum,
+  control-bg-tonal-warning: warning-container-minimum,
+  primary-container-highest: primary-container-high,
+  primary-container-maximum: primary-container-high,
+  on-primary-container-highest: on-primary-container-high,
+  on-primary-container-maximum: on-primary-container-high,
+  secondary-container-highest: secondary-container-high,
+  secondary-container-maximum: secondary-container-high,
+  on-secondary-container-highest: on-secondary-container-high,
+  on-secondary-container-maximum: on-secondary-container-high,
+  tertiary-container-highest: tertiary-container-high,
+  tertiary-container-maximum: tertiary-container-high,
+  on-tertiary-container-highest: on-tertiary-container-high,
+  on-tertiary-container-maximum: on-tertiary-container-high,
+  surface-container-highest: surface-container-high,
+  surface-container-maximum: surface-container-high,
+  on-surface-container-highest: on-surface-container-high,
+  on-surface-container-maximum: on-surface-container-high,
+  surface-translucent: surface,
+  surface-elevated: surface-bright,
+  surface-elevated-translucent: surface,
+  ai-gradient-start: primary,
+  ai-gradient-end: tertiary,
+  ai-glow-start: ai-gradient-start,
+  ai-glow-end: ai-gradient-end,
+  on-surface-inverse-secondary: text-medium-inverse,
+  text-minimum: text-lowest,
+  text-minimum-inverse: text-lowest-inverse,
+  text-success: success,
+  text-informational: info,
+  text-warning: warning,
+  text-critical: error,
+  success-container-highest: success-container-high,
+  success-container-maximum: success-container-high,
+  on-success-container-highest: on-success-container-high,
+  on-success-container-maximum: on-success-container-high,
+  error-container-highest: error-container-high,
+  error-container-maximum: error-container-high,
+  on-error-container-highest: on-error-container-high,
+  on-error-container-maximum: on-error-container-high,
+  warning-container-highest: warning-container-high,
+  warning-container-maximum: warning-container-high,
+  on-warning-container-highest: on-warning-container-high,
+  on-warning-container-maximum: on-warning-container-high,
+  info-container-highest: info-container-high,
+  info-container-maximum: info-container-high,
+  on-info-container-highest: on-info-container-high,
+  on-info-container-maximum: on-info-container-high,
+  focus-indicator: primary,
+  bg-primary-subtle: primary-container-minimum,
+  bg-primary-default: primary-container-low,
+  bg-secondary-subtle: secondary-container-minimum,
+  bg-secondary-default: secondary-container-low,
+  bg-tertiary-subtle: tertiary-container-minimum,
+  bg-tertiary-default: tertiary-container-low,
+  bg-success-subtle: success-container-minimum,
+  bg-success-default: success-container-low,
+  bg-error-subtle: error-container-minimum,
+  bg-error-default: error-container-low,
+  bg-warning-subtle: warning-container-minimum,
+  bg-warning-default: warning-container-low,
+  bg-info-subtle: info-container-minimum,
+  bg-info-default: info-container-low,
+  bg-neutral-subtle: surface-container-minimum,
+  bg-neutral-default: surface-container-low,
+  border-primary-subtle: primary-container-high,
+  border-primary-default: primary,
+  border-primary-strong: primary,
+  border-primary-strongest: on-primary-container,
+  border-secondary-subtle: secondary-container-high,
+  border-secondary-default: secondary,
+  border-secondary-strong: secondary,
+  border-secondary-strongest: on-secondary-container,
+  border-tertiary-subtle: tertiary-container-high,
+  border-tertiary-default: tertiary,
+  border-tertiary-strong: tertiary,
+  border-tertiary-strongest: on-tertiary-container,
+  border-success-subtle: success-container-high,
+  border-success-default: success,
+  border-success-strong: success,
+  border-success-strongest: on-success-container,
+  border-error-subtle: error-container-high,
+  border-error-default: error,
+  border-error-strong: error,
+  border-error-strongest: on-error-container,
+  border-warning-subtle: warning-container-high,
+  border-warning-default: warning,
+  border-warning-strong: warning,
+  border-warning-strongest: on-warning-container,
+  border-info-subtle: info-container-high,
+  border-info-default: info,
+  border-info-strong: info,
+  border-info-strongest: on-info-container,
+  border-neutral-subtle: outline-low,
+  border-neutral-default: outline-medium,
+  border-neutral-strong: outline-high,
+  border-neutral-strongest: outline-high
+);
+
+///
+/// The fallback values for next-only tokens that have no equivalent legacy theme token.
+///
+$fallback-values: (
+  surface-transparent: transparent,
+  surface-elevated-ring: transparent,
+  categorical-indigo: palette.$indigo-500,
+  categorical-blue: palette.$blue-500,
+  categorical-sky: palette.$light-blue-500,
+  categorical-cyan: palette.$cyan-500,
+  categorical-teal: palette.$teal-500,
+  categorical-green: palette.$green-500,
+  categorical-grass: palette.$light-green-500,
+  categorical-lime: palette.$lime-700,
+  categorical-yellow: palette.$yellow-700,
+  categorical-amber: palette.$amber-700,
+  categorical-orange: palette.$orange-700,
+  categorical-tomato: palette.$deep-orange-500,
+  categorical-red: palette.$red-500,
+  categorical-pink: palette.$pink-500,
+  categorical-purple: palette.$purple-500,
+  categorical-violet: palette.$deep-purple-500,
+  categorical-brown: palette.$brown-500,
+  categorical-gray: palette.$grey-500,
+  categorical-slate: palette.$blue-grey-500
+);
+
+///
+/// Maps each translucent next-only token to the legacy theme token and opacity it is mixed from when the Forge next theme
+/// isn't loaded.
+///
+$translucent-tokens: (
+  ai-surface: (
+    surface,
+    85%
+  )
+);
+
+///
+/// All tokens that only the Forge next theme defines.
+///
+$next-tokens: map.merge(map.merge($legacy-tokens, $fallback-values), $translucent-tokens);

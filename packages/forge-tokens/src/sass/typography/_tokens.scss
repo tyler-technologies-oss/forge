@@ -69,14 +69,50 @@ $tokens: ();
   $tokens: map.set($tokens, $style, _style($style, $raw-style));
 }
 
-// The default styles plus those that only the Forge next type scale defines, such as `mono1` and `numbers1`.
-// The next styles are not emitted as classes with the default styles, but can be used with `style()` and `variable()`.
-$all-tokens: $tokens;
-@each $style, $raw-style in next-raw.$styles {
-  @if not map.has-key($all-tokens, $style) {
-    $all-tokens: map.set($all-tokens, $style, _style($style, $raw-style));
+///
+/// Maps each style that only the Forge next typography defines to the closest default style. The default style is the
+/// fallback when the Forge next typography isn't loaded, so apps that customize the default styles keep their customizations.
+///
+$legacy-styles: (
+  heading0: heading1,
+  subheading0: subheading1,
+  helper1: label1,
+  helper2: body1,
+  badge: label1,
+  numbers1: label1,
+  numbers2: body1,
+  numbers3: body2,
+  numbers4: body3
+);
+
+@function _legacy-style($legacy) {
+  $legacy-tokens: map.get($tokens, $legacy);
+  $style: ();
+  @each $property, $value in $legacy-tokens {
+    $style: map.set($style, $property, utils.create-var(typography, '#{$legacy}-#{$property}', $value));
   }
+  @return $style;
 }
+
+///
+/// The fallback values for styles that only the Forge next typography defines and that have no equivalent default style.
+///
+$fallback-styles: ();
+@each $style in (mono1, mono2) {
+  $fallback-styles: map.set($fallback-styles, $style, _style($style, map.get(next-raw.$styles, $style)));
+}
+
+///
+/// All styles that only the Forge next typography defines.
+///
+$next-styles: $fallback-styles;
+@each $style, $legacy in $legacy-styles {
+  $next-styles: map.set($next-styles, $style, _legacy-style($legacy));
+}
+
+// The default styles plus those that only the Forge next typography defines. The next styles are not emitted as
+// classes with the default styles, but can be used with `style()`, `variable()`, and `provide()`.
+$all-tokens: map.merge($tokens, $next-styles);
 
 ///
 /// Retrieves a typography style token value.

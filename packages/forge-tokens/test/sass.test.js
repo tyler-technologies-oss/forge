@@ -46,6 +46,27 @@ describe('sass', () => {
       tokens.forEach(token => expect(css).toContain(`--${token}: var(--forge-theme-${token}, `));
     });
 
+    it('should only fall back to legacy tokens that exist', () => {
+      const css = compile(`
+        @use 'sass:map';
+        @use 'theme/tokens';
+        @each $token, $legacy in tokens.$legacy-tokens {
+          .#{$token} { --exists: #{map.has-key(tokens.$tokens, $legacy) or map.has-key(tokens.$next-tokens, $legacy)}; }
+        }
+      `);
+      expect(css).not.toContain('--exists: false');
+    });
+
+    it('should fall back through another next-only token when it maps to one', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(ai-glow-start); }`);
+      expect(css).toContain('color: var(--forge-theme-ai-glow-start, var(--forge-theme-ai-gradient-start, var(--forge-theme-primary, #3f51b5)));');
+    });
+
+    it('should mix a translucent next-only token from its legacy token', () => {
+      const css = compile(`@use 'theme'; .a { background: theme.variable(ai-surface, app); }`);
+      expect(css).toContain('background: var(--app-theme-ai-surface, color-mix(in srgb, var(--app-theme-surface, #ffffff) 85%, transparent));');
+    });
+
     it('should emit custom properties for the light theme', () => {
       const css = compile(`@use 'theme'; :root { @include theme.properties; }`);
       expect(css).toContain('--forge-theme-primary: #3f51b5;');
@@ -215,14 +236,14 @@ describe('sass', () => {
 
     it('should fall back to the closest default theme token where the token is used', () => {
       const css = compile(`@use 'theme'; .a { color: theme.variable(surface-elevated); border-color: theme.variable(border-error-default); }`);
-      expect(css).toContain('color: var(--forge-theme-surface-elevated, var(--forge-theme-surface, #ffffff));');
+      expect(css).toContain('color: var(--forge-theme-surface-elevated, var(--forge-theme-surface-bright, #ffffff));');
       expect(css).toContain('border-color: var(--forge-theme-border-error-default, var(--forge-theme-error, #b00020));');
     });
 
     it('should reference fallback tokens with the requested prefix', () => {
       const css = compile(`@use 'theme'; .a { color: theme.variable(surface-elevated, app); background: theme.variable(ai-glow-start, app); }`);
-      expect(css).toContain('color: var(--app-theme-surface-elevated, var(--app-theme-surface, #ffffff));');
-      expect(css).toContain('background: var(--app-theme-ai-glow-start, var(--app-theme-ai-gradient-start, #e9c2ec));');
+      expect(css).toContain('color: var(--app-theme-surface-elevated, var(--app-theme-surface-bright, #ffffff));');
+      expect(css).toContain('background: var(--app-theme-ai-glow-start, var(--app-theme-ai-gradient-start, var(--app-theme-primary, #3f51b5)));');
     });
 
     it('should not use a next palette color as a fallback', () => {
@@ -261,6 +282,32 @@ describe('sass', () => {
       expect(css).toContain('--forge-typography-numbers1-font-family: var(--forge-typography-font-family, "Roboto", sans-serif);');
       expect(css).toContain('--forge-typography-mono1-font-family: var(--forge-typography-font-family-mono, ');
       expect(css).not.toMatch(/-font-family: "Roboto"/);
+    });
+
+    it('should fall back to the closest default style for a next-only style', () => {
+      const css = compile(`@use 'typography'; .a { font-weight: typography.variable(numbers1, font-weight); }`);
+      expect(css).toContain('font-weight: var(--forge-typography-numbers1-font-weight, var(--forge-typography-label1-font-weight, 400));');
+    });
+
+    it('should only fall back to default styles that exist', () => {
+      const css = compile(`
+        @use 'sass:map';
+        @use 'typography/tokens';
+        @each $style, $legacy in tokens.$legacy-styles {
+          .#{$style} { --exists: #{map.has-key(tokens.$tokens, $legacy)}; }
+        }
+      `);
+      expect(css).toContain('--exists: true');
+      expect(css).not.toContain('--exists: false');
+    });
+
+    it('should accept every style that only the next typography defines', () => {
+      const { typography } = JSON.parse(readFileSync('tokens/theme/next-typography.json', 'utf-8'));
+      const defaults = compile(`@use 'typography'; :root { @include typography.classes; }`);
+      const styles = Object.keys(typography.style).filter(style => !style.startsWith('$') && !defaults.includes(`.forge-typography--${style} `));
+      expect(styles.length).toBeGreaterThan(0);
+      const css = compile(`@use 'typography'; ${styles.map(style => `.${style} { @include typography.style(${style}); }`).join(' ')}`);
+      styles.forEach(style => expect(css).toContain(`font-size: var(--forge-typography-${style}-font-size, `));
     });
 
     it('should not emit classes for the next-only typography styles', () => {
