@@ -74,16 +74,16 @@ declare global {
  * @globalconfig persistent
  * @globalconfig arrow
  *
- * @attribute {string} [arrow=false] - Whether or not the popover should render an arrow.
- * @attribute {string} [animation-type="zoom"] - The animation type to use for the popover. Valid values are `'none'`, `'fade'`, `'slide'`, and `'zoom'` (default).
+ * @attribute {boolean} [arrow=false] - Whether or not the popover should render an arrow.
+ * @attribute {PopoverAnimationType} [animation-type="zoom"] - The animation type to use for the popover. Valid values are `'none'`, `'fade'`, `'slide'`, and `'zoom'` (default).
  * @attribute {string} [trigger-type="click"] - The trigger type(s) to use for the popover. Valid values are `'click'` (default), `'hover'`, `'focus'`, and `'longpress'`. Multiple can be specified.
- * @attribute {string} [longpress-delay=500] - The delay in milliseconds before a longpress event is detected.
- * @attribute {string} [persistent-hover=false] - Whether or not the popover should remain open when the user hovers outside the popover.
- * @attribute {string} [hover-dismiss-delay=500] - The delay in milliseconds before the popover is dismissed when the user hovers outside of the popover.
+ * @attribute {number} [longpress-delay=500] - The delay in milliseconds before a longpress event is detected.
+ * @attribute {boolean} [persistent-hover=false] - Whether or not the popover should remain open when the user hovers outside the popover.
+ * @attribute {number} [hover-dismiss-delay=500] - The delay in milliseconds before the popover is dismissed when the user hovers outside of the popover.
  * @attribute {number} [hover-delay=0] - The delay in milliseconds before the popover is shown.
- * @attribute {string} [preset="popover"] - The preset to use for the popover.
+ * @attribute {PopoverPreset} [preset="popover"] - The preset to use for the popover.
  * @attribute {string | null} [distinct=null] - Enforces that this popover should be the only one open with the same unique value.
- * @attribute {string} [anchor-accessibility="auto"] - Controls whether the popover manages accessibility attributes on the anchor element.
+ * @attribute {PopoverAnchorAccessibility} [anchor-accessibility="auto"] - Controls whether the popover manages accessibility attributes on the anchor element.
  *
  * @event {CustomEvent<IPopoverToggleEventData>} forge-popover-beforetoggle - Dispatches before the popover is toggled, and is cancelable.
  * @event {CustomEvent<IPopoverToggleEventData>} forge-popover-toggle - Dispatches after the popover is toggled.
