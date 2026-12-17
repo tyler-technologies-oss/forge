@@ -2,8 +2,29 @@ import { compile } from 'sass';
 import { describe, expect, it } from 'vitest';
 
 const compileStylesheet = path => compile(path, { loadPaths: ['node_modules'] }).css;
-const light = compileStylesheet('src/lib/forge-radix.scss');
-const dark = compileStylesheet('src/lib/forge-radix-dark.scss');
+/** Removes the fallback values that `theme.variable()` and `typography.variable()` add, so tests can match the token a value refers to. */
+const withoutFallbacks = css => {
+  const pattern = /var\(--forge-(?:theme|typography)-[a-z0-9-]+,/g;
+  let result = css;
+  let match;
+  while ((match = pattern.exec(result))) {
+    const start = match.index + match[0].length - 1;
+    let depth = 1;
+    let end = start + 1;
+    while (depth > 0) {
+      depth += result[end] === '(' ? 1 : result[end] === ')' ? -1 : 0;
+      end++;
+    }
+    result = `${result.slice(0, start)}${result.slice(end - 1)}`;
+    pattern.lastIndex = match.index;
+  }
+  return result;
+};
+
+const lightWithFallbacks = compileStylesheet('src/lib/forge-next.scss');
+const light = withoutFallbacks(lightWithFallbacks);
+const darkWithFallbacks = compileStylesheet('src/lib/forge-next-dark.scss');
+const dark = withoutFallbacks(darkWithFallbacks);
 const defaultTheme = compileStylesheet('src/lib/forge.scss');
 
 const getRule = (stylesheet, selector) => {
@@ -11,15 +32,15 @@ const getRule = (stylesheet, selector) => {
   return start === -1 ? '' : stylesheet.slice(start, stylesheet.indexOf('}', start));
 };
 
-describe('forge-radix stylesheets', () => {
-  it('should set the radix theme tokens on the root element', () => {
+describe('forge-next stylesheets', () => {
+  it('should set the next theme tokens on the root element', () => {
     expect(light).toContain(':root {');
     expect(light).toContain('--forge-theme-control-bg:');
     expect(light).toContain('--forge-theme-primary-container-maximum:');
   });
 
-  it('should set the radix typography values that differ from the default typography', () => {
-    for (const stylesheet of [light, dark]) {
+  it('should set the next typography values that differ from the default typography', () => {
+    for (const stylesheet of [lightWithFallbacks, darkWithFallbacks]) {
       expect(stylesheet).toContain('--forge-typography-heading1-font-weight: 600;');
       expect(stylesheet).toContain('--forge-typography-heading1-letter-spacing: 0em;');
       expect(stylesheet).toContain('--forge-typography-code1-font-family: var(--forge-typography-font-family-mono, "Cascadia Code", ui-monospace, monospace);');
@@ -31,7 +52,7 @@ describe('forge-radix stylesheets', () => {
     expect(light).not.toContain('--forge-typography-heading1-font-family:');
   });
 
-  it('should set component tokens for the radix theme', () => {
+  it('should set component tokens for the next theme', () => {
     expect(light).toContain('--forge-button-tonal-background: var(--forge-theme-secondary-container);');
     expect(light).toContain('--forge-field-background: var(--forge-theme-control-bg);');
   });
@@ -505,5 +526,18 @@ describe('forge-radix stylesheets', () => {
   it('should not change the default theme', () => {
     expect(defaultTheme).not.toContain('--forge-theme-control-bg');
     expect(defaultTheme).not.toContain('--forge-theme-secondary-container-highest');
+  });
+
+  it.each([
+    ['src/lib/forge-radix.scss', 'src/lib/forge-next.scss'],
+    ['src/lib/forge-radix-dark.scss', 'src/lib/forge-next-dark.scss']
+  ])('should compile the deprecated %s to the same CSS as %s', (legacy, current) => {
+    expect(compileStylesheet(legacy)).toBe(compileStylesheet(current));
+  });
+
+  it('should read the theme tokens through the token helpers so each value has a fallback', () => {
+    expect(lightWithFallbacks).toContain('--forge-button-tonal-background: var(--forge-theme-secondary-container, ');
+    expect(lightWithFallbacks).toContain('--forge-button-outlined-border-color: var(--forge-theme-border-primary-default, var(--forge-theme-primary, ');
+    expect(lightWithFallbacks).not.toMatch(/var\(--forge-theme-[a-z0-9-]+\)/);
   });
 });

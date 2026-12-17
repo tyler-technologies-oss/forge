@@ -3,11 +3,11 @@
 @use 'sass:meta';
 @use '../config';
 @use '../utils';
-@use '../tokens/radix-color-palette' as palette-light;
-@use '../tokens/radix-color-palette-dark' as palette-dark;
+@use '../tokens/next-color-palette' as palette-light;
+@use '../tokens/next-color-palette-dark' as palette-dark;
 
 ///
-/// The Radix accent hues that components can use for categorical (non-semantic) color, such as `color="plum"`.
+/// The accent hues that components can use for categorical (non-semantic) color, such as `color="plum"`.
 ///
 $accent-hues: (
   'gray',

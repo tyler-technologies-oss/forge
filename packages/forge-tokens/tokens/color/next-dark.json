@@ -1,7 +1,7 @@
 {
   "color": {
     "$type": "color",
-    "radix-dark": {
+    "next-dark": {
       "$description": "Radix Colors (https://www.radix-ui.com/colors) dark palette, with a custom Forge indigo scale and Forge brand colors.",
       "gray": {
         "1": {
@@ -80,10 +80,10 @@
           "$value": "oklch(0.2478 0 0 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.gray.9}"
+          "$value": "{color.next-dark.gray.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.gray.9}"
+          "$value": "{color.next-dark.gray.9}"
         }
       },
       "mauve": {
@@ -163,10 +163,10 @@
           "$value": "oklch(0.2496 0.004 308.28 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.mauve.9}"
+          "$value": "{color.next-dark.mauve.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.mauve.9}"
+          "$value": "{color.next-dark.mauve.9}"
         }
       },
       "slate": {
@@ -246,10 +246,10 @@
           "$value": "oklch(0.2465 0.0048 248.02 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.slate.9}"
+          "$value": "{color.next-dark.slate.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.slate.9}"
+          "$value": "{color.next-dark.slate.9}"
         }
       },
       "sage": {
@@ -329,10 +329,10 @@
           "$value": "oklch(0.241 0.0035 164.76 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.sage.9}"
+          "$value": "{color.next-dark.sage.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.sage.9}"
+          "$value": "{color.next-dark.sage.9}"
         }
       },
       "olive": {
@@ -412,10 +412,10 @@
           "$value": "oklch(0.2417 0.004 128.65 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.olive.9}"
+          "$value": "{color.next-dark.olive.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.olive.9}"
+          "$value": "{color.next-dark.olive.9}"
         }
       },
       "sand": {
@@ -495,10 +495,10 @@
           "$value": "oklch(0.2474 0.0019 106.53 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.sand.9}"
+          "$value": "{color.next-dark.sand.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.sand.9}"
+          "$value": "{color.next-dark.sand.9}"
         }
       },
       "amber": {
@@ -581,10 +581,10 @@
           "$value": "oklch(0.245 0.0245 77.33 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.amber.9}"
+          "$value": "{color.next-dark.amber.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.amber.9}"
+          "$value": "{color.next-dark.amber.9}"
         }
       },
       "blue": {
@@ -667,10 +667,10 @@
           "$value": "oklch(0.2502 0.0576 260.83 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.blue.9}"
+          "$value": "{color.next-dark.blue.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.blue.9}"
+          "$value": "{color.next-dark.blue.9}"
         }
       },
       "bronze": {
@@ -750,10 +750,10 @@
           "$value": "oklch(0.2532 0.0118 55.79 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.bronze.9}"
+          "$value": "{color.next-dark.bronze.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.bronze.9}"
+          "$value": "{color.next-dark.bronze.9}"
         }
       },
       "brown": {
@@ -833,10 +833,10 @@
           "$value": "oklch(0.2473 0.0145 48.11 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.brown.9}"
+          "$value": "{color.next-dark.brown.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.brown.9}"
+          "$value": "{color.next-dark.brown.9}"
         }
       },
       "crimson": {
@@ -916,10 +916,10 @@
           "$value": "oklch(0.2372 0.0446 356.6 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.crimson.9}"
+          "$value": "{color.next-dark.crimson.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.crimson.9}"
+          "$value": "{color.next-dark.crimson.9}"
         }
       },
       "cyan": {
@@ -999,10 +999,10 @@
           "$value": "oklch(0.2515 0.03 225.94 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.cyan.9}"
+          "$value": "{color.next-dark.cyan.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.cyan.9}"
+          "$value": "{color.next-dark.cyan.9}"
         }
       },
       "gold": {
@@ -1082,10 +1082,10 @@
           "$value": "oklch(0.2562 0.0113 91.72 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.gold.9}"
+          "$value": "{color.next-dark.gold.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.gold.9}"
+          "$value": "{color.next-dark.gold.9}"
         }
       },
       "grass": {
@@ -1165,10 +1165,10 @@
           "$value": "oklch(0.2436 0.0207 150.64 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.grass.9}"
+          "$value": "{color.next-dark.grass.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.grass.9}"
+          "$value": "{color.next-dark.grass.9}"
         }
       },
       "green": {
@@ -1251,10 +1251,10 @@
           "$value": "oklch(0.2472 0.0266 161.89 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.green.9}"
+          "$value": "{color.next-dark.green.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.green.9}"
+          "$value": "{color.next-dark.green.9}"
         }
       },
       "indigo": {
@@ -1337,10 +1337,10 @@
           "$value": "oklch(0.2377 0.0692 270.87 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.indigo.9}"
+          "$value": "{color.next-dark.indigo.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.indigo.9}"
+          "$value": "{color.next-dark.indigo.9}"
         }
       },
       "periwinkle": {
@@ -1423,10 +1423,10 @@
           "$value": "oklch(0.2346 0.0665 268.55 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.periwinkle.9}"
+          "$value": "{color.next-dark.periwinkle.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.periwinkle.9}"
+          "$value": "{color.next-dark.periwinkle.9}"
         }
       },
       "iris": {
@@ -1509,10 +1509,10 @@
           "$value": "oklch(0.2416 0.0561 284.4 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.iris.9}"
+          "$value": "{color.next-dark.iris.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.iris.9}"
+          "$value": "{color.next-dark.iris.9}"
         }
       },
       "jade": {
@@ -1592,10 +1592,10 @@
           "$value": "oklch(0.2527 0.0304 166.47 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.jade.9}"
+          "$value": "{color.next-dark.jade.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.jade.9}"
+          "$value": "{color.next-dark.jade.9}"
         }
       },
       "lime": {
@@ -1675,10 +1675,10 @@
           "$value": "oklch(0.2376 0.0238 129.65 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.lime.9}"
+          "$value": "{color.next-dark.lime.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.lime.9}"
+          "$value": "{color.next-dark.lime.9}"
         }
       },
       "mint": {
@@ -1758,10 +1758,10 @@
           "$value": "oklch(0.2572 0.0238 195.77 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.mint.9}"
+          "$value": "{color.next-dark.mint.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.mint.9}"
+          "$value": "{color.next-dark.mint.9}"
         }
       },
       "orange": {
@@ -1841,10 +1841,10 @@
           "$value": "oklch(0.2397 0.0238 66.28 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.orange.9}"
+          "$value": "{color.next-dark.orange.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.orange.9}"
+          "$value": "{color.next-dark.orange.9}"
         }
       },
       "pink": {
@@ -1924,10 +1924,10 @@
           "$value": "oklch(0.2415 0.0591 338.49 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.pink.9}"
+          "$value": "{color.next-dark.pink.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.pink.9}"
+          "$value": "{color.next-dark.pink.9}"
         }
       },
       "plum": {
@@ -2007,10 +2007,10 @@
           "$value": "oklch(0.2453 0.0595 327.2 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.plum.9}"
+          "$value": "{color.next-dark.plum.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.plum.9}"
+          "$value": "{color.next-dark.plum.9}"
         }
       },
       "purple": {
@@ -2090,10 +2090,10 @@
           "$value": "oklch(0.247 0.0605 313.48 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.purple.9}"
+          "$value": "{color.next-dark.purple.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.purple.9}"
+          "$value": "{color.next-dark.purple.9}"
         }
       },
       "red": {
@@ -2176,10 +2176,10 @@
           "$value": "oklch(0.2343 0.0423 15.99 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.red.9}"
+          "$value": "{color.next-dark.red.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.red.9}"
+          "$value": "{color.next-dark.red.9}"
         }
       },
       "ruby": {
@@ -2259,10 +2259,10 @@
           "$value": "oklch(0.2387 0.0295 5.02 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.ruby.9}"
+          "$value": "{color.next-dark.ruby.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.ruby.9}"
+          "$value": "{color.next-dark.ruby.9}"
         }
       },
       "sky": {
@@ -2342,10 +2342,10 @@
           "$value": "oklch(0.2555 0.0505 258.28 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.sky.9}"
+          "$value": "{color.next-dark.sky.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.sky.9}"
+          "$value": "{color.next-dark.sky.9}"
         }
       },
       "teal": {
@@ -2425,10 +2425,10 @@
           "$value": "oklch(0.255 0.0263 187.48 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.teal.9}"
+          "$value": "{color.next-dark.teal.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.teal.9}"
+          "$value": "{color.next-dark.teal.9}"
         }
       },
       "tomato": {
@@ -2508,10 +2508,10 @@
           "$value": "oklch(0.2391 0.0333 31.93 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.tomato.9}"
+          "$value": "{color.next-dark.tomato.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.tomato.9}"
+          "$value": "{color.next-dark.tomato.9}"
         }
       },
       "violet": {
@@ -2591,10 +2591,10 @@
           "$value": "oklch(0.246 0.0602 299.25 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.violet.9}"
+          "$value": "{color.next-dark.violet.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.violet.9}"
+          "$value": "{color.next-dark.violet.9}"
         }
       },
       "yellow": {
@@ -2674,10 +2674,10 @@
           "$value": "oklch(0.24 0.0222 91.8 / 50.2%)"
         },
         "indicator": {
-          "$value": "{color.radix-dark.yellow.9}"
+          "$value": "{color.next-dark.yellow.9}"
         },
         "track": {
-          "$value": "{color.radix-dark.yellow.9}"
+          "$value": "{color.next-dark.yellow.9}"
         }
       },
       "text": {
@@ -2725,10 +2725,10 @@
       },
       "brand": {
         "9": {
-          "$value": "{color.radix-dark.slate.3}"
+          "$value": "{color.next-dark.slate.3}"
         },
         "contrast": {
-          "$value": "{color.radix.slate.contrast}"
+          "$value": "{color.next.slate.contrast}"
         },
         "surface": {
           "$value": "#111b4380"

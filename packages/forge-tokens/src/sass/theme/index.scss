@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../config';
 @use './tokens';
+@use './next-fallbacks';
 @use '../tokens/color-emphasis' as emphasis-tokens;
 @use '../utils';
 
@@ -47,18 +48,23 @@
   }
 }
 
+// Every token a theme can set: the default theme tokens plus those that only the Forge next theme defines.
+$_all-tokens: map.merge(next-fallbacks.$tokens, tokens.$tokens);
+
 ///
-/// Gets a CSS custom property declaration for a specific theme token, with its token value as the fallback value
+/// Gets a CSS custom property declaration for a specific theme token, with its token value as the fallback value.
+///
+/// Tokens that only the Forge next theme defines fall back to the closest default theme token.
 ///
 @function variable($key, $prefix: config.$prefix) {
-  @return utils.variable(theme, tokens.$tokens, $key, $prefix);
+  @return utils.variable(theme, $_all-tokens, $key, $prefix);
 }
 
 ///
 /// Generates CSS custom property declarations for the provided theme tokens.
 ///
 @mixin provide($tokens, $prefix: config.$prefix) {
-  @include utils.provide(tokens.$tokens, $tokens, theme, $prefix);
+  @include utils.provide($_all-tokens, $tokens, theme, $prefix);
 }
 
 ///

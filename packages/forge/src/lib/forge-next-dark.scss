@@ -1,0 +1,7 @@
+@use './theme/theme-next';
+
+:root {
+  @include theme-next.theme-properties-dark;
+}
+
+@include theme-next.scoped-properties;

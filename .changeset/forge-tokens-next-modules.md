@@ -1,0 +1,9 @@
+---
+'@tylertech/forge-tokens': minor
+---
+
+feat: rename the Radix Sass modules to `next-color-palette`, `next-color-palette-dark`, `next-theme`, and `next-typography`. The `radix-*` modules forward to them with a deprecation warning and will be removed in the next minor release.
+
+The token files are renamed without aliases: `tokens/color/radix.json` and `radix-dark.json` are now `next.json` and `next-dark.json`, and `tokens/theme/radix-light.json`, `radix-dark.json`, and `radix-typography.json` are now `next-light.json`, `next-dark.json`, and `next-typography.json`. The palette token paths change from `color.radix.*` and `color.radix-dark.*` to `color.next.*` and `color.next-dark.*`. No CSS custom property names change.
+
+The `theme` and `typography` helpers now accept the tokens and styles that only the Forge next theme defines, so Sass can use them in place of hand-written custom properties: `theme.variable(control-bg)`, `theme.provide((surface-elevated: …))`, and `typography.style(code1)` no longer fail to compile. A next-only theme token falls back to the closest default theme token, read where it is used, for example `var(--forge-theme-surface-elevated, var(--forge-theme-surface, #ffffff))`, and the next-only type styles fall back to their Forge next values. The default theme and the typography classes do not emit them, so the default CSS does not change.

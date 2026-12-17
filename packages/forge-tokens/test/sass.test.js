@@ -147,28 +147,113 @@ describe('sass', () => {
     });
   });
 
-  describe('radix color palette', () => {
+  describe('next color palette', () => {
     it('should expose the light palette colors as variables', () => {
-      const css = compile(`@use 'radix-color-palette' as palette; .a { color: palette.$indigo-9; }`);
+      const css = compile(`@use 'next-color-palette' as palette; .a { color: palette.$indigo-9; }`);
       expect(css).toMatch(/color: oklch\(/);
     });
 
     it('should expose the dark palette colors as variables', () => {
-      const css = compile(`@use 'radix-color-palette-dark' as palette; .a { color: palette.$indigo-9; }`);
+      const css = compile(`@use 'next-color-palette-dark' as palette; .a { color: palette.$indigo-9; }`);
       expect(css).toMatch(/color: oklch\(/);
     });
   });
 
-  describe('radix theme', () => {
-    it('should emit custom properties for the radix light theme', () => {
-      const css = compile(`@use 'radix-theme'; :root { @include radix-theme.properties; }`);
+  describe('next-only tokens', () => {
+    const readThemeTokenNames = file => Object.keys(JSON.parse(readFileSync(`tokens/theme/${file}.json`, 'utf8')).theme).filter(name => !name.startsWith('$'));
+    const defaultTokenNames = readThemeTokenNames('light');
+    const nextOnlyTokenNames = readThemeTokenNames('next-light').filter(name => !defaultTokenNames.includes(name));
+    const nextPaletteValues = () => {
+      const css = compile(
+        `@use 'sass:meta'; @use 'next-color-palette' as light; @use 'next-color-palette-dark' as dark;
+          :root { @each $name, $value in meta.module-variables(light) { --l-#{$name}: #{$value}; } @each $name, $value in meta.module-variables(dark) { --d-#{$name}: #{$value}; } }`
+      );
+      return [...css.matchAll(/: (oklch\([^;]+\));/g)].map(([, value]) => value);
+    };
+
+    it('should accept every token that only the next theme defines', () => {
+      expect(nextOnlyTokenNames.length).toBeGreaterThan(100);
+      const css = compile(`@use 'theme'; .a { ${nextOnlyTokenNames.map(name => `--${name}: #{theme.variable(${name})};`).join(' ')} }`);
+      for (const name of nextOnlyTokenNames) {
+        expect(css).toContain(`--${name}: var(--forge-theme-${name}, `);
+      }
+    });
+
+    it('should fall back to the closest default theme token where the token is used', () => {
+      const css = compile(`@use 'theme'; .a { color: theme.variable(surface-elevated); border-color: theme.variable(border-error-default); }`);
+      expect(css).toContain('color: var(--forge-theme-surface-elevated, var(--forge-theme-surface, #ffffff));');
+      expect(css).toContain('border-color: var(--forge-theme-border-error-default, var(--forge-theme-error, #b00020));');
+    });
+
+    it('should not use a next palette color as a fallback', () => {
+      const css = compile(`@use 'theme'; .a { ${nextOnlyTokenNames.map(name => `--${name}: #{theme.variable(${name})};`).join(' ')} }`);
+      const values = nextPaletteValues();
+      expect(values.length).toBeGreaterThan(100);
+      expect(values.filter(value => css.includes(value))).toEqual([]);
+    });
+
+    it('should accept next-only tokens when providing theme tokens', () => {
+      const css = compile(`@use 'theme'; .a { @include theme.provide((control-bg: red)); }`);
+      expect(css).toContain('--forge-theme-control-bg: red;');
+    });
+
+    it('should not emit next-only tokens with the default theme', () => {
+      const css = compile(`@use 'theme'; :root { @include theme.properties; } .b { @include theme.properties-dark; }`);
+      expect(nextOnlyTokenNames.filter(name => css.includes(`--forge-theme-${name}:`))).toEqual([]);
+    });
+
+    it('should still reject an unknown theme token', () => {
+      expect(() => compile(`@use 'theme'; .a { color: theme.variable(not-a-token); }`)).toThrow('Invalid theme token: not-a-token');
+    });
+
+    it('should accept the typography styles that only the next type scale defines', () => {
+      const css = collapseWhitespace(
+        compile(`@use 'typography'; .a { @include typography.style(code1); } .b { font-weight: typography.variable(numbers1, font-weight); }`)
+      );
+      expect(css).toContain(
+        'font-family: var(--forge-typography-code1-font-family, var(--forge-typography-font-family-mono, "Cascadia Code", ui-monospace, monospace));'
+      );
+      expect(css).toContain('font-weight: var(--forge-typography-numbers1-font-weight, ');
+    });
+
+    it('should not emit classes for the next-only typography styles', () => {
+      const css = compile(`@use 'typography'; @include typography.classes;`);
+      expect(css).toContain('.forge-typography--body1');
+      expect(css).not.toContain('.forge-typography--code1');
+    });
+  });
+
+  describe('deprecated radix modules', () => {
+    it.each([
+      ['radix-color-palette', 'next-color-palette'],
+      ['radix-color-palette-dark', 'next-color-palette-dark'],
+      ['radix-theme', 'next-theme'],
+      ['radix-typography', 'next-typography']
+    ])('should forward %s to %s with a deprecation warning', (legacy, current) => {
+      const warnings = [];
+      compileString(`@use '${legacy}';`, { loadPaths: ['sass'], logger: { warn: message => warnings.push(message) } });
+      expect(warnings).toEqual([expect.stringContaining(`@tylertech/forge-tokens/sass/${current}`)]);
+    });
+
+    it('should expose the same members as the next modules', () => {
+      const { css } = compileString(
+        `@use 'radix-theme'; @use 'radix-color-palette' as palette; :root { @include radix-theme.properties; color: palette.$indigo-9; }`,
+        { loadPaths: ['sass'], style: 'expanded', logger: { warn: () => {} } }
+      );
+      expect(css).toBe(compile(`@use 'next-theme'; @use 'next-color-palette' as palette; :root { @include next-theme.properties; color: palette.$indigo-9; }`));
+    });
+  });
+
+  describe('next theme', () => {
+    it('should emit custom properties for the next light theme', () => {
+      const css = compile(`@use 'next-theme'; :root { @include next-theme.properties; }`);
       expect(css).toContain('--forge-theme-primary:');
       expect(css).toContain('--forge-theme-control-bg:');
       expect(css).toContain('--forge-theme-primary-container-maximum:');
     });
 
-    it('should emit custom properties for the radix dark theme', () => {
-      const css = compile(`@use 'radix-theme'; :root { @include radix-theme.properties-dark; }`);
+    it('should emit custom properties for the next dark theme', () => {
+      const css = compile(`@use 'next-theme'; :root { @include next-theme.properties-dark; }`);
       expect(css).toContain('--forge-theme-primary:');
       expect(css).toContain('--forge-theme-control-bg:');
     });

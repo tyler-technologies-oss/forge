@@ -191,7 +191,7 @@
 /// ```
 ///
 @mixin provide($style, $overrides) {
-  $style-tokens: map.get(tokens.$tokens, $style);
+  $style-tokens: map.get(tokens.$all-tokens, $style);
   @each $key, $value in $overrides {
     @if not map.get($style-tokens, $key) {
       @error 'Invalid token "#{$key}" for style "#{$style}"';

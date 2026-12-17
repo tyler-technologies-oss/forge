@@ -17,8 +17,8 @@ const TYPOGRAPHY_VARIABLES = [
 
 const GLOBAL_FILES = [
   { destination: '_color-palette.scss', variables: [{ type: 'variables', root: ['color', 'palette'] }] },
-  { destination: '_radix-color-palette.scss', variables: [{ type: 'variables', root: ['color', 'radix'] }] },
-  { destination: '_radix-color-palette-dark.scss', variables: [{ type: 'variables', root: ['color', 'radix-dark'] }] },
+  { destination: '_next-color-palette.scss', variables: [{ type: 'variables', root: ['color', 'next'] }] },
+  { destination: '_next-color-palette-dark.scss', variables: [{ type: 'variables', root: ['color', 'next-dark'] }] },
   { destination: '_color-emphasis.scss', variables: [{ name: 'emphasis', root: ['color', 'emphasis'] }] },
   { destination: '_animation.scss', variables: [{ name: 'tokens', root: ['animation'], defaultable: true }] },
   { destination: '_border.scss', variables: [{ name: 'tokens', root: ['border'], defaultable: true }] },
@@ -32,13 +32,13 @@ const GLOBAL_FILES = [
 const THEME_FILES = [
   { mode: 'light', source: 'tokens/theme/light.json', destination: '_theme-light.scss' },
   { mode: 'dark', source: 'tokens/theme/dark.json', destination: '_theme-dark.scss' },
-  { mode: 'light', source: 'tokens/theme/radix-light.json', destination: '_theme-radix-light.scss' },
-  { mode: 'dark', source: 'tokens/theme/radix-dark.json', destination: '_theme-radix-dark.scss' }
+  { mode: 'light', source: 'tokens/theme/next-light.json', destination: '_theme-next-light.scss' },
+  { mode: 'dark', source: 'tokens/theme/next-dark.json', destination: '_theme-next-dark.scss' }
 ];
 
-const RADIX_TYPOGRAPHY = {
-  source: 'tokens/theme/radix-typography.json',
-  destination: '_typography-radix.scss',
+const NEXT_TYPOGRAPHY = {
+  source: 'tokens/theme/next-typography.json',
+  destination: '_typography-next.scss',
   variables: [{ name: 'font-family-mono', root: ['typography', 'font-family-mono'], type: 'value' }, ...TYPOGRAPHY_VARIABLES]
 };
 
@@ -82,11 +82,11 @@ export async function buildSass() {
     await theme.buildPlatform('sass');
   }
 
-  const radixTypography = new StyleDictionary(
+  const nextTypography = new StyleDictionary(
     createConfig({
-      source: [RADIX_TYPOGRAPHY.source],
-      files: [{ destination: RADIX_TYPOGRAPHY.destination, variables: RADIX_TYPOGRAPHY.variables }]
+      source: [NEXT_TYPOGRAPHY.source],
+      files: [{ destination: NEXT_TYPOGRAPHY.destination, variables: NEXT_TYPOGRAPHY.variables }]
     })
   );
-  await radixTypography.buildPlatform('sass');
+  await nextTypography.buildPlatform('sass');
 }
