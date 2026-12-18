@@ -65,7 +65,7 @@ export interface InputControlContext {
  * @cssproperty --forge-input-invalid-color - The color of the container outline and focus indicator when invalid.
  * @cssproperty --forge-input-label-color - The color of the label.
  * @cssproperty --forge-input-label-gap - The spacing between the label and the container.
- * @cssproperty --forge-input-required-content - The content shown after the label when the input is required.
+ * @cssproperty --forge-input-required-content - The content shown before the label when the input is required.
  * @cssproperty --forge-input-required-padding - The spacing between the label and the required content.
  * @cssproperty --forge-input-support-text-color - The color of the support text.
  * @cssproperty --forge-input-support-text-invalid-color - The color of the validation message.
@@ -201,7 +201,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public required = false;
 
   /**
-   * Whether to hide the mark that is shown after the label when the input is required.
+   * Whether to hide the mark that is shown before the label when the input is required.
    * @default false
    * @attribute no-required-mark
    */

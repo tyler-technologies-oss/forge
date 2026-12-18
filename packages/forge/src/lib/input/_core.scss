@@ -61,9 +61,9 @@
 }
 
 @mixin required {
-  &::after {
+  &::before {
     content: #{token(required-content)};
-    padding-inline-start: 0.35ch;
+    padding-inline-end: 0.35ch;
   }
 }
 
