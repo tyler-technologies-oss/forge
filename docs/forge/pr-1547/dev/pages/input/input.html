@@ -19,7 +19,7 @@
       };
     </script>
     -->
-    <script type="module" crossorigin src="../../assets/input-RIkWZYSC.js"></script>
+    <script type="module" crossorigin src="../../assets/input-CnSE1YDg.js"></script>
     <link rel="stylesheet" crossorigin href="../../assets/input-fzH9QaLk.css">
   </head>
   <body>
@@ -83,6 +83,15 @@
     <forge-search-input label="Default" value="Lorem ipsum"></forge-search-input>
     <forge-search-input label="Disabled" value="Lorem ipsum" disabled></forge-search-input>
     <forge-search-input label="Read only" value="Lorem ipsum" readonly></forge-search-input>
+  </div>
+</section>
+
+<section id="otp-inputs">
+  <h3 class="forge-typography--heading2">OTP input</h3>
+  <div class="input-grid">
+    <forge-otp-input label="Default"></forge-otp-input>
+    <forge-otp-input label="Disabled" value="1234" disabled></forge-otp-input>
+    <forge-otp-input label="Read only" value="1234" readonly></forge-otp-input>
   </div>
 </section>
 
@@ -295,6 +304,7 @@
       
   
     <forge-select-input
+  size="small"
   id="opt-size"
   label="Size"
   
@@ -317,6 +327,7 @@
 
   
     <forge-select-input
+  size="small"
   id="opt-emphasis"
   label="Emphasis"
   
@@ -333,6 +344,7 @@
 
   
     <forge-select-input
+  size="small"
   id="opt-label-position"
   label="Label position"
   
@@ -344,6 +356,13 @@
     <forge-option value="inline">Inline</forge-option>
   
 </forge-select-input>
+
+  
+
+  
+    <forge-switch label-position="start" id="opt-strong"  >
+  <span>Strong</span>
+</forge-switch>
 
   
 
@@ -377,6 +396,7 @@
 
   
     <forge-select-input
+  size="small"
   id="opt-autocapitalize"
   label="Autocapitalize"
   
@@ -401,24 +421,27 @@
 
   
     <forge-number-input
-  id="opt-min-length"
   label="Min length"
+  size="small"
+  id="opt-min-length"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-max-length"
   label="Max length"
+  size="small"
+  id="opt-max-length"
   ></forge-number-input>
 
   
 
   
     <forge-text-input
+label="Pattern"
+  size="small"
   id="opt-pattern"
-  label="Pattern"
   ></forge-text-input>
 
   
@@ -435,6 +458,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-text-type"
   label="Type"
   
@@ -455,6 +479,7 @@
 
   
     <forge-select-input
+  size="small"
   id="opt-text-mask"
   label="Mask"
   
@@ -479,8 +504,9 @@
 
   
     <forge-text-input
+label="Custom mask pattern"
+  size="small"
   id="opt-text-mask-pattern"
-  label="Custom mask pattern"
   value="aaa-000"></forge-text-input>
 
   
@@ -494,8 +520,9 @@
 
   
     <forge-text-input
+label="Mask placeholder char"
+  size="small"
   id="opt-text-mask-placeholder-char"
-  label="Mask placeholder char"
   value="_"></forge-text-input>
 
   
@@ -541,24 +568,27 @@
 
   
     <forge-number-input
-  id="opt-number-min"
   label="Min"
+  size="small"
+  id="opt-number-min"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-number-max"
   label="Max"
+  size="small"
+  id="opt-number-max"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-number-step"
   label="Step"
+  size="small"
+  id="opt-number-step"
   ></forge-number-input>
 
   
@@ -572,24 +602,27 @@
 
   
     <forge-number-input
-  id="opt-number-fractional-digits"
   label="Fractional digits"
+  size="small"
+  id="opt-number-fractional-digits"
   ></forge-number-input>
 
   
 
   
     <forge-text-input
+label="Separator"
+  size="small"
   id="opt-number-separator"
-  label="Separator"
   ></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Radix"
+  size="small"
   id="opt-number-radix"
-  label="Radix"
   value="."></forge-text-input>
 
   
@@ -674,9 +707,56 @@
 
   
     <forge-number-input
-  id="opt-search-throttle"
   label="Throttle"
+  size="small"
+  id="opt-search-throttle"
   ></forge-number-input>
+
+  
+
+
+      </div>
+    </forge-expansion-panel>
+  
+</div>
+
+  
+
+  
+    <div class="option-group" role="group" aria-label="OTP input">
+  
+    <forge-expansion-panel>
+      <div role="button" tabindex="0" slot="header" class="option-group__header">
+        <span class="forge-typography--overline option-group__label">OTP input</span>
+        <forge-open-icon></forge-open-icon>
+      </div>
+      <div class="option-group__content">
+        
+  
+    <forge-number-input
+  label="Length"
+  size="small"
+  id="opt-otp-length"
+  value="4"></forge-number-input>
+
+  
+
+  
+    <forge-select-input
+  size="small"
+  id="opt-otp-type"
+  label="Type"
+  
+  
+  value="numeric">
+  
+    <forge-option value="numeric">Numeric</forge-option>
+  
+    <forge-option value="alphanumeric">Alphanumeric</forge-option>
+  
+    <forge-option value="text">Text</forge-option>
+  
+</forge-select-input>
 
   
 
@@ -700,14 +780,16 @@
         
   
     <forge-number-input
-  id="opt-textarea-rows"
   label="Rows"
+  size="small"
+  id="opt-textarea-rows"
   value="3"></forge-number-input>
 
   
 
   
     <forge-select-input
+  size="small"
   id="opt-textarea-resize"
   label="Resize"
   
@@ -767,16 +849,18 @@
 
   
     <forge-number-input
-  id="opt-select-min"
   label="Min"
+  size="small"
+  id="opt-select-min"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-select-max"
   label="Max"
+  size="small"
+  id="opt-select-max"
   ></forge-number-input>
 
   
@@ -801,14 +885,16 @@
         
   
     <forge-text-input
+label="Accept"
+  size="small"
   id="opt-file-accept"
-  label="Accept"
   ></forge-text-input>
 
   
 
   
     <forge-select-input
+  size="small"
   id="opt-file-capture"
   label="Capture"
   
@@ -859,6 +945,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-color-format"
   label="Format"
   
@@ -923,7 +1010,7 @@
       <div class="option-group__content">
         
   
-    <forge-switch label-position="start" id="opt-date-picker"  >
+    <forge-switch label-position="start" id="opt-date-picker" checked >
   <span>Picker</span>
 </forge-switch>
 
@@ -931,32 +1018,36 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-date-format"
-  label="Format"
   value="MM/dd/yyyy"></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Min"
+  size="small"
   id="opt-date-min"
-  label="Min"
   ></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Max"
+  size="small"
   id="opt-date-max"
-  label="Max"
   ></forge-text-input>
 
   
 
   
     <forge-number-input
-  id="opt-date-step"
   label="Step"
+  size="small"
+  id="opt-date-step"
   ></forge-number-input>
 
   
@@ -980,7 +1071,7 @@
       <div class="option-group__content">
         
   
-    <forge-switch label-position="start" id="opt-time-picker"  >
+    <forge-switch label-position="start" id="opt-time-picker" checked >
   <span>Picker</span>
 </forge-switch>
 
@@ -988,32 +1079,36 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-time-format"
-  label="Format"
   value="hh:mm a"></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Min"
+  size="small"
   id="opt-time-min"
-  label="Min"
   ></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Max"
+  size="small"
   id="opt-time-max"
-  label="Max"
   ></forge-text-input>
 
   
 
   
     <forge-number-input
-  id="opt-time-step"
   label="Step"
+  size="small"
+  id="opt-time-step"
   ></forge-number-input>
 
   
@@ -1037,7 +1132,7 @@
       <div class="option-group__content">
         
   
-    <forge-switch label-position="start" id="opt-datetime-picker"  >
+    <forge-switch label-position="start" id="opt-datetime-picker" checked >
   <span>Picker</span>
 </forge-switch>
 
@@ -1045,32 +1140,36 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-datetime-format"
-  label="Format"
   value="MM/dd/yyyy hh:mm a"></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Min"
+  size="small"
   id="opt-datetime-min"
-  label="Min"
   ></forge-text-input>
 
   
 
   
     <forge-text-input
+label="Max"
+  size="small"
   id="opt-datetime-max"
-  label="Max"
   ></forge-text-input>
 
   
 
   
     <forge-number-input
-  id="opt-datetime-step"
   label="Step"
+  size="small"
+  id="opt-datetime-step"
   ></forge-number-input>
 
   
@@ -1116,16 +1215,18 @@
 
   
     <forge-number-input
-  id="opt-datalist-min"
   label="Min"
+  size="small"
+  id="opt-datalist-min"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-datalist-max"
   label="Max"
+  size="small"
+  id="opt-datalist-max"
   ></forge-number-input>
 
   
@@ -1150,6 +1251,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-number-range-orientation"
   label="Orientation"
   
@@ -1166,24 +1268,27 @@
 
   
     <forge-number-input
-  id="opt-number-range-min"
   label="Min"
+  size="small"
+  id="opt-number-range-min"
   ></forge-number-input>
 
   
 
   
     <forge-number-input
-  id="opt-number-range-max"
   label="Max"
+  size="small"
+  id="opt-number-range-max"
   ></forge-number-input>
 
   
 
   
     <forge-text-input
+label="Step"
+  size="small"
   id="opt-number-range-step"
-  label="Step"
   ></forge-text-input>
 
   
@@ -1215,6 +1320,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-date-range-orientation"
   label="Orientation"
   
@@ -1231,8 +1337,9 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-date-range-format"
-  label="Format"
   value="MM/dd/yyyy"></forge-text-input>
 
   
@@ -1257,6 +1364,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-time-range-orientation"
   label="Orientation"
   
@@ -1273,8 +1381,9 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-time-range-format"
-  label="Format"
   value="hh:mm a"></forge-text-input>
 
   
@@ -1299,6 +1408,7 @@
         
   
     <forge-select-input
+  size="small"
   id="opt-datetime-range-orientation"
   label="Orientation"
   
@@ -1315,8 +1425,9 @@
 
   
     <forge-text-input
+label="Format"
+  size="small"
   id="opt-datetime-range-format"
-  label="Format"
   value="MM/dd/yyyy hh:mm a"></forge-text-input>
 
   
