@@ -117,6 +117,10 @@ export class OtpInputComponent extends BaseInputComponent {
     this._setControlAttribute(control, 'inputmode', this.type === 'numeric' ? 'numeric' : null);
   }
 
+  protected override _aiStylesContainer(): boolean {
+    return false;
+  }
+
   protected override _renderControl(context: InputControlContext): TemplateResult {
     this.#context = context;
     const placeholder = [...this.placeholder];
@@ -126,7 +130,7 @@ export class OtpInputComponent extends BaseInputComponent {
       const hint = placeholder.length === 1 ? placeholder[0] : (placeholder[index] ?? '');
       const active =
         this._focused && !context.disabled && (collapsed ? index === this._selectionStart : index >= this._selectionStart && index < this._selectionEnd);
-      const classes = { cell: true, active, caret: active && collapsed && !this.readonly, placeholder: !character };
+      const classes = { cell: true, active, caret: active && collapsed && !this.readonly, placeholder: !character, ai: this.ai };
       return html`<div class=${classMap(classes)} part="cell">${character || hint}</div>`;
     });
 

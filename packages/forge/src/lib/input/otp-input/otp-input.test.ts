@@ -350,6 +350,27 @@ describe('OtpInput', () => {
     });
   });
 
+  describe('ai', () => {
+    it('should use a gradient background and border on each cell when ai', async () => {
+      const { el } = await setup(html`<forge-otp-input label="Code" ai></forge-otp-input>`);
+      const style = getComputedStyle(getCells(el)[0]);
+      expect(style.backgroundImage).toContain('radial-gradient');
+      expect(style.borderLeftColor).toBe('rgba(0, 0, 0, 0)');
+    });
+
+    it('should not style the container when ai', async () => {
+      const { el } = await setup(html`<forge-otp-input label="Code" ai></forge-otp-input>`);
+      const style = getComputedStyle(el.shadowRoot!.querySelector('[part="container"]')!);
+      expect(style.backgroundImage).toBe('none');
+      expect(style.borderLeftWidth).toBe('0px');
+    });
+
+    it('should not use a gradient on the cells by default', async () => {
+      const { el } = await setup(html`<forge-otp-input label="Code"></forge-otp-input>`);
+      expect(getComputedStyle(getCells(el)[0]).backgroundImage).toBe('none');
+    });
+  });
+
   describe('validation', () => {
     it('should be valid when empty and not required', async () => {
       const { el } = await setup();

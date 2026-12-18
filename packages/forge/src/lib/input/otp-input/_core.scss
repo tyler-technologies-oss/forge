@@ -5,6 +5,7 @@
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
 @use '../../focus-indicator';
+@use '../core' as base;
 
 @mixin container {
   padding: 0;
@@ -72,6 +73,14 @@
   border-block-start-color: transparent;
   border-inline-color: transparent;
   border-radius: 0;
+}
+
+@mixin cell-ai-background {
+  @include base.ai;
+}
+
+@mixin cell-ai-border {
+  @include base.ai-border;
 }
 
 @mixin cell-inert {

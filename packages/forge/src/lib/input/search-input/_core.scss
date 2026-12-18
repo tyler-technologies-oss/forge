@@ -4,7 +4,7 @@
 @use '../token-utils' as *;
 
 @mixin container {
-  border-radius: #{shape.variable(full)};
+  #{declare(shape)}: #{shape.variable(full)};
 }
 
 @mixin search {

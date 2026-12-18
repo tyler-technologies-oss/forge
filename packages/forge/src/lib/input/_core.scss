@@ -11,6 +11,26 @@
 
 @forward './token-utils';
 
+$ai-border-tint-mix: 27.5%;
+$ai-surface: #{theme.variable(ai-surface)};
+$ai-veil: linear-gradient(#{$ai-surface}, #{$ai-surface});
+$ai-gradient-start: #{theme.variable(ai-gradient-start)};
+$ai-gradient-end: #{theme.variable(ai-gradient-end)};
+$ai-glow-start: #{theme.variable(ai-glow-start)};
+$ai-glow-end: #{theme.variable(ai-glow-end)};
+$ai-border-tint: #{theme.variable(on-surface)};
+
+@function ai-gradient($start, $end) {
+  @return radial-gradient(100% 100% at 50% 0%, $start 8%, $end 100%);
+}
+
+$ai-gradient: ai-gradient($ai-gradient-start, $ai-gradient-end);
+$ai-glow-gradient: ai-gradient($ai-glow-start, $ai-glow-end);
+$ai-border-gradient: ai-gradient(
+  color-mix(in srgb, $ai-border-tint $ai-border-tint-mix, $ai-gradient-start),
+  color-mix(in srgb, $ai-border-tint $ai-border-tint-mix, $ai-gradient-end)
+);
+
 @mixin host {
   display: block;
   min-inline-size: 0;
@@ -77,7 +97,8 @@
   gap: #{spacing.variable(xsmall)};
 
   padding-inline: #{spacing.variable(small)};
-  border-radius: #{shape.variable(medium)};
+  #{declare(shape)}: #{shape.variable(medium)};
+  border-radius: #{token(shape, custom)};
   background: #{theme.variable(surface-bright)};
   color: #{theme.variable(on-surface)};
 
@@ -116,6 +137,47 @@
   );
 }
 
+@mixin ai {
+  background: $ai-veil, $ai-gradient;
+}
+
+// Gradients can't be applied to a border color, so the border gradient is painted behind a transparent border and the fill is clipped to the padding box
+@mixin ai-border {
+  border-color: transparent;
+  background:
+    $ai-veil padding-box,
+    $ai-gradient padding-box,
+    $ai-border-gradient border-box;
+}
+
+// Gradients can't be applied to an outline or box-shadow, so the glow is a ring on a pseudo-element with everything but the ring masked out
+@mixin ai-glow {
+  content: '';
+  position: absolute;
+  inset: calc(#{border.variable(medium)} * -1);
+  padding: #{border.variable(medium)};
+  border-radius: calc(#{token(shape, custom)} + #{border.variable(medium)});
+  background: $ai-glow-gradient;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@mixin ai-ghost {
+  border-block-end-color: transparent;
+}
+
+@mixin ai-ghost-border {
+  content: '';
+  position: absolute;
+  inset: auto calc(#{border.variable(thin)} * -1) calc(#{border.variable(thin)} * -1);
+  block-size: #{border.variable(thin)};
+  background: $ai-border-gradient;
+  pointer-events: none;
+}
+
 @mixin invalid {
   border-color: #{theme.variable(border-error-default)};
 
@@ -124,6 +186,12 @@
       color: #{theme.variable(border-error-strongest)}
     )
   );
+}
+
+@mixin ai-icon {
+  --forge-icon-size: 18px;
+
+  flex: none;
 }
 
 @mixin invalid-icon {

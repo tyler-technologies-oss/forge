@@ -23,6 +23,14 @@
     @include cell-ghost;
   }
 
+  .cell.ai {
+    @include cell-ai-background;
+  }
+
+  &:not(.disabled, .readonly, .invalid, .ghost) .cell.ai {
+    @include cell-ai-border;
+  }
+
   &.readonly,
   &.disabled {
     background: transparent;

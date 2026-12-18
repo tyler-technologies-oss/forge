@@ -20,6 +20,7 @@ export interface RangeInputState {
   warning?: boolean;
   size?: InputSize;
   emphasis?: InputEmphasis;
+  ai?: boolean;
   labelPosition?: InputLabelPosition;
   autocomplete?: string;
   min?: number | null;

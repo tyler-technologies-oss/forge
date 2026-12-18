@@ -1,5 +1,5 @@
 import { consume, ContextRoot, provide } from '@lit/context';
-import { tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
+import { tylIconAiSparkleOutline, tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
@@ -81,6 +81,7 @@ export interface InputControlContext {
  * @csspart control - The native input or textarea element.
  * @csspart end - The container for the end slot.
  * @csspart clear - The button that clears the value, shown when `clear` is set and the input has a value.
+ * @csspart ai-icon - The sparkle icon shown when `ai` is set.
  * @csspart list-icon - The dropdown icon shown when the input has a `list`.
  * @csspart support-text - The support text or validation message element.
  *
@@ -117,7 +118,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
   }
 
   static {
-    IconRegistry.define([tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning]);
+    IconRegistry.define([tylIconAiSparkleOutline, tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning]);
   }
 
   /**
@@ -224,6 +225,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
    */
   @property()
   public emphasis: InputEmphasis = 'default';
+
+  /**
+   * Whether to style the input with the AI gradient background and border, to indicate that the input is related to AI.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public ai = false;
 
   /**
    * Whether to emphasize the input's label.
@@ -523,6 +532,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
     return true;
   }
 
+  /** Whether `ai` styles the container. Override to return `false` when the input draws its own surface, and style it with `ai` instead. */
+  protected _aiStylesContainer(): boolean {
+    return true;
+  }
+
   /** Whether the input can show a clear button through `clear`. */
   protected _supportsClear(): boolean {
     return false;
@@ -586,7 +600,15 @@ export abstract class BaseInputComponent extends BaseLitElement {
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
         <div
-          class=${classMap({ container: true, [this.size]: true, ghost: this.emphasis === 'ghost', disabled, invalid: showInvalid, readonly: this.readonly })}
+          class=${classMap({
+            container: true,
+            [this.size]: true,
+            ghost: this.emphasis === 'ghost',
+            ai: this.ai && this._aiStylesContainer(),
+            disabled,
+            invalid: showInvalid,
+            readonly: this.readonly
+          })}
           part="container">
           <div class="start" part="start" ${hideWhenEmpty()}><slot name="start"></slot></div>
           ${this._renderControl({
@@ -598,6 +620,7 @@ export abstract class BaseInputComponent extends BaseLitElement {
             onBlur: this.#onBlur
           })}
           <div class="end" part="end" ${hideWhenEmpty()}><slot name="end"></slot></div>
+          ${this.ai ? html`<forge-icon class="ai-icon" part="ai-icon" name="ai_sparkle_outline" aria-hidden="true"></forge-icon>` : nothing}
           ${showInvalid ? html`<forge-icon class="invalid-icon" name="error"></forge-icon>` : nothing}
           ${this.warning ? html`<forge-icon class="warning-icon" name="warning"></forge-icon>` : nothing} ${this.#renderClearButton(disabled)}
           ${this._getInputAccessory()} ${this.#renderListIcon()}

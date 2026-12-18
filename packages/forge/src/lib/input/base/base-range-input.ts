@@ -148,6 +148,14 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
   public emphasis: InputEmphasis = 'default';
 
   /**
+   * Whether to style both inputs with the AI gradient background and border.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public ai = false;
+
+  /**
    * The position of the label relative to the input, for both inputs.
    * @default 'block'
    * @attribute label-position
@@ -287,6 +295,9 @@ export abstract class BaseRangeInputComponent extends BaseLitElement {
     }
     if (this.emphasis !== 'default') {
       rangeState.emphasis = this.emphasis;
+    }
+    if (this.ai) {
+      rangeState.ai = true;
     }
     if (this.labelPosition !== 'block') {
       rangeState.labelPosition = this.labelPosition;

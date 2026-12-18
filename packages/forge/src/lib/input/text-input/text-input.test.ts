@@ -102,6 +102,86 @@ describe('TextInput', () => {
     expect(getComputedStyle(container).borderBottomColor).not.toBe('rgba(0, 0, 0, 0)');
   });
 
+  describe('ai', () => {
+    const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+    const getContainer = (el: TextInputComponent): HTMLElement => el.shadowRoot!.querySelector('[part="container"]') as HTMLElement;
+
+    it('should default ai to false', async () => {
+      const { el } = await setup();
+      expect(el.ai).toBe(false);
+    });
+
+    it('should not use a gradient background by default', async () => {
+      const { el } = await setup();
+      expect(getComputedStyle(getContainer(el)).backgroundImage).toBe('none');
+    });
+
+    it('should use a gradient background and a transparent border when ai', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai></forge-text-input>`);
+      const style = getComputedStyle(getContainer(el));
+      expect(style.backgroundImage).toContain('radial-gradient');
+      expect(style.borderTopColor).toBe(TRANSPARENT);
+      expect(style.borderBottomColor).toBe(TRANSPARENT);
+    });
+
+    it('should keep the transparent border when hovered', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai></forge-text-input>`);
+      const container = getContainer(el);
+      await userEvent.hover(container);
+      expect(getComputedStyle(container).borderLeftColor).toBe(TRANSPARENT);
+    });
+
+    it('should draw a glow around the container when ai', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai></forge-text-input>`);
+      const glow = getComputedStyle(getContainer(el), '::before');
+      expect(glow.content).toBe('""');
+      expect(glow.backgroundImage).toContain('radial-gradient');
+    });
+
+    it('should keep the error border but use the gradient background when invalid', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai required></forge-text-input>`);
+      el.reportValidity();
+      await el.updateComplete;
+      const style = getComputedStyle(getContainer(el));
+      expect(style.backgroundImage).toContain('radial-gradient');
+      expect(style.borderLeftColor).not.toBe(TRANSPARENT);
+      expect(getComputedStyle(getContainer(el), '::before').content).toBe('none');
+    });
+
+    it('should only use a gradient on the bottom border when ghost', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai emphasis="ghost"></forge-text-input>`);
+      const container = getContainer(el);
+      expect(getComputedStyle(container).borderLeftColor).toBe(TRANSPARENT);
+      expect(getComputedStyle(container).borderBottomColor).toBe(TRANSPARENT);
+      const border = getComputedStyle(container, '::before');
+      expect(border.backgroundImage).toContain('radial-gradient');
+      expect(border.height).toBe('1px');
+    });
+
+    it('should show a sparkle icon before the other accessories when ai', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai required></forge-text-input>`);
+      el.reportValidity();
+      await el.updateComplete;
+      const icons = Array.from(el.shadowRoot!.querySelectorAll('[part="container"] > forge-icon'));
+      expect(icons[0].getAttribute('name')).toBe('ai_sparkle_outline');
+      expect(icons[1].getAttribute('name')).toBe('error');
+    });
+
+    it('should not show a sparkle icon when not ai', async () => {
+      const { el } = await setup();
+      expect(el.shadowRoot!.querySelector('[name="ai_sparkle_outline"]')).toBeNull();
+    });
+
+    it('should not use the gradient when disabled or read only', async () => {
+      const { el } = await setup(html`<forge-text-input label="Name" ai disabled></forge-text-input>`);
+      expect(getComputedStyle(getContainer(el)).backgroundImage).toBe('none');
+      el.disabled = false;
+      el.readonly = true;
+      await el.updateComplete;
+      expect(getComputedStyle(getContainer(el)).backgroundImage).toBe('none');
+    });
+  });
+
   it('should show the required mark before the label when required', async () => {
     const { el } = await setup(html`<forge-text-input label="Name" required></forge-text-input>`);
     const label = el.shadowRoot!.querySelector('[part="label"]')!;

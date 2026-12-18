@@ -86,6 +86,7 @@ bindOption('opt-strong', standaloneInputs, 'strong');
 bindOption('opt-required', standaloneInputs, 'required');
 bindOption('opt-no-required-mark', standaloneInputs, 'noRequiredMark');
 bindOption('opt-warning', standaloneInputs, 'warning');
+bindOption('opt-ai', standaloneInputs, 'ai');
 bindOption('opt-clear', INPUT_TAGS.join(', '), 'clear');
 bindOption('opt-autocapitalize', 'forge-text-input, forge-search-input, forge-textarea', 'autocapitalize');
 bindOption('opt-min-length', 'forge-text-input, forge-password-input, forge-search-input, forge-textarea', 'minLength', asNumber);

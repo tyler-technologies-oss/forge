@@ -79,6 +79,26 @@
     @include disabled;
   }
 
+  &.ai:not(.disabled, .readonly) {
+    @include ai;
+  }
+
+  &.ai:not(.disabled, .readonly, .invalid, .ghost) {
+    @include ai-border;
+
+    &::before {
+      @include ai-glow;
+    }
+  }
+
+  &.ai.ghost:not(.disabled, .readonly, .invalid) {
+    @include ai-ghost;
+
+    &::before {
+      @include ai-ghost-border;
+    }
+  }
+
   // The state selectors raise the specificity so the transparent sides win over the border colors that each state sets
   &.ghost,
   &.ghost:hover:not(.disabled),
@@ -125,6 +145,10 @@
   &.invalid {
     @include support-text-invalid;
   }
+}
+
+.ai-icon {
+  @include ai-icon;
 }
 
 .invalid-icon {
