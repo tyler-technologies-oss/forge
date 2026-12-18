@@ -4,8 +4,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-lit';
 import type { PopoverComponent } from '../../popover/popover.js';
+import type { TimePickerNeoComponent } from '../../picker/time-picker-neo/time-picker-neo.js';
 import type { TimeInputComponent } from './time-input.js';
 
+import '../../picker/time-picker-neo/time-picker-neo.js';
 import './time-input.js';
 
 const setup = async (
@@ -665,6 +667,168 @@ describe('TimeInput', () => {
     it('should accept a min with seconds', async () => {
       const { el } = await setup(html`<forge-time-input format="HH:mm:ss" min="09:00:30" value="09:00:10"></forge-time-input>`);
       expect(el.checkValidity()).toBe(false);
+    });
+  });
+  describe('with a time picker', () => {
+    const setupWithTimePicker = async (value?: string): Promise<{ el: TimeInputComponent; timePicker: TimePickerNeoComponent; wrapper: HTMLElement }> => {
+      const { screen, el } = await setup(html`
+        <div id="wrapper">
+          <forge-time-input label="Time" value=${ifDefined(value)}>
+            <forge-time-picker-neo slot="picker" min="09:00" max="12:00"></forge-time-picker-neo>
+          </forge-time-input>
+        </div>
+      `);
+      const timePicker = el.querySelector('forge-time-picker-neo') as TimePickerNeoComponent;
+      await timePicker.updateComplete;
+      await vi.waitFor(() => expect(getButton(el)).not.toBeNull());
+      return { el, timePicker, wrapper: screen.container.querySelector('#wrapper') as HTMLElement };
+    };
+
+    const getOption = (timePicker: TimePickerNeoComponent, label: string): HTMLElement =>
+      Array.from(timePicker.querySelectorAll<HTMLElement>('forge-option')).find(option => option.textContent?.trim() === label) as HTMLElement;
+
+    const setupSharing = async (attributes: string, pickerAttributes = ''): Promise<{ el: TimeInputComponent; timePicker: TimePickerNeoComponent }> => {
+      const container = document.createElement('div');
+      container.innerHTML = `<forge-time-input label="Time" ${attributes}><forge-time-picker-neo slot="picker" ${pickerAttributes}></forge-time-picker-neo></forge-time-input>`;
+      document.body.appendChild(container);
+      const el = container.querySelector('forge-time-input') as TimeInputComponent;
+      const timePicker = container.querySelector('forge-time-picker-neo') as TimePickerNeoComponent;
+      await Promise.all([el.updateComplete, timePicker.updateComplete]);
+      return { el, timePicker };
+    };
+    const labelsOf = (timePicker: TimePickerNeoComponent): string[] =>
+      Array.from(timePicker.querySelectorAll('forge-option')).map(option => option.textContent?.trim() ?? '');
+
+    it('should share step with the picker', async () => {
+      const { el, timePicker } = await setupSharing('min="09:00" max="10:00" step="1200" format="HH:mm"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['09:00', '09:20', '09:40', '10:00']));
+      el.step = 3600;
+      await el.updateComplete;
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['09:00', '10:00']));
+    });
+
+    it('should prefer the step that is set on the picker', async () => {
+      const { timePicker } = await setupSharing('min="09:00" max="10:00" step="1200" format="HH:mm"', 'step="900"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['09:00', '09:15', '09:30', '09:45', '10:00']));
+    });
+
+    it('should share min, max, and format with the picker', async () => {
+      const { timePicker } = await setupSharing('min="09:00" max="10:00" format="HH:mm"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['09:00', '09:30', '10:00']));
+    });
+
+    it('should update the picker when min, max, or format change', async () => {
+      const { el, timePicker } = await setupSharing('min="09:00" max="10:00" format="HH:mm"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toHaveLength(3));
+      el.max = '11:00';
+      el.format = 'h:mm a';
+      await el.updateComplete;
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['9:00 AM', '9:30 AM', '10:00 AM', '10:30 AM', '11:00 AM']));
+    });
+
+    it('should prefer the settings that are set on the picker', async () => {
+      const { timePicker } = await setupSharing('min="09:00" max="10:00" format="HH:mm"', 'min="13:00" max="14:00" format="h:mm a"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['1:00 PM', '1:30 PM', '2:00 PM']));
+    });
+
+    it('should use the format of the input when the input has no min or max', async () => {
+      const { timePicker } = await setupSharing('format="HH:mm"', 'step="21600"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['00:00', '06:00', '12:00', '18:00']));
+    });
+
+    it('should list times across midnight when the max of the input is before the min', async () => {
+      const { timePicker } = await setupSharing('min="23:00" max="00:30" format="HH:mm"');
+      await vi.waitFor(() => expect(labelsOf(timePicker)).toEqual(['23:00', '23:30', '00:00', '00:30']));
+    });
+
+    it('should select the typed time in the picker', async () => {
+      const { el, timePicker } = await setupWithTimePicker('10:30 AM');
+      await vi.waitFor(() => expect(timePicker.value).toBe('10:30'));
+      el.value = '09:00 AM';
+      await el.updateComplete;
+      expect(timePicker.value).toBe('09:00');
+    });
+
+    it('should clear the picker when the value is cleared or is not a time', async () => {
+      const { el, timePicker } = await setupWithTimePicker('10:30 AM');
+      await vi.waitFor(() => expect(timePicker.value).toBe('10:30'));
+      el.value = '';
+      await el.updateComplete;
+      expect(timePicker.value).toBe('');
+    });
+
+    it('should give the picker an accessible name', async () => {
+      const { timePicker } = await setupWithTimePicker();
+      await vi.waitFor(() => expect(timePicker.getAttribute('aria-label')).toBe('Choose time'));
+    });
+
+    it('should write the chosen time into the input, close the picker, and focus the input', async () => {
+      const { el } = await setupWithTimePicker();
+      el.showPicker();
+      await waitForOpen(el);
+      const option = getOption(el.querySelector('forge-time-picker-neo') as TimePickerNeoComponent, '10:00 AM');
+      await userEvent.click(option);
+      await el.updateComplete;
+      expect(el.value).toBe('10:00 AM');
+      await waitForOpen(el, false);
+      expect(el.shadowRoot?.activeElement).toBe(getControl(el));
+    });
+
+    it('should dispatch input and change events from the input only once, and not from the picker', async () => {
+      const { el, timePicker, wrapper } = await setupWithTimePicker();
+      const seen: Array<[string, EventTarget | null]> = [];
+      wrapper.addEventListener('input', evt => seen.push(['input', evt.target]));
+      wrapper.addEventListener('change', evt => seen.push(['change', evt.target]));
+      el.showPicker();
+      await waitForOpen(el);
+      await userEvent.click(getOption(timePicker, '09:30 AM'));
+      await el.updateComplete;
+      expect(seen).toEqual([
+        ['input', el],
+        ['change', el]
+      ]);
+    });
+
+    it('should not dispatch events when the chosen time is already the value', async () => {
+      const { el, timePicker, wrapper } = await setupWithTimePicker('09:30 AM');
+      const handler = vi.fn();
+      wrapper.addEventListener('change', handler);
+      el.showPicker();
+      await waitForOpen(el);
+      await userEvent.click(getOption(timePicker, '09:30 AM'));
+      await waitForOpen(el, false);
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('should leave the input unchanged when the picker change event is canceled', async () => {
+      const { el, timePicker } = await setupWithTimePicker('09:00 AM');
+      timePicker.addEventListener('change', evt => evt.preventDefault());
+      el.showPicker();
+      await waitForOpen(el);
+      await userEvent.click(getOption(timePicker, '10:00 AM'));
+      await el.updateComplete;
+      expect(el.value).toBe('09:00 AM');
+    });
+
+    it('should start from the current time in the picker when it opens', async () => {
+      const { el } = await setupWithTimePicker('09:30 AM');
+      el.showPicker();
+      await waitForOpen(el);
+      await vi.waitFor(() => expect(document.activeElement).toBe(el.querySelector('forge-time-picker-neo')));
+      await userEvent.keyboard('{ArrowDown}{Enter}');
+      await el.updateComplete;
+      expect(el.value).toBe('10:00 AM');
+    });
+
+    it('should write the chosen time in the format of the input', async () => {
+      const { el, timePicker } = await setupWithTimePicker();
+      el.format = 'HH:mm';
+      await el.updateComplete;
+      el.showPicker();
+      await waitForOpen(el);
+      await userEvent.click(getOption(timePicker, '11:00'));
+      await el.updateComplete;
+      expect(el.value).toBe('11:00');
     });
   });
 });

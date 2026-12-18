@@ -9,6 +9,7 @@ import { setDefaultAria } from '../../core/utils/a11y-utils.js';
 import { toggleState } from '../../core/utils/utils.js';
 import { DATALIST_TAG_NAME } from '../../input/datalist/datalist-constants.js';
 import { SELECT_INPUT_TAG_NAME } from '../../input/select-input/select-input-constants.js';
+import { TIME_PICKER_NEO_TAG_NAME } from '../../picker/time-picker-neo/time-picker-neo-constants.js';
 import { FocusIndicatorComponent } from '../../focus-indicator/focus-indicator.js';
 import { IconComponent, IconRegistry } from '../../icon/index.js';
 import { LISTBOX_DENSE, LISTBOX_DRAG_LINK, LISTBOX_REORDERABLE, LISTBOX_TAG_NAME } from '../../listbox/listbox-constants.js';
@@ -165,7 +166,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
     // Set the parent component's context root to ensure context is provided even if the option is upgraded before the parent
     // This must happen before super.connectedCallback() for the root to catch any context updates that occur during the initial update cycle
     // Currently only the listbox and select input provide context to rendered options, add other components as they gain support
-    const contextProvider = this.closest([LISTBOX_TAG_NAME, SELECT_INPUT_TAG_NAME].join(','));
+    const contextProvider = this.closest([LISTBOX_TAG_NAME, SELECT_INPUT_TAG_NAME, TIME_PICKER_NEO_TAG_NAME].join(','));
     if (contextProvider) {
       OptionComponent.contextRoot.attach(contextProvider as HTMLElement);
     }
@@ -198,7 +199,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
 
   public override createRenderRoot(): HTMLElement | DocumentFragment {
     // Check if this option should render its own DOM
-    this.#configOnly = !this.closest([LISTBOX_TAG_NAME, DATALIST_TAG_NAME, SELECT_INPUT_TAG_NAME].join(','));
+    this.#configOnly = !this.closest([LISTBOX_TAG_NAME, DATALIST_TAG_NAME, SELECT_INPUT_TAG_NAME, TIME_PICKER_NEO_TAG_NAME].join(','));
 
     if (this.#configOnly) {
       // Render into a detached fragment so Lit's marker nodes don't pollute the light DOM,

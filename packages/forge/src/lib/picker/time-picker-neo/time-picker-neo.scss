@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  outline: none;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host(:not([modal])) {
+  overflow-y: auto;
+}
+
+.popover {
+  &::part(surface) {
+    max-block-size: 256px;
+    margin-block: 4px;
+    overflow-y: auto;
+  }
+}
+
+.list {
+  display: block;
+}

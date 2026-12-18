@@ -74,6 +74,7 @@
   { "label": "Text field", "path": "/pages/text-field/text-field.html", "tags": ["form"] },
   { "label": "Theme", "path": "/pages/theme/theme.html", "tags": ["color"] },
   { "label": "Time picker", "path": "/pages/time-picker/time-picker.html", "tags": ["field"] },
+  { "label": "Time picker neo", "path": "/pages/time-picker-neo/time-picker-neo.html", "tags": ["form", "select", "options", "popover"] },
   { "label": "Timestamp", "path": "/pages/timestamp/timestamp.html", "tags": ["date", "time", "format"] },
   { "label": "Timeline", "path": "/pages/timeline/timeline.html", "tags": ["chronology", "events", "history"] },
   { "label": "Toast", "path": "/pages/toast/toast.html" },

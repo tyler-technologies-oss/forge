@@ -1,0 +1,13 @@
+<%-
+include('./src/partials/page.ejs', {
+  page: {
+    title: 'Time Picker Neo',
+    includePath: './pages/time-picker-neo/time-picker-neo.ejs',
+    options: [
+      { type: 'switch', label: 'Multiple', id: 'opt-multiple', defaultValue: false },
+      { type: 'switch', label: 'Now', id: 'opt-now', defaultValue: false },
+      { type: 'switch', label: 'Disabled', id: 'opt-disabled', defaultValue: false },
+    ]
+  }
+})
+%>
