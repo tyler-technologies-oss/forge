@@ -157,6 +157,7 @@ export class NumberInputComponent extends BaseInputComponent {
   #display = '';
   #displayedValue = '';
   #typing = false;
+  #pendingChange = false;
 
   constructor() {
     super();
@@ -310,6 +311,7 @@ export class NumberInputComponent extends BaseInputComponent {
       control.addEventListener('input', this.#onBeforeMaskedInput, { capture: true });
       control.addEventListener('input', this.#onMaskedInput);
       control.addEventListener('change', this.#commitMask, { capture: true });
+      control.addEventListener('blur', this.#onStepBlur);
     }
   }
 
@@ -343,7 +345,16 @@ export class NumberInputComponent extends BaseInputComponent {
     this.#setDisplay((event.target as HTMLInputElement).value);
   };
 
+  readonly #onStepBlur = (): void => {
+    if (!this.#pendingChange) {
+      return;
+    }
+    this.#pendingChange = false;
+    this.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+
   readonly #commitMask = (): void => {
+    this.#pendingChange = false;
     this.#mask?.updateValue();
     this.#mask?.masked.doCommit();
     this.#mask?.updateControl();
@@ -360,6 +371,12 @@ export class NumberInputComponent extends BaseInputComponent {
     const increment = this.step === 'any' ? count : (this.step ?? 1) * count;
     const next = Number(this.value) + increment;
     const limited = increment > 0 ? Math.min(next, this.max ?? next) : Math.max(next, this.min ?? next);
-    this.value = this.#toValue(this.#format(`${limited}`));
+    const value = this.#toValue(this.#format(`${limited}`));
+    if (value === this.value) {
+      return;
+    }
+    this.value = value;
+    this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    this.#pendingChange = this.renderRoot.querySelector('input') === (this.renderRoot as ShadowRoot).activeElement;
   }
 }

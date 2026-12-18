@@ -122,12 +122,83 @@ describe('NumberInput', () => {
     expect(el.valueAsNumber).toBe(10);
   });
 
+  it('should dispatch an input event when the step is applied', async () => {
+    const { el } = await setup(html`<forge-number-input value="5"></forge-number-input>`);
+    const inputSpy = vi.fn();
+    el.addEventListener('input', inputSpy);
+
+    el.stepUp();
+
+    expect(inputSpy).toHaveBeenCalledTimes(1);
+    expect(el.valueAsNumber).toBe(6);
+  });
+
+  it('should not dispatch an input event when the step does not change the value', async () => {
+    const { el } = await setup(html`<forge-number-input value="10" max="10"></forge-number-input>`);
+    const inputSpy = vi.fn();
+    el.addEventListener('input', inputSpy);
+
+    el.stepUp();
+
+    expect(inputSpy).not.toHaveBeenCalled();
+  });
+
   it('should step with the keyboard', async () => {
     const { screen, el } = await setup(html`<forge-number-input value="1"></forge-number-input>`);
     el.focus();
     await userEvent.keyboard('{ArrowUp}');
     await expect.element(screen.getByRole('spinbutton')).toHaveValue('2');
     expect(el.valueAsNumber).toBe(2);
+  });
+
+  it('should dispatch change when the input loses focus after a step', async () => {
+    const { el } = await setup(html`<forge-number-input value="1"></forge-number-input>`);
+    const changeSpy = vi.fn();
+    el.addEventListener('change', changeSpy);
+    el.focus();
+
+    await userEvent.keyboard('{ArrowUp}');
+    expect(changeSpy).not.toHaveBeenCalled();
+
+    await userEvent.tab();
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+    expect(el.valueAsNumber).toBe(2);
+  });
+
+  it('should dispatch change only once when the user types after a step', async () => {
+    const { screen, el } = await setup(html`<forge-number-input value="1"></forge-number-input>`);
+    const changeSpy = vi.fn();
+    el.addEventListener('change', changeSpy);
+    el.focus();
+
+    await userEvent.keyboard('{ArrowUp}');
+    await userEvent.type(screen.getByRole('spinbutton'), '5');
+    await userEvent.tab();
+
+    expect(changeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not dispatch change on blur when no step was applied', async () => {
+    const { el } = await setup(html`<forge-number-input value="1"></forge-number-input>`);
+    const changeSpy = vi.fn();
+    el.addEventListener('change', changeSpy);
+    el.focus();
+
+    await userEvent.tab();
+
+    expect(changeSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not dispatch change when stepping programmatically without focus', async () => {
+    const { el } = await setup(html`<forge-number-input value="1"></forge-number-input>`);
+    const changeSpy = vi.fn();
+    el.addEventListener('change', changeSpy);
+
+    el.stepUp();
+    el.focus();
+    await userEvent.tab();
+
+    expect(changeSpy).not.toHaveBeenCalled();
   });
 
   it('should step down with the arrow down key', async () => {
