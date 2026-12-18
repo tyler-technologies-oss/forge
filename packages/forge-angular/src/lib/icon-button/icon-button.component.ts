@@ -49,7 +49,11 @@ export class IconButtonComponent {
     return this.nativeElement.on;
   }
 
-  /** Gets/sets the variant of the button. Valid values are `text`, `outlined`, `filled`, and `raised`. */
+  /**
+   * Gets/sets the variant of the button. Valid values are `icon`, `outlined`, `tonal`, `filled`, and `raised`.
+   *
+   * The `raised` variant is deprecated: use `filled` instead.
+   */
   @Input()
   public set variant(value: IconButtonComponentCustomElement['variant']) {
     this.zone.runOutsideAngular(() => {
@@ -60,7 +64,11 @@ export class IconButtonComponent {
     return this.nativeElement.variant;
   }
 
-  /** Gets/sets the theme of the button. Valid values are `text`, `outlined`, `filled`, and `raised`. */
+  /**
+   * Gets/sets the theme of the button. Valid values are `default`, `primary`, `secondary`, `tertiary`, `success`, `error`, `warning`, `info`, and `app-bar`.
+   *
+   * Color themes other than `default`, `primary`, and `error` are deprecated: convey emphasis with the variant instead.
+   */
   @Input()
   public set theme(value: IconButtonComponentCustomElement['theme']) {
     this.zone.runOutsideAngular(() => {
@@ -82,7 +90,7 @@ export class IconButtonComponent {
     return this.nativeElement.shape;
   }
 
-  /** Gets/sets the density of the button. Valid values are `small`, `medium`, and `large`. */
+  /** Gets/sets the density of the button. Valid values are `small` (24px), `medium` (36px), and `large` (48px). */
   @Input()
   public set density(value: IconButtonComponentCustomElement['density']) {
     this.zone.runOutsideAngular(() => {
@@ -91,6 +99,33 @@ export class IconButtonComponent {
   }
   public get density(): IconButtonComponentCustomElement['density'] {
     return this.nativeElement.density;
+  }
+
+  /**
+   * Gets/sets the button size: `extra-small` (24px), `small` (32px), `medium` (40px), `large` (48px), or `extra-large` (56px).
+   *
+   * When not set, the size comes from `density` (48px by default, or 40px in the forge-next preview) and `dense`. An explicit size
+   * takes precedence over both.
+   */
+  @Input()
+  public set size(value: IconButtonComponentCustomElement['size']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.size = value;
+    });
+  }
+  public get size(): IconButtonComponentCustomElement['size'] {
+    return this.nativeElement.size;
+  }
+
+  /** Gets/sets whether the button is dense. */
+  @Input({ transform: booleanAttribute })
+  public set dense(value: IconButtonComponentCustomElement['dense']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.dense = value;
+    });
+  }
+  public get dense(): IconButtonComponentCustomElement['dense'] {
+    return this.nativeElement.dense;
   }
 
   /** Gets/sets the type of button. */
@@ -113,17 +148,6 @@ export class IconButtonComponent {
   }
   public get disabled(): IconButtonComponentCustomElement['disabled'] {
     return this.nativeElement.disabled;
-  }
-
-  /** Gets/sets whether the button is dense. */
-  @Input({ transform: booleanAttribute })
-  public set dense(value: IconButtonComponentCustomElement['dense']) {
-    this.zone.runOutsideAngular(() => {
-      this.nativeElement.dense = value;
-    });
-  }
-  public get dense(): IconButtonComponentCustomElement['dense'] {
-    return this.nativeElement.dense;
   }
 
   /** Gets/sets whether to show a popover icon. */
