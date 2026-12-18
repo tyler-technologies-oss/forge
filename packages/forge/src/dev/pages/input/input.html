@@ -252,6 +252,30 @@ include('./src/partials/page.ejs', {
       },
       {
         type: 'group',
+        label: 'OTP input',
+        collapsable: true,
+        options: [
+          {
+            'type': 'number',
+            'defaultValue': 4,
+            'label': 'Length',
+            'id': 'opt-otp-length'
+          },
+          {
+            type: 'select',
+            label: 'Type',
+            id: 'opt-otp-type',
+            defaultValue: 'numeric',
+            options: [
+              { label: 'Numeric', value: 'numeric' },
+              { label: 'Alphanumeric', value: 'alphanumeric' },
+              { label: 'Text', value: 'text' }
+            ]
+          }
+        ]
+      },
+      {
+        type: 'group',
         label: 'Textarea',
         collapsable: true,
         options: [

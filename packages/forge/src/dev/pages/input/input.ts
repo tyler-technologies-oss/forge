@@ -22,6 +22,7 @@ const INPUT_TAGS = [
   'forge-select-input',
   'forge-password-input',
   'forge-search-input',
+  'forge-otp-input',
   'forge-textarea'
 ];
 const RANGE_INPUT_TAGS = ['forge-number-range-input', 'forge-date-range-input', 'forge-time-range-input', 'forge-datetime-range-input'];
@@ -76,7 +77,8 @@ const bindDatetimeOptions = (prefix: string, selector: string): void => {
 };
 
 // Inputs slotted into a range input receive these from the range input, so only the range input itself is set.
-const standaloneInputs = ALL_INPUT_TAGS.map(tag => `${tag}:not([slot])`).join(', ');
+const standaloneInputs = `#demo-content :is(${ALL_INPUT_TAGS.map(tag => `${tag}:not([slot])`).join(', ')})`;
+console.log(standaloneInputs);
 bindOption('opt-size', standaloneInputs, 'size');
 bindOption('opt-emphasis', standaloneInputs, 'emphasis');
 bindOption('opt-label-position', standaloneInputs, 'labelPosition');
@@ -152,6 +154,10 @@ bindOption('opt-search-throttle', searchInputs, 'throttle', asNumber);
 document.querySelectorAll<HTMLElement & { value: string }>(searchInputs).forEach(input => {
   input.addEventListener('search', () => console.log('search', input.getAttribute('label'), input.value));
 });
+
+const otpInputs = '#otp-inputs forge-otp-input';
+bindOption('opt-otp-length', otpInputs, 'length', asNumber);
+bindOption('opt-otp-type', otpInputs, 'type');
 
 const textareas = '#textarea-inputs forge-textarea';
 bindOption('opt-textarea-rows', textareas, 'rows', asNumber);

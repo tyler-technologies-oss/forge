@@ -64,6 +64,7 @@ import {
   defineFileInputComponent,
   defineNumberInputComponent,
   defineNumberRangeInputComponent,
+  defineOtpInputComponent,
   definePasswordInputComponent,
   defineSearchInputComponent,
   defineSelectInputComponent,
@@ -269,6 +270,7 @@ export function defineComponents(): void {
   defineFileInputComponent();
   defineNumberInputComponent();
   defineNumberRangeInputComponent();
+  defineOtpInputComponent();
   definePasswordInputComponent();
   defineSearchInputComponent();
   defineSelectInputComponent();
