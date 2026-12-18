@@ -141,6 +141,37 @@ describe('forge-next stylesheets', () => {
     }
   });
 
+  it('should set the medium size as the default button and icon button height', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-button-height: 40px;/);
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-size: 40px;/);
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-icon-size: calc\(var\(--forge-typography-font-size\) \* 1\.25\);/);
+      expect(getRule(stylesheet, ':where(forge-button)')).toContain('--forge-button-height: 40px;');
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toContain('--forge-icon-button-size: 40px;');
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toContain('--forge-icon-button-icon-size: calc(var(--forge-typography-font-size) * 1.25);');
+    }
+    expect(defaultTheme).not.toContain('--forge-button-height');
+    expect(defaultTheme).not.toContain('--forge-icon-button-size');
+    expect(defaultTheme).not.toContain('--forge-icon-button-icon-size');
+  });
+
+  it('should make squared the default icon button shape', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-shape: calc\(var\(--forge-shape-medium[,)]/);
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toMatch(/--forge-icon-button-shape: calc\(var\(--forge-shape-medium[,)]/);
+    }
+    expect(defaultTheme).not.toContain('--forge-icon-button-shape');
+  });
+
+  it('should keep icon buttons with an avatar round at 48px', () => {
+    for (const stylesheet of [light, dark]) {
+      const rule = getRule(stylesheet, ':where(forge-icon-button:has(> forge-avatar))');
+      expect(rule).toMatch(/--forge-icon-button-shape: calc\(var\(--forge-shape-full[,)]/);
+      expect(rule).toContain('--forge-icon-button-size: 48px;');
+      expect(rule).not.toContain('--forge-avatar-size');
+    }
+  });
+
   it('should keep outlined app bar buttons transparent', () => {
     expect(getRule(light, ':where(forge-button[theme=app-bar])')).toContain('--forge-button-outlined-background: transparent;');
   });

@@ -5,11 +5,25 @@ include('./src/partials/page.ejs', {
     includePath: './pages/button/button.ejs',
     options: [
       { type: 'switch', label: 'Disabled', id: 'opt-disabled' },
-      { type: 'switch', label: 'Dense', id: 'opt-dense' },
+      { type: 'switch', label: 'Dense (deprecated)', id: 'opt-dense' },
       { type: 'switch', label: 'Pill', id: 'opt-pill' },
       { type: 'switch', label: 'Full width', id: 'opt-full-width' },
       { type: 'switch', label: 'Popover icon', id: 'opt-popover-icon' },
       { type: 'switch', label: 'Form prevent default', id: 'opt-form-prevent' },
+      {
+        type: 'select',
+        label: 'Size',
+        id: 'opt-size',
+        defaultValue: 'none',
+        options: [
+          { label: 'Not set', value: 'none' },
+          { label: 'Extra small (24px)', value: 'extra-small' },
+          { label: 'Small (32px)', value: 'small' },
+          { label: 'Medium (40px)', value: 'medium' },
+          { label: 'Large (48px)', value: 'large' },
+          { label: 'Extra large (56px)', value: 'extra-large' }
+        ]
+      },
       {
         type: 'select',
         label: 'Theme',

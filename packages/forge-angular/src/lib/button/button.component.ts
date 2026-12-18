@@ -16,7 +16,11 @@ export class ButtonComponent {
   /** The forge-button element. */
   public readonly nativeElement = this.elementRef.nativeElement;
 
-  /** Gets/sets the button variant. */
+  /**
+   * Gets/sets the button variant.
+   *
+   * The `raised` and `link` variants are deprecated: use `filled` instead of `raised`, and a plain `<a>` element instead of `link`.
+   */
   @Input()
   public set variant(value: ButtonComponentCustomElement['variant']) {
     this.zone.runOutsideAngular(() => {
@@ -38,7 +42,11 @@ export class ButtonComponent {
     return this.nativeElement.pill;
   }
 
-  /** Gets/sets the button theme. */
+  /**
+   * Gets/sets the button theme.
+   *
+   * Color themes other than `primary` and `error` are deprecated: use `primary` and convey emphasis with the variant instead.
+   */
   @Input()
   public set theme(value: ButtonComponentCustomElement['theme']) {
     this.zone.runOutsideAngular(() => {
@@ -58,6 +66,33 @@ export class ButtonComponent {
   }
   public get fullWidth(): ButtonComponentCustomElement['fullWidth'] {
     return this.nativeElement.fullWidth;
+  }
+
+  /**
+   * Gets/sets the button size: `extra-small` (24px), `small` (32px), `medium` (40px), `large` (48px), or `extra-large` (56px).
+   *
+   * When not set, the height comes from `--forge-button-height` (36px, or 40px in the forge-next preview), or is 24px when `dense`.
+   * An explicit size takes precedence over `dense`.
+   */
+  @Input()
+  public set size(value: ButtonComponentCustomElement['size']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.size = value;
+    });
+  }
+  public get size(): ButtonComponentCustomElement['size'] {
+    return this.nativeElement.size;
+  }
+
+  /** Gets/sets whether the button is dense. */
+  @Input({ transform: booleanAttribute })
+  public set dense(value: ButtonComponentCustomElement['dense']) {
+    this.zone.runOutsideAngular(() => {
+      this.nativeElement.dense = value;
+    });
+  }
+  public get dense(): ButtonComponentCustomElement['dense'] {
+    return this.nativeElement.dense;
   }
 
   /** Gets/sets the type of button. */
@@ -80,17 +115,6 @@ export class ButtonComponent {
   }
   public get disabled(): ButtonComponentCustomElement['disabled'] {
     return this.nativeElement.disabled;
-  }
-
-  /** Gets/sets whether the button is dense. */
-  @Input({ transform: booleanAttribute })
-  public set dense(value: ButtonComponentCustomElement['dense']) {
-    this.zone.runOutsideAngular(() => {
-      this.nativeElement.dense = value;
-    });
-  }
-  public get dense(): ButtonComponentCustomElement['dense'] {
-    return this.nativeElement.dense;
   }
 
   /** Gets/sets whether to show a popover icon. */

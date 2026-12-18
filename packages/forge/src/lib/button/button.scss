@@ -39,6 +39,12 @@ $host-tokens: [display disabled-cursor];
     @include dense;
   }
 
+  @each $size, $_ in $sizes {
+    &.size-#{$size} {
+      @include size($size);
+    }
+  }
+
   &.pill {
     @include pill;
 

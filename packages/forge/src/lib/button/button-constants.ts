@@ -6,7 +6,8 @@ const observedAttributes = {
   VARIANT: 'variant',
   PILL: 'pill',
   THEME: 'theme',
-  FULL_WIDTH: 'full-width'
+  FULL_WIDTH: 'full-width',
+  SIZE: 'size'
 };
 
 const attributes = {
@@ -32,3 +33,6 @@ export type ButtonVariant = 'text' | 'outlined' | 'tonal' | 'filled' | ButtonRai
  */
 export type ButtonColorTheme = Exclude<Theme, 'primary' | 'error'>;
 export type ButtonTheme = 'primary' | 'error' | ButtonColorTheme | 'app-bar';
+
+/** The button sizes, matching the field heights: 24px, 32px, 40px, 48px and 56px. */
+export type ButtonSize = 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large';

@@ -10,7 +10,8 @@ const observedAttributes = {
   VARIANT: 'variant',
   THEME: 'theme',
   SHAPE: 'shape',
-  DENSITY: 'density'
+  DENSITY: 'density',
+  SIZE: 'size'
 };
 
 const attributes = {
@@ -49,3 +50,5 @@ export type IconButtonColorTheme = Exclude<Theme, 'primary' | 'error'>;
 export type IconButtonTheme = 'default' | 'primary' | 'error' | IconButtonColorTheme | 'app-bar';
 export type IconButtonShape = 'circular' | 'squared';
 export type IconButtonDensity = Density;
+/** The icon button sizes, matching the field heights: 24px, 32px, 40px, 48px and 56px. */
+export type IconButtonSize = 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large';

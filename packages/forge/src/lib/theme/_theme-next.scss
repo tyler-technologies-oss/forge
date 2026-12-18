@@ -6,6 +6,7 @@
 @use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/next-theme';
 @use '@tylertech/forge-tokens/sass/next-typography';
+@use '@tylertech/forge-tokens/sass/shape';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
 
@@ -192,6 +193,7 @@ $_role-properties: (
 @mixin _button {
   @include button.provide-theme(
     (
+      height: 40px,
       text-color: _emphasis(text-color, primary),
       link-color: _emphasis(text-color, primary),
       outlined-background: _emphasis(outlined-background, primary),
@@ -255,6 +257,9 @@ $_role-properties: (
 @mixin _icon-button {
   @include icon-button.provide-theme(
     (
+      size: 40px,
+      icon-size: typography.font-size-relative('1250'),
+      shape: shape.variable(medium),
       toggle-on-background-color: theme.variable(surface-container-high),
       toggle-on-icon-color: theme.variable(on-surface-container-high),
       outlined-toggle-on-background-color: theme.variable(surface-container-high),
@@ -794,6 +799,15 @@ $_role-properties: (
 
   :where(forge-icon-button) {
     @include _icon-button;
+  }
+
+  :where(forge-icon-button:has(> forge-avatar)) {
+    @include icon-button.provide-theme(
+      (
+        size: 48px,
+        shape: shape.variable(full)
+      )
+    );
   }
 
   :where(forge-icon-button[variant='tonal']:state(toggle):not(:state(pressed))) {

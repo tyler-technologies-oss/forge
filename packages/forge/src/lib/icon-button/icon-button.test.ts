@@ -15,6 +15,7 @@ import './icon-button.js';
 
 const DEFAULT_ICON = '<forge-icon name="more_vert"></forge-icon>';
 IconRegistry.define(tylIconMoreVert);
+const SIZE_TEST_ICON = html`<forge-icon name="more_vert"></forge-icon>`;
 
 describe('Icon Button', () => {
   it('should initialize', async () => {
@@ -394,6 +395,144 @@ describe('Icon Button', () => {
     expect(el.getAttribute(ICON_BUTTON_CONSTANTS.attributes.ARIA_PRESSED)).toBe('true');
   });
 
+  it('should not set a size by default', async () => {
+    const screen = render(html`<forge-icon-button>${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.size).toBeUndefined();
+    expect(el.hasAttribute(ICON_BUTTON_CONSTANTS.attributes.SIZE)).toBe(false);
+    expect(getSize(el)).toEqual({ height: 48, width: 48 });
+  });
+
+  it.each([
+    ['small', 24],
+    ['medium', 36],
+    ['large', 48]
+  ] as const)('should keep the %s density at %ipx when no size is set', async (density, size) => {
+    const screen = render(html`<forge-icon-button density=${density}>${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(getSize(el)).toEqual({ height: size, width: size });
+  });
+
+  it.each([
+    ['extra-small', 24, 16],
+    ['small', 32, 18],
+    ['medium', 40, 20],
+    ['large', 48, 24],
+    ['extra-large', 56, 24]
+  ] as const)('should render a %s icon button at %ipx with a %ipx icon', async (size, buttonSize, iconSize) => {
+    const screen = render(html`<forge-icon-button size=${size}>${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.size).toBe(size);
+    expect(getSize(el)).toEqual({ height: buttonSize, width: buttonSize });
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(iconSize);
+  });
+
+  it('should keep an outlined extra-small icon button square', async () => {
+    const screen = render(html`<forge-icon-button variant="outlined" size="extra-small">${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(getSize(el)).toEqual({ height: 24, width: 24 });
+  });
+
+  it('should render size extra-small at the same height as density small', async () => {
+    const screen = render(html`
+      <forge-icon-button density="small">${SIZE_TEST_ICON}</forge-icon-button>
+      <forge-icon-button size="extra-small">${SIZE_TEST_ICON}</forge-icon-button>
+    `);
+    const [density, size] = Array.from(screen.container.querySelectorAll('forge-icon-button')) as IconButtonComponent[];
+    await density.updateComplete;
+    await size.updateComplete;
+
+    expect(getSize(size)).toEqual(getSize(density));
+  });
+
+  it('should use the size icon size over the --forge-icon-button-icon-size token', async () => {
+    const screen = render(html`<forge-icon-button style="--forge-icon-button-icon-size: 20px" size="large">${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(24);
+  });
+
+  it('should size a slotted icon from the --forge-icon-button-icon-size token', async () => {
+    const screen = render(html`<div style="--forge-icon-button-icon-size: 20px"><forge-icon-button>${SIZE_TEST_ICON}</forge-icon-button></div>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(20);
+  });
+
+  it('should size a slotted icon from an inherited --forge-icon-font-size when the icon size token is not set', async () => {
+    const screen = render(html`<div style="--forge-icon-font-size: 18px"><forge-icon-button>${SIZE_TEST_ICON}</forge-icon-button></div>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(18);
+  });
+
+  it('should size a slotted icon from the icon size token set outside a shadow root', async () => {
+    const screen = render(html`<div style="--forge-icon-button-icon-size: 20px"></div>`);
+    const host = screen.container.querySelector('div') as HTMLDivElement;
+    const shadowRoot = host.attachShadow({ mode: 'open' });
+    shadowRoot.innerHTML = '<forge-icon-button aria-label="More"><forge-icon name="more_vert"></forge-icon></forge-icon-button>';
+    const el = shadowRoot.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(20);
+  });
+
+  it('should keep the popover icon padding when a size is set', async () => {
+    const screen = render(html`
+      <forge-icon-button popover-icon>${SIZE_TEST_ICON}</forge-icon-button>
+      <forge-icon-button popover-icon size="extra-small">${SIZE_TEST_ICON}</forge-icon-button>
+    `);
+    const [unsized, sized] = Array.from(screen.container.querySelectorAll('forge-icon-button')) as IconButtonComponent[];
+    await unsized.updateComplete;
+    await sized.updateComplete;
+
+    const getPadding = (el: IconButtonComponent): string => getComputedStyle(el.shadowRoot!.querySelector('.forge-icon-button')!).paddingInlineStart;
+    expect(getPadding(sized)).toBe(getPadding(unsized));
+  });
+
+  it('should prefer an explicit size over density and dense', async () => {
+    const screen = render(html`
+      <forge-icon-button density="small" size="large">${SIZE_TEST_ICON}</forge-icon-button>
+      <forge-icon-button dense size="medium">${SIZE_TEST_ICON}</forge-icon-button>
+    `);
+    const [withDensity, withDense] = Array.from(screen.container.querySelectorAll('forge-icon-button')) as IconButtonComponent[];
+    await withDensity.updateComplete;
+    await withDense.updateComplete;
+
+    expect(getSize(withDensity)).toEqual({ height: 48, width: 48 });
+    expect(getSize(withDense)).toEqual({ height: 40, width: 40 });
+  });
+
+  it('should prefer an explicit size over the icon button size token', async () => {
+    const screen = render(html`<forge-icon-button style="--forge-icon-button-size: 40px" size="small">${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+    await el.updateComplete;
+
+    expect(getSize(el)).toEqual({ height: 32, width: 32 });
+  });
+
+  it('should reflect the size property to the attribute', async () => {
+    const screen = render(html`<forge-icon-button>${SIZE_TEST_ICON}</forge-icon-button>`);
+    const el = screen.container.querySelector('forge-icon-button') as IconButtonComponent;
+
+    el.size = 'extra-large';
+    await el.updateComplete;
+
+    expect(el.getAttribute(ICON_BUTTON_CONSTANTS.attributes.SIZE)).toBe('extra-large');
+    expect(el.density).toBe('large');
+  });
+
   describe('IconButtonComponentDelegate', () => {
     it('should create icon button via delegate', async () => {
       const delegate = new IconButtonComponentDelegate({
@@ -476,4 +615,9 @@ describe('Icon Button', () => {
       expect(blurSpy).toHaveBeenCalledOnce();
     });
   });
+
+  function getSize(el: IconButtonComponent): { height: number; width: number } {
+    const { height, width } = el.getBoundingClientRect();
+    return { height, width };
+  }
 });
