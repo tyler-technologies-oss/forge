@@ -226,6 +226,14 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public emphasis: InputEmphasis = 'default';
 
   /**
+   * Whether to emphasize the input's label.
+   * @default false
+   * @attribute
+   */
+  @property({ type: Boolean })
+  public strong = false;
+
+  /**
    * Whether to display a warning icon for the input.
    * @default false
    * @attribute
@@ -570,7 +578,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
 
     return html`
       <div class=${classMap({ 'forge-input': true, inline: this.labelPosition === 'inline', 'no-label': !hasLabel })} part="root">
-        <label class=${classMap({ label: true, required: this.required && !this.noRequiredMark })} part="label" for=${INPUT_CONTROL_ID} ?hidden=${!hasLabel}>
+        <label
+          class=${classMap({ label: true, strong: this.strong, required: this.required && !this.noRequiredMark })}
+          part="label"
+          for=${INPUT_CONTROL_ID}
+          ?hidden=${!hasLabel}>
           <slot name="label" @slotchange=${this.#onLabelSlotChange}>${this.label}</slot>
         </label>
         <div

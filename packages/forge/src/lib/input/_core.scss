@@ -56,6 +56,10 @@
   color: #{theme.variable(text-high)};
 }
 
+@mixin strong {
+  font-weight: 500;
+}
+
 @mixin required {
   &::after {
     content: #{token(required-content)};

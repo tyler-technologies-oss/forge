@@ -21,6 +21,10 @@
 .label {
   @include label;
 
+  &.strong {
+    @include strong;
+  }
+
   &.required {
     @include required;
   }

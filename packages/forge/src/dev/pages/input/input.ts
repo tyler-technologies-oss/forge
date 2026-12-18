@@ -80,6 +80,7 @@ const standaloneInputs = ALL_INPUT_TAGS.map(tag => `${tag}:not([slot])`).join(',
 bindOption('opt-size', standaloneInputs, 'size');
 bindOption('opt-emphasis', standaloneInputs, 'emphasis');
 bindOption('opt-label-position', standaloneInputs, 'labelPosition');
+bindOption('opt-strong', standaloneInputs, 'strong');
 bindOption('opt-required', standaloneInputs, 'required');
 bindOption('opt-no-required-mark', standaloneInputs, 'noRequiredMark');
 bindOption('opt-warning', standaloneInputs, 'warning');
