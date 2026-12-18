@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../config';
 @use './tokens';
@@ -50,8 +51,8 @@
 ///
 /// Gets a CSS custom property declaration for a specific theme token, with its token value as the fallback value.
 ///
-/// Tokens that only the Radix theme defines fall back to the closest legacy theme token, which in turn falls back to its
-/// token value, so the result is correct whether or not the Radix theme is loaded.
+/// Tokens that only the Forge next theme defines fall back to the closest legacy theme token, which in turn falls back to its
+/// token value, so the result is correct whether or not the Forge next theme is loaded.
 ///
 /// Example:
 /// ```scss
@@ -63,18 +64,22 @@
   @if map.has-key(tokens.$tokens, $key) {
     @return utils.variable(theme, tokens.$tokens, $key, $prefix);
   }
-  @return utils.create-var(theme, $key, _radix-fallback($key, $prefix), $prefix);
+  @return utils.create-var(theme, $key, _next-fallback($key, $prefix), $prefix);
 }
 
 ///
-/// Gets the fallback value for a token that only the Radix theme defines.
+/// Gets the fallback value for a token that only the Forge next theme defines.
 ///
-@function _radix-fallback($key, $prefix) {
+@function _next-fallback($key, $prefix) {
   @if map.has-key(tokens.$legacy-tokens, $key) {
-    @return utils.variable(theme, tokens.$tokens, map.get(tokens.$legacy-tokens, $key), $prefix);
+    @return variable(map.get(tokens.$legacy-tokens, $key), $prefix);
   }
   @if map.has-key(tokens.$fallback-values, $key) {
     @return map.get(tokens.$fallback-values, $key);
+  }
+  @if map.has-key(tokens.$translucent-tokens, $key) {
+    $legacy: map.get(tokens.$translucent-tokens, $key);
+    @return color-mix(in srgb, variable(list.nth($legacy, 1), $prefix) list.nth($legacy, 2), transparent);
   }
   @error 'Invalid theme token: #{$key}';
 }
@@ -83,7 +88,7 @@
 /// Generates CSS custom property declarations for the provided theme tokens.
 ///
 @mixin provide($tokens, $prefix: config.$prefix) {
-  @include utils.provide(map.merge(tokens.$tokens, tokens.$radix-tokens), $tokens, theme, $prefix);
+  @include utils.provide(map.merge(tokens.$tokens, tokens.$next-tokens), $tokens, theme, $prefix);
 }
 
 ///

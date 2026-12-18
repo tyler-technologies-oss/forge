@@ -27,7 +27,7 @@ function* walkTokens(node, path = [], inheritedType = undefined) {
 
 const THEME_PAIRS = [
   { light: 'theme/light.json', dark: 'theme/dark.json' },
-  { light: 'theme/radix-light.json', dark: 'theme/radix-dark.json' }
+  { light: 'theme/next-light.json', dark: 'theme/next-dark.json' }
 ];
 const THEME_FILES = new Set(THEME_PAIRS.flatMap(({ light, dark }) => [light, dark]));
 const files = getJsonFiles(TOKENS_DIR).map(file => ({ file, name: file.slice(TOKENS_DIR.length + 1), tree: JSON.parse(readFileSync(file, 'utf-8')) }));

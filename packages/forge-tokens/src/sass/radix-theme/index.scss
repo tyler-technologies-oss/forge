@@ -1,24 +1,2 @@
-@use '../utils';
-@use '../tokens/theme-radix-light' as light;
-@use '../tokens/theme-radix-dark' as dark;
-@use './accent';
-
-///
-/// Emits custom property declarations for all Radix light theme tokens.
-///
-@mixin properties {
-  @each $token-name, $token-value in light.$tokens {
-    @include utils.declare-var(theme, $token-name, $token-value);
-  }
-  @include accent.accent-properties;
-}
-
-///
-/// Emits custom property declarations for all Radix dark theme tokens.
-///
-@mixin properties-dark {
-  @each $token-name, $token-value in dark.$tokens {
-    @include utils.declare-var(theme, $token-name, $token-value);
-  }
-  @include accent.accent-properties-dark;
-}
+@forward '../next-theme';
+@warn 'Deprecated: "@tylertech/forge-tokens/sass/radix-theme" will be removed in the next minor version of @tylertech/forge-tokens. Use "@tylertech/forge-tokens/sass/next-theme" instead.';

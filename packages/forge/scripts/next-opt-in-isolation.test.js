@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { flattenCss, SASS_OPTIONS } from './css-declarations.js';
 
 const ROOT_STYLESHEETS = ['forge', 'forge-dark', 'forge-core', 'forge-tokens', 'forge-ai'].map(name => `src/lib/${name}.scss`);
-const RADIX_STYLESHEETS = ['src/lib/forge-radix.scss', 'src/lib/forge-radix-dark.scss'];
-const RADIX_SOURCE_ALLOWLIST = [...RADIX_STYLESHEETS, 'src/lib/theme/_theme-radix.scss'];
+const NEXT_STYLESHEETS = ['src/lib/forge-next.scss', 'src/lib/forge-next-dark.scss'];
+const OPT_IN_STYLESHEETS = [...NEXT_STYLESHEETS, 'src/lib/forge-radix.scss', 'src/lib/forge-radix-dark.scss'];
+const NEXT_SOURCE_ALLOWLIST = [...NEXT_STYLESHEETS, 'src/lib/theme/_theme-next.scss'];
 
-/** The theme tokens that component styles already declared before the Radix theme was added, by component directory. */
+/** The theme tokens that component styles already declared before the next theme was added, by component directory. */
 const COMPONENT_THEME_TOKEN_ALLOWLIST = {
   'app-bar': ['primary', 'on-primary', 'text-high', 'text-medium', 'text-low', 'outline-high', 'outline-medium', 'outline-low'],
   dialog: ['surface'],
@@ -18,9 +19,9 @@ const COMPONENT_THEME_TOKEN_ALLOWLIST = {
 const isPartial = file => file.split('/').pop().startsWith('_');
 const compileStylesheet = file => compile(file, SASS_OPTIONS).css;
 
-const collectRadixColorValues = () => {
+const collectNextColorValues = () => {
   const values = new Set();
-  for (const module of ['radix-color-palette', 'radix-color-palette-dark']) {
+  for (const module of ['next-color-palette', 'next-color-palette-dark']) {
     const source = `
       @use 'sass:meta';
       @use '@tylertech/forge-tokens/sass/${module}' as palette;
@@ -36,9 +37,9 @@ const collectRadixColorValues = () => {
   return values;
 };
 
-const entryStylesheets = (await glob('src/lib/**/*.scss')).filter(file => !isPartial(file) && !RADIX_STYLESHEETS.includes(file)).sort();
+const entryStylesheets = (await glob('src/lib/**/*.scss')).filter(file => !isPartial(file) && !OPT_IN_STYLESHEETS.includes(file)).sort();
 const compiled = new Map(entryStylesheets.map(file => [file, compileStylesheet(file)]));
-const radixColorValues = collectRadixColorValues();
+const nextColorValues = collectNextColorValues();
 
 const themeTokenNames = (css, scope) =>
   new Set(
@@ -47,16 +48,16 @@ const themeTokenNames = (css, scope) =>
       .map(declaration => declaration.split(' | ')[1].split(':')[0])
   );
 
-describe('radix opt-in isolation', () => {
+describe('next opt-in isolation', () => {
   describe('default stylesheets', () => {
     it('should compile every default stylesheet', () => {
       expect(entryStylesheets.length).toBeGreaterThan(100);
       expect(compiled.size).toBe(entryStylesheets.length);
     });
 
-    it('should not contain any radix palette color', () => {
-      expect(radixColorValues.size).toBeGreaterThan(100);
-      const offenders = [...compiled].filter(([, css]) => [...radixColorValues].some(value => css.includes(value))).map(([file]) => file);
+    it('should not contain any next palette color', () => {
+      expect(nextColorValues.size).toBeGreaterThan(100);
+      const offenders = [...compiled].filter(([, css]) => [...nextColorValues].some(value => css.includes(value))).map(([file]) => file);
       expect(offenders).toEqual([]);
     });
 
@@ -78,29 +79,29 @@ describe('radix opt-in isolation', () => {
       expect(offenders).toEqual([]);
     });
 
-    it('should not import radix modules from any source file other than the radix theme', () => {
+    it('should not import next modules from any source file other than the next theme', () => {
       const offenders = glob
         .sync('src/lib/**/*.scss')
-        .filter(file => !RADIX_SOURCE_ALLOWLIST.includes(file))
-        .filter(file => /@(?:use|forward)\s+['"][^'"]*radix/.test(readFileSync(file, 'utf8')));
+        .filter(file => !NEXT_SOURCE_ALLOWLIST.includes(file))
+        .filter(file => /@(?:use|forward)\s+['"][^'"]*forge-tokens\/sass\/(?:next|radix)-/.test(readFileSync(file, 'utf8')));
       expect(offenders).toEqual([]);
     });
   });
 
-  describe('radix stylesheets', () => {
-    it.each(RADIX_STYLESHEETS)('should only declare custom properties in %s', file => {
+  describe('next stylesheets', () => {
+    it.each(NEXT_STYLESHEETS)('should only declare custom properties in %s', file => {
       const nonCustomProperties = flattenCss(compileStylesheet(file)).filter(declaration => !declaration.includes(' | --'));
       expect(nonCustomProperties).toEqual([]);
     });
 
     it.each([
-      ['src/lib/forge-radix.scss', 'src/lib/forge.scss'],
-      ['src/lib/forge-radix-dark.scss', 'src/lib/forge-dark.scss']
-    ])('should define every theme token of the default theme in %s', (radixFile, defaultFile) => {
-      const radixTokens = themeTokenNames(compileStylesheet(radixFile), ':root');
+      ['src/lib/forge-next.scss', 'src/lib/forge.scss'],
+      ['src/lib/forge-next-dark.scss', 'src/lib/forge-dark.scss']
+    ])('should define every theme token of the default theme in %s', (nextFile, defaultFile) => {
+      const nextTokens = themeTokenNames(compileStylesheet(nextFile), ':root');
       const defaultTokens = themeTokenNames(compiled.get(defaultFile), ':root');
       expect(defaultTokens.size).toBeGreaterThan(100);
-      expect([...defaultTokens].filter(name => !radixTokens.has(name))).toEqual([]);
+      expect([...defaultTokens].filter(name => !nextTokens.has(name))).toEqual([]);
     });
   });
 });

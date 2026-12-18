@@ -10,7 +10,7 @@ $targets: '#{$fields}.forge-ai, #{$wrappers}.forge-ai > #{$fields}';
 
 $surface: var(--forge-theme-surface, #fff);
 $surface-mix: 85%;
-// TODO: Replace hardcoded gradient colors with Radix color tokens
+// TODO: Replace hardcoded gradient colors with Forge next color tokens
 $gradient-start: var(--forge-ai-gradient-start, #e9c2ec);
 $gradient-end: var(--forge-ai-gradient-end, #cbcdff);
 $gradient: ai-gradient($gradient-start, $gradient-end);

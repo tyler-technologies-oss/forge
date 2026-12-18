@@ -4,6 +4,7 @@
 @use '../config';
 @use '../utils';
 @use '../tokens/typography' as raw;
+@use '../tokens/typography-next' as next-raw;
 @use './core';
 
 $module: 'typography';
@@ -46,8 +47,14 @@ $_style-scale-groups: (
     $line-height: _relative($style, line-height, $line-height);
   }
 
+  $font-family: map.get($raw-style, font-family);
+  $font-family-token: font-family;
+  @if $font-family == next-raw.$font-family-mono {
+    $font-family-token: font-family-mono;
+  }
+
   @return (
-    font-family: utils.create-var(typography, font-family, map.get($raw-style, font-family)),
+    font-family: utils.create-var(typography, $font-family-token, $font-family),
     font-size: _relative($style, font-size, map.get($raw-style, font-size)),
     font-weight: map.get($raw-style, font-weight),
     line-height: $line-height,
@@ -63,6 +70,51 @@ $tokens: ();
 }
 
 ///
+/// Maps each style that only the Forge next typography defines to the closest default style. The default style is the
+/// fallback when the Forge next typography isn't loaded, so apps that customize the default styles keep their customizations.
+///
+$legacy-styles: (
+  heading0: heading1,
+  subheading0: subheading1,
+  helper1: label1,
+  helper2: body1,
+  badge: label1,
+  numbers1: label1,
+  numbers2: body1,
+  numbers3: body2,
+  numbers4: body3
+);
+
+@function _legacy-style($legacy) {
+  $legacy-tokens: map.get($tokens, $legacy);
+  $style: ();
+  @each $property, $value in $legacy-tokens {
+    $style: map.set($style, $property, utils.create-var(typography, '#{$legacy}-#{$property}', $value));
+  }
+  @return $style;
+}
+
+///
+/// The fallback values for styles that only the Forge next typography defines and that have no equivalent default style.
+///
+$fallback-styles: ();
+@each $style in (mono1, mono2) {
+  $fallback-styles: map.set($fallback-styles, $style, _style($style, map.get(next-raw.$styles, $style)));
+}
+
+///
+/// All styles that only the Forge next typography defines.
+///
+$next-styles: $fallback-styles;
+@each $style, $legacy in $legacy-styles {
+  $next-styles: map.set($next-styles, $style, _legacy-style($legacy));
+}
+
+// The default styles plus those that only the Forge next typography defines. The next styles are not emitted as
+// classes with the default styles, but can be used with `style()`, `variable()`, and `provide()`.
+$all-tokens: map.merge($tokens, $next-styles);
+
+///
 /// Retrieves a typography style token value.
 ///
 /// @param {String} $style - The typography style.
@@ -70,7 +122,7 @@ $tokens: ();
 /// @return {String} - The value of the style token.
 ///
 @function get($style, $token) {
-  $style-tokens: map.get($tokens, $style);
+  $style-tokens: map.get($all-tokens, $style);
 
   @if not $style-tokens {
     @error 'Invalid typography style: "#{$style}"';

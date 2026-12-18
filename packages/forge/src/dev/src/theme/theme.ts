@@ -3,27 +3,27 @@ import { getCookie, setCookie } from '$src/utils/utils';
 const THEME_COOKIE_NAME = 'forge-theme';
 const THEME_IDENTIFIER_LIGHT = 'light';
 const THEME_IDENTIFIER_DARK = 'dark';
-const RADIX_COOKIE_NAME = 'forge-radix';
-const RADIX_QUERY_PARAM = 'radix';
+const NEXT_COOKIE_NAME = 'forge-next';
+const NEXT_QUERY_PARAM = 'next';
 const DARK_QUERY_PARAM = 'dark';
 const ENABLED_IDENTIFIER = 'true';
 const STYLE_TAG_ID = 'forge-theme-style';
-const RADIX_ON_COLOR = '#2e7d32';
-const RADIX_OFF_COLOR = '#d32f2f';
+const NEXT_ON_COLOR = '#2e7d32';
+const NEXT_OFF_COLOR = '#d32f2f';
 
 interface IThemeStyles {
   dark?: string;
-  radix?: string;
-  radixDark?: string;
+  next?: string;
+  nextDark?: string;
 }
 
 interface IThemeState {
   dark: boolean;
-  radix: boolean;
+  next: boolean;
 }
 
 const styles: IThemeStyles = {};
-const state: IThemeState = { dark: false, radix: false };
+const state: IThemeState = { dark: false, next: false };
 
 export async function toggleDarkTheme(): Promise<boolean> {
   state.dark = !state.dark;
@@ -32,18 +32,18 @@ export async function toggleDarkTheme(): Promise<boolean> {
   return state.dark;
 }
 
-export async function toggleRadixTheme(): Promise<boolean> {
-  state.radix = !state.radix;
+export async function toggleNextTheme(): Promise<boolean> {
+  state.next = !state.next;
   await preloadStyles();
   applyThemeStyles();
-  return state.radix;
+  return state.next;
 }
 
 export async function listenThemeChange(): Promise<void> {
   state.dark = detectDarkTheme();
-  state.radix = detectRadixTheme();
+  state.next = detectNextTheme();
 
-  if (state.dark || state.radix) {
+  if (state.dark || state.next) {
     await preloadStyles();
     applyThemeStyles();
   } else {
@@ -65,30 +65,30 @@ export async function listenThemeChange(): Promise<void> {
     setCookie(THEME_COOKIE_NAME, isDark ? THEME_IDENTIFIER_DARK : THEME_IDENTIFIER_LIGHT);
   });
 
-  const radixThemeButton = document.querySelector('#radix-theme-button') as (HTMLElement & { variant: string }) | null;
-  syncRadixButton(radixThemeButton);
+  const nextThemeButton = document.querySelector('#next-theme-button') as (HTMLElement & { variant: string }) | null;
+  syncNextButton(nextThemeButton);
 
-  radixThemeButton?.addEventListener('click', async () => {
-    const isRadix = await toggleRadixTheme();
-    syncRadixButton(radixThemeButton);
-    setCookie(RADIX_COOKIE_NAME, isRadix ? ENABLED_IDENTIFIER : 'false');
+  nextThemeButton?.addEventListener('click', async () => {
+    const isNext = await toggleNextTheme();
+    syncNextButton(nextThemeButton);
+    setCookie(NEXT_COOKIE_NAME, isNext ? ENABLED_IDENTIFIER : 'false');
   });
 }
 
 async function preloadStyles(): Promise<void> {
-  const [dark, radix, radixDark] = (await Promise.all([
+  const [dark, next, nextDark] = (await Promise.all([
     import('@tylertech/forge/forge-dark.scss?inline'),
-    import('@tylertech/forge/forge-radix.scss?inline'),
-    import('@tylertech/forge/forge-radix-dark.scss?inline')
+    import('@tylertech/forge/forge-next.scss?inline'),
+    import('@tylertech/forge/forge-next-dark.scss?inline')
   ])) as Array<{ default: string } | undefined>;
   styles.dark = dark?.default;
-  styles.radix = radix?.default;
-  styles.radixDark = radixDark?.default;
+  styles.next = next?.default;
+  styles.nextDark = nextDark?.default;
 }
 
 function getActiveStyles(): string | undefined {
-  if (state.radix) {
-    return state.dark ? styles.radixDark : styles.radix;
+  if (state.next) {
+    return state.dark ? styles.nextDark : styles.next;
   }
   return state.dark ? styles.dark : undefined;
 }
@@ -108,18 +108,18 @@ function applyThemeStyles(): void {
   document.head.appendChild(styleTag);
 }
 
-function syncRadixButton(button: (HTMLElement & { variant: string }) | null): void {
+function syncNextButton(button: (HTMLElement & { variant: string }) | null): void {
   if (!button) {
     return;
   }
-  button.setAttribute('aria-pressed', String(state.radix));
-  const indicator = document.querySelector<HTMLElement>('#radix-theme-indicator');
+  button.setAttribute('aria-pressed', String(state.next));
+  const indicator = document.querySelector<HTMLElement>('#next-theme-indicator');
   if (indicator) {
-    indicator.style.background = state.radix ? RADIX_ON_COLOR : RADIX_OFF_COLOR;
+    indicator.style.background = state.next ? NEXT_ON_COLOR : NEXT_OFF_COLOR;
   }
-  const tooltip = document.querySelector('#radix-theme-tooltip');
+  const tooltip = document.querySelector('#next-theme-tooltip');
   if (tooltip) {
-    tooltip.textContent = state.radix ? 'Radix theme: on (click to turn off)' : 'Radix theme: off (click to turn on)';
+    tooltip.textContent = state.next ? 'Forge next: on (click to turn off)' : 'Forge next: off (click to turn on)';
   }
 }
 
@@ -137,10 +137,10 @@ function detectDarkTheme(): boolean {
   return prefersDark;
 }
 
-function detectRadixTheme(): boolean {
-  const queryValue = new URLSearchParams(window.location.search).get(RADIX_QUERY_PARAM);
+function detectNextTheme(): boolean {
+  const queryValue = new URLSearchParams(window.location.search).get(NEXT_QUERY_PARAM);
   if (queryValue !== null) {
     return queryValue === '1' || queryValue === ENABLED_IDENTIFIER;
   }
-  return getCookie(RADIX_COOKIE_NAME) === ENABLED_IDENTIFIER;
+  return getCookie(NEXT_COOKIE_NAME) === ENABLED_IDENTIFIER;
 }

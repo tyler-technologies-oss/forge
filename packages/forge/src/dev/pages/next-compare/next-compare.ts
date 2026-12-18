@@ -1,5 +1,5 @@
 import '$src/shared';
-import './radix-compare.scss';
+import './next-compare.scss';
 
 import componentsJson from '$src/components.json';
 import '@tylertech/forge/select';
@@ -14,19 +14,19 @@ interface IComponentIdentifier {
   path: string;
 }
 
-const SELF_PATH = '/pages/radix-compare/radix-compare.html';
+const SELF_PATH = '/pages/next-compare/next-compare.html';
 const DEFAULT_PAGE_PATH = '/pages/card/card.html';
 const DEFAULT_VIEW: CompareView = 'side-by-side';
 const DEFAULT_WIDTH = 'fit';
 const CAPTIONS: Record<CompareView, string> = {
-  'side-by-side': 'The same page with the default theme on the left and the Radix theme on the right.',
-  difference: 'Pixels that differ between the default and Radix themes light up. Black means identical. Interactions apply to the Radix frame only.'
+  'side-by-side': 'The same page with the default theme on the left and the Forge next theme on the right.',
+  difference: 'Pixels that differ between the default and Forge next themes light up. Black means identical. Interactions apply to the Forge next frame only.'
 };
 
 const compare = document.querySelector('#compare') as HTMLElement;
 const caption = document.querySelector('#compare-caption') as HTMLElement;
 const defaultFrame = document.querySelector('#frame-default') as HTMLIFrameElement;
-const radixFrame = document.querySelector('#frame-radix') as HTMLIFrameElement;
+const nextFrame = document.querySelector('#frame-next') as HTMLIFrameElement;
 const pageSelect = document.querySelector('#opt-page') as ISelectComponent;
 const viewSelect = document.querySelector('#opt-view') as ISelectComponent;
 const widthSelect = document.querySelector('#opt-width') as ISelectComponent;
@@ -62,16 +62,16 @@ function populatePageSelect(): void {
   pageSelect.value = state.page;
 }
 
-function getFrameUrl(radix: boolean): string {
+function getFrameUrl(next: boolean): string {
   const url = new URL(state.page, window.location.origin);
-  url.searchParams.set('radix', radix ? '1' : '0');
+  url.searchParams.set('next', next ? '1' : '0');
   url.searchParams.set('dark', state.dark ? '1' : '0');
   return `${url.pathname}${url.search}`;
 }
 
 function reloadFrames(): void {
   defaultFrame.src = getFrameUrl(false);
-  radixFrame.src = getFrameUrl(true);
+  nextFrame.src = getFrameUrl(true);
 }
 
 function applyLayout(): void {
@@ -166,7 +166,7 @@ function initializeControls(): void {
 }
 
 initializeControls();
-listenForScroll(defaultFrame, radixFrame);
-listenForScroll(radixFrame, defaultFrame);
+listenForScroll(defaultFrame, nextFrame);
+listenForScroll(nextFrame, defaultFrame);
 applyLayout();
 reloadFrames();
