@@ -110,6 +110,8 @@ const NOON_HOUR = 12;
 const DATE_LETTERS = new Set(['y', 'Y', 'u', 'M', 'L', 'd', 'D', 'F', 'g', 'E', 'e', 'c']);
 const TIME_LETTERS = new Set(['h', 'H', 'K', 'k', 'm', 's', 'S', 'A', 'a', 'b', 'B']);
 const TIMEZONE_LETTERS = new Set(['z', 'Z', 'O', 'v', 'V', 'X', 'x']);
+const DATE_PART_LETTERS = new Set([...DATE_LETTERS, 'G', 'Q', 'q', 'w', 'W']);
+const TIME_PART_LETTERS = new Set([...TIME_LETTERS, ...TIMEZONE_LETTERS]);
 
 /**
  * Checks if a character is a valid CLDR pattern letter.
@@ -237,6 +239,91 @@ export function unescapeDatetimeLiterals(text: string): string {
     text = text.slice(1, -1);
   }
   return text.replace(/''/g, "'");
+}
+
+function serializeDatetimePattern(tokens: DatetimePatternToken[]): string {
+  return tokens
+    .map(token => {
+      if (!token.literal) {
+        return (token.letter ?? '').repeat(token.count);
+      }
+      const value = token.value ?? '';
+      return /^[^A-Za-z']+$/.test(value) ? value : escapeDatetimeLiterals(value);
+    })
+    .join('');
+}
+
+function isSeparatorLiteral(token: DatetimePatternToken): boolean {
+  return /^[\s\p{P}]*$/u.test(token.value ?? '') || /^[A-Za-z]+$/.test(token.value ?? '');
+}
+
+function stripPatternParts(pattern: string, removeLetters: ReadonlySet<string>): string {
+  const tokens = parseDatetimePattern(pattern);
+  const isRemoved = (token?: DatetimePatternToken): boolean => !!token?.letter && removeLetters.has(token.letter);
+  if (!tokens.some(isRemoved)) {
+    return pattern;
+  }
+
+  const result: DatetimePatternToken[] = [];
+  let i = 0;
+
+  while (i < tokens.length) {
+    const token = tokens[i];
+    if (!token.literal) {
+      if (!isRemoved(token)) {
+        result.push(token);
+      }
+      i++;
+      continue;
+    }
+
+    let end = i;
+    while (end < tokens.length && tokens[end].literal) {
+      end++;
+    }
+    const group = tokens.slice(i, end);
+    const before = tokens[i - 1];
+    const after = tokens[end];
+    const beforeRemoved = isRemoved(before);
+    const afterRemoved = isRemoved(after);
+
+    const suffixLength = group.findIndex(isSeparatorLiteral);
+    const suffix = group.slice(0, suffixLength === -1 ? group.length : suffixLength);
+    const connector = group.slice(suffix.length);
+
+    if (!beforeRemoved) {
+      result.push(...suffix);
+    }
+
+    const connectorBordersRemoved = beforeRemoved || afterRemoved;
+    if (!connectorBordersRemoved) {
+      result.push(...connector);
+    }
+
+    i = end;
+  }
+
+  return result.some(token => !token.literal) ? serializeDatetimePattern(result) : '';
+}
+
+/**
+ * Removes the date parts (and the literals that belong to them) from a CLDR pattern, leaving the time parts.
+ * Time zone parts are treated as part of the time.
+ * @param pattern The CLDR pattern string (e.g., 'yyyy-MM-dd HH:mm')
+ * @returns The pattern without date parts (e.g., 'HH:mm'), or an empty string if nothing remains
+ */
+export function stripDatePart(pattern: string): string {
+  return stripPatternParts(pattern, DATE_PART_LETTERS);
+}
+
+/**
+ * Removes the time parts (and the literals that belong to them) from a CLDR pattern, leaving the date parts.
+ * Time zone parts are treated as part of the time.
+ * @param pattern The CLDR pattern string (e.g., 'yyyy-MM-dd HH:mm')
+ * @returns The pattern without time parts (e.g., 'yyyy-MM-dd'), or an empty string if nothing remains
+ */
+export function stripTimePart(pattern: string): string {
+  return stripPatternParts(pattern, TIME_PART_LETTERS);
 }
 
 /**

@@ -325,6 +325,12 @@ describe('TimeInput', () => {
       expect(el.value).toBe('23:59');
     });
 
+    it('should limit text to the time parts when the format also has date parts', async () => {
+      const { el } = await setup(html`<forge-time-input format="yyyy-MM-dd HH:mm"></forge-time-input>`);
+      await type(el, '2359');
+      expect(el.value).toBe('23:59');
+    });
+
     it('should accept any text when the format has parts that cannot be masked', async () => {
       const { el } = await setup(html`<forge-time-input format="HH:mm z"></forge-time-input>`);
       await type(el, 'abc');
@@ -369,12 +375,12 @@ describe('TimeInput', () => {
     });
 
     it('should show the validation message after the input is blurred', async () => {
-      const { el } = await setup(html`<forge-time-input label="Time" format="HH:mm:ss.SSS" value="25:00:00.000"></forge-time-input>`);
+      const { el } = await setup(html`<forge-time-input label="Time" format="HH:mm z" value="abc"></forge-time-input>`);
       await userEvent.click(getControl(el));
       await userEvent.tab();
       await el.updateComplete;
       await el.updateComplete;
-      expect(el.shadowRoot?.querySelector('[part="support-text"]')?.textContent).toContain('Enter a time in the format HH:mm:ss.SSS.');
+      expect(el.shadowRoot?.querySelector('[part="support-text"]')?.textContent).toContain('Enter a time in the format HH:mm z.');
     });
 
     it('should keep a custom validity message set by the consumer', async () => {

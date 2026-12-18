@@ -5,7 +5,7 @@ import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import { BaseDatetimeInputComponent } from '../base/base-datetime-input.js';
-import { createDatetimeInputMaskOptions } from './datetime-input-mask.js';
+import { createDatetimeMaskOptions } from '../base/datetime-mask.js';
 import { DATETIME_INPUT_DEFAULT_FORMAT, DATETIME_INPUT_PICKER_LABEL, DATETIME_INPUT_TAG_NAME } from './datetime-input-constants.js';
 import { tylIconCalendarClock } from '@tylertech/tyler-icons';
 
@@ -74,6 +74,6 @@ export class DatetimeInputComponent extends BaseDatetimeInputComponent {
   protected override readonly _parseOptions = { strict: true };
 
   protected override _createMaskOptions(format: string): FactoryOpts | null {
-    return createDatetimeInputMaskOptions(format);
+    return createDatetimeMaskOptions(format);
   }
 }

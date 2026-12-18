@@ -312,8 +312,14 @@ describe('DateInput', () => {
       expect(el.value).toBe('2026-12-10');
     });
 
+    it('should limit text to the date parts when the format also has time parts', async () => {
+      const { el } = await setup(html`<forge-date-input format="yyyy-MM-dd HH:mm"></forge-date-input>`);
+      await type(el, '202612101230');
+      expect(el.value).toBe('2026-12-10');
+    });
+
     it('should accept any text when the format has parts that cannot be masked', async () => {
-      const { el } = await setup(html`<forge-date-input format="EEEE, MMMM d"></forge-date-input>`);
+      const { el } = await setup(html`<forge-date-input format="MMMMM d"></forge-date-input>`);
       await type(el, 'abc');
       expect(el.value).toBe('abc');
     });

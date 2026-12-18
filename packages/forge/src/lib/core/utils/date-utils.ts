@@ -1,4 +1,5 @@
-import { isValidDate } from '@tylertech/forge-core';
+import { isValidDate, parseDatetimePattern } from '@tylertech/forge-core';
+import { MaskedEnum, MaskedRange, type FactoryOpts } from 'imask';
 
 export type SupportedDateFormats =
   | 'MM/DD/YYYY'
@@ -301,6 +302,186 @@ export function formatDate(date: Date, format: SupportedDateFormats = 'MM/DD/YYY
   }
 
   return config.formatter(date);
+}
+
+type MaskPart = string | string[] | FactoryOpts;
+
+const MASK_SPECIAL_CHARACTERS = /[\\0a*[\]{}`]/g;
+const MASK_YEAR_LETTERS = new Set(['y', 'Y', 'u']);
+const MASK_NUMERIC_RANGES: Record<string, readonly [from: number, to: number]> = {
+  M: [1, 12],
+  L: [1, 12],
+  d: [1, 31],
+  h: [1, 12],
+  H: [0, 23],
+  K: [0, 11],
+  k: [1, 24],
+  m: [0, 59],
+  s: [0, 59]
+};
+const MASK_WEEKDAY_LETTERS = new Set(['E', 'e', 'c']);
+const MASK_OFFSET_SIGNS = ['+', '-'];
+const MASK_TWO_DIGIT_LENGTH = 2;
+const MASK_FOUR_DIGIT_LENGTH = 4;
+const MASK_MAX_YEAR = 9999;
+const MASK_DAY_OF_YEAR_LENGTH = 3;
+const MASK_MAX_DAY_PERIOD_LETTER_COUNT = 3;
+const MASK_MONTH_COUNT = 12;
+const MASK_WEEKDAY_COUNT = 7;
+const MASK_SUNDAY_DAY_OF_MONTH = 2;
+const MASK_NAME_ABBREVIATED_LENGTH = 3;
+const MASK_NAME_FULL_LENGTH = 4;
+const MASK_ZONE_ID_LENGTH = 2;
+const MASK_MORNING_HOUR = 9;
+const MASK_AFTERNOON_HOUR = 15;
+const MASK_UTC_OFFSET_HOURS = '00';
+const MASK_UTC_OFFSET_HOURS_MINUTES = '0000';
+const MASK_UTC_OFFSET_HOURS_COLON_MINUTES = '00:00';
+
+export interface CldrImaskMask {
+  mask: string;
+  blocks: Record<string, FactoryOpts>;
+}
+
+function getDayPeriodNames(locale?: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { hour: 'numeric', hour12: true, numberingSystem: 'latn' });
+  return [MASK_MORNING_HOUR, MASK_AFTERNOON_HOUR].map(
+    hour => formatter.formatToParts(new Date(2000, 0, 1, hour)).find(part => part.type === 'dayPeriod')?.value ?? ''
+  );
+}
+
+function getMonthNames(style: 'short' | 'long', locale?: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { month: style, numberingSystem: 'latn' });
+  return Array.from({ length: MASK_MONTH_COUNT }, (_, month) => formatter.format(new Date(2000, month, 15)));
+}
+
+function getWeekdayNames(style: 'short' | 'long', locale?: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { weekday: style });
+  return Array.from({ length: MASK_WEEKDAY_COUNT }, (_, day) => formatter.format(new Date(2000, 0, MASK_SUNDAY_DAY_OF_MONTH + day)));
+}
+
+function getNameStyle(count: number, minAbbreviatedCount = MASK_NAME_ABBREVIATED_LENGTH): 'short' | 'long' | null {
+  if (count === MASK_NAME_FULL_LENGTH) {
+    return 'long';
+  }
+  return count >= minAbbreviatedCount && count <= MASK_NAME_ABBREVIATED_LENGTH ? 'short' : null;
+}
+
+function getOffsetParts(letter: string, count: number): MaskPart[] | null {
+  if (letter === 'O') {
+    return count === MASK_NAME_FULL_LENGTH ? ['GMT', MASK_OFFSET_SIGNS, MASK_UTC_OFFSET_HOURS_COLON_MINUTES] : null;
+  }
+  if (letter === 'Z') {
+    if (count === MASK_NAME_FULL_LENGTH) {
+      return ['GMT', MASK_OFFSET_SIGNS, MASK_UTC_OFFSET_HOURS_COLON_MINUTES];
+    }
+    return [MASK_OFFSET_SIGNS, count <= MASK_NAME_ABBREVIATED_LENGTH ? MASK_UTC_OFFSET_HOURS_MINUTES : MASK_UTC_OFFSET_HOURS_COLON_MINUTES];
+  }
+  const offsets = [MASK_UTC_OFFSET_HOURS, MASK_UTC_OFFSET_HOURS_MINUTES, MASK_UTC_OFFSET_HOURS_COLON_MINUTES];
+  return count <= offsets.length ? [MASK_OFFSET_SIGNS, offsets[count - 1]] : null;
+}
+
+function createRangeBlock(from: number, to: number, maxLength: number, autofix: 'pad' | false): FactoryOpts {
+  return { mask: MaskedRange, from, to, maxLength, autofix } as FactoryOpts;
+}
+
+function getMaskParts(letter: string, count: number, locale?: string): MaskPart[] | null {
+  if (MASK_YEAR_LETTERS.has(letter)) {
+    if (count === 1) {
+      return [createRangeBlock(0, MASK_MAX_YEAR, MASK_FOUR_DIGIT_LENGTH, false)];
+    }
+    return ['0'.repeat(count === MASK_TWO_DIGIT_LENGTH ? MASK_TWO_DIGIT_LENGTH : MASK_FOUR_DIGIT_LENGTH)];
+  }
+  if (letter === 'M' || letter === 'L') {
+    const style = getNameStyle(count);
+    if (style) {
+      return [getMonthNames(style, locale)];
+    }
+  }
+  const range = MASK_NUMERIC_RANGES[letter];
+  if (range && count <= MASK_TWO_DIGIT_LENGTH) {
+    return [createRangeBlock(range[0], range[1], MASK_TWO_DIGIT_LENGTH, count === MASK_TWO_DIGIT_LENGTH ? 'pad' : false)];
+  }
+  if (MASK_WEEKDAY_LETTERS.has(letter)) {
+    const style = getNameStyle(count, letter === 'E' ? 1 : MASK_NAME_ABBREVIATED_LENGTH);
+    return style ? [getWeekdayNames(style, locale)] : null;
+  }
+  if (letter === 'D' && count <= MASK_DAY_OF_YEAR_LENGTH) {
+    return ['0'.repeat(MASK_DAY_OF_YEAR_LENGTH)];
+  }
+  if (letter === 'S') {
+    return ['0'.repeat(count)];
+  }
+  if (letter === 'a' && count <= MASK_MAX_DAY_PERIOD_LETTER_COUNT) {
+    const names = getDayPeriodNames(locale);
+    return names.every(Boolean) ? [names] : null;
+  }
+  if (letter === 'V' && count === MASK_ZONE_ID_LENGTH) {
+    return [Intl.supportedValuesOf('timeZone')];
+  }
+  if (letter === 'O' || letter === 'Z' || letter === 'x' || letter === 'X') {
+    return getOffsetParts(letter, count);
+  }
+  return null;
+}
+
+function createEnumBlock(names: string[]): FactoryOpts {
+  return {
+    mask: MaskedEnum,
+    enum: names,
+    matchValue: (enumStr: string, inputStr: string, matchFrom: number) =>
+      MaskedEnum.DEFAULTS.matchValue(enumStr.toLowerCase(), inputStr.toLowerCase(), matchFrom)
+  } as FactoryOpts;
+}
+
+/**
+ * Converts a CLDR date/time pattern to IMask options.
+ *
+ * Literals are escaped. Years, fractional seconds, and day of year become digit slots. Months, days, hours, minutes, and seconds become `MaskedRange`
+ * blocks limited to their valid range, with a single digit padded to two digits when the field is two letters (`MM`). Fields with a fixed set of values
+ * (AM/PM, month names, weekday names, UTC offset signs, and IANA time zone IDs) become `MaskedEnum` blocks that are matched without regard to case.
+ *
+ * Supported fields:
+ * - Year (`y`, `Y`, `u`), month (`M`, `L`), day (`d`, `D`), hour (`h`, `H`, `K`, `k`), minute (`m`), second (`s`), and fractional second (`S`).
+ * - Month names (`MMM`, `MMMM`), weekday names (`E`–`EEE`, `EEEE`, `eee`, `eeee`, `ccc`, `cccc`), and AM/PM (`a`–`aaa`).
+ * - UTC offsets (`x`–`xxx`, `X`–`XXX`, `Z`–`ZZZZZ`, `OOOO`), such as `-08:00` or `GMT-08:00`. The literal `Z` that `X` allows for UTC is not accepted.
+ * - IANA time zone IDs (`VV`), such as `America/Chicago`.
+ *
+ * Other fields, such as time zone names (`z`, `v`) which vary by date and locale, cannot be masked.
+ *
+ * @param format A valid CLDR pattern, such as `MM/dd/yyyy`, `EEE, MMM d, yyyy`, or `hh:mm a xxx`.
+ * @param locale The locale used for the names.
+ * @returns The IMask `mask` and `blocks`, or `null` when the pattern has no fields or has a field that cannot be masked.
+ */
+export function cldrToImaskMask(format: string, locale?: string): CldrImaskMask | null {
+  const blocks: Record<string, FactoryOpts> = {};
+  let mask = '';
+  let hasField = false;
+
+  for (const { letter, count, literal, value } of parseDatetimePattern(format)) {
+    if (literal) {
+      mask += (value ?? '').replace(MASK_SPECIAL_CHARACTERS, '\\$&');
+      continue;
+    }
+
+    const parts = letter ? getMaskParts(letter, count, locale) : null;
+    if (!parts) {
+      return null;
+    }
+
+    for (const part of parts) {
+      if (typeof part === 'string') {
+        mask += part;
+        continue;
+      }
+      const name = `@${Object.keys(blocks).length}`;
+      blocks[name] = Array.isArray(part) ? createEnumBlock(part) : part;
+      mask += name;
+    }
+    hasField = true;
+  }
+
+  return hasField ? { mask, blocks } : null;
 }
 
 /**

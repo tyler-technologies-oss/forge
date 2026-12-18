@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, stripDatePart } from '@tylertech/forge-core';
 import { tylIconSchedule } from '@tylertech/tyler-icons';
 import type { FactoryOpts } from 'imask';
 import { provide } from '@lit/context';
@@ -11,7 +11,7 @@ import type { TimePickerNeoComponent } from '../../picker/time-picker-neo/time-p
 import { parseTime, serializeTime, timeToDate } from '../../picker/time-picker-neo/time-picker-neo-utils.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import { BaseDatetimeInputComponent } from '../base/base-datetime-input.js';
-import { createTimeInputMaskOptions } from './time-input-mask.js';
+import { createDatetimeMaskOptions } from '../base/datetime-mask.js';
 import { TIME_INPUT_DEFAULT_FORMAT, TIME_INPUT_PICKER_LABEL, TIME_INPUT_TAG_NAME } from './time-input-constants.js';
 
 import styles from './time-input.scss';
@@ -111,7 +111,7 @@ export class TimeInputComponent extends BaseDatetimeInputComponent {
   }
 
   protected override _createMaskOptions(format: string): FactoryOpts | null {
-    return createTimeInputMaskOptions(format);
+    return createDatetimeMaskOptions(stripDatePart(format));
   }
 
   protected override _isPickerReady(picker: HTMLElement): boolean {

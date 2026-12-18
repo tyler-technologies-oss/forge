@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
+import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY, stripTimePart } from '@tylertech/forge-core';
 import { tylIconCalendarToday } from '@tylertech/tyler-icons';
 import type { FactoryOpts } from 'imask';
 import { PropertyValues } from 'lit';
@@ -9,7 +9,7 @@ import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import { BaseDatetimeInputComponent } from '../base/base-datetime-input.js';
-import { createDateInputMaskOptions } from './date-input-mask.js';
+import { createDatetimeMaskOptions } from '../base/datetime-mask.js';
 import { DATE_INPUT_CALENDAR_TAG_NAME, DATE_INPUT_DEFAULT_FORMAT, DATE_INPUT_PICKER_LABEL, DATE_INPUT_TAG_NAME } from './date-input-constants.js';
 
 declare global {
@@ -93,7 +93,7 @@ export class DateInputComponent extends BaseDatetimeInputComponent {
   }
 
   protected override _createMaskOptions(format: string): FactoryOpts | null {
-    return createDateInputMaskOptions(format);
+    return createDatetimeMaskOptions(stripTimePart(format));
   }
 
   protected override _findPicker(): CalendarComponent | undefined {

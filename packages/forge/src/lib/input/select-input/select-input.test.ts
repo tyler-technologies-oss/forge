@@ -375,7 +375,15 @@ describe('SelectInput', () => {
       const { el } = await setup({ value: 'apple' });
       getControl(el).focus();
       await userEvent.keyboard('{Control>}{/Control}');
-      await userEvent.paste('pasted');
+      const source = document.createElement('input');
+      source.value = 'pasted';
+      document.body.append(source);
+      source.focus();
+      source.select();
+      await userEvent.copy();
+      source.remove();
+      getControl(el).focus();
+      await userEvent.paste();
       expect(getControl(el).value).toBe('Apple');
     });
   });
