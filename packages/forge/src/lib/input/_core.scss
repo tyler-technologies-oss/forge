@@ -204,7 +204,6 @@
 @mixin support-text {
   @include typography.style(label1);
 
-  padding-inline: #{spacing.variable(small)};
   color: #{theme.variable(text-medium)};
   line-height: normal;
 }
