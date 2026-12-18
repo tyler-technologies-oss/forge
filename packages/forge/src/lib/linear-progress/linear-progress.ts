@@ -35,12 +35,12 @@ declare global {
  * @property {boolean} [determinate=false] - Controls the determinate state.
  * @property {number} [progress=0] - Controls the progress while in a determinate state. Accepts values from `0` to `1`.
  * @property {number} [buffer=1] - Controls the buffer progress while in a determinate state. Accepts values from `0` to `1`.
- * @property {string} [theme=primary] - Sets the theme.
+ * @property {LinearProgressTheme} [theme=primary] - Sets the theme.
  *
  * @attribute {boolean} [determinate=false] - Controls the determinate state.
  * @attribute {number} [progress=0] - Controls the progress while in a determinate state. Accepts values from `0` to `1`.
  * @attribute {number} [buffer=1] - Controls the buffer progress while in a determinate state. Accepts values from `0` to `1`.
- * @attribute {string} [theme=primary] - Sets the theme.
+ * @attribute {LinearProgressTheme} [theme=primary] - Sets the theme.
  *
  * @cssproperty --forge-linear-progress-height - The height of the element.
  * @cssproperty --forge-linear-progress-track-color - The background color of the indicator.

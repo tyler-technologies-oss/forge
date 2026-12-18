@@ -40,7 +40,7 @@ declare global {
  * while providing that visual and functional consistency.
  *
  * @property {string | null} [accept=null] - Gets/sets the allowed file types.
- * @property {string | null} [maxSize=null] - Gets/sets the maximum allowed file size.
+ * @property {number | null} [maxSize=null] - Gets/sets the maximum allowed file size.
  * @property {string | null} [capture=null] - Gets/sets the camera to use when capturing video or images.
  * @property {boolean} [multiple=false] - Gets/sets whether multiple files are allowed.
  * @property {boolean} [disabled=false] - Gets/sets whether the file picker is disabled.
@@ -48,7 +48,7 @@ declare global {
  * @property {boolean} [borderless=false] - Gets and sets whether the file picker is borderless.
  *
  * @attribute {string | null} [accept=null] - Gets/sets the allowed file types.
- * @attribute {string | null} [maxSize=null] - Gets/sets the maximum allowed file size.
+ * @attribute {number | null} [max-size=null] - Gets/sets the maximum allowed file size.
  * @attribute {string | null} [capture=null] - Gets/sets the camera to use when capturing video or images.
  * @attribute {boolean} [multiple=false] - Gets/sets whether multiple files are allowed.
  * @attribute {boolean} [disabled=false] - Gets/sets whether the file picker is disabled.
