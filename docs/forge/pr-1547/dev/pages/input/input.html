@@ -19,8 +19,8 @@
       };
     </script>
     -->
-    <script type="module" crossorigin src="../../assets/input-Cab8kpVe.js"></script>
-    <link rel="stylesheet" crossorigin href="../../assets/input-tWXlxASX.css">
+    <script type="module" crossorigin src="../../assets/input-RIkWZYSC.js"></script>
+    <link rel="stylesheet" crossorigin href="../../assets/input-fzH9QaLk.css">
   </head>
   <body>
     <forge-scaffold>
@@ -294,9 +294,9 @@
       <h2 class="forge-typography--overline">Options</h2>
       
   
-    <forge-select
-  label="Size"
+    <forge-select-input
   id="opt-size"
+  label="Size"
   
   
   value="medium">
@@ -311,14 +311,14 @@
   
     <forge-option value="extra-large">Extra Large</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-select
-  label="Emphasis"
+    <forge-select-input
   id="opt-emphasis"
+  label="Emphasis"
   
   
   value="default">
@@ -327,14 +327,14 @@
   
     <forge-option value="ghost">Ghost</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-select
-  label="Label position"
+    <forge-select-input
   id="opt-label-position"
+  label="Label position"
   
   
   value="block">
@@ -343,7 +343,7 @@
   
     <forge-option value="inline">Inline</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
@@ -376,9 +376,9 @@
   
 
   
-    <forge-select
-  label="Autocapitalize"
+    <forge-select-input
   id="opt-autocapitalize"
+  label="Autocapitalize"
   
   
   value="none">
@@ -395,46 +395,31 @@
   
     <forge-option value="characters">Characters</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-min-length">Min length</label>
-  
-  <input
-    type="number"
-    id="opt-min-length"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-min-length"
+  label="Min length"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-max-length">Max length</label>
-  
-  <input
-    type="number"
-    id="opt-max-length"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-max-length"
+  label="Max length"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-pattern">Pattern</label>
-  
-  <input
-    type="text"
-    id="opt-pattern"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-pattern"
+  label="Pattern"
+  ></forge-text-input>
 
   
 
@@ -449,9 +434,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Type"
+    <forge-select-input
   id="opt-text-type"
+  label="Type"
   
   
   value="text">
@@ -464,14 +449,14 @@
   
     <forge-option value="url">URL</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-select
-  label="Mask"
+    <forge-select-input
   id="opt-text-mask"
+  label="Mask"
   
   
   value="none">
@@ -488,20 +473,15 @@
   
     <forge-option value="custom">Custom</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-text-mask-pattern">Custom mask pattern</label>
-  
-  <input
-    type="text"
-    id="opt-text-mask-pattern"
-    value="aaa-000" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-text-mask-pattern"
+  label="Custom mask pattern"
+  value="aaa-000"></forge-text-input>
 
   
 
@@ -513,15 +493,10 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-text-mask-placeholder-char">Mask placeholder char</label>
-  
-  <input
-    type="text"
-    id="opt-text-mask-placeholder-char"
-    value="_" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-text-mask-placeholder-char"
+  label="Mask placeholder char"
+  value="_"></forge-text-input>
 
   
 
@@ -565,41 +540,26 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-min">Min</label>
-  
-  <input
-    type="number"
-    id="opt-number-min"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-min"
+  label="Min"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-max">Max</label>
-  
-  <input
-    type="number"
-    id="opt-number-max"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-max"
+  label="Max"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-step">Step</label>
-  
-  <input
-    type="number"
-    id="opt-number-step"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-step"
+  label="Step"
+  ></forge-number-input>
 
   
 
@@ -611,41 +571,26 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-fractional-digits">Fractional digits</label>
-  
-  <input
-    type="number"
-    id="opt-number-fractional-digits"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-fractional-digits"
+  label="Fractional digits"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-separator">Separator</label>
-  
-  <input
-    type="text"
-    id="opt-number-separator"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-number-separator"
+  label="Separator"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-radix">Radix</label>
-  
-  <input
-    type="text"
-    id="opt-number-radix"
-    value="." />
-</forge-text-field>
+    <forge-text-input
+  id="opt-number-radix"
+  label="Radix"
+  value="."></forge-text-input>
 
   
 
@@ -728,15 +673,10 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-search-throttle">Throttle</label>
-  
-  <input
-    type="number"
-    id="opt-search-throttle"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-search-throttle"
+  label="Throttle"
+  ></forge-number-input>
 
   
 
@@ -759,22 +699,17 @@
       <div class="option-group__content">
         
   
-    <forge-text-field>
-  
-    <label for="opt-textarea-rows">Rows</label>
-  
-  <input
-    type="number"
-    id="opt-textarea-rows"
-    value="3" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-textarea-rows"
+  label="Rows"
+  value="3"></forge-number-input>
 
   
 
   
-    <forge-select
-  label="Resize"
+    <forge-select-input
   id="opt-textarea-resize"
+  label="Resize"
   
   
   value="vertical">
@@ -787,7 +722,7 @@
   
     <forge-option value="vertical">Vertical</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
@@ -831,28 +766,18 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-select-min">Min</label>
-  
-  <input
-    type="number"
-    id="opt-select-min"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-select-min"
+  label="Min"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-select-max">Max</label>
-  
-  <input
-    type="number"
-    id="opt-select-max"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-select-max"
+  label="Max"
+  ></forge-number-input>
 
   
 
@@ -875,22 +800,17 @@
       <div class="option-group__content">
         
   
-    <forge-text-field>
-  
-    <label for="opt-file-accept">Accept</label>
-  
-  <input
-    type="text"
-    id="opt-file-accept"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-file-accept"
+  label="Accept"
+  ></forge-text-input>
 
   
 
   
-    <forge-select
-  label="Capture"
+    <forge-select-input
   id="opt-file-capture"
+  label="Capture"
   
   
   value="">
@@ -901,7 +821,7 @@
   
     <forge-option value="environment">Environment</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
@@ -938,9 +858,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Format"
+    <forge-select-input
   id="opt-color-format"
+  label="Format"
   
   
   value="hex">
@@ -973,7 +893,7 @@
   
     <forge-option value="xyz-d65">XYZ D65</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
@@ -1010,54 +930,34 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-date-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-date-format"
-    value="MM/dd/yyyy" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-date-format"
+  label="Format"
+  value="MM/dd/yyyy"></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-date-min">Min</label>
-  
-  <input
-    type="text"
-    id="opt-date-min"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-date-min"
+  label="Min"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-date-max">Max</label>
-  
-  <input
-    type="text"
-    id="opt-date-max"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-date-max"
+  label="Max"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-date-step">Step</label>
-  
-  <input
-    type="number"
-    id="opt-date-step"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-date-step"
+  label="Step"
+  ></forge-number-input>
 
   
 
@@ -1087,54 +987,34 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-time-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-time-format"
-    value="hh:mm a" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-time-format"
+  label="Format"
+  value="hh:mm a"></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-time-min">Min</label>
-  
-  <input
-    type="text"
-    id="opt-time-min"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-time-min"
+  label="Min"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-time-max">Max</label>
-  
-  <input
-    type="text"
-    id="opt-time-max"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-time-max"
+  label="Max"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-time-step">Step</label>
-  
-  <input
-    type="number"
-    id="opt-time-step"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-time-step"
+  label="Step"
+  ></forge-number-input>
 
   
 
@@ -1164,54 +1044,34 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datetime-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-datetime-format"
-    value="MM/dd/yyyy hh:mm a" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-datetime-format"
+  label="Format"
+  value="MM/dd/yyyy hh:mm a"></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datetime-min">Min</label>
-  
-  <input
-    type="text"
-    id="opt-datetime-min"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-datetime-min"
+  label="Min"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datetime-max">Max</label>
-  
-  <input
-    type="text"
-    id="opt-datetime-max"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-datetime-max"
+  label="Max"
+  ></forge-text-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datetime-step">Step</label>
-  
-  <input
-    type="number"
-    id="opt-datetime-step"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-datetime-step"
+  label="Step"
+  ></forge-number-input>
 
   
 
@@ -1255,28 +1115,18 @@
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datalist-min">Min</label>
-  
-  <input
-    type="number"
-    id="opt-datalist-min"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-datalist-min"
+  label="Min"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datalist-max">Max</label>
-  
-  <input
-    type="number"
-    id="opt-datalist-max"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-datalist-max"
+  label="Max"
+  ></forge-number-input>
 
   
 
@@ -1299,9 +1149,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Orientation"
+    <forge-select-input
   id="opt-number-range-orientation"
+  label="Orientation"
   
   
   value="horizontal">
@@ -1310,46 +1160,31 @@
   
     <forge-option value="vertical">Vertical</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-range-min">Min</label>
-  
-  <input
-    type="number"
-    id="opt-number-range-min"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-range-min"
+  label="Min"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-range-max">Max</label>
-  
-  <input
-    type="number"
-    id="opt-number-range-max"
-    value="" />
-</forge-text-field>
+    <forge-number-input
+  id="opt-number-range-max"
+  label="Max"
+  ></forge-number-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-number-range-step">Step</label>
-  
-  <input
-    type="text"
-    id="opt-number-range-step"
-    value="" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-number-range-step"
+  label="Step"
+  ></forge-text-input>
 
   
 
@@ -1379,9 +1214,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Orientation"
+    <forge-select-input
   id="opt-date-range-orientation"
+  label="Orientation"
   
   
   value="horizontal">
@@ -1390,20 +1225,15 @@
   
     <forge-option value="vertical">Vertical</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-date-range-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-date-range-format"
-    value="MM/dd/yyyy" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-date-range-format"
+  label="Format"
+  value="MM/dd/yyyy"></forge-text-input>
 
   
 
@@ -1426,9 +1256,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Orientation"
+    <forge-select-input
   id="opt-time-range-orientation"
+  label="Orientation"
   
   
   value="horizontal">
@@ -1437,20 +1267,15 @@
   
     <forge-option value="vertical">Vertical</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-time-range-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-time-range-format"
-    value="hh:mm a" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-time-range-format"
+  label="Format"
+  value="hh:mm a"></forge-text-input>
 
   
 
@@ -1473,9 +1298,9 @@
       <div class="option-group__content">
         
   
-    <forge-select
-  label="Orientation"
+    <forge-select-input
   id="opt-datetime-range-orientation"
+  label="Orientation"
   
   
   value="horizontal">
@@ -1484,20 +1309,15 @@
   
     <forge-option value="vertical">Vertical</forge-option>
   
-</forge-select>
+</forge-select-input>
 
   
 
   
-    <forge-text-field>
-  
-    <label for="opt-datetime-range-format">Format</label>
-  
-  <input
-    type="text"
-    id="opt-datetime-range-format"
-    value="MM/dd/yyyy hh:mm a" />
-</forge-text-field>
+    <forge-text-input
+  id="opt-datetime-range-format"
+  label="Format"
+  value="MM/dd/yyyy hh:mm a"></forge-text-input>
 
   
 
