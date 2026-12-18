@@ -1,5 +1,11 @@
 # @tylertech/forge-tailwind
 
+## 0.1.1
+
+### Other Changes
+
+- 2b5a888: Add `ease-move`, `ease-drawer` and `ease-gentle` utilities for the new Forge easing tokens.
+
 ## 0.1.0
 
 ### Minor Changes

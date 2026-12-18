@@ -19,7 +19,6 @@ const meta = {
     }),
     theme: {
       control: { type: 'select' },
-      defaultValue: '',
       options: ['', 'primary', 'secondary', 'tertiary', 'info', 'success', 'warning', 'error']
     }
   },
