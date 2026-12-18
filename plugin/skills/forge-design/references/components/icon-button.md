@@ -79,6 +79,10 @@ Without `size`, icon buttons keep their `density`: 48px by default. With `forge-
 - `density="medium"` (36px) → no equivalent: choose `small` (32px) or `medium` (40px)
 - `density="large"` (48px, the default) → `size="large"`
 
+## Shape
+
+Icon buttons are circular by default. Set `shape="squared"` for a rounded square. With `forge-next.css` loaded, squared is the default. `shape` always reflects to the attribute, so `shape="circular"` renders squared there too: set `--forge-icon-button-shape: var(--forge-shape-full)` to keep a circle.
+
 ## Toggle
 
 Set `toggle` for an icon button that represents a persistent on/off state — such as marking a favorite — and provide an `on` slot icon to swap in when `pressed` is true. Any icon can technically fill either slot, but the convention is an outlined-style icon for the default "off" state and a filled-style version of the same icon for the "on" slot, so the visual weight itself reinforces the state change.

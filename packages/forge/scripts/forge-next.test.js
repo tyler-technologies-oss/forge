@@ -155,6 +155,14 @@ describe('forge-next stylesheets', () => {
     expect(defaultTheme).not.toContain('--forge-icon-button-icon-size');
   });
 
+  it('should make squared the default icon button shape', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-shape: calc\(var\(--forge-shape-medium[,)]/);
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toMatch(/--forge-icon-button-shape: calc\(var\(--forge-shape-medium[,)]/);
+    }
+    expect(defaultTheme).not.toContain('--forge-icon-button-shape');
+  });
+
   it('should keep outlined app bar buttons transparent', () => {
     expect(getRule(light, ':where(forge-button[theme=app-bar])')).toContain('--forge-button-outlined-background: transparent;');
   });
