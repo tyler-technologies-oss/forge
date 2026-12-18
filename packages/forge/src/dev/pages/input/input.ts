@@ -173,7 +173,7 @@ bindDatetimeOptions('time', '#time-inputs forge-time-input');
 bindDatetimeOptions('datetime', '#datetime-inputs forge-datetime-input');
 
 const bindPicker = (id: string, selector: string, createPicker: () => HTMLElement): void => {
-  onOptionChange(id, value => {
+  const setPicker = (value: OptionValue): void => {
     document.querySelectorAll(selector).forEach(input => {
       input.querySelector(':scope > [slot="picker"]')?.remove();
       if (value) {
@@ -182,7 +182,9 @@ const bindPicker = (id: string, selector: string, createPicker: () => HTMLElemen
         input.append(picker);
       }
     });
-  });
+  };
+  setPicker(true);
+  onOptionChange(id, setPicker);
 };
 
 const createPlaceholder = (text: string) => (): HTMLElement => {
