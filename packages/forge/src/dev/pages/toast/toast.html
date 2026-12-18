@@ -4,9 +4,9 @@ include('./src/partials/page.ejs', {
     title: 'Toast',
     includePath: './pages/toast/toast.ejs',
     options: [
-      { type: 'text-field', id: 'opt-toast-message', label: 'Message', defaultValue: 'Save successful' },
-      { type: 'text-field', id: 'opt-toast-action-text', label: 'Action text', defaultValue: 'Undo' },
-      { type: 'text-field', inputType: 'number', id: 'opt-toast-duration', label: 'Duration', defaultValue: 2750 },
+      { type: 'text', id: 'opt-toast-message', label: 'Message', defaultValue: 'Save successful' },
+      { type: 'text', id: 'opt-toast-action-text', label: 'Action text', defaultValue: 'Undo' },
+      { type: 'number', id: 'opt-toast-duration', label: 'Duration', defaultValue: 2750 },
       {
         type: 'select',
         id: 'opt-toast-placement',

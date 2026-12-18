@@ -19,7 +19,7 @@
 @mixin root {
   display: flex;
   flex-direction: column;
-  gap: #{spacing.variable(xsmall)};
+  gap: #{spacing.variable(xxsmall)};
 }
 
 @mixin root-inline {
@@ -50,7 +50,7 @@
 }
 
 @mixin label {
-  @include typography.style(label2);
+  @include typography.style(label1);
 
   display: block;
   color: #{theme.variable(text-high)};
@@ -194,7 +194,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: #{spacing.variable(xsmall)};
+  gap: #{spacing.variable(xxsmall)};
 }
 
 @mixin support-text {

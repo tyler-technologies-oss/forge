@@ -58,8 +58,7 @@ Options can be provided to each page in the form of:
 
 ```javascript
 {
-  type: '', // Can be one of "text-field", "select", "checkbox", "radio-group", "toggle" (see `src/partials/controls` for more info)
-  inputType: 'number', // Only applies to the "text-field" type
+  type: '', // Can be one of "text", "number", "time", "select", "checkbox", "radio-group", "toggle" (see `src/partials/controls` for more info)
   label: '', // The label text to display
   id: '', // The control id to set so that it can easily be identified by the page
   defaultValue: "" // The default value to set the control to (depends on the type of control being provided)

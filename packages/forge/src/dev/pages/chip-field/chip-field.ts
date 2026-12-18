@@ -8,7 +8,7 @@ import { IChipFieldComponent } from '@tylertech/forge/chip-field';
 import { IChipComponent } from '@tylertech/forge/chips';
 import { FieldLabelPosition, FieldLabelAlignment } from '@tylertech/forge/field';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([tylIconPlace, tylIconArrowDropDown]);
@@ -151,34 +151,37 @@ function removeAllMembers(): void {
   autocompleteChipField.querySelectorAll('forge-chip').forEach(chip => chip.remove());
 }
 
-const densitySelect = document.querySelector('#opt-density') as ISelectComponent;
-densitySelect.addEventListener('change', ({ detail }) => {
-  simpleChipField.density = detail;
-  autocompleteChipField.density = detail;
+const densitySelect = document.querySelector('#opt-density') as SelectInputComponent;
+densitySelect.addEventListener('change', () => {
+  const detail = densitySelect.value;
+  simpleChipField.density = detail as typeof simpleChipField.density;
+  autocompleteChipField.density = detail as typeof autocompleteChipField.density;
 });
 
-const labelPositionSelect = document.querySelector('#opt-label-position') as ISelectComponent;
+const labelPositionSelect = document.querySelector('#opt-label-position') as SelectInputComponent;
 labelPositionSelect.addEventListener('change', () => {
   simpleChipField.labelPosition = labelPositionSelect.value as FieldLabelPosition;
   autocompleteChipField.labelPosition = labelPositionSelect.value as FieldLabelPosition;
 });
 
-const labelAlignmentSelect = document.querySelector('#opt-label-alignment') as ISelectComponent;
+const labelAlignmentSelect = document.querySelector('#opt-label-alignment') as SelectInputComponent;
 labelAlignmentSelect.addEventListener('change', () => {
   simpleChipField.labelAlignment = labelAlignmentSelect.value as FieldLabelAlignment;
   autocompleteChipField.labelAlignment = labelAlignmentSelect.value as FieldLabelAlignment;
 });
 
-const variantSelect = document.querySelector('#opt-variant') as ISelectComponent;
-variantSelect.addEventListener('change', ({ detail }) => {
-  simpleChipField.variant = detail;
-  autocompleteChipField.variant = detail;
+const variantSelect = document.querySelector('#opt-variant') as SelectInputComponent;
+variantSelect.addEventListener('change', () => {
+  const detail = variantSelect.value;
+  simpleChipField.variant = detail as typeof simpleChipField.variant;
+  autocompleteChipField.variant = detail as typeof autocompleteChipField.variant;
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
-  simpleChipField.theme = detail;
-  autocompleteChipField.theme = detail;
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
+  simpleChipField.theme = detail as typeof simpleChipField.theme;
+  autocompleteChipField.theme = detail as typeof autocompleteChipField.theme;
 });
 
 const floatLabelToggle = document.querySelector('#opt-float-label') as ISwitchComponent;

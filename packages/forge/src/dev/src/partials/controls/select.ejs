@@ -1,10 +1,10 @@
-<forge-select
-  label="<%= control.label %>"
+<forge-select-input
   id="<%= control.id %>"
-  <%= control.multiple ? 'multiple': null %>
+  label="<%= control.label %>"
+  <%= control.multiple ? 'multiple' : null %>
   <%= control.disabled ? 'disabled' : null %>
-  value="<%= control.defaultValue ?? undefined %>">
+  <% if (control.defaultValue != null) { %>value="<%= control.defaultValue %>"<% } %>>
   <% control.options.forEach(({ label, value }) => { %>
     <forge-option value="<%= value %>"><%= label %></forge-option>
   <% }); %>
-</forge-select>
+</forge-select-input>

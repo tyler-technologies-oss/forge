@@ -2,8 +2,8 @@ import '$src/shared';
 import '@tylertech/forge/button';
 import '@tylertech/forge/toast';
 import './toast.scss';
-import { ToastPlacement, ToastComponent } from '@tylertech/forge/toast';
-import { ISelectComponent } from '@tylertech/forge/select';
+import { ToastPlacement, ToastComponent, ToastTheme } from '@tylertech/forge/toast';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 const optMessageInput = document.querySelector('#opt-toast-message') as HTMLInputElement;
@@ -23,14 +23,16 @@ optDurationInput.addEventListener('input', () => {
   inlineToast.duration = optDurationInput.value ? +optDurationInput.value : 0;
 });
 
-const optPlacementSelect = document.querySelector('#opt-toast-placement') as ISelectComponent;
-optPlacementSelect.addEventListener('change', ({ detail }) => {
+const optPlacementSelect = document.querySelector('#opt-toast-placement') as SelectInputComponent;
+optPlacementSelect.addEventListener('change', () => {
+  const detail = optPlacementSelect.value;
   inlineToast.placement = detail as ToastPlacement;
 });
 
-const optThemeSelect = document.querySelector('#opt-toast-theme') as ISelectComponent;
-optThemeSelect.addEventListener('change', ({ detail }) => {
-  inlineToast.theme = detail;
+const optThemeSelect = document.querySelector('#opt-toast-theme') as SelectInputComponent;
+optThemeSelect.addEventListener('change', () => {
+  const detail = optThemeSelect.value;
+  inlineToast.theme = detail as typeof inlineToast.theme;
 });
 
 const dynamicButton = document.querySelector('#show-toast-button') as HTMLButtonElement;
@@ -41,7 +43,7 @@ dynamicButton.addEventListener('click', () => {
     duration: optDurationInput.value ? +optDurationInput.value : undefined,
     placement: optPlacementSelect.value as ToastPlacement,
     dismissible: optDismissibleToggle.on,
-    theme: optThemeSelect.value
+    theme: optThemeSelect.value as ToastTheme
   });
 
   if (optActionTextInput.value) {

@@ -15,7 +15,8 @@ import {
 } from '@tylertech/forge/table';
 import { ButtonComponentDelegate } from '@tylertech/forge/button';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { SelectComponentDelegate, ISelectComponent } from '@tylertech/forge/select';
+import { SelectComponentDelegate } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([tylIconMoreVert, tylIconChevronRight, tylIconDelete, tylIconEdit]);
@@ -195,14 +196,16 @@ customSelectAllToggle.addEventListener('forge-switch-change', ({ detail: selecte
   }
 });
 
-const layoutTypeSelect = document.querySelector('#opt-layout-type') as ISelectComponent;
-layoutTypeSelect.addEventListener('change', ({ detail }) => {
-  table.layoutType = detail;
+const layoutTypeSelect = document.querySelector('#opt-layout-type') as SelectInputComponent;
+layoutTypeSelect.addEventListener('change', () => {
+  const detail = layoutTypeSelect.value;
+  table.layoutType = detail as typeof table.layoutType;
 });
 
-const selectAlignmentSelect = document.querySelector('#opt-select-alignment') as ISelectComponent;
-selectAlignmentSelect.addEventListener('change', ({ detail }) => {
-  table.selectCheckboxAlignment = detail;
+const selectAlignmentSelect = document.querySelector('#opt-select-alignment') as SelectInputComponent;
+selectAlignmentSelect.addEventListener('change', () => {
+  const detail = selectAlignmentSelect.value;
+  table.selectCheckboxAlignment = detail as typeof table.selectCheckboxAlignment;
 });
 
 // Event listeners

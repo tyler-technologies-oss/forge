@@ -2,7 +2,7 @@ import '$src/shared';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import type { ButtonComponent } from '@tylertech/forge/button';
 import type { IDeprecatedButtonComponent } from '@tylertech/forge/deprecated/button';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconForgeLogo, tylIconFavorite, tylIconOpenInNew } from '@tylertech/tyler-icons';
 import '@tylertech/forge/button';
@@ -83,7 +83,8 @@ popoverIconToggle.addEventListener('forge-switch-change', ({ detail: selected })
   allButtons.filter(btn => btn.id !== 'popover-button').forEach(btn => (btn.popoverIcon = selected));
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
   allButtons.forEach(btn => btn.setAttribute('theme', detail));
 });

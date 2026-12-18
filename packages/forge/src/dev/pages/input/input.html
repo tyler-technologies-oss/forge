@@ -72,19 +72,17 @@ include('./src/partials/page.ejs', {
         ]
       },
       {
-        type: 'text-field',
-        inputType: 'number',
+        type: 'number',
         label: 'Min length',
         id: 'opt-min-length'
       },
       {
-        type: 'text-field',
-        inputType: 'number',
+        type: 'number',
         label: 'Max length',
         id: 'opt-max-length'
       },
       {
-        type: 'text-field',
+        type: 'text',
         label: 'Pattern',
         id: 'opt-pattern'
       },
@@ -120,7 +118,7 @@ include('./src/partials/page.ejs', {
             ]
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Custom mask pattern',
             defaultValue: 'aaa-000',
             id: 'opt-text-mask-pattern'
@@ -132,7 +130,7 @@ include('./src/partials/page.ejs', {
             id: 'opt-text-mask-lazy'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Mask placeholder char',
             defaultValue: '_',
             id: 'opt-text-mask-placeholder-char'
@@ -160,21 +158,18 @@ include('./src/partials/page.ejs', {
             id: 'opt-number-no-spinner'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Min',
-            inputType: 'number',
             id: 'opt-number-min'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Max',
-            inputType: 'number',
             id: 'opt-number-max'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Step',
-            inputType: 'number',
             id: 'opt-number-step'
           },
           {
@@ -183,18 +178,17 @@ include('./src/partials/page.ejs', {
             id: 'opt-number-constrain'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Fractional digits',
-            inputType: 'number',
             id: 'opt-number-fractional-digits'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Separator',
             id: 'opt-number-separator'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Radix',
             defaultValue: '.',
             id: 'opt-number-radix'
@@ -245,8 +239,7 @@ include('./src/partials/page.ejs', {
             'id': 'opt-search-incremental'
           },
           {
-            type: 'text-field',
-            inputType: 'number',
+            type: 'number',
             label: 'Throttle',
             id: 'opt-search-throttle'
           }
@@ -258,8 +251,7 @@ include('./src/partials/page.ejs', {
         collapsable: true,
         options: [
           {
-            type: 'text-field',
-            inputType: 'number',
+            type: 'number',
             label: 'Rows',
             defaultValue: 3,
             id: 'opt-textarea-rows'
@@ -301,15 +293,13 @@ include('./src/partials/page.ejs', {
             id: 'opt-select-multiple'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Min',
-            inputType: 'number',
             id: 'opt-select-min'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Max',
-            inputType: 'number',
             id: 'opt-select-max'
           }
         ]
@@ -320,7 +310,7 @@ include('./src/partials/page.ejs', {
         collapsable: true,
         options: [
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Accept',
             id: 'opt-file-accept'
           },
@@ -392,25 +382,24 @@ include('./src/partials/page.ejs', {
             id: 'opt-date-picker'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'MM/dd/yyyy',
             id: 'opt-date-format'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Min',
             id: 'opt-date-min'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Max',
             id: 'opt-date-max'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Step',
-            inputType: 'number',
             id: 'opt-date-step'
           }
         ]
@@ -426,25 +415,24 @@ include('./src/partials/page.ejs', {
             id: 'opt-time-picker'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'hh:mm a',
             id: 'opt-time-format'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Min',
             id: 'opt-time-min'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Max',
             id: 'opt-time-max'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Step',
-            inputType: 'number',
             id: 'opt-time-step'
           }
         ]
@@ -460,25 +448,24 @@ include('./src/partials/page.ejs', {
             id: 'opt-datetime-picker'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'MM/dd/yyyy hh:mm a',
             id: 'opt-datetime-format'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Min',
             id: 'opt-datetime-min'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Max',
             id: 'opt-datetime-max'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Step',
-            inputType: 'number',
             id: 'opt-datetime-step'
           }
         ]
@@ -504,15 +491,13 @@ include('./src/partials/page.ejs', {
             id: 'opt-datalist-multiple'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Min',
-            inputType: 'number',
             id: 'opt-datalist-min'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Max',
-            inputType: 'number',
             id: 'opt-datalist-max'
           }
         ]
@@ -533,19 +518,17 @@ include('./src/partials/page.ejs', {
             ]
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Min',
-            inputType: 'number',
             id: 'opt-number-range-min'
           },
           {
-            type: 'text-field',
+            type: 'number',
             label: 'Max',
-            inputType: 'number',
             id: 'opt-number-range-max'
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Step',
             id: 'opt-number-range-step'
           },
@@ -572,7 +555,7 @@ include('./src/partials/page.ejs', {
             ]
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'MM/dd/yyyy',
             id: 'opt-date-range-format'
@@ -595,7 +578,7 @@ include('./src/partials/page.ejs', {
             ]
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'hh:mm a',
             id: 'opt-time-range-format'
@@ -618,7 +601,7 @@ include('./src/partials/page.ejs', {
             ]
           },
           {
-            type: 'text-field',
+            type: 'text',
             label: 'Format',
             defaultValue: 'MM/dd/yyyy hh:mm a',
             id: 'opt-datetime-range-format'

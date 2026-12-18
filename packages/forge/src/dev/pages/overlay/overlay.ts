@@ -5,7 +5,7 @@ import '@tylertech/forge/button';
 import '@tylertech/forge/overlay';
 import './overlay.scss';
 import { IOverlayComponent, OverlayFlipState, OverlayHideState } from '@tylertech/forge/overlay';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 const overlay = document.querySelector('#my-overlay') as IOverlayComponent;
@@ -50,16 +50,16 @@ document.addEventListener('contextmenu', (evt: MouseEvent) => {
   }
 });
 
-const placementSelect = document.getElementById('opt-placement') as ISelectComponent;
+const placementSelect = document.getElementById('opt-placement') as SelectInputComponent;
 placementSelect.addEventListener('change', ({ detail: selected }) => (overlay.placement = selected));
 
-const positionStrategySelect = document.getElementById('opt-position-strategy') as ISelectComponent;
+const positionStrategySelect = document.getElementById('opt-position-strategy') as SelectInputComponent;
 positionStrategySelect.addEventListener('change', ({ detail: selected }) => (overlay.positionStrategy = selected));
 
-const flipSelect = document.getElementById('opt-flip') as ISelectComponent;
+const flipSelect = document.getElementById('opt-flip') as SelectInputComponent;
 flipSelect.addEventListener('change', ({ detail: selected }) => (overlay.flip = selected as OverlayFlipState));
 
-const hideSelect = document.getElementById('opt-hide') as ISelectComponent;
+const hideSelect = document.getElementById('opt-hide') as SelectInputComponent;
 hideSelect.addEventListener('change', ({ detail: selected }) => (overlay.hide = selected as OverlayHideState));
 
 const inlineToggle = document.getElementById('opt-inline') as ISwitchComponent;

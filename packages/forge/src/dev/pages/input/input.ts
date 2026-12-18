@@ -56,9 +56,6 @@ const onOptionChange = (id: string, listener: (value: OptionValue) => void): voi
     case 'FORGE-SWITCH':
       control.addEventListener('forge-switch-change', event => listener((event as CustomEvent<boolean>).detail));
       break;
-    case 'FORGE-SELECT':
-      control.addEventListener('change', event => listener((event as CustomEvent<string>).detail));
-      break;
     default:
       control.addEventListener('input', event => listener((event.target as HTMLInputElement).value));
   }

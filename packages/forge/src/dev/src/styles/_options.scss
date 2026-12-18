@@ -11,8 +11,10 @@
     --forge-drawer-width: 300px;
   }
 
-  forge-text-field,
-  forge-select {
+  forge-text-input,
+  forge-number-input,
+  forge-select-input,
+  forge-time-input {
     &:not(:first-child) {
       margin-block-start: 8px;
     }

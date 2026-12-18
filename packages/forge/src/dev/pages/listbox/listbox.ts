@@ -3,12 +3,12 @@ import '@tylertech/forge/listbox';
 import '@tylertech/forge/select';
 import './listbox.scss';
 import { IListboxDropData, ListboxComponent } from '@tylertech/forge/listbox';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { SwitchComponent } from '@tylertech/forge/switch';
 
 const multipleSwitch = document.getElementById('opt-multiple') as SwitchComponent;
 const reorderableSwitch = document.getElementById('opt-reorderable') as SwitchComponent;
-const sizeSelect = document.getElementById('opt-size') as ISelectComponent;
+const sizeSelect = document.getElementById('opt-size') as SelectInputComponent;
 const disabledSwitch = document.getElementById('opt-disabled') as SwitchComponent;
 const readonlySwitch = document.getElementById('opt-readonly') as SwitchComponent;
 const allowDeselectSwitch = document.getElementById('opt-allow-deselect') as SwitchComponent;

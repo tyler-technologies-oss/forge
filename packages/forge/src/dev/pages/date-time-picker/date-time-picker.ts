@@ -3,7 +3,7 @@ import '@tylertech/forge-labs/date-time-picker';
 import '@tylertech/forge/button';
 import '@tylertech/forge/label-value';
 import type { IDateTimePickerChangeEventData, IDateTimePickerComponent } from '@tylertech/forge-labs/date-time-picker';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 
 const picker = document.getElementById('demo-date-time-picker') as IDateTimePickerComponent;
@@ -68,28 +68,28 @@ function updateFooterVisibility(): void {
   picker.showFooter = footerEnabled;
 }
 
-const timeModeSelect = document.getElementById('opt-time-mode') as ISelectComponent;
+const timeModeSelect = document.getElementById('opt-time-mode') as SelectInputComponent;
 timeModeSelect.addEventListener('change', () => {
   picker.timeMode = timeModeSelect.value as 'slots' | 'range' | 'single';
   updateFooterVisibility();
 });
 
-const dateModeSelect = document.getElementById('opt-date-mode') as ISelectComponent;
+const dateModeSelect = document.getElementById('opt-date-mode') as SelectInputComponent;
 dateModeSelect.addEventListener('change', () => {
   picker.dateMode = dateModeSelect.value as 'single' | 'range';
 });
 
-const orientationSelect = document.getElementById('opt-orientation') as ISelectComponent;
+const orientationSelect = document.getElementById('opt-orientation') as SelectInputComponent;
 orientationSelect.addEventListener('change', () => {
   picker.orientation = orientationSelect.value as 'auto' | 'horizontal' | 'vertical';
 });
 
-const localeSelect = document.getElementById('opt-locale') as ISelectComponent;
+const localeSelect = document.getElementById('opt-locale') as SelectInputComponent;
 localeSelect.addEventListener('change', () => {
   picker.locale = localeSelect.value as string;
 });
 
-const stepSelect = document.getElementById('opt-step') as ISelectComponent;
+const stepSelect = document.getElementById('opt-step') as SelectInputComponent;
 stepSelect.addEventListener('change', () => {
   picker.step = Number(stepSelect.value);
 });
