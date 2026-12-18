@@ -19,7 +19,7 @@ declare global {
 
 const UNLIMITED_SCALE = Number.MAX_SAFE_INTEGER;
 const UNMASKED_RADIX = '.';
-const STEP_TOLERANCE = 1e-9;
+const MAX_STEP_PRECISION = 15;
 const MASK_OPTION_PROPERTIES = [
   'min',
   'max',
@@ -41,6 +41,14 @@ const parseNumber = (value: string | null): number | null => {
   const parsed = Number(value);
   return Number.isNaN(parsed) ? null : parsed;
 };
+
+const countDecimals = (value: number): number => {
+  const [mantissa, exponent] = `${value}`.split('e');
+  const fractionDigits = mantissa.split('.')[1]?.length ?? 0;
+  return Math.max(0, fractionDigits - Number(exponent ?? 0));
+};
+
+const getScale = (...values: number[]): number => 10 ** Math.min(Math.max(...values.map(countDecimals)), MAX_STEP_PRECISION);
 
 /**
  * @tag forge-number-input
@@ -248,13 +256,22 @@ export class NumberInputComponent extends BaseInputComponent {
       return { message: `Value must be less than or equal to ${this.max}.`, flags: { rangeOverflow: true } };
     }
     if (this.step !== 'any') {
-      const step = this.step !== null && this.step > 0 ? this.step : 1;
-      const steps = (current - (this.min ?? 0)) / step;
-      if (Math.abs(steps - Math.round(steps)) > STEP_TOLERANCE) {
-        return { message: `Value must be a multiple of ${step}.`, flags: { stepMismatch: true } };
+      const stepSize = this.#getStepSize();
+      const base = this.#getStepBase();
+      const scale = getScale(current, stepSize, base);
+      if ((Math.round(current * scale) - Math.round(base * scale)) % Math.round(stepSize * scale) !== 0) {
+        return { message: `Value must be a multiple of ${stepSize}.`, flags: { stepMismatch: true } };
       }
     }
     return { message: '', flags: {} };
+  }
+
+  #getStepBase(): number {
+    return this.min ?? parseNumber(this.getAttribute('value')) ?? 0;
+  }
+
+  #getStepSize(): number {
+    return this.step !== null && this.step !== 'any' && this.step > 0 ? this.step : 1;
   }
 
   protected override _getInputAccessory(): TemplateResult | typeof nothing {
@@ -364,14 +381,39 @@ export class NumberInputComponent extends BaseInputComponent {
     }
   };
 
+  #getSteppedValue(current: number, count: number): number | null {
+    const isAny = this.step === 'any';
+    const stepSize = isAny ? 1 : this.#getStepSize();
+    const base = this.#getStepBase();
+    const scale = getScale(current, stepSize, base, this.max ?? 0);
+    const scaledStep = Math.round(stepSize * scale);
+    const scaledBase = Math.round(base * scale);
+    const scaledCurrent = Math.round(current * scale);
+    const align = (scaledValue: number, round: (steps: number) => number): number =>
+      isAny ? scaledValue : scaledBase + round((scaledValue - scaledBase) / scaledStep) * scaledStep;
+
+    let next = align(scaledCurrent, Math.round) + scaledStep * count;
+    if (this.min !== null && next < Math.round(this.min * scale)) {
+      next = align(Math.round(this.min * scale), Math.ceil);
+    }
+    if (this.max !== null && next > Math.round(this.max * scale)) {
+      next = align(Math.round(this.max * scale), Math.floor);
+    }
+    if ((count > 0 && next < scaledCurrent) || (count < 0 && next > scaledCurrent)) {
+      return null;
+    }
+    return next / scale;
+  }
+
   #applyStep(count: number): void {
     if (this.disabled || this.readonly) {
       return;
     }
-    const increment = this.step === 'any' ? count : (this.step ?? 1) * count;
-    const next = Number(this.value) + increment;
-    const limited = increment > 0 ? Math.min(next, this.max ?? next) : Math.max(next, this.min ?? next);
-    const value = this.#toValue(this.#format(`${limited}`));
+    const next = this.#getSteppedValue(Number(this.value), count);
+    if (next === null) {
+      return;
+    }
+    const value = this.#toValue(this.#format(`${next}`));
     if (value === this.value) {
       return;
     }

@@ -99,7 +99,47 @@ describe('NumberInput', () => {
   });
 
   it('should validate step', async () => {
-    const { el } = await setup(html`<forge-number-input step="2" value="3"></forge-number-input>`);
+    const { el } = await setup(html`<forge-number-input step="2"></forge-number-input>`);
+    el.valueAsNumber = 3;
+    await el.updateComplete;
+    expect(el.validity.stepMismatch).toBe(true);
+  });
+
+  it('should use min as the step base when validating step', async () => {
+    const { el } = await setup(html`<forge-number-input min="1" step="2" value="4"></forge-number-input>`);
+    expect(el.validity.stepMismatch).toBe(true);
+
+    el.valueAsNumber = 5;
+    await el.updateComplete;
+    expect(el.validity.stepMismatch).toBe(false);
+  });
+
+  it('should use the value attribute as the step base when min is not set', async () => {
+    const { el } = await setup(html`<forge-number-input step="2" value="1"></forge-number-input>`);
+    expect(el.validity.stepMismatch).toBe(false);
+
+    el.valueAsNumber = 4;
+    await el.updateComplete;
+    expect(el.validity.stepMismatch).toBe(true);
+
+    el.valueAsNumber = 7;
+    await el.updateComplete;
+    expect(el.validity.stepMismatch).toBe(false);
+  });
+
+  it('should prefer min over the value attribute as the step base', async () => {
+    const { el } = await setup(html`<forge-number-input min="0" step="2" value="1"></forge-number-input>`);
+    expect(el.validity.stepMismatch).toBe(true);
+  });
+
+  it('should use zero as the step base when neither min nor the value attribute is set', async () => {
+    const { el } = await setup(html`<forge-number-input step="2"></forge-number-input>`);
+    el.valueAsNumber = 4;
+    await el.updateComplete;
+    expect(el.validity.stepMismatch).toBe(false);
+
+    el.valueAsNumber = 3;
+    await el.updateComplete;
     expect(el.validity.stepMismatch).toBe(true);
   });
 
@@ -114,6 +154,76 @@ describe('NumberInput', () => {
     expect(el.valueAsNumber).toBe(10);
     el.stepDown(3);
     expect(el.valueAsNumber).toBe(-5);
+  });
+
+  it('should round to the nearest allowed step before stepping', async () => {
+    const { el } = await setup(html`<forge-number-input step="5"></forge-number-input>`);
+    el.valueAsNumber = 7;
+    el.stepUp();
+    expect(el.valueAsNumber).toBe(10);
+
+    el.valueAsNumber = 8;
+    el.stepDown();
+    expect(el.valueAsNumber).toBe(5);
+  });
+
+  it('should round to the nearest step from the step base when stepping', async () => {
+    const { el } = await setup(html`<forge-number-input min="1" step="5"></forge-number-input>`);
+    el.valueAsNumber = 7;
+    el.stepUp();
+    expect(el.valueAsNumber).toBe(11);
+  });
+
+  it('should not round the value when the step is any', async () => {
+    const { el } = await setup(html`<forge-number-input step="any"></forge-number-input>`);
+    el.valueAsNumber = 1.25;
+    el.stepUp();
+    expect(el.valueAsNumber).toBe(2.25);
+  });
+
+  it('should not introduce floating point noise when stepping by a decimal', async () => {
+    const { el } = await setup(html`<forge-number-input step="0.1"></forge-number-input>`);
+    el.stepUp(3);
+    await el.updateComplete;
+    expect(el.value).toBe('0.3');
+    expect(el.validity.stepMismatch).toBe(false);
+
+    el.stepUp(4);
+    expect(el.value).toBe('0.7');
+  });
+
+  it('should not introduce floating point noise when the step is any', async () => {
+    const { el } = await setup(html`<forge-number-input step="any"></forge-number-input>`);
+    el.value = '0.7';
+    await el.updateComplete;
+    el.stepUp();
+    expect(el.value).toBe('1.7');
+  });
+
+  it('should clamp to the largest allowed step at or below max', async () => {
+    const { el } = await setup(html`<forge-number-input step="3" max="10"></forge-number-input>`);
+    el.valueAsNumber = 6;
+    el.stepUp(5);
+    expect(el.valueAsNumber).toBe(9);
+  });
+
+  it('should clamp to the smallest allowed step at or above min', async () => {
+    const { el } = await setup(html`<forge-number-input step="3" min="1"></forge-number-input>`);
+    el.valueAsNumber = 5;
+    el.stepDown(5);
+    expect(el.valueAsNumber).toBe(1);
+  });
+
+  it('should not move the value in the wrong direction when the limit is between steps', async () => {
+    const { el } = await setup(html`<forge-number-input step="3" max="10"></forge-number-input>`);
+    el.valueAsNumber = 10;
+    const inputSpy = vi.fn();
+    el.addEventListener('input', inputSpy);
+
+    el.stepUp();
+
+    expect(el.valueAsNumber).toBe(10);
+    expect(inputSpy).not.toHaveBeenCalled();
   });
 
   it('should respect min and max when stepping', async () => {
