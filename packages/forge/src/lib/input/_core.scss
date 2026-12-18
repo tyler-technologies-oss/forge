@@ -87,11 +87,11 @@
 }
 
 @mixin hover {
-  border-color: #{theme.variable(border-neutral-strong)};
+  border-color: #{theme.variable(border-neutral-strongest)};
 }
 
 @mixin hover-invalid {
-  border-color: #{theme.variable(border-error-strong)};
+  border-color: #{theme.variable(border-error-strongest)};
 }
 
 @mixin focus {
@@ -121,7 +121,7 @@
 
   @include focus-indicator.provide-theme(
     (
-      color: #{theme.variable(border-error-strong)}
+      color: #{theme.variable(border-error-strongest)}
     )
   );
 }
