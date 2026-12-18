@@ -1,0 +1,1 @@
+import{Er as e,Qn as t,Ur as n,Z as r,i}from"../../../chunks/icon-B7lskxeA.js";i.define([r,t,e,n]);var a=document.querySelector(`forge-menu`);a&&(a.options=[{label:`View details`,value:`details`},{label:`Export data`,value:`export`},{label:`Remove card`,value:`remove`}]);

@@ -1,0 +1,1 @@
+import{Cr as e,En as t,Kn as n,Lt as r,i}from"../../../../chunks/icon-B7lskxeA.js";i.define([r,t,n,e]);var a=document.getElementById(`menu-button`),o=document.getElementById(`modal-drawer`);a?.addEventListener(`click`,()=>{o.open=!o.open});

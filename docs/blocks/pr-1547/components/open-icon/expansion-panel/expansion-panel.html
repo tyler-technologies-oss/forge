@@ -1,0 +1,47 @@
+<!--
+  @block Open Icon — Expansion Panel
+  @type component
+  @description An open icon inside an expansion panel's trigger button, rotating automatically as the panel opens and closes.
+  @tags open-icon, expansion-panel, trigger, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1547/" />
+    <title>Open Icon — Expansion Panel</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1547/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1547/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1547/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1547/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1547/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1547/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1547/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <button
+  type="button"
+  id="open-icon-panel-toggle"
+  class="flex items-center justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+  <span>Expansion panel</span>
+  <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+</button>
+<forge-expansion-panel trigger="open-icon-panel-toggle">
+  <div role="group">
+    Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ipsum error officia iure corporis veritatis ut quod quo libero ea repellendus, consequuntur porro
+    explicabo exercitationem minus pariatur debitis nihil at labore!
+  </div>
+</forge-expansion-panel>
+  </body>
+</html>

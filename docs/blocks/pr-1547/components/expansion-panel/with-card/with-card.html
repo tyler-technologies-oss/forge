@@ -1,0 +1,49 @@
+<!--
+  @block Expansion Panel — With Card
+  @type component
+  @description A card whose header button toggles an expansion panel holding the card's hidden detail.
+  @tags expansion-panel, with-card, trigger, storybook, component-example
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/blocks/pr-1547/" />
+    <title>Expansion Panel — With Card</title>
+    <link rel="stylesheet" href="https://cdn.forge.tylertech.com/v1/css/tyler-font.css" />
+    <link rel="stylesheet" href="/blocks/pr-1547/theme.css" />
+    <link rel="stylesheet" href="/blocks/pr-1547/styles.css" />
+    <style>
+      body {
+        opacity: 0;
+        transition: opacity 0.2s ease-in;
+      }
+      body.ready {
+        opacity: 1;
+      }
+    </style>
+    <script type="module" src="/blocks/pr-1547/forge-register.js"></script>
+    <script type="module" src="/blocks/pr-1547/ready-transition.js" id="ready-transition"></script>
+    <script type="module" src="/blocks/pr-1547/theme-listener.js" id="theme-listener"></script>
+    <script type="module" src="/blocks/pr-1547/height-reporter.js" id="height-reporter"></script>
+    <script type="module" src="/blocks/pr-1547/link-guard.js" id="link-guard"></script>
+  </head>
+  <body class=" overflow-y-auto overflow-x-hidden" style="background-color: transparent">
+    <forge-card>
+  <button
+    type="button"
+    id="card-panel-toggle"
+    class="flex justify-between w-full p-0 border-0 bg-transparent text-start text-inherit [font:inherit] [letter-spacing:inherit] cursor-pointer">
+    <span>Header text</span>
+    <forge-open-icon orientation="vertical" rotation="full"></forge-open-icon>
+  </button>
+  <forge-expansion-panel trigger="card-panel-toggle">
+    <p role="group">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Veritatis minus ut illum corporis incidunt quod temporibus consequatur rem! Libero rem nulla quod
+      corporis similique consequuntur facere laborum veniam error eius.
+    </p>
+  </forge-expansion-panel>
+</forge-card>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+import{i as e,tn as t}from"../../../chunks/icon-B7lskxeA.js";e.define([t]);

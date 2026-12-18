@@ -1,0 +1,1 @@
+function e(e){let t={type:`forge-block-height-change`,height:e};window.parent.postMessage(t,`*`)}window.self!==window.top&&(document.body.classList.add(`embedded`),new ResizeObserver(([t])=>{e(Math.ceil(t.target.getBoundingClientRect().height))}).observe(document.body,{box:`border-box`}));
