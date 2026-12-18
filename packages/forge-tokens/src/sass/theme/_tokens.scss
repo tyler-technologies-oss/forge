@@ -159,3 +159,6 @@ $translucent-tokens: (
 /// All tokens that only the Forge next theme defines.
 ///
 $next-tokens: map.merge(map.merge($legacy-tokens, $fallback-values), $translucent-tokens);
+
+/// @deprecated Use `$next-tokens`. Will be removed in the next minor version.
+$radix-tokens: $next-tokens;
