@@ -33,7 +33,7 @@
 }
 
 @mixin cell {
-  @include typography.style(heading3);
+  @include typography.style(display1);
 
   position: relative;
   box-sizing: border-box;
@@ -58,7 +58,7 @@
 }
 
 @mixin cell-hover {
-  border-color: #{theme.variable(border-neutral-strong)};
+  border-color: #{theme.variable(border-neutral-strongest)};
 }
 
 @mixin cell-invalid {
@@ -66,7 +66,7 @@
 }
 
 @mixin cell-invalid-hover {
-  border-color: #{theme.variable(border-error-strong)};
+  border-color: #{theme.variable(border-error-strongest)};
 }
 
 @mixin cell-ghost {
