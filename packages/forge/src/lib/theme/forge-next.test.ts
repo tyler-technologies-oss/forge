@@ -33,21 +33,21 @@ describe('Forge next theme', () => {
       expect(getIconColor(iconButton)).toBe(getThemeColor('on-error-container-minimum'));
     });
 
-    it('should use the text emphasis for the themed icon variant icon color', async () => {
+    it('should use medium emphasis text for the themed icon variant icon color', async () => {
       const iconButton = await createIconButton('<forge-icon-button theme="secondary"></forge-icon-button>');
-      expect(getIconColor(iconButton)).toBe(getThemeColor('text-high'));
+      expect(getIconColor(iconButton)).toBe(getThemeColor('text-medium'));
     });
 
-    it('should use the container color for the success icon variant icon color', async () => {
+    it('should use medium emphasis text for the success icon variant icon color', async () => {
       const iconButton = await createIconButton('<forge-icon-button theme="success"></forge-icon-button>');
-      expect(getIconColor(iconButton)).toBe(getThemeColor('on-success-container-minimum'));
+      expect(getIconColor(iconButton)).toBe(getThemeColor('text-medium'));
     });
 
-    it('should use the container colors for the themed filled variant', async () => {
+    it('should use the primary colors for the success filled variant', async () => {
       const iconButton = await createIconButton('<forge-icon-button variant="filled" theme="success"></forge-icon-button>');
       const root = iconButton.shadowRoot?.querySelector('[part=root]') as HTMLElement;
-      expect(getIconColor(iconButton)).toBe(getThemeColor('on-success-container'));
-      expect(getComputedStyle(root).backgroundColor).toBe(getThemeColor('success-container'));
+      expect(getIconColor(iconButton)).toBe(getThemeColor('on-primary'));
+      expect(getComputedStyle(root).backgroundColor).toBe(getThemeColor('primary'));
     });
 
     it('should not change the icon color of the filled variant', async () => {

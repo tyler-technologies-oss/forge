@@ -11,6 +11,7 @@ import Header from "./header.astro";
 import Example from "../../../components/Example.astro";
 import Rules from "../../../components/Rules.astro";
 import Rule from "../../../components/Rule.astro";
+import InlineMessage from "../../../components/docs/InlineMessage.astro";
 
 <Header />
 
@@ -41,10 +42,18 @@ Split buttons are particularly effective when space is limited and multiple rela
     rules={[
       "Don't group unrelated actions into one split button — use individual buttons instead.",
       "Don't use more than one filled split button per page or dialog.",
-      "Don't use success or warning themes — use primary.",
+      "Don't use color themes other than error — convey emphasis with the variant instead.",
     ]}
   />
 </Rules>
+
+## Variants and themes
+
+A split button takes the same emphasis levels as a <a href={`${import.meta.env.BASE_URL}components/button/usage/`}>button</a>: `filled` is primary, `tonal` is secondary, `outlined` is tertiary, and `text` is ghost. Use `theme="error"` only for destructive actions.
+
+<InlineMessage theme="warning" title="Deprecated">
+  The `raised` variant and the `secondary`, `tertiary`, `success`, `warning`, and `info` themes are deprecated and will be removed in the next major version. Use `filled` instead of `raised`, and convey emphasis with the variant instead of color. With `forge-next.css` loaded, these themes render as primary and `raised` renders as `filled`.
+</InlineMessage>
 
 ## With a menu
 
@@ -72,4 +81,3 @@ Set `dense` and `pill` to shape the group into a compact, rounded control.
   description="A dense, pill-shaped split button."
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/split-button/dense-and-pill/dense-and-pill.html"
 />
-

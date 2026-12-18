@@ -115,8 +115,8 @@ export interface IButtonComponent extends IBaseButton {
  * @cssclass forge-button--outlined - Outlined button variant.
  * @cssclass forge-button--tonal - Tonal button variant.
  * @cssclass forge-button--filled - Filled button variant.
- * @cssclass forge-button--raised - Raised button variant.
- * @cssclass forge-button--link - Link button variant.
+ * @cssclass forge-button--raised - Raised button variant. Deprecated: use `forge-button--filled` instead.
+ * @cssclass forge-button--link - Link button variant. Deprecated: use a plain `<a>` element instead.
  * @cssclass forge-button--dense - Dense height.
  * @cssclass forge-button--pill - Pill shape.
  */
@@ -131,6 +131,8 @@ export class ButtonComponent extends BaseButton {
 
   /**
    * Gets/sets the button variant.
+   *
+   * The `raised` and `link` variants are deprecated: use `filled` instead of `raised`, and a plain `<a>` element instead of `link`.
    * @default "text"
    * @attribute
    */
@@ -147,6 +149,8 @@ export class ButtonComponent extends BaseButton {
 
   /**
    * Gets/sets the button theme.
+   *
+   * Color themes other than `primary` and `error` are deprecated: use `primary` and convey emphasis with the variant instead.
    * @default "primary"
    * @attribute
    */

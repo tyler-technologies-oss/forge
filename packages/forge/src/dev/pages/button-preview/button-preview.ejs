@@ -1,0 +1,58 @@
+<div class="button-preview">
+  <p class="forge-typography--body1">Turn on Forge next in the header (or add <code>?next=1</code>) to preview the emphasis hierarchy: color themes other than error render as primary, and raised renders as filled. Markup is unchanged.</p>
+
+  <section>
+    <h2 class="forge-typography--heading2">Button</h2>
+    <div class="matrix" id="button-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">Icon button</h2>
+    <div class="matrix" id="icon-button-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">Toggle icon button</h2>
+    <div class="matrix" id="toggle-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">Button toggle group</h2>
+    <div class="matrix" id="toggle-group-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">CSS-only</h2>
+    <div class="matrix" id="css-only-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">Split button and FAB</h2>
+    <div class="matrix" id="other-matrix"></div>
+  </section>
+
+  <section>
+    <h2 class="forge-typography--heading2">Existing markup</h2>
+    <p class="forge-typography--body2">Button groups as teams build them today, with color themes carrying the hierarchy.</p>
+    <div class="examples">
+      <forge-toolbar>
+        <h3 slot="start" class="forge-typography--heading3">Review request</h3>
+        <forge-button slot="end" theme="error" variant="outlined">Reject</forge-button>
+        <forge-button slot="end" theme="success" variant="filled">Approve</forge-button>
+      </forge-toolbar>
+      <forge-toolbar>
+        <h3 slot="start" class="forge-typography--heading3">Edit record</h3>
+        <forge-button slot="end">Cancel</forge-button>
+        <forge-button slot="end" theme="secondary" variant="filled">Save draft</forge-button>
+        <forge-button slot="end" variant="raised">Publish</forge-button>
+      </forge-toolbar>
+      <forge-toolbar>
+        <h3 slot="start" class="forge-typography--heading3">Warnings</h3>
+        <forge-button slot="end" theme="warning" variant="tonal">Review warnings</forge-button>
+        <forge-button slot="end" theme="info" variant="outlined">Learn more</forge-button>
+      </forge-toolbar>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="button-preview.ts"></script>

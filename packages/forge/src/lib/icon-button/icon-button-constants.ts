@@ -38,7 +38,14 @@ export const ICON_BUTTON_CONSTANTS = {
   defaults
 };
 
-export type IconButtonVariant = 'icon' | 'outlined' | 'tonal' | 'filled' | 'raised';
-export type IconButtonTheme = Theme | 'default' | 'app-bar';
+/** @deprecated Use `filled` instead. The raised variant will be removed in the next major version. */
+export type IconButtonRaisedVariant = 'raised';
+export type IconButtonVariant = 'icon' | 'outlined' | 'tonal' | 'filled' | IconButtonRaisedVariant;
+/**
+ * @deprecated Use the `default` or `primary` theme and convey emphasis with the variant instead. Color themes other than
+ * `error` will be removed in the next major version.
+ */
+export type IconButtonColorTheme = Exclude<Theme, 'primary' | 'error'>;
+export type IconButtonTheme = 'default' | 'primary' | 'error' | IconButtonColorTheme | 'app-bar';
 export type IconButtonShape = 'circular' | 'squared';
 export type IconButtonDensity = Density;

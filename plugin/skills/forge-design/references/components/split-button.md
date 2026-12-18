@@ -25,7 +25,15 @@ Split buttons are particularly effective when space is limited and multiple rela
 
 - Don't group unrelated actions into one split button — use individual buttons instead.
 - Don't use more than one filled split button per page or dialog.
-- Don't use success or warning themes — use primary.
+- Don't use color themes other than error — convey emphasis with the variant instead.
+
+## Variants and themes
+
+A split button takes the same emphasis levels as a [button](./button.md): `filled` is primary, `tonal` is secondary, `outlined` is tertiary, and `text` is ghost. Use `theme="error"` only for destructive actions.
+
+**Deprecated**
+
+The `raised` variant and the `secondary`, `tertiary`, `success`, `warning`, and `info` themes are deprecated and will be removed in the next major version. Use `filled` instead of `raised`, and convey emphasis with the variant instead of color. With `forge-next.css` loaded, these themes render as primary and `raised` renders as `filled`.
 
 ## With a menu
 

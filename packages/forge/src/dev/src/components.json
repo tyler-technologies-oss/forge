@@ -9,6 +9,7 @@
   { "label": "Bottom sheet", "path": "/pages/bottom-sheet/bottom-sheet.html" },
   { "label": "Breadcrumb", "path": "/pages/breadcrumb/breadcrumb.html", "tags": ["navigation"] },
   { "label": "Button", "path": "/pages/button/button.html" },
+  { "label": "Button preview", "path": "/pages/button-preview/button-preview.html", "tags": ["emphasis", "next"] },
   { "label": "Button area", "path": "/pages/button-area/button-area.html" },
   { "label": "Button toggle", "path": "/pages/button-toggle/button-toggle.html", "tags": ["form"] },
   { "label": "Calendar", "path": "/pages/calendar/calendar.html", "tags": ["form"] },
