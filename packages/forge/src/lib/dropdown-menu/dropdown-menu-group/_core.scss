@@ -1,4 +1,3 @@
-@use '@tylertech/forge-tokens/sass/spacing';
 @use '../../option/option-group/core' as option-group-core;
 @use '../base/core' as base-core;
 @use '../base/token-utils' as *;
@@ -21,8 +20,6 @@
 @mixin label {
   @include option-group-core.label;
 
-  margin-block-start: #{spacing.variable('xsmall')};
-  margin-block-end: #{spacing.variable('xxsmall')};
   margin-inline-start: #{token('margin')};
   grid-column: 1 / -1;
 }

@@ -6,6 +6,7 @@ import type { OptionComponent } from '../../option/option/option.js';
 import type { PopoverComponent } from '../../popover/popover.js';
 import type { TimePickerNeoComponent } from './time-picker-neo.js';
 
+import '../../input/time-input/time-input.js';
 import './time-picker-neo.js';
 
 const getOptions = (el: TimePickerNeoComponent): OptionComponent[] => Array.from(el.querySelectorAll<OptionComponent>('forge-option'));
@@ -216,6 +217,42 @@ describe('forge-time-picker-neo', () => {
       await el.updateComplete;
       expect(el.values).toEqual(['09:00', '10:00']);
     });
+
+    it('should extend the selection to the focused time with shift+arrow', async () => {
+      const el = await setup(html`<forge-time-picker-neo multiple min="09:00" max="10:00"></forge-time-picker-neo>`);
+      el.focus();
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      await el.updateComplete;
+      expect(el.values).toEqual(['09:00', '09:30']);
+    });
+
+    it('should select the range from the last selected time with shift+space', async () => {
+      const el = await setup(html`<forge-time-picker-neo multiple min="09:00" max="10:00"></forge-time-picker-neo>`);
+      el.disabledTimes = ['09:30'];
+      await el.updateComplete;
+      await userEvent.click(getOption(el, '9:00 AM'));
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      await userEvent.keyboard('{Shift>} {/Shift}');
+      await el.updateComplete;
+      expect(el.values).toEqual(['09:00', '10:00']);
+    });
+
+    it('should select to the first and last times with ctrl+shift+home and end', async () => {
+      const el = await setup(html`<forge-time-picker-neo multiple min="09:00" max="10:00"></forge-time-picker-neo>`);
+      await userEvent.click(getOption(el, '9:30 AM'));
+      await userEvent.keyboard('{Control>}{Shift>}{End}{/Shift}{/Control}');
+      await el.updateComplete;
+      expect(el.values).toEqual(['09:30', '10:00']);
+    });
+
+    it('should not extend the selection with shift+arrow when multiple is not set', async () => {
+      const el = await setup(html`<forge-time-picker-neo min="09:00" max="10:00"></forge-time-picker-neo>`);
+      el.focus();
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      await el.updateComplete;
+      expect(el.values).toEqual([]);
+    });
   });
 
   describe('form association', () => {
@@ -291,6 +328,40 @@ describe('forge-time-picker-neo', () => {
     });
   });
 
+  describe('size', () => {
+    const getOptionRoot = (option: OptionComponent): HTMLElement => option.shadowRoot?.querySelector('[part="root"]') as HTMLElement;
+
+    it('should size the options as medium by default', async () => {
+      const el = await setup();
+      const [option] = getOptions(el);
+      await option.updateComplete;
+      expect(option.size).toBe('medium');
+      expect(getOptionRoot(option).offsetHeight).toBe(40);
+    });
+
+    it('should size the options with the size property', async () => {
+      const el = await setup(html`<forge-time-picker-neo size="small"></forge-time-picker-neo>`);
+      const [option] = getOptions(el);
+      await option.updateComplete;
+      expect(option.size).toBe('small');
+      expect(getOptionRoot(option).offsetHeight).toBe(32);
+    });
+
+    it('should use the size of the time input that it is placed in unless it sets its own', async () => {
+      const screen = render(html`
+        <forge-time-input size="large">
+          <forge-time-picker-neo slot="picker"></forge-time-picker-neo>
+          <forge-time-picker-neo slot="picker" size="small"></forge-time-picker-neo>
+        </forge-time-input>
+      `);
+      const [inherited, explicit] = Array.from(screen.container.querySelectorAll<TimePickerNeoComponent>('forge-time-picker-neo'));
+      await inherited.updateComplete;
+      await explicit.updateComplete;
+      await vi.waitFor(() => expect(getOptions(inherited)[0].size).toBe('large'));
+      expect(getOptions(explicit)[0].size).toBe('small');
+    });
+  });
+
   describe('modal', () => {
     const setupModal = async (open = false): Promise<{ el: TimePickerNeoComponent; button: HTMLButtonElement; popover: PopoverComponent }> => {
       const screen = render(html`
@@ -328,7 +399,7 @@ describe('forge-time-picker-neo', () => {
     it('should dispatch a toggle event when the popover opens and closes', async () => {
       const { el } = await setupModal();
       const states: string[] = [];
-      el.addEventListener('forge-time-picker-neo-toggle', evt => states.push(evt.detail.newState));
+      el.addEventListener('toggle', evt => states.push((evt as ToggleEvent).newState));
       el.open = true;
       await vi.waitFor(() => expect(states).toEqual(['open']));
       el.open = false;
@@ -384,6 +455,100 @@ describe('forge-time-picker-neo', () => {
       el.disabled = true;
       await el.updateComplete;
       expect(el.open).toBe(false);
+    });
+
+    it('should mark the anchor as expanded while the popover is open', async () => {
+      const { el, button } = await setupModal();
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      el.open = true;
+      await el.updateComplete;
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('should not move focus when initial-focus is none', async () => {
+      const { el, button } = await setupModal();
+      el.initialFocus = 'none';
+      button.focus();
+      el.open = true;
+      await el.updateComplete;
+      await new Promise(resolve => setTimeout(resolve, 100));
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('should focus the last time when initial-focus is last', async () => {
+      const { el } = await setupModal();
+      el.initialFocus = 'last';
+      el.open = true;
+      await vi.waitFor(() => expect(document.activeElement).toBe(el));
+      await userEvent.keyboard('{Enter}');
+      await el.updateComplete;
+      expect(el.value).toBe('10:00');
+    });
+
+    describe('trigger', () => {
+      const setupTrigger = async (): Promise<{ el: TimePickerNeoComponent; button: HTMLButtonElement }> => {
+        const screen = render(html`
+          <button id="trigger">Pick a time</button>
+          <forge-time-picker-neo modal trigger="trigger" min="09:00" max="10:00" aria-label="Start time"></forge-time-picker-neo>
+        `);
+        const el = screen.container.querySelector<TimePickerNeoComponent>('forge-time-picker-neo') as TimePickerNeoComponent;
+        await el.updateComplete;
+        return { el, button: screen.container.querySelector('button') as HTMLButtonElement };
+      };
+
+      it('should open and close the popover when the trigger is clicked', async () => {
+        const { el, button } = await setupTrigger();
+        await userEvent.click(button);
+        await vi.waitFor(() => expect(el.open).toBe(true));
+        await userEvent.click(button);
+        await vi.waitFor(() => expect(el.open).toBe(false));
+      });
+
+      it('should mark the trigger as a listbox popup', async () => {
+        const { button } = await setupTrigger();
+        expect(button.getAttribute('aria-haspopup')).toBe('listbox');
+        expect(button.getAttribute('aria-expanded')).toBe('false');
+      });
+
+      it('should open and focus the first time when arrow down is pressed on the trigger', async () => {
+        const { el, button } = await setupTrigger();
+        button.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await vi.waitFor(() => expect(el.open).toBe(true));
+        await vi.waitFor(() => expect(document.activeElement).toBe(el));
+        await userEvent.keyboard('{Enter}');
+        await el.updateComplete;
+        expect(el.value).toBe('09:00');
+      });
+
+      it('should open and focus the last time when arrow up is pressed on the trigger', async () => {
+        const { el, button } = await setupTrigger();
+        button.focus();
+        await userEvent.keyboard('{ArrowUp}');
+        await vi.waitFor(() => expect(el.open).toBe(true));
+        await vi.waitFor(() => expect(document.activeElement).toBe(el));
+        await userEvent.keyboard('{Enter}');
+        await el.updateComplete;
+        expect(el.value).toBe('10:00');
+      });
+
+      it('should dispatch a cancelable beforetoggle event when the trigger is clicked', async () => {
+        const { el, button } = await setupTrigger();
+        el.addEventListener('beforetoggle', evt => evt.preventDefault());
+        await userEvent.click(button);
+        await new Promise(resolve => setTimeout(resolve, 100));
+        expect(el.open).toBe(false);
+      });
+
+      it('should stop responding to the trigger when it is removed', async () => {
+        const { el, button } = await setupTrigger();
+        el.trigger = null;
+        await el.updateComplete;
+        button.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await new Promise(resolve => setTimeout(resolve, 100));
+        expect(el.open).toBe(false);
+      });
     });
 
     it('should render the list inline when modal is turned off', async () => {

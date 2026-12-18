@@ -140,15 +140,15 @@ export class ListboxComponent {
     return this.nativeElement.allowDeselect;
   }
 
-  /** Whether the listbox's options use a dense layout. */
-  @Input({ transform: booleanAttribute })
-  public set dense(value: ListboxComponentCustomElement['dense']) {
+  /** The size of the options. Defaults to the size of the input that the listbox is attached to, or `medium`. */
+  @Input()
+  public set size(value: ListboxComponentCustomElement['size']) {
     this.zone.runOutsideAngular(() => {
-      this.nativeElement.dense = value;
+      this.nativeElement.size = value;
     });
   }
-  public get dense(): ListboxComponentCustomElement['dense'] {
-    return this.nativeElement.dense;
+  public get size(): ListboxComponentCustomElement['size'] {
+    return this.nativeElement.size;
   }
 
   constructor() {

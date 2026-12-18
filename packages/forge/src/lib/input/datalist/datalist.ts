@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } fr
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import { SELECT_LIKE_MULTIPLE, toggleFocusIndicator } from '../../constants.js';
-import { BaseLitElement } from '../../core/base/base-lit-element.js';
+import { BaseModalListboxComponent } from '../../listbox/base/base-modal-listbox.js';
 import { OptionComponent } from '../../option/option/option.js';
 import { PopoverComponent } from '../../popover/popover.js';
 import type { BaseInputComponent } from '../base/base-input.js';
@@ -42,12 +42,19 @@ const OPTION_TAG_NAME = 'forge-option';
  * Set `exclusive` to restrict the input to the values of the options. The first option is active when the suggestions open, and a value
  * that matches no option is cleared when the input loses focus or Enter is pressed.
  *
+ * The option whose value matches the input's value is marked as selected.
+ *
  * Selecting a suggestion updates the input's `value` and dispatches `input` and `change` events from the input. A chip input adds the
  * suggestion as a chip instead. A datalist works with every input except the textarea, password, select and file inputs.
  *
  * Set `multiple` to let the user pick several suggestions from one chip input: the suggestions stay open after one is picked, a picked suggestion is
  * marked as selected (and picking it again removes its chip), and `min` and `max` limit how many chips there can be. Inputs that hold a single value
  * ignore `multiple`.
+ *
+ * The options are sized to match the input that they are suggested for, unless `size` is set on the datalist.
+ *
+ * The suggestions are shown in a popover that is anchored to the input that is currently active, so `modal`, `open`, and `anchorElement`
+ * are managed by the datalist. The input keeps focus the whole time, and sets `aria-expanded` and the active option on its own control.
  *
  * @dependency forge-option
  * @dependency forge-popover
@@ -58,7 +65,7 @@ const OPTION_TAG_NAME = 'forge-option';
  * @slot - The `<forge-option>` elements to suggest.
  */
 @customElement(DATALIST_TAG_NAME)
-export class DatalistComponent extends BaseLitElement {
+export class DatalistComponent extends BaseModalListboxComponent<OptionComponent> {
   public static styles = unsafeCSS(styles);
 
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
@@ -120,32 +127,23 @@ export class DatalistComponent extends BaseLitElement {
   @property({ type: Number })
   public max: number | null = null;
 
-  @query('forge-popover')
-  private _popover!: PopoverComponent;
-
   @query('.list')
   private _list!: HTMLElement;
 
-  readonly #internals: ElementInternals;
   readonly #inputs = new Set<BaseInputComponent>();
   readonly #generated = new Set<HTMLElement>();
   readonly #observer = new MutationObserver(() => this.#onMutation());
   #activeInput: BaseInputComponent | null = null;
   #activeOption: HTMLElement | null = null;
-  #open = false;
   #selecting = false;
   #requestId = 0;
   #optionIdCounter = 0;
 
   constructor() {
     super();
-    this.#internals = this.attachInternals();
-    this.#internals.role = 'listbox';
-  }
-
-  /** Whether the suggestions are visible. */
-  public get open(): boolean {
-    return this.#open;
+    this.modal = true;
+    this.initialFocus = 'none';
+    this.addEventListener('forge-popover-toggle', evt => evt.stopPropagation());
   }
 
   /** @ignore */
@@ -173,12 +171,13 @@ export class DatalistComponent extends BaseLitElement {
 
   /** @ignore */
   public getInputState(input: BaseInputComponent): DatalistInputState {
-    const active = this.#open && this.#activeInput === input;
+    const active = this.open && this.#activeInput === input;
     return { expanded: active, activeOption: active ? this.#activeOption : null };
   }
 
   public override connectedCallback(): void {
     super.connectedCallback();
+    this.removeAttribute('tabindex');
     this.#inputs.forEach(input => this.#listen(input));
     this.#observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['value', 'disabled'] });
     this.#requestInputUpdates();
@@ -192,38 +191,53 @@ export class DatalistComponent extends BaseLitElement {
   }
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
     if (changedProperties.has('multiple')) {
-      this.#internals.ariaMultiSelectable = this.multiple ? 'true' : null;
+      this._internals.ariaMultiSelectable = this.multiple ? 'true' : null;
     }
   }
 
   public override updated(changedProperties: PropertyValues<this>): void {
+    super.updated(changedProperties);
+    if (changedProperties.has('open') && changedProperties.get('open') !== undefined) {
+      if (!this.open) {
+        this.#setActiveOption(null);
+      }
+      this.#notifyInputs();
+    }
     if (this.hasUpdated && (changedProperties.has('multiple') || changedProperties.has('min') || changedProperties.has('max'))) {
       this.#syncSelection();
       this.#notifyInputs();
     }
-    if (changedProperties.has('optionsCallback') && changedProperties.get('optionsCallback') !== undefined && this.#open && this.#activeInput) {
+    if (changedProperties.has('optionsCallback') && changedProperties.get('optionsCallback') !== undefined && this.open && this.#activeInput) {
       this.#show(this.#activeInput);
     }
-    if (this.hasUpdated && changedProperties.has('nonNarrowing') && this.#open && this.#activeInput && !this.optionsCallback) {
+    if (this.hasUpdated && changedProperties.has('nonNarrowing') && this.open && this.#activeInput && !this.optionsCallback) {
       this.#applyFilter(this.#activeInput.value);
     }
   }
 
-  public render(): TemplateResult {
+  protected override _renderList(): TemplateResult {
     return html`
-      <forge-popover
-        class="popover"
-        part="popover"
-        trigger-type="manual"
-        placement="bottom-start"
-        anchor-accessibility="none"
-        @forge-popover-toggle=${this.#onToggle}>
-        <div class="list" part="list" @mousedown=${this.#onMouseDown} @click=${this.#onClick}>
-          <slot></slot>
-        </div>
-      </forge-popover>
+      <div class="list" part="list" @mousedown=${this.#onMouseDown} @click=${this._handleClick}>
+        <slot></slot>
+      </div>
     `;
+  }
+
+  protected override _activateItem(option: OptionComponent): void {
+    this.#select(option);
+  }
+
+  protected override _handleClick(event: Event): void {
+    const option = this._getItemFromEvent(event);
+    if (option) {
+      this._activateItem(option);
+    }
+  }
+
+  protected override _getAriaTarget(): null {
+    return null;
   }
 
   #listen(input: BaseInputComponent): void {
@@ -263,7 +277,9 @@ export class DatalistComponent extends BaseLitElement {
   }
 
   #syncSelection(): void {
-    const selection = this.multiple && this.#activeInput ? this.#activeInput.getListSelection() : [];
+    const input = this.#activeInput;
+    const value = input?.getListValue();
+    const selection = this.multiple ? (input?.getListSelection() ?? []) : value ? [value] : [];
     for (const option of this.#getOptions()) {
       option.selected = selection.includes(this.#getValue(option));
     }
@@ -335,6 +351,7 @@ export class DatalistComponent extends BaseLitElement {
 
     const requestId = ++this.#requestId;
     this.#activeInput = input;
+    this._inputSize = input.size;
 
     if (this.optionsCallback) {
       const configs = await Promise.resolve(this.optionsCallback(input.value)).catch(() => []);
@@ -374,23 +391,19 @@ export class DatalistComponent extends BaseLitElement {
   #openPopover(input: BaseInputComponent): void {
     const anchor = input.shadowRoot?.querySelector<HTMLElement>('[part="container"]') ?? input;
     this._list.style.minInlineSize = `${anchor.getBoundingClientRect().width}px`;
-    this.#internals.ariaLabel = input.label || input.getAttribute('aria-label') || null;
-    this._popover.anchorElement = anchor;
-    this._popover.open = true;
-    this.#open = true;
+    this._internals.ariaLabel = input.label || input.getAttribute('aria-label') || null;
+    this.anchorElement = anchor;
+    this.open = true;
     this.#notifyInputs();
   }
 
   #close(): void {
     this.#requestId++;
     this.#setActiveOption(null);
-    if (!this.#open) {
+    if (!this.open) {
       return;
     }
-    this.#open = false;
-    if (this._popover) {
-      this._popover.open = false;
-    }
+    this.open = false;
     this.#notifyInputs();
   }
 
@@ -480,22 +493,13 @@ export class DatalistComponent extends BaseLitElement {
   }
 
   #onMutation(): void {
-    if (this.#open && this.#activeInput && !this.optionsCallback) {
+    if (this.open && this.#activeInput && !this.optionsCallback) {
       this.#applyFilter(this.#activeInput.value);
       if (!this.#getOptions().some(option => !option.hidden)) {
         this.#close();
       }
     }
   }
-
-  readonly #onToggle = (event: CustomEvent<{ newState: 'open' | 'closed' }>): void => {
-    event.stopPropagation();
-    if (event.detail.newState === 'closed' && this.#open) {
-      this.#open = false;
-      this.#setActiveOption(null);
-      this.#notifyInputs();
-    }
-  };
 
   readonly #onInput = (event: Event): void => {
     if (this.#selecting || !this.#isFromControl(event)) {
@@ -505,7 +509,7 @@ export class DatalistComponent extends BaseLitElement {
   };
 
   readonly #onChange = (event: Event): void => {
-    if (this.#open && this.#activeInput === event.currentTarget) {
+    if (this.open && this.#activeInput === event.currentTarget) {
       this.#syncSelection();
     }
   };
@@ -515,7 +519,7 @@ export class DatalistComponent extends BaseLitElement {
       return;
     }
     const input = event.currentTarget as BaseInputComponent;
-    const isActiveInput = this.#open && this.#activeInput === input;
+    const isActiveInput = this.open && this.#activeInput === input;
 
     switch (event.key) {
       case 'ArrowDown':
@@ -545,7 +549,7 @@ export class DatalistComponent extends BaseLitElement {
       return;
     }
     const input = event.currentTarget as BaseInputComponent;
-    if (this.#open && this.#activeInput === input) {
+    if (this.open && this.#activeInput === input) {
       return;
     }
     this.#show(input);
@@ -558,12 +562,5 @@ export class DatalistComponent extends BaseLitElement {
 
   readonly #onMouseDown = (event: MouseEvent): void => {
     event.preventDefault();
-  };
-
-  readonly #onClick = (event: MouseEvent): void => {
-    const option = event.composedPath().find((target): target is OptionComponent => target instanceof HTMLElement && target.localName === OPTION_TAG_NAME);
-    if (option) {
-      this.#select(option);
-    }
   };
 }

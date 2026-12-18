@@ -6,6 +6,7 @@
 @use '@tylertech/forge-tokens/sass/theme';
 @use '@tylertech/forge-tokens/sass/typography';
 @use '../focus-indicator';
+@use '../icon-button/token-utils' as icon-button;
 @use './token-utils' as *;
 
 @forward './token-utils';
@@ -96,7 +97,7 @@
       outward-offset: 0px
     )
   );
-  @include focus-indicator.standalone(outward, '::after', ':focus-within');
+  @include focus-indicator.standalone(outward, '::after', ':focus', '.control');
 }
 
 @mixin ghost {
@@ -209,6 +210,7 @@
 }
 
 $sizes: (
+  'extra-small': 24px,
   'small': 32px,
   'medium': 40px,
   'large': 48px,
@@ -217,6 +219,19 @@ $sizes: (
 
 @mixin size($size) {
   block-size: map.get($sizes, $size);
+}
+
+@mixin extra-small {
+  @include icon-button.provide-theme(
+    (
+      density-small-size: 20px,
+      density-small-icon-size: 1rem
+    )
+  );
+}
+
+@mixin extra-small-list-icon {
+  --forge-icon-size: 18px;
 }
 
 @mixin picker-button {

@@ -1,6 +1,8 @@
+@use '../../listbox/base/core' as listbox-core;
+@use '../../listbox/token-utils' as listbox;
+
 :host {
-  display: block;
-  outline: none;
+  @include listbox-core.host;
 }
 
 :host([hidden]) {
@@ -12,13 +14,17 @@
 }
 
 .popover {
-  &::part(surface) {
-    max-block-size: 256px;
-    margin-block: 4px;
-    overflow-y: auto;
-  }
+  @include listbox-core.popover;
 }
 
 .list {
+  @include listbox.tokens(
+    $includes: (
+      margin,
+      divider-margin
+    )
+  );
+  @include listbox-core.list;
+
   display: block;
 }

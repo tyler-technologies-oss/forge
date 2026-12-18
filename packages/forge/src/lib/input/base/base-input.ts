@@ -1,4 +1,4 @@
-import { consume, ContextRoot } from '@lit/context';
+import { consume, ContextRoot, provide } from '@lit/context';
 import { tylIconArrowDropDown, tylIconClose, tylIconError, tylIconWarning } from '@tylertech/tyler-icons';
 import { CSSResultGroup, html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -12,6 +12,7 @@ import { IconRegistry } from '../../icon/index.js';
 import { DATALIST_TAG_NAME } from '../datalist/datalist-constants.js';
 import type { DatalistComponent } from '../datalist/datalist.js';
 import {
+  INPUT_SIZE,
   InputSize,
   INPUT_ARIA_REFERENCE_ATTRIBUTES,
   INPUT_CONTROL_ID,
@@ -209,10 +210,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
   public noRequiredMark = false;
 
   /**
-   * The size of the input.
+   * The size of the input. Listboxes within the input, such as a picker, use the same size unless they set their own.
    * @default 'medium'
    * @attribute
    */
+  @provide({ context: INPUT_SIZE })
   @property()
   public size: InputSize = 'medium';
 
@@ -477,6 +479,11 @@ export abstract class BaseInputComponent extends BaseLitElement {
     data.append(this.name, this.value);
     data.append(dirname, getComputedStyle(this._control).direction === 'rtl' ? 'rtl' : 'ltr');
     return data;
+  }
+
+  /** @ignore The value that a datalist that is not `multiple` marks its matching option as selected for. Inputs that hold more than one value return an empty string. */
+  public getListValue(): string {
+    return `${this.value ?? ''}`;
   }
 
   /** @ignore The values that are selected through a datalist with `multiple`. Only inputs that hold more than one value return anything. */

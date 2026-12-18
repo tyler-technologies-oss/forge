@@ -1,38 +1,30 @@
 import { consume, ContextRoot, provide } from '@lit/context';
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, PropertyValues, render, TemplateResult, unsafeCSS } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { SELECT_LIKE_DISABLED, SELECT_LIKE_MULTIPLE, toggleFocusIndicator } from '../../constants.js';
-import { BaseLitElement } from '../../core/base/base-lit-element.js';
+import { SELECT_LIKE_DISABLED, SELECT_LIKE_MULTIPLE } from '../../constants.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
-import { composedPathFrom } from '../../core/utils/event-utils.js';
-import { FocusGroupController } from '../../core/utils/focus-group.js';
 import { FormRestoreReason, FormRestoreState } from '../../core/utils/form-utils.js';
-import { KeyActionController } from '../../core/utils/key-action.js';
 import { toggleState } from '../../core/utils/utils.js';
 import { TIME_INPUT_TAG_NAME } from '../../input/time-input/time-input-constants.js';
+import { BaseModalListboxComponent } from '../../listbox/base/base-modal-listbox.js';
 import { OPTION_CONSTANTS } from '../../option/option/option-constants.js';
 import { OptionComponent } from '../../option/option/option.js';
-import type { OverlayPlacement } from '../../overlay/overlay-constants.js';
 import { PopoverComponent } from '../../popover/popover.js';
-import type { IPopoverToggleEventData } from '../../popover/popover-constants.js';
 import {
   SECONDS_PER_MINUTE,
   TIME_PICKER_NEO_BAD_INPUT_MESSAGE,
   TIME_PICKER_NEO_DEFAULT_FORMAT,
   TIME_PICKER_NEO_DEFAULT_MAX,
   TIME_PICKER_NEO_DEFAULT_MIN,
-  TIME_PICKER_NEO_DEFAULT_PLACEMENT,
   TIME_PICKER_NEO_INPUT_CONFIG,
   TimePickerNeoInputConfig,
   TIME_PICKER_NEO_DEFAULT_STEP,
   TIME_PICKER_NEO_NOW_ATTRIBUTE,
   TIME_PICKER_NEO_NOW_LABEL,
   TIME_PICKER_NEO_TAG_NAME,
-  TIME_PICKER_NEO_TOGGLE_EVENT,
-  TimePickerNeoTime,
-  TimePickerNeoToggleEventData
+  TimePickerNeoTime
 } from './time-picker-neo-constants.js';
 import { formatTime, generateTimes, parseTime, sanitizeStep, serializeTime } from './time-picker-neo-utils.js';
 
@@ -50,9 +42,6 @@ interface TimePickerNeoItem {
 declare global {
   interface HTMLElementTagNameMap {
     'forge-time-picker-neo': TimePickerNeoComponent;
-  }
-  interface HTMLElementEventMap {
-    'forge-time-picker-neo-toggle': CustomEvent<TimePickerNeoToggleEventData>;
   }
 }
 
@@ -72,27 +61,26 @@ declare global {
  * are managed by the picker, so do not add or remove children.
  *
  * By default the list is shown inline. Set `modal` to show it in a popover that is controlled with `open` and positioned around
- * the `anchor`. Provide an accessible name with `aria-label` or `aria-labelledby`.
+ * the `anchor`, or the previous sibling element when there is no `anchor` or `trigger`. Provide an accessible name with `aria-label`
+ * or `aria-labelledby`.
  *
  * @dependency forge-option
  * @dependency forge-popover
  *
  * @event {Event} input - Dispatches when the selection changes.
  * @event {Event} change - Dispatches when the selection changes. Cancel it to revert the selection.
- * @event {CustomEvent<TimePickerNeoToggleEventData>} forge-time-picker-neo-toggle - Dispatches when the popover opens or closes.
+ *
+ * @cssproperty --forge-listbox-margin - The block padding around the options.
  *
  * @csspart list - The element that contains the options.
- * @csspart popover - The popover that contains the list when `modal` is set.
  *
  * @state disabled - Applied when the picker is disabled.
  * @state multiple - Applied when the picker allows multiple selection.
- * @state modal - Applied when the picker is shown in a popover.
- * @state open - Applied when the popover is open.
  *
  * @slot - The generated options.
  */
 @customElement(TIME_PICKER_NEO_TAG_NAME)
-export class TimePickerNeoComponent extends BaseLitElement {
+export class TimePickerNeoComponent extends BaseModalListboxComponent<OptionComponent> {
   public static styles = unsafeCSS(styles);
   public static formAssociated = true;
 
@@ -185,47 +173,6 @@ export class TimePickerNeoComponent extends BaseLitElement {
   public now = false;
 
   /**
-   * Whether the list is shown in a popover, positioned around the `anchor`, instead of inline.
-   * @default false
-   * @attribute
-   */
-  @property({ type: Boolean, reflect: true })
-  public modal = false;
-
-  /**
-   * Whether the popover is open. Only applies when `modal` is set. The popover closes when a time is selected (unless `multiple`),
-   * and when the user dismisses it.
-   * @default false
-   * @attribute
-   */
-  @property({ type: Boolean, reflect: true })
-  public open = false;
-
-  /**
-   * The id of the element that the popover is anchored to. When there is no anchor, the previous sibling element is used.
-   * The anchor receives `aria-haspopup="listbox"` and an `aria-expanded` state.
-   * @default null
-   * @attribute
-   */
-  @property()
-  public anchor: string | null = null;
-
-  /**
-   * The element that the popover is anchored to. Takes precedence over `anchor`.
-   * @default null
-   */
-  @property({ attribute: false })
-  public anchorElement: HTMLElement | null = null;
-
-  /**
-   * The placement of the popover relative to the anchor.
-   * @default 'bottom-start'
-   * @attribute
-   */
-  @property()
-  public placement: OverlayPlacement = TIME_PICKER_NEO_DEFAULT_PLACEMENT;
-
-  /**
    * The name of the picker, submitted with form data.
    * @default ''
    * @attribute
@@ -265,49 +212,12 @@ export class TimePickerNeoComponent extends BaseLitElement {
   @state()
   private _inputConfig?: TimePickerNeoInputConfig;
 
-  @query('forge-popover')
-  private _popover?: PopoverComponent;
-
-  readonly #internals: ElementInternals;
   readonly #validationHelper = document.createElement('input');
   #defaultValues: string[] = [];
-  #ariaAnchor: HTMLElement | null = null;
-  #returnFocusTo: HTMLElement | null = null;
-
-  readonly #focusGroup = new FocusGroupController<OptionComponent>(this, {
-    selector: OPTION_CONSTANTS.elementName,
-    orientation: 'vertical',
-    wrap: true,
-    useActiveDescendant: true,
-    onFocusChange: args => {
-      args.newElement[toggleFocusIndicator](args.focusVisible);
-      args.oldElement?.[toggleFocusIndicator](false);
-      args.newElement.scrollIntoView({ block: 'nearest' });
-    }
-  });
 
   constructor() {
     super();
-    this.#internals = this.attachInternals();
     this.#validationHelper.type = 'time';
-    new KeyActionController(this, {
-      actions: [
-        { key: ['ArrowUp', 'ArrowDown'], handler: evt => this.#focusGroup.fromEvent(evt, { focusVisible: true }), allowRepeat: true, allowDefault: true },
-        { key: ['Home', 'End'], handler: evt => this.#focusGroup.fromEvent(evt, { focusVisible: true }) },
-        { key: [' ', 'Enter'], handler: () => this.#handleSelectKey() },
-        {
-          key: [
-            { key: 'a', modifier: 'ctrl' },
-            { key: 'a', modifier: 'meta' }
-          ],
-          handler: evt => this.#handleSelectAllKey(evt)
-        },
-        { key: 'Escape', handler: () => this.#handleEscapeKey(), allowDefault: true }
-      ],
-      searchHandler: searchString => this.#handleTypeAhead(searchString)
-    });
-    this.addEventListener('blur', () => this.#focusGroup.currentElement?.[toggleFocusIndicator](false));
-    this.addEventListener('focusout', evt => this.#handleFocusOut(evt));
   }
 
   public override connectedCallback(): void {
@@ -317,17 +227,10 @@ export class TimePickerNeoComponent extends BaseLitElement {
       TimePickerNeoComponent.contextRoot.attach(timeInput);
     }
     super.connectedCallback();
-    setDefaultAria(this, this.#internals, {
-      role: 'listbox',
-      ariaOrientation: 'vertical',
+    setDefaultAria(this, this._internals, {
       ariaMultiSelectable: this.multiple ? 'true' : null,
       ariaDisabled: this.disabled ? 'true' : null
     });
-  }
-
-  public override disconnectedCallback(): void {
-    super.disconnectedCallback();
-    this.#updateAnchorAria(null);
   }
 
   public override firstUpdated(): void {
@@ -336,67 +239,36 @@ export class TimePickerNeoComponent extends BaseLitElement {
 
   public override willUpdate(changedProperties: PropertyValues<this>): void {
     if (changedProperties.has('multiple')) {
-      setDefaultAria(this, this.#internals, { ariaMultiSelectable: this.multiple ? 'true' : null });
-      toggleState(this.#internals, 'multiple', this.multiple);
+      setDefaultAria(this, this._internals, { ariaMultiSelectable: this.multiple ? 'true' : null });
+      toggleState(this._internals, 'multiple', this.multiple);
       if (!this.multiple && this.values.length > 1) {
         this.values = [this.values[0]];
       }
     }
 
     if (changedProperties.has('disabled')) {
-      setDefaultAria(this, this.#internals, { ariaDisabled: this.disabled ? 'true' : null });
-      toggleState(this.#internals, 'disabled', this.disabled);
+      setDefaultAria(this, this._internals, { ariaDisabled: this.disabled ? 'true' : null });
+      toggleState(this._internals, 'disabled', this.disabled);
       if (this.disabled) {
         this.open = false;
       }
     }
 
+    super.willUpdate(changedProperties);
+
     if (changedProperties.has('modal') || changedProperties.has('open') || changedProperties.has('disabled')) {
-      const hidden = this.modal && !this.open;
-      setDefaultAria(this, this.#internals, { ariaHidden: hidden ? 'true' : null });
-      this.tabIndex = this.disabled || hidden ? -1 : 0;
-      toggleState(this.#internals, 'modal', this.modal);
-      toggleState(this.#internals, 'open', this.open);
+      this.tabIndex = this.disabled || this._hidden ? -1 : 0;
     }
 
     this.#updateFormValue();
     render(this.#renderOptions(), this, { host: this });
   }
 
-  public override updated(changedProperties: PropertyValues<this>): void {
-    if (!this.modal) {
-      this.#updateAnchorAria(null);
-      return;
-    }
-
-    const popover = this._popover;
-    if (!popover) {
-      return;
-    }
-    const anchorElement = this.#resolveAnchor();
-    popover.anchorElement = anchorElement as HTMLElement;
-    this.#updateAnchorAria(anchorElement);
-    if (popover.open !== this.open) {
-      popover.open = this.open;
-    }
-    if (changedProperties.has('open') && this.open !== !!changedProperties.get('open')) {
-      this.#handleOpenChange();
-    }
-  }
-
-  public render(): TemplateResult {
-    const list = html`
-      <div class="list" part="list" @click=${this.#handleClick}>
+  protected override _renderList(): TemplateResult {
+    return html`
+      <div class="list" part="list" @click=${this._handleClick}>
         <slot></slot>
       </div>
-    `;
-    if (!this.modal) {
-      return list;
-    }
-    return html`
-      <forge-popover class="popover" part="popover" trigger-type="manual" placement=${this.placement} @forge-popover-toggle=${this.#handlePopoverToggle}>
-        ${list}
-      </forge-popover>
     `;
   }
 
@@ -471,12 +343,24 @@ export class TimePickerNeoComponent extends BaseLitElement {
   // Selection
   // *****
 
-  #optionIsSelectable(option: OptionComponent): boolean {
-    return !option.disabled && !this.disabled;
+  protected override _isMultiple(): boolean {
+    return this.multiple;
+  }
+
+  protected override _isSelectionAllowed(): boolean {
+    return !this.disabled;
+  }
+
+  protected override _getDefaultAnchor(): HTMLElement | null {
+    return this.previousElementSibling as HTMLElement | null;
+  }
+
+  protected override _activateItem(option: OptionComponent): void {
+    this.#selectOption(option);
   }
 
   #selectOption(option: OptionComponent): void {
-    if (!this.#optionIsSelectable(option)) {
+    if (!this._isItemSelectable(option)) {
       return;
     }
     const isNow = option.hasAttribute(TIME_PICKER_NEO_NOW_ATTRIBUTE);
@@ -487,10 +371,12 @@ export class TimePickerNeoComponent extends BaseLitElement {
 
     const previousValues = this.values;
     const selected = this.#selectedTimes();
+    let nextAnchor: OptionComponent | undefined = option;
     if (this.multiple) {
       const next = new Set(selected);
       if (next.has(time) && !isNow) {
         next.delete(time);
+        nextAnchor = this._selectionAnchor;
       } else {
         next.add(time);
       }
@@ -501,138 +387,66 @@ export class TimePickerNeoComponent extends BaseLitElement {
       this.values = [serializeTime(time)];
     }
 
-    this.#dispatchEvent('input', false);
-    if (!this.#dispatchEvent('change', true)) {
-      this.values = previousValues;
+    if (!this.#emitValueChange(previousValues)) {
       return;
     }
 
+    this._selectionAnchor = nextAnchor;
     if (!this.multiple && this.modal) {
       this.open = false;
     }
+  }
+
+  protected override _selectRange(fromOption: OptionComponent, toOption: OptionComponent): void {
+    const options = this.#optionElements;
+    const fromIndex = options.indexOf(fromOption);
+    const toIndex = options.indexOf(toOption);
+    if (fromIndex === -1 || toIndex === -1) {
+      return;
+    }
+
+    const [start, end] = fromIndex <= toIndex ? [fromIndex, toIndex] : [toIndex, fromIndex];
+    const times = options
+      .slice(start, end + 1)
+      .filter(option => this._isItemSelectable(option) && !option.hasAttribute(TIME_PICKER_NEO_NOW_ATTRIBUTE))
+      .map(option => parseTime(option.value))
+      .filter((time): time is number => time !== null);
+    if (!times.length) {
+      return;
+    }
+
+    const previousValues = this.values;
+    this.values = Array.from(new Set([...this.#selectedTimes(), ...times]))
+      .sort((a, b) => a - b)
+      .map(serializeTime);
+    this.#emitValueChange(previousValues);
+  }
+
+  protected override _selectAll(): void {
+    const previousValues = this.values;
+    const selectable = this.#optionElements.filter(option => !option.disabled && !option.hasAttribute(TIME_PICKER_NEO_NOW_ATTRIBUTE));
+    const times = selectable.map(option => parseTime(option.value)).filter((time): time is number => time !== null);
+    const selected = this.#selectedTimes();
+    this.values = times.every(time => selected.has(time)) ? [] : times.map(serializeTime);
+    this.#emitValueChange(previousValues);
+  }
+
+  #emitValueChange(previousValues: string[]): boolean {
+    this.#dispatchEvent('input', false);
+    if (!this.#dispatchEvent('change', true)) {
+      this.values = previousValues;
+      return false;
+    }
+    return true;
   }
 
   #dispatchEvent(type: 'input' | 'change', cancelable: boolean): boolean {
     return this.dispatchEvent(new Event(type, { bubbles: true, cancelable, composed: true }));
   }
 
-  // *****
-  // Popover
-  // *****
-
-  #resolveAnchor(): HTMLElement | null {
-    if (this.anchorElement) {
-      return this.anchorElement;
-    }
-    if (this.anchor) {
-      const root = this.getRootNode() as Document | ShadowRoot;
-      const element = root.getElementById?.(this.anchor);
-      if (element) {
-        return element;
-      }
-    }
-    return this.previousElementSibling as HTMLElement | null;
-  }
-
-  #updateAnchorAria(anchor: HTMLElement | null): void {
-    if (this.#ariaAnchor === anchor) {
-      return;
-    }
-    this.#ariaAnchor?.removeAttribute('aria-haspopup');
-    this.#ariaAnchor = anchor && !anchor.hasAttribute('aria-haspopup') ? anchor : null;
-    this.#ariaAnchor?.setAttribute('aria-haspopup', 'listbox');
-  }
-
-  #handlePopoverToggle(evt: CustomEvent<IPopoverToggleEventData>): void {
-    this.open = evt.detail.newState === 'open';
-  }
-
-  #handleOpenChange(): void {
-    const oldState = this.open ? 'closed' : 'open';
-    if (this.open) {
-      const active = this.ownerDocument.activeElement as HTMLElement | null;
-      this.#returnFocusTo = active && active !== this ? active : null;
-      this.focusSelected();
-    } else if (this.matches(':focus-within')) {
-      (this.#returnFocusTo ?? this.#ariaAnchor)?.focus();
-    }
-    this.dispatchEvent(
-      new CustomEvent<TimePickerNeoToggleEventData>(TIME_PICKER_NEO_TOGGLE_EVENT, {
-        detail: { newState: this.open ? 'open' : 'closed', oldState },
-        bubbles: true,
-        composed: true
-      })
-    );
-  }
-
   /** Focuses the picker, with the selected time (or the first enabled time) as the active option. */
   public focusSelected(): void {
-    this.focus({ preventScroll: true });
-    const options = this.#optionElements.filter(option => !option.disabled);
-    const target = options.find(option => option.selected) ?? options[0];
-    if (target) {
-      this.#focusGroup.focus(target, { focusVisible: true });
-      target.scrollIntoView({ block: 'center' });
-    }
-  }
-
-  #handleFocusOut(evt: FocusEvent): void {
-    const next = evt.relatedTarget as Node | null;
-    if (!this.modal || !this.open || !next || this.contains(next) || this.#ariaAnchor?.contains(next)) {
-      return;
-    }
-    this.open = false;
-  }
-
-  // *****
-  // Event Handlers
-  // *****
-
-  #handleClick(evt: PointerEvent): void {
-    const option = composedPathFrom(this, evt).find(el => el.matches?.(OPTION_CONSTANTS.elementName)) as OptionComponent | undefined;
-    if (!option || !this.#optionIsSelectable(option)) {
-      return;
-    }
-    this.#focusGroup.focus(option, { focusVisible: false });
-    this.#selectOption(option);
-  }
-
-  #handleSelectKey(): void {
-    const active = this.#focusGroup.currentElement;
-    if (active) {
-      this.#selectOption(active);
-    }
-  }
-
-  #handleSelectAllKey(evt: KeyboardEvent): void {
-    if (!this.multiple || this.disabled) {
-      return;
-    }
-    evt.preventDefault();
-    const previousValues = this.values;
-    const selectable = this.#optionElements.filter(option => !option.disabled && !option.hasAttribute(TIME_PICKER_NEO_NOW_ATTRIBUTE));
-    const times = selectable.map(option => parseTime(option.value)).filter((time): time is number => time !== null);
-    const selected = this.#selectedTimes();
-    this.values = times.every(time => selected.has(time)) ? [] : times.map(serializeTime);
-
-    this.#dispatchEvent('input', false);
-    if (!this.#dispatchEvent('change', true)) {
-      this.values = previousValues;
-    }
-  }
-
-  #handleEscapeKey(): boolean | void {
-    if (!this.modal || !this.open) {
-      return true;
-    }
-    this.open = false;
-  }
-
-  #handleTypeAhead(searchString: string): void {
-    const match = this.#optionElements.find(option => !option.disabled && option.textContent?.trim().toLowerCase().startsWith(searchString.toLowerCase()));
-    if (match) {
-      this.#focusGroup.focus(match, { focusVisible: true });
-    }
+    this._focusInitialItem('selected');
   }
 
   // *****
@@ -640,35 +454,35 @@ export class TimePickerNeoComponent extends BaseLitElement {
   // *****
 
   public get form(): HTMLFormElement | null {
-    return this.#internals.form;
+    return this._internals.form;
   }
 
   public get labels(): NodeList {
-    return this.#internals.labels;
+    return this._internals.labels;
   }
 
   public get validity(): ValidityState {
-    return this.#internals.validity;
+    return this._internals.validity;
   }
 
   public get validationMessage(): string {
-    return this.#internals.validationMessage;
+    return this._internals.validationMessage;
   }
 
   public get willValidate(): boolean {
-    return this.#internals.willValidate;
+    return this._internals.willValidate;
   }
 
   public checkValidity(): boolean {
-    return this.#internals.checkValidity();
+    return this._internals.checkValidity();
   }
 
   public reportValidity(): boolean {
-    return this.#internals.reportValidity();
+    return this._internals.reportValidity();
   }
 
   public setCustomValidity(error: string): void {
-    this.#internals.setValidity({ customError: !!error }, error);
+    this._internals.setValidity({ customError: !!error }, error);
   }
 
   public formDisabledCallback(disabled: boolean): void {
@@ -693,9 +507,9 @@ export class TimePickerNeoComponent extends BaseLitElement {
     submitted.forEach(value => formValue?.append(this.name, value));
     const restoreState = new FormData();
     submitted.forEach(value => restoreState.append('value', value));
-    this.#internals.setFormValue(formValue, restoreState);
+    this._internals.setFormValue(formValue, restoreState);
 
-    const { customError } = this.#internals.validity;
+    const { customError } = this._internals.validity;
     const usesBounds = !this.customTimes?.length;
     const min = usesBounds ? this.#minTime : null;
     const max = usesBounds ? this.#maxTime : null;
@@ -707,11 +521,11 @@ export class TimePickerNeoComponent extends BaseLitElement {
 
     const flags = { valueMissing, badInput: !!badInput, rangeUnderflow: !!underflow, rangeOverflow: !!overflow, customError };
     if (customError) {
-      this.#internals.setValidity(flags, this.#internals.validationMessage);
+      this._internals.setValidity(flags, this._internals.validationMessage);
       return;
     }
     const invalid = valueMissing || flags.badInput || flags.rangeUnderflow || flags.rangeOverflow;
-    this.#internals.setValidity(flags, invalid ? this.#getValidationMessage(flags, underflow?.value ?? overflow?.value) : '');
+    this._internals.setValidity(flags, invalid ? this.#getValidationMessage(flags, underflow?.value ?? overflow?.value) : '');
   }
 
   #getValidationMessage(flags: { valueMissing: boolean; badInput: boolean; rangeUnderflow: boolean; rangeOverflow: boolean }, offending?: string): string {

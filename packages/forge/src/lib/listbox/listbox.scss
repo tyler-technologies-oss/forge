@@ -1,6 +1,5 @@
-@use './token-utils' as *;
 @use './core';
-@use '../divider';
+@use './token-utils' as *;
 
 :host {
   @include core.host;
@@ -19,5 +18,5 @@
 }
 
 ::slotted(forge-option-group:not(:last-child)) {
-  margin-block-end: #{token(group-margin)};
+  @include core.group-spacing;
 }

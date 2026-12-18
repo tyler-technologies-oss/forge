@@ -1,4 +1,3 @@
-@use '@tylertech/forge-tokens/sass/shape';
 @use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/theme';
 @use '../../option/option/core' as option-core;
@@ -26,7 +25,6 @@ $columns: minmax(0, 1fr) auto;
   @include grid;
 
   margin-inline: #{token('margin')};
-  border-radius: #{shape.variable('medium')};
 }
 
 @mixin main {
@@ -95,18 +93,22 @@ $columns: minmax(0, 1fr) auto;
   border-end-end-radius: 0;
 }
 
-@mixin dense {
-  @include option-core.dense;
+@mixin extra-small {
+  @include option-core.extra-small;
 }
 
-@mixin dense-label {
-  @include option-core.dense-label;
+@mixin small {
+  @include option-core.small;
 }
 
-@mixin dense-two-line {
-  @include option-core.dense-two-line;
+@mixin small-label {
+  @include option-core.small-label;
 }
 
-@mixin dense-three-line {
-  @include option-core.dense-three-line;
+@mixin large {
+  @include option-core.large;
+}
+
+@mixin extra-large {
+  @include option-core.extra-large;
 }

@@ -124,6 +124,18 @@ describe('TextInput', () => {
     expect(ghostRect.height).toBe(defaultRect.height);
   });
 
+  it('should size the container to match each size', async () => {
+    const expected = { 'extra-small': 24, small: 32, medium: 40, large: 48, 'extra-large': 56 } as const;
+    const { el } = await setup(html`<forge-text-input label="Name" clear></forge-text-input>`);
+    const container = el.shadowRoot!.querySelector('[part="container"]') as HTMLElement;
+
+    for (const [size, height] of Object.entries(expected)) {
+      el.size = size as keyof typeof expected;
+      await el.updateComplete;
+      expect(container.getBoundingClientRect().height).toBe(height);
+    }
+  });
+
   it('should hide the label when there is no label property or slotted label', async () => {
     const { el } = await setup(html`<forge-text-input aria-label="Nickname"></forge-text-input>`);
     expect(el.shadowRoot?.querySelector<HTMLElement>('[part=label]')?.checkVisibility()).toBe(false);

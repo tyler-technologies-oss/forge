@@ -365,6 +365,15 @@ describe('DropdownMenu', () => {
       expect(toggle.mock.calls[0][0]).toMatchObject({ oldState: 'closed', newState: 'open' });
     });
 
+    it('should mark the trigger as a menu popup that is expanded while open', async () => {
+      const harness = await renderMenu();
+      expect(harness.trigger.getAttribute('aria-haspopup')).toBe('menu');
+      expect(harness.trigger.getAttribute('aria-expanded')).toBe('false');
+
+      await harness.open();
+      expect(harness.trigger.getAttribute('aria-expanded')).toBe('true');
+    });
+
     it('should not open when the beforetoggle event is canceled', async () => {
       const harness = await renderMenu();
       harness.menu.addEventListener('beforetoggle', evt => evt.preventDefault());
@@ -445,61 +454,53 @@ describe('DropdownMenu', () => {
       });
     });
 
-    describe('dense', () => {
+    describe('size', () => {
       const getRoot = (item: BaseDropdownMenuItem): HTMLElement => item.shadowRoot?.querySelector('[part="root"]') as HTMLElement;
+      const getHeight = async (harness: DropdownMenuHarness, size: string): Promise<number> => {
+        harness.menu.size = size as never;
+        await harness.menu.updateComplete;
+        const edit = harness.item('edit');
+        await edit.updateComplete;
+        return getRoot(edit).offsetHeight;
+      };
 
-      it('should not be dense by default', async () => {
+      it('should be medium by default', async () => {
         const harness = await renderMenu();
         const edit = harness.item('edit');
         await edit.updateComplete;
 
-        expect(harness.menu.dense).toBe(false);
-        expect(edit.dense).toBe(false);
-        expect(getRoot(edit).classList.contains('dense')).toBe(false);
+        expect(harness.menu.size).toBe('medium');
+        expect(edit.size).toBe('medium');
+        expect(getRoot(edit).classList.contains('medium')).toBe(true);
       });
 
-      it('should apply the dense layout to items when set', async () => {
+      it('should size the items to match the input sizes', async () => {
         const harness = await renderMenu();
         await harness.open();
-        const edit = harness.item('edit');
-        await edit.updateComplete;
-        const defaultHeight = getRoot(edit).offsetHeight;
 
-        harness.menu.dense = true;
-        await harness.menu.updateComplete;
-        await edit.updateComplete;
-
-        expect(edit.dense).toBe(true);
-        expect(getRoot(edit).classList.contains('dense')).toBe(true);
-        expect(getRoot(edit).offsetHeight).toBeLessThan(defaultHeight);
+        expect(await getHeight(harness, 'extra-small')).toBe(24);
+        expect(await getHeight(harness, 'small')).toBe(32);
+        expect(await getHeight(harness, 'medium')).toBe(40);
+        expect(await getHeight(harness, 'large')).toBe(48);
+        expect(await getHeight(harness, 'extra-large')).toBe(56);
       });
 
-      it('should apply the dense layout when the dense attribute is set', async () => {
+      it('should apply the size when the size attribute is set', async () => {
         const harness = await renderMenu();
-        harness.menu.setAttribute('dense', '');
+        harness.menu.setAttribute('size', 'small');
         await harness.menu.updateComplete;
 
-        expect(harness.menu.dense).toBe(true);
-        expect(harness.item('edit').dense).toBe(true);
+        expect(harness.menu.size).toBe('small');
+        expect(harness.item('edit').size).toBe('small');
       });
 
-      it('should apply the dense layout to submenu items', async () => {
+      it('should apply the size to submenu items', async () => {
         const harness = await renderMenu();
-        harness.menu.dense = true;
+        harness.menu.size = 'large';
         await harness.menu.updateComplete;
 
-        expect(harness.item('email').dense).toBe(true);
-        expect(harness.item('mastodon').dense).toBe(true);
-      });
-
-      it('should remove the dense layout when unset', async () => {
-        const harness = await renderMenu();
-        harness.menu.dense = true;
-        await harness.menu.updateComplete;
-        harness.menu.dense = false;
-        await harness.menu.updateComplete;
-
-        expect(harness.item('edit').dense).toBe(false);
+        expect(harness.item('email').size).toBe('large');
+        expect(harness.item('mastodon').size).toBe('large');
       });
     });
 

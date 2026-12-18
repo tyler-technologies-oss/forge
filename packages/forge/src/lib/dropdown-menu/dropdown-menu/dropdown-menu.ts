@@ -8,8 +8,9 @@ import { IOverlayComponent } from '../../overlay/overlay.js';
 import { OVERLAY_CONSTANTS, type OverlayPlacement } from '../../overlay/overlay-constants.js';
 import { IPopoverToggleEventData } from '../../popover/popover-constants.js';
 import type { PopoverComponent } from '../../popover/popover.js';
+import type { ListboxSize } from '../../listbox/listbox-constants.js';
 import type { BaseDropdownMenuItem } from '../base/base-dropdown-menu-item.js';
-import { DROPDOWN_MENU_DENSE, DROPDOWN_MENU_TAG_NAME, DropdownMenuItemFocusTarget, IDropdownMenuItemSelectEventData } from '../dropdown-menu-constants.js';
+import { DROPDOWN_MENU_SIZE, DROPDOWN_MENU_TAG_NAME, DropdownMenuItemFocusTarget, IDropdownMenuItemSelectEventData } from '../dropdown-menu-constants.js';
 import {
   closeChildSubmenus,
   focusChildItem,
@@ -128,13 +129,13 @@ export class DropdownMenuComponent extends BaseLitElement {
   public placement: OverlayPlacement = 'bottom-start';
 
   /**
-   * Whether the menu's items use a dense layout.
-   * @default false
+   * The size of the menu's items, which matches the sizes of an input.
+   * @default 'medium'
    * @attribute
    */
-  @provide({ context: DROPDOWN_MENU_DENSE })
-  @property({ type: Boolean })
-  public dense = false;
+  @provide({ context: DROPDOWN_MENU_SIZE })
+  @property()
+  public size: ListboxSize = 'medium';
 
   @query('forge-popover')
   private _popover!: PopoverComponent;

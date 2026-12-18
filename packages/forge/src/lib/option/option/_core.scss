@@ -1,4 +1,7 @@
 @use '@tylertech/forge-tokens/sass/typography';
+@use '../../focus-indicator';
+@use '../../icon/token-utils' as icon;
+@use '../../state-layer';
 @use './token-utils' as *;
 
 @mixin base {
@@ -20,6 +23,14 @@
   text-decoration: none;
 
   cursor: #{token(cursor)};
+}
+
+@mixin icon {
+  @include icon.provide-theme(
+    (
+      size: #{typography.font-size-relative('1125')}
+    )
+  );
 }
 
 @mixin label {
@@ -61,16 +72,34 @@
 }
 
 @mixin selected {
+  $selected-overlay: color-mix(in srgb, #{token(selected-background)} calc(#{token(selected-opacity)} * 100%), transparent);
+
   color: #{token(selected-color)};
+  background-image: linear-gradient($selected-overlay, $selected-overlay);
+}
+
+@mixin state-layer {
+  @include state-layer.standalone('::before');
 
   &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    opacity: #{token(selected-opacity)};
-    background-color: #{token(selected-background)};
     pointer-events: none;
+  }
+}
+
+@mixin focus-indicator {
+  @include focus-indicator.provide-theme(
+    (
+      shape: #{token(shape)}
+    )
+  );
+
+  &::after {
+    @include focus-indicator.tokens;
+    @include focus-indicator.base;
+    @include focus-indicator.inward;
+
+    content: '';
+    display: block;
   }
 }
 
@@ -92,25 +121,26 @@
   cursor: grab;
 }
 
-@mixin dense {
-  @include override(gap, dense-gap);
-
-  height: #{token(dense-one-line-height)};
-  min-height: #{token(dense-one-line-height)};
+@mixin extra-small {
+  @include override(height, extra-small-height);
+  @include override(gap, small-gap);
 }
 
-@mixin dense-label {
-  font-size: #{token(dense-font-size)};
+@mixin small {
+  @include override(height, small-height);
+  @include override(gap, small-gap);
 }
 
-@mixin dense-two-line {
-  height: #{token(dense-two-line-height)};
-  min-height: #{token(dense-two-line-height)};
+@mixin small-label {
+  font-size: #{token(small-font-size)};
 }
 
-@mixin dense-three-line {
-  height: #{token(dense-three-line-height)};
-  min-height: #{token(dense-three-line-height)};
+@mixin large {
+  @include override(height, large-height);
+}
+
+@mixin extra-large {
+  @include override(height, extra-large-height);
 }
 
 @mixin disabled {

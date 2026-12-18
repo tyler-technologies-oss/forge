@@ -1,5 +1,4 @@
-@use '@tylertech/forge-tokens/sass/spacing';
-@use '../../divider';
+@use '../../listbox/base/core' as listbox-core;
 @use '../../listbox/token-utils' as listbox;
 
 $list-max-block-size: 256px;
@@ -24,15 +23,12 @@ $list-margin-block: 4px;
 @mixin list {
   @include listbox.tokens(
     $includes: (
+      margin,
       divider-margin,
       group-margin
     )
   );
-  @include divider.provide-theme(
-    (
-      margin: #{listbox.token(divider-margin)}
-    )
-  );
+  @include listbox-core.list;
 
   display: block;
   max-block-size: $list-max-block-size;
@@ -40,5 +36,5 @@ $list-margin-block: 4px;
 }
 
 @mixin group-spacing {
-  margin-block-end: #{listbox.token(group-margin)};
+  @include listbox-core.group-spacing;
 }

@@ -1,5 +1,4 @@
-@use '@tylertech/forge-tokens/sass/typography';
-@use '../../icon/token-utils' as icon;
+@use '../../option/option/core' as option-core;
 @use '../../option/option/token-utils' as option;
 @use './core' as *;
 
@@ -13,11 +12,7 @@
 
 .forge-dropdown-menu-item {
   @include option.tokens;
-  @include icon.provide-theme(
-    (
-      size: #{typography.font-size-relative('1125')}
-    )
-  );
+  @include option-core.icon;
 }
 
 .forge-dropdown-menu-item {
@@ -83,18 +78,25 @@ slot[name='tertiary'] {
   @include adjoins-next;
 }
 
-.dense {
-  @include dense;
+.extra-small {
+  @include extra-small;
+}
 
+.small {
+  @include small;
+}
+
+.extra-small,
+.small {
   .label {
-    @include dense-label;
+    @include small-label;
   }
+}
 
-  &.two-line {
-    @include dense-two-line;
-  }
+.large {
+  @include large;
+}
 
-  &.three-line {
-    @include dense-three-line;
-  }
+.extra-large {
+  @include extra-large;
 }

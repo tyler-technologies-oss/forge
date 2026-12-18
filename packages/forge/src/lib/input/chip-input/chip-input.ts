@@ -109,6 +109,11 @@ export class ChipInputComponent extends BaseInputComponent {
   }
 
   /** @ignore */
+  public override getListValue(): string {
+    return '';
+  }
+
+  /** @ignore */
   public override getListSelection(): readonly string[] {
     return this.values;
   }
@@ -146,7 +151,7 @@ export class ChipInputComponent extends BaseInputComponent {
 
   protected override _renderControl(context: InputControlContext): TemplateResult {
     const hasChips = this.values.length > 0;
-    const dense = this.size === 'small' || this.size === 'medium';
+    const dense = this.size === 'extra-small' || this.size === 'small' || this.size === 'medium';
     return html`
       <div
         class=${classMap({ chips: true, readonly: this.readonly })}

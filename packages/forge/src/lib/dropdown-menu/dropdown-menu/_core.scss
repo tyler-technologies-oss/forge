@@ -1,5 +1,4 @@
-@use '@tylertech/forge-tokens/sass/spacing';
-@use '../../divider';
+@use '../../listbox/base/core' as listbox-core;
 @use '../../popover';
 @use '../base/core' as base-core;
 @use '../base/token-utils' as *;
@@ -25,15 +24,10 @@
   column-gap: 0;
   align-content: start;
   outline: none;
-  padding-block: #{token('margin')};
+
+  @include listbox-core.list($margin: #{token('margin')}, $divider-margin: #{token(divider-margin)});
 
   slot::slotted(*) {
     grid-column: 1 / -1;
   }
-
-  @include divider.provide-theme(
-    (
-      margin: #{token(divider-margin)} 0
-    )
-  );
 }

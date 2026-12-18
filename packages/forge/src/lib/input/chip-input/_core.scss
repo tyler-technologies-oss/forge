@@ -1,12 +1,14 @@
 @use 'sass:map';
 @use '@tylertech/forge-tokens/sass/spacing';
 @use '../../utils/mixins' as utils;
+@use '../../chips/chip/token-utils' as chip;
 @use '../core' as input;
 @use '../token-utils' as *;
 
 $chips-padding-block: 3px;
 $control-min-inline-size: 4rem;
 $chip-heights: (
+  'extra-small': 18px,
   'small': 24px,
   'medium': 24px,
   'large': 32px,
@@ -39,6 +41,22 @@ $chip-heights: (
   min-inline-size: $control-min-inline-size;
 }
 
+@mixin extra-small-chips {
+  .chips {
+    padding-block: 2px;
+  }
+
+  .chip {
+    @include chip.provide-theme(
+      (
+        dense-height: map.get($chip-heights, 'extra-small'),
+        remove-button-height-dense: 14px,
+        remove-button-icon-size-dense: 12px
+      )
+    );
+  }
+}
+
 @mixin sizes {
   @each $size, $min-block-size in input.$sizes {
     &.#{$size} {
@@ -49,6 +67,10 @@ $chip-heights: (
         block-size: map.get($chip-heights, $size);
       }
     }
+  }
+
+  &.extra-small {
+    @include extra-small-chips;
   }
 }
 

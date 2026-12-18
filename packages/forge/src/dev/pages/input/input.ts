@@ -3,6 +3,7 @@ import '@tylertech/forge/input';
 import '@tylertech/forge/button';
 import '@tylertech/forge/calendar';
 import '@tylertech/forge/color-picker';
+import '@tylertech/forge/picker/time-picker-neo';
 import './input.scss';
 
 type OptionValue = string | boolean;
@@ -195,7 +196,7 @@ const createPlaceholder = (text: string) => (): HTMLElement => {
 };
 
 bindPicker('opt-date-picker', '#date-inputs forge-date-input', () => document.createElement('forge-calendar'));
-bindPicker('opt-time-picker', '#time-inputs forge-time-input', createPlaceholder('Time picker'));
+bindPicker('opt-time-picker', '#time-inputs forge-time-input', () => document.createElement('forge-time-picker-neo'));
 bindPicker('opt-datetime-picker', '#datetime-inputs forge-datetime-input', createPlaceholder('Datetime picker'));
 
 const selectInputs = '#select-inputs forge-select-input';

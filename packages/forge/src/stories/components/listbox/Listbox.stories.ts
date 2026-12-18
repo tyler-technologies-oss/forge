@@ -23,7 +23,7 @@ const meta = {
         .multiple=${args.multiple}
         .disabled=${args.disabled}
         .readonly=${args.readonly}
-        .dense=${args.dense}
+        .size=${args.size}
         .allowDeselect=${args.allowDeselect}
         style=${style}
         @change=${changeAction}>
@@ -44,7 +44,7 @@ const meta = {
     multiple: false,
     disabled: false,
     readonly: false,
-    dense: false,
+    size: 'medium',
     allowDeselect: false
   }
 } satisfies Meta;

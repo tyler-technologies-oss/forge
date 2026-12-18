@@ -49,15 +49,15 @@ export class OptionComponent {
     return this.nativeElement.threeLine;
   }
 
-  /** Whether the option uses a dense layout. __Applies only to declarative options.__ */
-  @Input({ transform: booleanAttribute })
-  public set dense(value: OptionComponentCustomElement['dense']) {
+  /** The size of the option, which matches the sizes of an input. __Applies only to declarative options.__ */
+  @Input()
+  public set size(value: OptionComponentCustomElement['size']) {
     this.zone.runOutsideAngular(() => {
-      this.nativeElement.dense = value;
+      this.nativeElement.size = value;
     });
   }
-  public get dense(): OptionComponentCustomElement['dense'] {
-    return this.nativeElement.dense;
+  public get size(): OptionComponentCustomElement['size'] {
+    return this.nativeElement.size;
   }
 
   /** Whether the option is read only. __Applies only to declarative options.__ */

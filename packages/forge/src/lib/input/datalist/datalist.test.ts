@@ -206,6 +206,146 @@ describe('Datalist', () => {
     await vi.waitFor(() => expect(datalist.open).toBe(false));
   });
 
+  describe('size', () => {
+    const getOptionSizes = (datalist: DatalistComponent): string[] => Array.from(datalist.querySelectorAll('forge-option')).map(option => option.size);
+
+    it('should use the size of the input that it is attached to', async () => {
+      const screen = render(html`
+        <forge-text-input label="Fruit" list="fruit" size="large"></forge-text-input>
+        <forge-datalist id="fruit">${FRUIT_OPTIONS}</forge-datalist>
+      `);
+      const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await input.updateComplete;
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await vi.waitFor(() => expect(new Set(getOptionSizes(datalist))).toEqual(new Set(['large'])));
+    });
+
+    it('should use its own size instead of the size of the input when it is set', async () => {
+      const screen = render(html`
+        <forge-text-input label="Fruit" list="fruit" size="large"></forge-text-input>
+        <forge-datalist id="fruit" size="small">${FRUIT_OPTIONS}</forge-datalist>
+      `);
+      const input = screen.container.querySelector('forge-text-input') as TextInputComponent;
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await input.updateComplete;
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await vi.waitFor(() => expect(new Set(getOptionSizes(datalist))).toEqual(new Set(['small'])));
+    });
+
+    it('should use the size of whichever input is active when it is shared', async () => {
+      const screen = render(html`
+        <forge-text-input label="First" list="fruit" size="small"></forge-text-input>
+        <forge-text-input label="Second" list="fruit" size="extra-large"></forge-text-input>
+        <forge-datalist id="fruit">${FRUIT_OPTIONS}</forge-datalist>
+      `);
+      const [first, second] = Array.from(screen.container.querySelectorAll<TextInputComponent>('forge-text-input'));
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await first.updateComplete;
+      await second.updateComplete;
+
+      getControl(first).focus();
+      await vi.waitFor(() => expect(new Set(getOptionSizes(datalist))).toEqual(new Set(['small'])));
+      getControl(second).focus();
+      await vi.waitFor(() => expect(new Set(getOptionSizes(datalist))).toEqual(new Set(['extra-large'])));
+    });
+  });
+
+  describe('selected option', () => {
+    const getSelected = (datalist: DatalistComponent): string[] =>
+      Array.from(datalist.querySelectorAll('forge-option'))
+        .filter(option => option.selected)
+        .map(option => option.value);
+
+    it('should mark the option that matches the input value as selected', async () => {
+      const { input, datalist } = await setup();
+      input.value = 'banana';
+      await input.updateComplete;
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getSelected(datalist)).toEqual(['banana']);
+    });
+
+    it('should not mark any option as selected when none match the input value', async () => {
+      const { input, datalist } = await setup();
+      input.value = 'ban';
+      await input.updateComplete;
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getSelected(datalist)).toEqual([]);
+    });
+
+    it('should update the selected option as the input value changes', async () => {
+      const { input, datalist } = await setup();
+      await type(input, 'apple');
+      await vi.waitFor(() => expect(getSelected(datalist)).toEqual(['apple']));
+      await userEvent.keyboard('{Backspace}');
+      await vi.waitFor(() => expect(getSelected(datalist)).toEqual([]));
+    });
+
+    it('should mark the picked option as selected when the suggestions are opened again', async () => {
+      const { input, datalist } = await setup();
+      await type(input, 'a');
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      await userEvent.click(datalist.querySelector('forge-option[value="banana"]') as HTMLElement);
+      await vi.waitFor(() => expect(datalist.open).toBe(false));
+      getControl(input).blur();
+      getControl(input).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getSelected(datalist)).toEqual(['banana']);
+    });
+
+    it('should not mark an option as selected for a chip input unless multiple is set', async () => {
+      const screen = render(html`
+        <forge-chip-input label="Fruit" list="fruit" .values=${['apple']}></forge-chip-input>
+        <forge-datalist id="fruit">${FRUIT_OPTIONS}</forge-datalist>
+      `);
+      const input = screen.container.querySelector('forge-chip-input') as SuggestedInput;
+      const datalist = screen.container.querySelector('forge-datalist') as DatalistComponent;
+      await input.updateComplete;
+      (input.shadowRoot?.querySelector('input') as HTMLInputElement).focus();
+      await vi.waitFor(() => expect(datalist.open).toBe(true));
+      expect(getSelected(datalist)).toEqual([]);
+    });
+  });
+
+  it('should reflect the open state as an attribute', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.hasAttribute('open')).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(datalist.hasAttribute('open')).toBe(false));
+  });
+
+  it('should dispatch toggle events when it opens and closes', async () => {
+    const { input, datalist } = await setup();
+    const states: string[] = [];
+    datalist.addEventListener('toggle', evt => states.push((evt as ToggleEvent).newState));
+    await type(input, 'a');
+    await vi.waitFor(() => expect(states).toEqual(['open']));
+    await userEvent.keyboard('{Escape}');
+    await vi.waitFor(() => expect(states).toEqual(['open', 'closed']));
+  });
+
+  it('should keep focus on the input and not become focusable', async () => {
+    const { input, datalist } = await setup();
+    expect(datalist.hasAttribute('tabindex')).toBe(false);
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    expect(input.shadowRoot?.activeElement).toBe(getControl(input));
+  });
+
+  it('should not add popup attributes to the input container', async () => {
+    const { input, datalist } = await setup();
+    await type(input, 'a');
+    await vi.waitFor(() => expect(datalist.open).toBe(true));
+    const container = input.shadowRoot?.querySelector('[part="container"]') as HTMLElement;
+    expect(container.hasAttribute('aria-haspopup')).toBe(false);
+    expect(container.hasAttribute('aria-expanded')).toBe(false);
+  });
+
   it('should close when escape is pressed', async () => {
     const { input, datalist } = await setup();
     await type(input, 'a');

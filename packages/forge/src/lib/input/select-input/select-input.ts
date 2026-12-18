@@ -13,6 +13,7 @@ import { PopoverComponent } from '../../popover/popover.js';
 import type { FormRestoreState } from '../../core/utils/form-utils.js';
 import { BaseInputComponent, InputControl, InputControlContext } from '../base/base-input.js';
 import { INPUT_CONTROL_ID } from '../base/base-input-constants.js';
+import { LISTBOX_SIZE, ListboxSize } from '../../listbox/listbox-constants.js';
 import { SELECT_INPUT_LISTBOX_ID, SELECT_INPUT_OPTION_TAG_NAME, SELECT_INPUT_TAG_NAME, SELECT_INPUT_TYPE_AHEAD_RESET_MS } from './select-input-constants.js';
 
 import styles from './select-input.scss';
@@ -118,6 +119,10 @@ export class SelectInputComponent extends BaseInputComponent {
   @property({ attribute: false })
   public values: string[] = [];
 
+  @provide({ context: LISTBOX_SIZE })
+  @state()
+  private _listboxSize: ListboxSize = 'medium';
+
   @state() private _open = false;
 
   @query('forge-popover') private _popover?: PopoverComponent;
@@ -184,6 +189,7 @@ export class SelectInputComponent extends BaseInputComponent {
 
   public override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
+    this._listboxSize = this.size;
     if (!this.multiple) {
       return;
     }

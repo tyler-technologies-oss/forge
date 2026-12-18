@@ -5,8 +5,9 @@ import { ClassInfo, classMap } from 'lit/directives/class-map.js';
 import { BaseLitElement } from '../../core/base/base-lit-element.js';
 import { ARIARole, setDefaultAria } from '../../core/utils/a11y-utils.js';
 import { toggleState } from '../../core/utils/utils.js';
+import type { ListboxSize } from '../../listbox/listbox-constants.js';
 import {
-  DROPDOWN_MENU_DENSE,
+  DROPDOWN_MENU_SIZE,
   DROPDOWN_MENU_ITEM_SELECT_EVENT,
   DROPDOWN_MENU_SUBMENU_CONTENT_SELECTOR,
   IDropdownMenuItemSelectEventData
@@ -81,13 +82,13 @@ export abstract class BaseDropdownMenuItem extends BaseLitElement {
   public threeLine = false;
 
   /**
-   * Whether the item uses a dense layout. Provided by the menu's `dense` property.
-   * @default false
+   * The size of the item, which matches the sizes of an input. Provided by the menu's `size` property.
+   * @default 'medium'
    * @attribute
    */
-  @consume({ context: DROPDOWN_MENU_DENSE, subscribe: true })
-  @property({ type: Boolean })
-  public dense = false;
+  @consume({ context: DROPDOWN_MENU_SIZE, subscribe: true })
+  @property()
+  public size: ListboxSize = 'medium';
 
   /**
    * The text of the item's label, excluding any submenu items.
@@ -172,7 +173,7 @@ export abstract class BaseDropdownMenuItem extends BaseLitElement {
       disabled: this.disabled,
       'two-line': this.twoLine && !this.threeLine,
       'three-line': this.threeLine,
-      dense: this.dense
+      [this.size]: true
     };
   }
 

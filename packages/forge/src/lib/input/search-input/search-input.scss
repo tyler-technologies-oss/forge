@@ -1,7 +1,11 @@
 @use './core' as *;
 
 .container {
-  @include pill;
+  @include container;
+
+  &:focus-within {
+    @include focus;
+  }
 }
 
 .search {

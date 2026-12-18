@@ -1,8 +1,9 @@
 @use '@tylertech/forge-tokens/sass/shape';
 @use '@tylertech/forge-tokens/sass/utils';
+@use '../../focus-indicator';
 @use '../token-utils' as *;
 
-@mixin pill {
+@mixin container {
   border-radius: #{shape.variable(full)};
 }
 
@@ -17,4 +18,12 @@
     display: none;
     appearance: none;
   }
+}
+
+@mixin focus {
+  @include focus-indicator.provide-theme(
+    (
+      shape: #{shape.variable(full)}
+    )
+  );
 }

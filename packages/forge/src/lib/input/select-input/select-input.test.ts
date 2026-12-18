@@ -43,7 +43,7 @@ const setup = async (attributes: Record<string, string> = {}): Promise<{ screen:
 const getControl = (el: SelectInputComponent): HTMLInputElement => el.shadowRoot?.querySelector('input') as HTMLInputElement;
 const getOption = (el: SelectInputComponent, value: string): HTMLElement => el.querySelector(`forge-option[value="${value}"]`) as HTMLElement;
 const getActiveOption = (el: SelectInputComponent): HTMLElement | null =>
-  Array.from(el.querySelectorAll<HTMLElement>('forge-option')).find(option => option.shadowRoot?.querySelector('forge-focus-indicator[active]')) ?? null;
+  Array.from(el.querySelectorAll<HTMLElement>('forge-option')).find(option => option.matches(':state(focus-visible)')) ?? null;
 const openWithClick = async (el: SelectInputComponent): Promise<void> => {
   await userEvent.click(getControl(el));
   await vi.waitFor(() => expect(el.open).toBe(true));
@@ -62,6 +62,14 @@ const settleAnimations = async (...roots: Array<Element | null>): Promise<void> 
 };
 
 describe('SelectInput', () => {
+  it('should size the options to match the size of the input', async () => {
+    const { el } = await setup();
+    el.size = 'large';
+    await el.updateComplete;
+    const option = getOption(el, 'apple') as HTMLElement & { size: string };
+    await vi.waitFor(() => expect(option.size).toBe('large'));
+  });
+
   it('should initialize with a shadow root', async () => {
     const { el } = await setup();
     expect(el.shadowRoot).not.toBeNull();
