@@ -1,0 +1,23 @@
+<% controls.forEach(control => { %>
+  <% if (control.type === 'checkbox') { %>
+    <%- include('checkbox.ejs', { control }); %>
+  <% } else if (control.type === 'switch') { %>
+    <%- include('switch.ejs', { control }); %>
+  <% } else if (control.type === 'text') { %>
+    <%- include('text.ejs', { control }); %>
+  <% } else if (control.type === 'number') { %>
+    <%- include('number.ejs', { control }); %>
+  <% } else if (control.type === 'select') { %>
+    <%- include('select.ejs', { control }); %>
+  <% } else if (control.type === 'time') { %>
+    <%- include('time.ejs', { control }); %>
+  <% } else if (control.type === 'radiogroup') { %>
+    <%- include('radiogroup.ejs', { control }); %>
+  <% } else if (control.type === 'button') { %>
+    <%- include('button.ejs', { control }); %>
+  <% } else if (control.type === 'group') { %>
+    <%- include('group.ejs', { control }); %>
+  <% } else if (control.type === 'custom') { %>
+    <%- control.render() %>
+  <% } %>
+<% }); %>

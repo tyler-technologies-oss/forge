@@ -7,7 +7,9 @@ import {
   parseDate,
   escapeDatetimeLiterals,
   unescapeDatetimeLiterals,
-  isDatetimePatternLetter
+  isDatetimePatternLetter,
+  stripDatePart,
+  stripTimePart
 } from './date-utils.js';
 
 describe('CldrDateUtils', () => {
@@ -153,6 +155,76 @@ describe('CldrDateUtils', () => {
 
       it('should unescape double quotes', () => {
         expect(unescapeDatetimeLiterals("'o''clock'")).toBe("o'clock");
+      });
+    });
+  });
+
+  describe('Pattern Stripping', () => {
+    describe('stripDatePart', () => {
+      it('should return only the time pattern when stripping the date from a date-time pattern', () => {
+        expect(stripDatePart('yyyy-MM-dd HH:mm:ss')).toBe('HH:mm:ss');
+      });
+
+      it('should remove quoted connector literals when stripping the date', () => {
+        expect(stripDatePart("MMMM d, y 'at' h:mm a")).toBe('h:mm a');
+      });
+
+      it('should remove a trailing date and its separator', () => {
+        expect(stripDatePart('h:mm a, MMM d')).toBe('h:mm a');
+      });
+
+      it('should keep the time zone with the time', () => {
+        expect(stripDatePart("yyyy-MM-dd'T'HH:mm:ssXXX")).toBe('HH:mm:ssXXX');
+      });
+
+      it('should remove the era, quarter and week letters', () => {
+        expect(stripDatePart('G y Q w HH:mm')).toBe('HH:mm');
+      });
+
+      it('should return the pattern unchanged when it has no date parts', () => {
+        expect(stripDatePart('HH:mm')).toBe('HH:mm');
+      });
+
+      it('should return an empty string when the pattern only has date parts', () => {
+        expect(stripDatePart('dd/MM/yyyy')).toBe('');
+      });
+
+      it('should keep non-separator literals that belong to the time', () => {
+        expect(stripDatePart('y年M月d日 H時m分')).toBe('H時m分');
+      });
+    });
+
+    describe('stripTimePart', () => {
+      it('should return only the date pattern when stripping the time from a date-time pattern', () => {
+        expect(stripTimePart('yyyy-MM-dd HH:mm:ss')).toBe('yyyy-MM-dd');
+      });
+
+      it('should remove quoted connector literals when stripping the time', () => {
+        expect(stripTimePart("dd/MM/yyyy 'at' HH:mm")).toBe('dd/MM/yyyy');
+      });
+
+      it('should remove a leading time and its separator', () => {
+        expect(stripTimePart('h:mm a, MMM d, y')).toBe('MMM d, y');
+      });
+
+      it('should remove the time zone with the time', () => {
+        expect(stripTimePart('yyyy-MM-dd HH:mm z')).toBe('yyyy-MM-dd');
+      });
+
+      it('should keep non-separator literals that belong to the date', () => {
+        expect(stripTimePart('y年M月d日 H時m分')).toBe('y年M月d日');
+      });
+
+      it('should preserve quoted literals in the remaining pattern', () => {
+        expect(stripTimePart("EEEE 'the' d 'of' MMMM, HH:mm")).toBe("EEEE 'the' d 'of' MMMM");
+      });
+
+      it('should return the pattern unchanged when it has no time parts', () => {
+        expect(stripTimePart('yyyy-MM-dd')).toBe('yyyy-MM-dd');
+      });
+
+      it('should return an empty string when the pattern only has time parts', () => {
+        expect(stripTimePart('HH:mm:ss')).toBe('');
       });
     });
   });
@@ -330,6 +402,18 @@ describe('CldrDateUtils', () => {
       });
     });
 
+    describe('Day period', () => {
+      it('should format AM and PM with a: h:mm a', () => {
+        expect(formatDate(new Date(2024, 0, 15, 0, 5), 'h:mm a', { locale: 'en-US' })).toBe('12:05 AM');
+        expect(formatDate(new Date(2024, 0, 15, 12, 0), 'hh:mm a', { locale: 'en-US' })).toBe('12:00 PM');
+        expect(formatDate(new Date(2024, 0, 15, 22, 30), 'hh:mm a', { locale: 'en-US' })).toBe('10:30 PM');
+      });
+
+      it('should format the day period in the given locale', () => {
+        expect(formatDate(new Date(2024, 0, 15, 15, 45), 'h:mm a', { locale: 'ja' })).toContain('午後');
+      });
+    });
+
     describe('Complex patterns', () => {
       it('should format ISO 8601: yyyy-MM-dd HH:mm:ss', () => {
         const result = formatDate(testDate, 'yyyy-MM-dd HH:mm:ss');
@@ -429,6 +513,22 @@ describe('CldrDateUtils', () => {
         expect(result?.getMinutes()).toBe(30);
       });
 
+      it('should parse with 12-hour time and a lowercase day period', () => {
+        const result = parseDate('3:45 pm', 'h:mm a');
+        expect(result?.getHours()).toBe(15);
+        expect(result?.getMinutes()).toBe(45);
+      });
+
+      it('should parse 12 AM as midnight and 12 PM as noon', () => {
+        expect(parseDate('12:00 AM', 'hh:mm a')?.getHours()).toBe(0);
+        expect(parseDate('12:00 PM', 'hh:mm a')?.getHours()).toBe(12);
+      });
+
+      it('should parse the day period in the given locale', () => {
+        const pm = formatDate(new Date(2024, 0, 15, 15, 45), 'h:mm a', { locale: 'ja' });
+        expect(parseDate(pm, 'h:mm a', { locale: 'ja' })?.getHours()).toBe(15);
+      });
+
       it('should parse two-digit year', () => {
         const result = parseDate('24-01-15', 'yy-MM-dd');
         expect(result).toBeInstanceOf(Date);
@@ -442,6 +542,23 @@ describe('CldrDateUtils', () => {
         expect(result?.getMinutes()).toBe(30);
         expect(result?.getSeconds()).toBe(45);
         expect(result?.getMilliseconds()).toBe(123);
+      });
+
+      it('should parse an abbreviated month name with MMM', () => {
+        const result = parseDate('15 Jul 2024', 'd MMM yyyy', { locale: 'en-US' });
+        expect(result?.getFullYear()).toBe(2024);
+        expect(result?.getMonth()).toBe(6);
+        expect(result?.getDate()).toBe(15);
+      });
+
+      it('should parse a full month name with MMMM', () => {
+        const result = parseDate('July 15, 2024', 'MMMM d, yyyy', { locale: 'en-US' });
+        expect(result?.getMonth()).toBe(6);
+        expect(result?.getDate()).toBe(15);
+      });
+
+      it('should return null when the month name is not recognized', () => {
+        expect(parseDate('15 Foo 2024', 'd MMM yyyy', { locale: 'en-US', strict: true })).toBeNull();
       });
 
       it('should return null for invalid input', () => {

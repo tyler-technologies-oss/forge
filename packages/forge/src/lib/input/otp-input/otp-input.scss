@@ -1,0 +1,84 @@
+@use './core' as *;
+
+.container {
+  @include container;
+
+  &:hover:not(.disabled) .cell {
+    @include cell-hover;
+  }
+
+  &:hover:not(.disabled).invalid .cell {
+    @include cell-invalid-hover;
+  }
+
+  &.invalid .cell {
+    @include cell-invalid;
+  }
+
+  // The state selectors raise the specificity so the transparent sides win over the border colors that each state sets
+  &.ghost .cell,
+  &.ghost:hover:not(.disabled) .cell,
+  &.ghost.invalid .cell,
+  &.ghost:hover:not(.disabled).invalid .cell {
+    @include cell-ghost;
+  }
+
+  .cell.ai {
+    @include cell-ai-background;
+  }
+
+  &:not(.disabled, .readonly, .invalid, .ghost) .cell.ai {
+    @include cell-ai-border;
+  }
+
+  &.readonly,
+  &.disabled {
+    background: transparent;
+
+    .cell {
+      @include cell-inert;
+    }
+  }
+
+  &.disabled .cell {
+    @include cell-disabled;
+  }
+}
+
+.container:focus-within:has(.control:focus)::after {
+  @include container-unfocused;
+}
+
+.otp {
+  @include otp;
+}
+
+.cells {
+  @include cells;
+}
+
+.cell {
+  @include cell;
+
+  &.placeholder {
+    @include cell-placeholder;
+  }
+
+  &.caret::before {
+    @include caret;
+
+    @media (prefers-reduced-motion: no-preference) {
+      @include caret-blink;
+    }
+  }
+}
+
+.control {
+  @include control;
+}
+
+@keyframes forge-otp-input-caret-blink {
+  50% {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,17 @@
+@use './core' as *;
+
+.container:not(.disabled, .readonly) {
+  @include container-interactive;
+}
+
+.control {
+  @include control;
+}
+
+.list {
+  @include list;
+}
+
+::slotted(forge-option-group:not(:last-child)) {
+  @include group-spacing;
+}

@@ -6,7 +6,7 @@ import '@tylertech/forge/label-value';
 import './date-time-field.scss';
 import type { IDateTimeFieldChangeEventData, IDateTimeFieldComponent } from '@tylertech/forge-labs/date-time-field';
 import type { IDateTimePickerComponent } from '@tylertech/forge-labs/date-time-picker';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import type { ITextFieldComponent } from '@tylertech/forge/text-field';
 
@@ -76,7 +76,7 @@ function syncInputCount(f: IDateTimeFieldComponent): void {
   }
 }
 
-const dateModeSelect = document.getElementById('opt-date-mode') as ISelectComponent;
+const dateModeSelect = document.getElementById('opt-date-mode') as SelectInputComponent;
 dateModeSelect.addEventListener('change', () => {
   const mode = dateModeSelect.value as 'single' | 'range';
   field.dateMode = mode;
@@ -86,7 +86,7 @@ dateModeSelect.addEventListener('change', () => {
   syncInputCount(standaloneField);
 });
 
-const timeModeSelect = document.getElementById('opt-time-mode') as ISelectComponent;
+const timeModeSelect = document.getElementById('opt-time-mode') as SelectInputComponent;
 timeModeSelect.addEventListener('change', () => {
   const mode = timeModeSelect.value as 'single' | 'range' | 'slots';
   field.timeMode = mode;
@@ -96,7 +96,7 @@ timeModeSelect.addEventListener('change', () => {
   syncInputCount(standaloneField);
 });
 
-const valueModeSelect = document.getElementById('opt-value-mode') as ISelectComponent;
+const valueModeSelect = document.getElementById('opt-value-mode') as SelectInputComponent;
 valueModeSelect.addEventListener('change', () => {
   const mode = valueModeSelect.value as 'temporal' | 'iso' | 'date';
   field.valueMode = mode;
@@ -104,7 +104,7 @@ valueModeSelect.addEventListener('change', () => {
   standaloneField.valueMode = mode;
 });
 
-const localeSelect = document.getElementById('opt-locale') as ISelectComponent;
+const localeSelect = document.getElementById('opt-locale') as SelectInputComponent;
 localeSelect.addEventListener('change', () => {
   field.locale = localeSelect.value as string;
   picker.locale = localeSelect.value as string;
@@ -131,7 +131,7 @@ requiredSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   standaloneField.required = detail;
 });
 
-const requiredPartsSelect = document.getElementById('opt-required-parts') as ISelectComponent;
+const requiredPartsSelect = document.getElementById('opt-required-parts') as SelectInputComponent;
 requiredPartsSelect.addEventListener('change', () => {
   field.requiredParts = requiredPartsSelect.value as 'both' | 'date' | 'time';
   standaloneField.requiredParts = requiredPartsSelect.value as 'both' | 'date' | 'time';
@@ -184,7 +184,7 @@ function bindFieldText(id: string, apply: (field: IDateTimeFieldComponent, value
 
 // Apply a select control's value to both demo fields on change.
 function bindFieldSelect(id: string, apply: (field: IDateTimeFieldComponent, value: string) => void): void {
-  const select = document.getElementById(id) as ISelectComponent;
+  const select = document.getElementById(id) as SelectInputComponent;
   select.addEventListener('change', () => {
     apply(field, select.value as string);
     apply(standaloneField, select.value as string);

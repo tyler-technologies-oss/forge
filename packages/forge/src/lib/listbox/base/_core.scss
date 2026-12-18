@@ -1,0 +1,32 @@
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '../../divider';
+@use '../token-utils' as *;
+
+$popover-max-block-size: 256px;
+
+@mixin host {
+  display: block;
+  outline: none;
+}
+
+@mixin list($margin: #{token(margin)}, $divider-margin: #{token(divider-margin)}) {
+  padding-block: $margin;
+
+  @include divider.provide-theme(
+    (
+      margin: #{$divider-margin} 0
+    )
+  );
+}
+
+@mixin group-spacing {
+  margin-block-end: #{token(group-margin)};
+}
+
+@mixin popover {
+  &::part(surface) {
+    max-block-size: $popover-max-block-size;
+    margin-block: #{spacing.variable(xxsmall)};
+    overflow-y: auto;
+  }
+}

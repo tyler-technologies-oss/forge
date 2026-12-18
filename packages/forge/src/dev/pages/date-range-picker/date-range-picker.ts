@@ -3,7 +3,7 @@ import '@tylertech/forge/date-range-picker';
 import '@tylertech/forge/label-value';
 import './date-range-picker.scss';
 import { IDateRangePickerComponent } from '@tylertech/forge/date-range-picker';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 const dateRangePicker = document.querySelector('#demo-date-range-picker') as IDateRangePickerComponent;
@@ -48,21 +48,21 @@ dateRangePickerToInput.addEventListener('input', () => {
   }
 });
 
-const valueModeSelect = document.getElementById('opt-value-mode') as ISelectComponent;
+const valueModeSelect = document.getElementById('opt-value-mode') as SelectInputComponent;
 valueModeSelect.addEventListener('change', () => {
-  dateRangePicker.valueMode = valueModeSelect.value;
+  dateRangePicker.valueMode = valueModeSelect.value as typeof dateRangePicker.valueMode;
 });
 
-const dateFormatSelect = document.getElementById('opt-date-format') as ISelectComponent;
+const dateFormatSelect = document.getElementById('opt-date-format') as SelectInputComponent;
 dateFormatSelect.addEventListener('change', () => {
-  dateRangePicker.dateFormat = dateFormatSelect.value;
+  dateRangePicker.dateFormat = dateFormatSelect.value as typeof dateRangePicker.dateFormat;
   dateRangePickerToInput.placeholder = dateFormatSelect.value;
   dateRangePickerFromInput.placeholder = dateFormatSelect.value;
 });
 
-const disabledDaysSelect = document.getElementById('opt-disabled-days') as ISelectComponent;
+const disabledDaysSelect = document.getElementById('opt-disabled-days') as SelectInputComponent;
 disabledDaysSelect.addEventListener('change', () => {
-  dateRangePicker.disabledDaysOfWeek = Array.isArray(disabledDaysSelect.value) ? disabledDaysSelect.value.map(v => +v) : [];
+  dateRangePicker.disabledDaysOfWeek = disabledDaysSelect.values.map(Number);
 });
 
 const maskedToggle = document.getElementById('opt-masked') as ISwitchComponent;

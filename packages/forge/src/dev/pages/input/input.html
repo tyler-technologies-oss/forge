@@ -1,0 +1,651 @@
+<%-
+include('./src/partials/page.ejs', {
+  page: {
+    title: 'Input',
+    includePath: './pages/input/input.ejs',
+    options: [
+      {
+        type: 'select',
+        label: 'Size',
+        id: 'opt-size',
+        defaultValue: 'medium',
+        options: [
+          { label: 'Extra Small', value: 'extra-small' },
+          { label: 'Small', value: 'small' },
+          { label: 'Medium', value: 'medium' },
+          { label: 'Large', value: 'large' },
+          { label: 'Extra Large', value: 'extra-large' }
+        ]
+      },
+      {
+        type: 'select',
+        label: 'Emphasis',
+        id: 'opt-emphasis',
+        defaultValue: 'default',
+        options: [
+          { label: 'Default', value: 'default' },
+          { label: 'Ghost', value: 'ghost' }
+        ]
+      },
+      {
+        type: 'select',
+        label: 'Label position',
+        id: 'opt-label-position',
+        defaultValue: 'block',
+        options: [
+          { label: 'Block', value: 'block' },
+          { label: 'Inline', value: 'inline' }
+        ]
+      },
+      {
+        type: 'switch',
+        label: 'Strong',
+        id: 'opt-strong'
+      },
+      {
+        type: 'switch',
+        label: 'Required',
+        id: 'opt-required'
+      },
+      {
+        type: 'switch',
+        label: 'No required mark',
+        id: 'opt-no-required-mark'
+      },
+      {
+        type: 'switch',
+        label: 'Warning',
+        id: 'opt-warning'
+      },
+      {
+        type: 'switch',
+        label: 'AI',
+        id: 'opt-ai'
+      },
+      {
+        type: 'switch',
+        label: 'Clear',
+        id: 'opt-clear'
+      },
+      {
+        type: 'select',
+        label: 'Autocapitalize',
+        id: 'opt-autocapitalize',
+        defaultValue: 'none',
+        options: [
+          { label: 'Off', value: 'off' },
+          { label: 'On', value: 'on' },
+          { label: 'None', value: 'none' },
+          { label: 'Sentences', value: 'sentences' },
+          { label: 'Words', value: 'words' },
+          { label: 'Characters', value: 'characters' }
+        ]
+      },
+      {
+        type: 'number',
+        label: 'Min length',
+        id: 'opt-min-length'
+      },
+      {
+        type: 'number',
+        label: 'Max length',
+        id: 'opt-max-length'
+      },
+      {
+        type: 'text',
+        label: 'Pattern',
+        id: 'opt-pattern'
+      },
+      {
+        type: 'group',
+        label: 'Text input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Type',
+            id: 'opt-text-type',
+            defaultValue: 'text',
+            options: [
+              { label: 'Text', value: 'text' },
+              { label: 'Email', value: 'email' },
+              { label: 'Tel', value: 'tel' },
+              { label: 'URL', value: 'url' }
+            ]
+          },
+          {
+            type: 'select',
+            label: 'Mask',
+            id: 'opt-text-mask',
+            defaultValue: 'none',
+            options: [
+              { label: 'None', value: 'none' },
+              { label: 'Phone', value: 'phone' },
+              { label: 'Credit card', value: 'credit-card' },
+              { label: 'SSN', value: 'ssn' },
+              { label: 'ZIP code', value: 'zip' },
+              { label: 'Custom', value: 'custom' }
+            ]
+          },
+          {
+            type: 'text',
+            label: 'Custom mask pattern',
+            defaultValue: 'aaa-000',
+            id: 'opt-text-mask-pattern'
+          },
+          {
+            type: 'switch',
+            label: 'Mask lazy',
+            defaultValue: true,
+            id: 'opt-text-mask-lazy'
+          },
+          {
+            type: 'text',
+            label: 'Mask placeholder char',
+            defaultValue: '_',
+            id: 'opt-text-mask-placeholder-char'
+          },
+          {
+            type: 'switch',
+            label: 'Mask overwrite',
+            id: 'opt-text-mask-overwrite'
+          },
+          {
+            type: 'switch',
+            label: 'Mask eager',
+            id: 'opt-text-mask-eager'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Number input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'No spinner',
+            id: 'opt-number-no-spinner'
+          },
+          {
+            type: 'number',
+            label: 'Min',
+            id: 'opt-number-min'
+          },
+          {
+            type: 'number',
+            label: 'Max',
+            id: 'opt-number-max'
+          },
+          {
+            type: 'number',
+            label: 'Step',
+            id: 'opt-number-step'
+          },
+          {
+            type: 'switch',
+            label: 'Constrain',
+            id: 'opt-number-constrain'
+          },
+          {
+            type: 'number',
+            label: 'Fractional digits',
+            id: 'opt-number-fractional-digits'
+          },
+          {
+            type: 'text',
+            label: 'Thousands separator',
+            id: 'opt-number-thousands-separator'
+          },
+          {
+            type: 'text',
+            label: 'Radix',
+            defaultValue: '.',
+            id: 'opt-number-radix'
+          },
+          {
+            type: 'switch',
+            label: 'Pad fractional zeros',
+            id: 'opt-number-pad-zeros'
+          },
+          {
+            type: 'switch',
+            label: 'Normalize zeros',
+            id: 'opt-number-trim-zeros'
+          },
+          {
+            type: 'switch',
+            label: 'Autofix',
+            defaultValue: true,
+            id: 'opt-number-autofix'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Password input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Show password',
+            id: 'opt-password-show'
+          },
+          {
+            type: 'switch',
+            label: 'No toggle',
+            id: 'opt-password-no-toggle'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Search input',
+        collapsable: true,
+        options: [
+          {
+            'type': 'switch',
+            'label': 'Incremental',
+            'id': 'opt-search-incremental'
+          },
+          {
+            type: 'number',
+            label: 'Throttle',
+            id: 'opt-search-throttle'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'OTP input',
+        collapsable: true,
+        options: [
+          {
+            'type': 'number',
+            'defaultValue': 4,
+            'label': 'Length',
+            'id': 'opt-otp-length'
+          },
+          {
+            type: 'select',
+            label: 'Type',
+            id: 'opt-otp-type',
+            defaultValue: 'numeric',
+            options: [
+              { label: 'Numeric', value: 'numeric' },
+              { label: 'Alphanumeric', value: 'alphanumeric' },
+              { label: 'Text', value: 'text' }
+            ]
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Textarea',
+        collapsable: true,
+        options: [
+          {
+            type: 'number',
+            label: 'Rows',
+            defaultValue: 3,
+            id: 'opt-textarea-rows'
+          },
+          {
+            type: 'select',
+            label: 'Resize',
+            id: 'opt-textarea-resize',
+            defaultValue: 'vertical',
+            options: [
+              { label: 'None', value: 'none' },
+              { label: 'Both', value: 'both' },
+              { label: 'Horizontal', value: 'horizontal' },
+              { label: 'Vertical', value: 'vertical' }
+            ]
+          },
+          {
+            type: 'switch',
+            label: 'Autocorrect',
+            defaultValue: true,
+            id: 'opt-textarea-autocorrect'
+          },
+          {
+            type: 'switch',
+            label: 'Spellcheck',
+            defaultValue: true,
+            id: 'opt-textarea-spellcheck'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Select input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Multiple',
+            id: 'opt-select-multiple'
+          },
+          {
+            type: 'number',
+            label: 'Min',
+            id: 'opt-select-min'
+          },
+          {
+            type: 'number',
+            label: 'Max',
+            id: 'opt-select-max'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'File input',
+        collapsable: true,
+        options: [
+          {
+            type: 'text',
+            label: 'Accept',
+            id: 'opt-file-accept'
+          },
+          {
+            type: 'select',
+            label: 'Capture',
+            id: 'opt-file-capture',
+            defaultValue: '',
+            options: [
+              { label: 'None', value: '' },
+              { label: 'User', value: 'user' },
+              { label: 'Environment', value: 'environment' }
+            ]
+          },
+          {
+            type: 'switch',
+            label: 'Multiple',
+            id: 'opt-file-multiple'
+          },
+          {
+            type: 'switch',
+            label: 'Webkit directory',
+            id: 'opt-file-webkitdirectory'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Color input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Format',
+            id: 'opt-color-format',
+            defaultValue: 'hex',
+            options: [
+              { label: 'Hex', value: 'hex' },
+              { label: 'RGB', value: 'rgb' },
+              { label: 'HSL', value: 'hsl' },
+              { label: 'HWB', value: 'hwb' },
+              { label: 'Lab', value: 'lab' },
+              { label: 'LCH', value: 'lch' },
+              { label: 'OKLab', value: 'oklab' },
+              { label: 'OKLCH', value: 'oklch' },
+              { label: 'sRGB', value: 'srgb' },
+              { label: 'sRGB linear', value: 'srgb-linear' },
+              { label: 'Display P3', value: 'display-p3' },
+              { label: 'XYZ', value: 'xyz' },
+              { label: 'XYZ D50', value: 'xyz-d50' },
+              { label: 'XYZ D65', value: 'xyz-d65' }
+            ]
+          },
+          {
+            type: 'switch',
+            label: 'Alpha',
+            id: 'opt-color-alpha'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Date input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Picker',
+            defaultValue: true,
+            id: 'opt-date-picker'
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'MM/dd/yyyy',
+            id: 'opt-date-format'
+          },
+          {
+            type: 'text',
+            label: 'Min',
+            id: 'opt-date-min'
+          },
+          {
+            type: 'text',
+            label: 'Max',
+            id: 'opt-date-max'
+          },
+          {
+            type: 'number',
+            label: 'Step',
+            id: 'opt-date-step'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Time input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Picker',
+            defaultValue: true,
+            id: 'opt-time-picker'
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'hh:mm a',
+            id: 'opt-time-format'
+          },
+          {
+            type: 'text',
+            label: 'Min',
+            id: 'opt-time-min'
+          },
+          {
+            type: 'text',
+            label: 'Max',
+            id: 'opt-time-max'
+          },
+          {
+            type: 'number',
+            label: 'Step',
+            id: 'opt-time-step'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Datetime input',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Picker',
+            defaultValue: true,
+            id: 'opt-datetime-picker'
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'MM/dd/yyyy hh:mm a',
+            id: 'opt-datetime-format'
+          },
+          {
+            type: 'text',
+            label: 'Min',
+            id: 'opt-datetime-min'
+          },
+          {
+            type: 'text',
+            label: 'Max',
+            id: 'opt-datetime-max'
+          },
+          {
+            type: 'number',
+            label: 'Step',
+            id: 'opt-datetime-step'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Datalist',
+        collapsable: true,
+        options: [
+          {
+            type: 'switch',
+            label: 'Exclusive',
+            id: 'opt-datalist-exclusive'
+          },
+          {
+            type: 'switch',
+            label: 'Non-narrowing',
+            id: 'opt-datalist-non-narrowing'
+          },
+          {
+            type: 'switch',
+            label: 'Multiple',
+            id: 'opt-datalist-multiple'
+          },
+          {
+            type: 'number',
+            label: 'Min',
+            id: 'opt-datalist-min'
+          },
+          {
+            type: 'number',
+            label: 'Max',
+            id: 'opt-datalist-max'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Number range input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Orientation',
+            id: 'opt-number-range-orientation',
+            defaultValue: 'horizontal',
+            options: [
+              { label: 'Horizontal', value: 'horizontal' },
+              { label: 'Vertical', value: 'vertical' }
+            ]
+          },
+          {
+            type: 'number',
+            label: 'Min',
+            id: 'opt-number-range-min'
+          },
+          {
+            type: 'number',
+            label: 'Max',
+            id: 'opt-number-range-max'
+          },
+          {
+            type: 'text',
+            label: 'Step',
+            id: 'opt-number-range-step'
+          },
+          {
+            type: 'switch',
+            label: 'No spinner',
+            id: 'opt-number-range-no-spinner'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Date range input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Orientation',
+            id: 'opt-date-range-orientation',
+            defaultValue: 'horizontal',
+            options: [
+              { label: 'Horizontal', value: 'horizontal' },
+              { label: 'Vertical', value: 'vertical' }
+            ]
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'MM/dd/yyyy',
+            id: 'opt-date-range-format'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Time range input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Orientation',
+            id: 'opt-time-range-orientation',
+            defaultValue: 'horizontal',
+            options: [
+              { label: 'Horizontal', value: 'horizontal' },
+              { label: 'Vertical', value: 'vertical' }
+            ]
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'hh:mm a',
+            id: 'opt-time-range-format'
+          }
+        ]
+      },
+      {
+        type: 'group',
+        label: 'Datetime range input',
+        collapsable: true,
+        options: [
+          {
+            type: 'select',
+            label: 'Orientation',
+            id: 'opt-datetime-range-orientation',
+            defaultValue: 'horizontal',
+            options: [
+              { label: 'Horizontal', value: 'horizontal' },
+              { label: 'Vertical', value: 'vertical' }
+            ]
+          },
+          {
+            type: 'text',
+            label: 'Format',
+            defaultValue: 'MM/dd/yyyy hh:mm a',
+            id: 'opt-datetime-range-format'
+          }
+        ]
+      }
+    ]
+  }
+})
+%>

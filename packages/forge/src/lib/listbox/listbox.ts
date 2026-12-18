@@ -2,21 +2,18 @@ import { provide } from '@lit/context';
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { html, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { SELECT_LIKE_DISABLED, SELECT_LIKE_MULTIPLE, SELECT_LIKE_READONLY, toggleFocusIndicator } from '../constants.js';
-import { BaseLitElement } from '../core/base/base-lit-element.js';
+import { SELECT_LIKE_DISABLED, SELECT_LIKE_MULTIPLE, SELECT_LIKE_READONLY } from '../constants.js';
 import { DragController } from '../core/controllers/drag-controller.js';
 import { DropController, DropEventArgs } from '../core/controllers/drop-controller.js';
 import { setDefaultAria } from '../core/utils/a11y-utils.js';
 import { DragSource, DropTarget } from '../core/utils/drag-drop-manager.js';
-import { composedPathFrom } from '../core/utils/event-utils.js';
-import { FocusGroupController } from '../core/utils/focus-group.js';
 import { FormRestoreReason, FormRestoreState } from '../core/utils/form-utils.js';
-import { KeyActionController } from '../core/utils/key-action.js';
 import { toggleState } from '../core/utils/utils.js';
 import { OptionGroupComponent } from '../option/option-group/option-group.js';
 import { OPTION_CONSTANTS } from '../option/option/option-constants.js';
 import { OptionComponent, OptionUpdateReason } from '../option/option/option.js';
-import { LISTBOX_DENSE, LISTBOX_DRAG_LINK, LISTBOX_REORDERABLE, LISTBOX_TAG_NAME } from './listbox-constants.js';
+import { BaseListboxComponent } from './base/base-listbox.js';
+import { LISTBOX_DRAG_LINK, LISTBOX_OPTION_HEIGHTS, LISTBOX_REORDERABLE, LISTBOX_TAG_NAME } from './listbox-constants.js';
 
 import styles from './listbox.scss';
 
@@ -50,7 +47,8 @@ export interface IListboxDropData {
  * @command --shift-up - Moves the selected option(s) up.
  * @command --shift-down - Moves the selected option(s) down.
  *
- * @cssproperty --forge-listbox-divider-margin - The margin around a slotted divider.
+ * @cssproperty --forge-listbox-margin - The block padding around the options. Also the default for `--forge-listbox-divider-margin`.
+ * @cssproperty --forge-listbox-divider-margin - The block margin around a slotted divider.
  * @cssproperty --forge-listbox-group-margin - The spacing between slotted option groups.
  *
  * @csspart root - The root element.
@@ -62,7 +60,7 @@ export interface IListboxDropData {
  * @slot - The listbox options and option groups.
  */
 @customElement(LISTBOX_TAG_NAME)
-export class ListboxComponent extends BaseLitElement implements DragSource<ListboxComponent>, DropTarget<ListboxComponent> {
+export class ListboxComponent extends BaseListboxComponent<OptionComponent> implements DragSource<ListboxComponent>, DropTarget<ListboxComponent> {
   public static styles = unsafeCSS(styles);
   public static formAssociated = true;
 
@@ -72,7 +70,6 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [OptionComponent, OptionGroupComponent];
 
-  #internals: ElementInternals;
   #validationHelper: HTMLSelectElement;
   #defaultValue: string | string[] = '';
   #isReconciling = false;
@@ -225,33 +222,12 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
   @property({ type: Boolean, attribute: 'allow-deselect' })
   public allowDeselect = false;
 
-  /**
-   * Whether the listbox's options use a dense layout.
-   * @default false
-   * @attribute
-   */
-  @provide({ context: LISTBOX_DENSE })
-  @property({ type: Boolean })
-  public dense = false;
-
   @provide({ context: LISTBOX_DRAG_LINK })
   private _canDragOut = false;
 
   get #options(): OptionComponent[] {
     return Array.from(this.querySelectorAll<OptionComponent>(OPTION_CONSTANTS.elementName));
   }
-
-  #focusGroup = new FocusGroupController<OptionComponent>(this, {
-    selector: OPTION_CONSTANTS.elementName,
-    orientation: 'vertical',
-    wrap: true,
-    useActiveDescendant: true,
-    onFocusChange: args => {
-      args.newElement[toggleFocusIndicator](args.focusVisible);
-      args.oldElement?.[toggleFocusIndicator](false);
-      args.newElement.scrollIntoView({ block: 'nearest' });
-    }
-  });
 
   #dragController = new DragController(this, {
     getSourceElement: () => this
@@ -272,68 +248,23 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
   #placeholder: HTMLElement;
   #dropGroup?: OptionGroupComponent;
 
-  // The most recently selected option, used as the anchor for shift+space range selection
-  #selectionAnchor?: OptionComponent;
-
   // Reorderable state abort controller
   #reorderableAbortController?: AbortController;
 
   constructor() {
     super();
-    this.#internals = this.attachInternals();
     this.#validationHelper = document.createElement('select');
     this.#validationHelper.appendChild(document.createElement('option'));
     this.#optionsObserver = new MutationObserver(records => this.#handleOptionsMutation(records));
-    new KeyActionController(this, {
-      actions: [
-        {
-          key: [
-            { key: 'ArrowDown', modifier: 'shift' },
-            { key: 'ArrowUp', modifier: 'shift' }
-          ],
-          handler: this.#handleShiftArrowKey.bind(this),
-          allowRepeat: true
-        },
-        {
-          key: ['ArrowUp', 'ArrowDown'],
-          handler: evt => this.#focusGroup.fromEvent(evt, { focusVisible: true }),
-          allowRepeat: true,
-          allowDefault: true
-        },
-        {
-          key: [
-            { key: 'Home', modifier: ['ctrl', 'shift'] },
-            { key: 'Home', modifier: ['meta', 'shift'] },
-            { key: 'End', modifier: ['ctrl', 'shift'] },
-            { key: 'End', modifier: ['meta', 'shift'] }
-          ],
-          handler: this.#handleShiftHomeEndKey.bind(this)
-        },
-        { key: ['Home', 'End'], handler: evt => this.#focusGroup.fromEvent(evt, { focusVisible: true }) },
-        { key: { key: ' ', modifier: 'shift' }, handler: this.#handleShiftSpaceKey.bind(this) },
-        { key: [' ', 'Enter'], handler: this.#handleSelectKey.bind(this) },
-        {
-          key: [
-            { key: 'a', modifier: 'ctrl' },
-            { key: 'a', modifier: 'meta' }
-          ],
-          handler: this.#handleSelectAllKey.bind(this)
-        }
-      ],
-      searchHandler: this.#handleTypeAhead.bind(this)
-    });
     this.#placeholder = this.#createPlaceholder();
-    this.addEventListener('blur', this.#handleBlur.bind(this));
     this.addEventListener('forge-option-update', this.#handleOptionUpdate.bind(this));
   }
 
   public override connectedCallback(): void {
     super.connectedCallback();
     queueMicrotask(() => this.#captureDefaultValue());
-    setDefaultAria(this, this.#internals, {
-      role: 'listbox',
+    setDefaultAria(this, this._internals, {
       ariaMultiSelectable: this.multiple ? 'true' : null,
-      ariaOrientation: 'vertical',
       ariaDisabled: this.disabled ? 'true' : null,
       ariaReadOnly: this.readonly ? 'true' : null
     });
@@ -345,20 +276,22 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
     this.#optionsObserver.disconnect();
   }
 
-  public willUpdate(changedProperties: PropertyValues<this>): void {
+  public override willUpdate(changedProperties: PropertyValues<this>): void {
+    super.willUpdate(changedProperties);
+
     if (changedProperties.has('disabled')) {
-      setDefaultAria(this, this.#internals, { ariaDisabled: this.disabled ? 'true' : null });
-      toggleState(this.#internals, 'disabled', this.disabled);
+      setDefaultAria(this, this._internals, { ariaDisabled: this.disabled ? 'true' : null });
+      toggleState(this._internals, 'disabled', this.disabled);
       this.tabIndex = this.disabled ? -1 : 0;
     }
 
     if (changedProperties.has('readonly')) {
-      setDefaultAria(this, this.#internals, { ariaReadOnly: this.readonly ? 'true' : null });
+      setDefaultAria(this, this._internals, { ariaReadOnly: this.readonly ? 'true' : null });
     }
 
     if (changedProperties.has('multiple')) {
-      setDefaultAria(this, this.#internals, { ariaMultiSelectable: this.multiple ? 'true' : null });
-      toggleState(this.#internals, 'multiple', this.multiple);
+      setDefaultAria(this, this._internals, { ariaMultiSelectable: this.multiple ? 'true' : null });
+      toggleState(this._internals, 'multiple', this.multiple);
     }
 
     if (changedProperties.has('value')) {
@@ -389,27 +322,57 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
       this.#dropController.setEnabled(this.reorderable || !!this.dropLinkElements.length);
     }
 
-    if (changedProperties.has('dense')) {
-      this.#setPlaceholderHeight();
-    }
+    this.#setPlaceholderHeight();
   }
 
-  public render(): TemplateResult {
+  protected override _renderList(): TemplateResult {
     return html`
-      <div class="forge-listbox" part="root" @click=${this.#handleClick}>
+      <div class="forge-listbox" part="root" @click=${this._handleClick}>
         <slot></slot>
       </div>
     `;
   }
 
   // *****
-  // Option Management
+  // Base Listbox Hooks
   // *****
 
-  #getOptionFromEvent(evt: Event): OptionComponent | undefined {
-    const path = composedPathFrom(this, evt);
-    return path.find(el => el.matches && el.matches(OPTION_CONSTANTS.elementName)) as OptionComponent | undefined;
+  protected override _isMultiple(): boolean {
+    return this.multiple;
   }
+
+  protected override _isSelectionAllowed(): boolean {
+    return !this.disabled && !this.readonly;
+  }
+
+  protected override _activateItem(option: OptionComponent): void {
+    this.#selectOption(option);
+  }
+
+  protected override _selectRange(fromOption: OptionComponent, toOption: OptionComponent): void {
+    this.#selectRange(fromOption, toOption);
+  }
+
+  protected override _selectAll(): void {
+    const previousValue = this.value;
+    const allValues = this.#options.filter(opt => !opt.disabled).map(opt => opt.value);
+
+    // Check if all are selected using Set for optimized performance
+    const valueSet = new Set(Array.isArray(this.value) ? this.value : []);
+    const allSelected = allValues.every(val => valueSet.has(val));
+
+    this.value = allSelected ? [] : allValues;
+
+    this.#emitInputEvent();
+    if (!this.#emitChangeEvent()) {
+      this.value = previousValue;
+      return;
+    }
+  }
+
+  // *****
+  // Option Management
+  // *****
 
   #getGroupFromDragEvent(evt: DragEvent): OptionGroupComponent | undefined {
     const groups = Array.from(this.querySelectorAll<OptionGroupComponent>('forge-option-group'));
@@ -438,7 +401,7 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
 
     const previousValue = this.value;
     const value = option.value;
-    let nextAnchor = this.#selectionAnchor;
+    let nextAnchor = this._selectionAnchor;
 
     if (this.multiple) {
       const currentValues = Array.isArray(this.value) ? [...this.value] : [];
@@ -463,7 +426,7 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
       return;
     }
 
-    this.#selectionAnchor = nextAnchor;
+    this._selectionAnchor = nextAnchor;
   }
 
   /**
@@ -479,7 +442,7 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
     }
 
     const [start, end] = fromIndex <= toIndex ? [fromIndex, toIndex] : [toIndex, fromIndex];
-    const rangeOptions = options.slice(start, end + 1).filter(opt => this.#optionIsSelectable(opt));
+    const rangeOptions = options.slice(start, end + 1).filter(opt => this._isItemSelectable(opt));
     if (!rangeOptions.length) {
       return;
     }
@@ -634,7 +597,7 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
     state.append('multiple', String(this.multiple));
     values.forEach(v => state.append('value', v));
 
-    this.#internals.setFormValue(formValue, state);
+    this._internals.setFormValue(formValue, state);
     this.#setValidity();
   }
 
@@ -643,13 +606,13 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
   }
 
   #setValidity(): void {
-    const customError = this.#internals.validity.customError;
-    this.#internals.setValidity({ valueMissing: this.required && !this.#hasValue, customError }, this.#getValidationMessage());
+    const customError = this._internals.validity.customError;
+    this._internals.setValidity({ valueMissing: this.required && !this.#hasValue, customError }, this.#getValidationMessage());
   }
 
   #getValidationMessage(): string {
-    if (this.#internals.validity.customError) {
-      return this.#internals.validationMessage;
+    if (this._internals.validity.customError) {
+      return this._internals.validationMessage;
     }
 
     this.#validationHelper.required = this.required;
@@ -663,35 +626,35 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
   // *****
 
   public get form(): HTMLFormElement | null {
-    return this.#internals.form;
+    return this._internals.form;
   }
 
   public get labels(): NodeList {
-    return this.#internals.labels;
+    return this._internals.labels;
   }
 
   public get validity(): ValidityState {
-    return this.#internals.validity;
+    return this._internals.validity;
   }
 
   public get validationMessage(): string {
-    return this.#internals.validationMessage;
+    return this._internals.validationMessage;
   }
 
   public get willValidate(): boolean {
-    return this.#internals.willValidate;
+    return this._internals.willValidate;
   }
 
   public checkValidity(): boolean {
-    return this.#internals.checkValidity();
+    return this._internals.checkValidity();
   }
 
   public reportValidity(): boolean {
-    return this.#internals.reportValidity();
+    return this._internals.reportValidity();
   }
 
   public setCustomValidity(error: string): void {
-    this.#internals.setValidity({ customError: !!error }, error);
+    this._internals.setValidity({ customError: !!error }, error);
   }
 
   public formDisabledCallback(disabled: boolean): void {
@@ -709,117 +672,6 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
       this.multiple = multiple;
       this.value = multiple ? values : (values[0] ?? '');
     }
-  }
-
-  // *****
-  // Event Handlers
-  // *****
-
-  #handleBlur(): void {
-    const activeOption = this.#focusGroup.currentElement;
-    if (activeOption) {
-      activeOption[toggleFocusIndicator](false);
-    }
-  }
-
-  #handleClick(evt: PointerEvent): void {
-    const option = this.#getOptionFromEvent(evt);
-    if (!option || !this.#optionIsSelectable(option)) {
-      return;
-    }
-
-    this.#focusGroup.focus(option, { focusVisible: false });
-    this.#selectOption(option);
-  }
-
-  #handleSelectKey(evt: KeyboardEvent): void {
-    const activeOption = this.#focusGroup.currentElement;
-    if (activeOption && this.#optionIsSelectable(activeOption)) {
-      evt.preventDefault();
-      this.#selectOption(activeOption);
-    }
-  }
-
-  #handleShiftArrowKey(evt: KeyboardEvent): boolean | void {
-    if (!this.multiple || this.disabled || this.readonly) {
-      return true;
-    }
-
-    if (evt.key === 'ArrowDown') {
-      this.#focusGroup.focusNext({ focusVisible: true });
-    } else {
-      this.#focusGroup.focusPrevious({ focusVisible: true });
-    }
-
-    const activeOption = this.#focusGroup.currentElement;
-    if (activeOption && this.#optionIsSelectable(activeOption)) {
-      this.#selectOption(activeOption);
-    }
-  }
-
-  #handleShiftSpaceKey(_evt: KeyboardEvent): boolean | void {
-    if (!this.multiple || this.disabled || this.readonly) {
-      return true;
-    }
-
-    const activeOption = this.#focusGroup.currentElement;
-    if (!activeOption || !this.#optionIsSelectable(activeOption)) {
-      return;
-    }
-
-    this.#selectRange(this.#selectionAnchor ?? activeOption, activeOption);
-  }
-
-  #handleShiftHomeEndKey(evt: KeyboardEvent): boolean | void {
-    if (!this.multiple || this.disabled || this.readonly) {
-      return true;
-    }
-
-    const activeOption = this.#focusGroup.currentElement;
-    const options = this.#options;
-    const targetOption = evt.key === 'Home' ? options[0] : options.at(-1);
-    if (!activeOption || !targetOption) {
-      return;
-    }
-
-    this.#selectRange(activeOption, targetOption);
-    this.#focusGroup.focus(targetOption, { focusVisible: true });
-  }
-
-  #handleSelectAllKey(evt: KeyboardEvent): void {
-    if (!this.multiple || this.disabled || this.readonly) {
-      return;
-    }
-
-    evt.preventDefault();
-
-    const previousValue = this.value;
-    const allValues = this.#options.filter(opt => !opt.disabled).map(opt => opt.value);
-
-    // Check if all are selected using Set for optimized performance
-    const valueSet = new Set(Array.isArray(this.value) ? this.value : []);
-    const allSelected = allValues.every(val => valueSet.has(val));
-
-    this.value = allSelected ? [] : allValues;
-
-    this.#emitInputEvent();
-    if (!this.#emitChangeEvent()) {
-      this.value = previousValue;
-      return;
-    }
-  }
-
-  #handleTypeAhead(searchString: string): void {
-    const enabledOptions = this.#options.filter(opt => !opt.disabled);
-    const optionsWithTextContent = enabledOptions.map(opt => ({ el: opt, text: opt.textContent?.trim() || '' }));
-    const match = optionsWithTextContent.find(opt => opt.text.toLowerCase().startsWith(searchString.toLowerCase()));
-    if (match) {
-      this.#focusGroup.focus(match.el, { focusVisible: true });
-    }
-  }
-
-  #optionIsSelectable(option: OptionComponent): boolean {
-    return !option.disabled && !this.disabled && !this.readonly;
   }
 
   // *****
@@ -979,7 +831,7 @@ export class ListboxComponent extends BaseLitElement implements DragSource<Listb
 
   #setPlaceholderHeight(placeholder?: HTMLElement): void {
     const target = placeholder || this.#placeholder;
-    target.style.height = this.dense ? '32px' : '48px';
+    target.style.height = `${LISTBOX_OPTION_HEIGHTS[this._size]}px`;
   }
 
   /**

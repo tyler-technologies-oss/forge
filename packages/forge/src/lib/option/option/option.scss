@@ -1,5 +1,8 @@
+@use '../../focus-indicator';
 @use './token-utils' as *;
 @use './core';
+
+@include focus-indicator.keyframes;
 
 :host {
   display: block;
@@ -16,10 +19,19 @@
 
 .forge-option {
   @include core.base;
+  @include core.icon;
 }
 
 .label {
   @include core.label;
+}
+
+.forge-option:not(.disabled, .readonly) {
+  @include core.state-layer;
+}
+
+:host(:state(focus-visible)) .forge-option {
+  @include core.focus-indicator;
 }
 
 slot[name='secondary'],
@@ -70,22 +82,32 @@ slot[name='tertiary'] {
   @include core.three-line;
 }
 
-.dense {
-  @include core.dense;
+.extra-small {
+  @include core.extra-small;
+}
 
+.small {
+  @include core.small;
+}
+
+.extra-small,
+.small {
   .label {
-    @include core.dense-label;
-  }
-
-  &.two-line {
-    @include core.dense-two-line;
-  }
-
-  &.three-line {
-    @include core.dense-three-line;
+    @include core.small-label;
   }
 }
 
-:host([data-dragging]) :is(forge-state-layer, forge-focus-indicator) {
-  display: none;
+.large {
+  @include core.large;
+}
+
+.extra-large {
+  @include core.extra-large;
+}
+
+:host([data-dragging]) .forge-option {
+  &::before,
+  &::after {
+    display: none;
+  }
 }

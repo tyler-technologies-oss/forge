@@ -1,8 +1,7 @@
 import { html } from 'lit';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
-import { getShadowElement } from '@tylertech/forge-core';
-import { playStateLayerAnimation, toggleFocusIndicator } from '../../constants.js';
+import { toggleFocusIndicator } from '../../constants.js';
 import { ListboxComponent } from '../../listbox/listbox.js';
 import { OptionComponent } from './option.js';
 
@@ -66,19 +65,10 @@ describe('Option', () => {
       expect(option.getAttribute('role')).toBe('option');
     });
 
-    it('should render a state layer and focus indicator', async () => {
+    it('should not render state layer or focus indicator elements', async () => {
       const { option } = await createListboxFixture();
-      expect(getShadowElement(option, 'forge-state-layer')).toBeTruthy();
-      expect(getShadowElement(option, 'forge-focus-indicator')).toBeTruthy();
-    });
-
-    it('should not render a state layer when disabled', async () => {
-      const { option } = await createListboxFixture(html`
-        <forge-listbox>
-          <forge-option value="1" disabled>Option 1</forge-option>
-        </forge-listbox>
-      `);
       expect(option.shadowRoot?.querySelector('forge-state-layer')).toBeNull();
+      expect(option.shadowRoot?.querySelector('forge-focus-indicator')).toBeNull();
     });
 
     it('should apply disabled and selected classes', async () => {
@@ -284,31 +274,17 @@ describe('Option', () => {
   });
 
   describe('imperative API', () => {
-    it('should toggle the focus indicator via the toggleFocusIndicator symbol', async () => {
+    it('should toggle the focus-visible state via the toggleFocusIndicator symbol', async () => {
       const { option } = await createListboxFixture();
-      const focusIndicator = getShadowElement(option, 'forge-focus-indicator') as HTMLElement & { active: boolean };
 
       option[toggleFocusIndicator](true);
-      await option.updateComplete;
-      expect(focusIndicator.active).toBe(true);
+      expect(option.matches(':state(focus-visible)')).toBe(true);
 
       option[toggleFocusIndicator](false);
-      await option.updateComplete;
-      expect(focusIndicator.active).toBe(false);
+      expect(option.matches(':state(focus-visible)')).toBe(false);
 
       option[toggleFocusIndicator]();
-      await option.updateComplete;
-      expect(focusIndicator.active).toBe(true);
-    });
-
-    it('should play the state layer animation via the playStateLayerAnimation symbol', async () => {
-      const { option } = await createListboxFixture();
-      const stateLayer = getShadowElement(option, 'forge-state-layer') as HTMLElement & { playAnimation: () => void };
-      const playSpy = vi.spyOn(stateLayer, 'playAnimation');
-
-      option[playStateLayerAnimation]();
-
-      expect(playSpy).toHaveBeenCalledOnce();
+      expect(option.matches(':state(focus-visible)')).toBe(true);
     });
   });
 

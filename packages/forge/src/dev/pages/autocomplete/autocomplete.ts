@@ -9,7 +9,7 @@ import '@tylertech/forge/label-value';
 // Icons
 import type { AutocompleteFilterCallback, IAutocompleteComponent, IAutocompleteOption } from '@tylertech/forge/autocomplete';
 import type { IListItemComponent } from '@tylertech/forge/list/list-item';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { IOption, IOptionGroup } from '@tylertech/forge/select';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { IListDropdownOption, IListDropdownOptionGroup } from '@tylertech/forge/list-dropdown';
@@ -58,9 +58,10 @@ asyncDelayInput.addEventListener('input', () => {
   asyncFilterDelay = delay;
 });
 
-const autocompleteModeSelect = document.querySelector('#autocomplete-mode') as ISelectComponent;
-autocompleteModeSelect.addEventListener('change', ({ detail: mode }) => {
-  autocomplete.mode = mode;
+const autocompleteModeSelect = document.querySelector('#autocomplete-mode') as SelectInputComponent;
+autocompleteModeSelect.addEventListener('change', () => {
+  const mode = autocompleteModeSelect.value;
+  autocomplete.mode = mode as typeof autocomplete.mode;
 });
 
 const optionLimitInput = document.querySelector('#autocomplete-option-limit') as HTMLInputElement;

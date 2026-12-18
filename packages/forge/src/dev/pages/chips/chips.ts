@@ -16,7 +16,7 @@ import {
 import { showToast } from '$src/utils/utils';
 import { IChipComponent, IChipSetComponent } from '@tylertech/forge/chips';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([
@@ -60,11 +60,12 @@ refreshButton?.addEventListener('click', () => {
 });
 
 // Theme
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
   const chipSets = document.querySelectorAll('forge-chip-set') as NodeListOf<IChipSetComponent>;
   for (const chipSet of chipSets) {
-    chipSet.theme = detail;
+    chipSet.theme = detail as typeof chipSet.theme;
   }
 });
 

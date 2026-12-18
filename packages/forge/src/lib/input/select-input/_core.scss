@@ -1,0 +1,32 @@
+@use '../../listbox/base/core' as listbox-core;
+@use '../../listbox/token-utils' as listbox;
+
+@mixin container-interactive {
+  cursor: pointer;
+}
+
+@mixin control {
+  cursor: inherit;
+  caret-color: transparent;
+  text-overflow: ellipsis;
+}
+
+@mixin list {
+  @include listbox.tokens(
+    $includes: (
+      margin,
+      divider-margin,
+      group-margin,
+      modal-max-block-size
+    )
+  );
+  @include listbox-core.list;
+
+  display: block;
+  max-block-size: #{listbox.token(modal-max-block-size)};
+  overflow-y: auto;
+}
+
+@mixin group-spacing {
+  @include listbox-core.group-spacing;
+}

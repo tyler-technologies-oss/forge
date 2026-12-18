@@ -19,10 +19,14 @@ import '@tylertech/forge/button';
 import '@tylertech/forge/checkbox';
 import '@tylertech/forge/radio';
 import '@tylertech/forge/switch';
-import '@tylertech/forge/text-field';
-import '@tylertech/forge/select';
+import '@tylertech/forge/input/text-input';
+import '@tylertech/forge/input/number-input';
+import '@tylertech/forge/input/select-input';
+import '@tylertech/forge/input/time-input';
 import '@tylertech/forge/tooltip';
 import '@tylertech/forge/stack';
+import '@tylertech/forge/expansion-panel';
+import '@tylertech/forge/open-icon';
 
 // Icons
 import { tylIconForgeLogo, tylIconBrightness3, tylIconWbSunny, tylIconColorLens } from '@tylertech/tyler-icons';

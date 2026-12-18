@@ -1,0 +1,35 @@
+<div class="vert">
+  <section>
+    <h3 class="forge-typography--heading2">Basic</h3>
+    <forge-time-picker-neo id="basic" aria-label="Time" name="basic"></forge-time-picker-neo>
+    <p>Value: <span id="basic-value"></span></p>
+  </section>
+
+  <section>
+    <h3 class="forge-typography--heading2">Range, step, and 24-hour format</h3>
+    <forge-time-picker-neo aria-label="Time" min="09:00" max="17:00" step="900" format="HH:mm"></forge-time-picker-neo>
+  </section>
+
+  <section>
+    <h3 class="forge-typography--heading2">Disabled and custom times</h3>
+    <div class="row">
+      <forge-time-picker-neo id="disabled-times" aria-label="Time" min="09:00" max="12:00"></forge-time-picker-neo>
+      <forge-time-picker-neo id="custom-times" aria-label="Time" format="h:mm a"></forge-time-picker-neo>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="forge-typography--heading2">Modal</h3>
+    <forge-button id="modal-trigger" variant="outlined">Pick a time</forge-button>
+    <forge-time-picker-neo id="modal" modal anchor="modal-trigger" aria-label="Start time" step="900"></forge-time-picker-neo>
+  </section>
+
+  <section>
+    <h3 class="forge-typography--heading2">In a time input</h3>
+    <forge-time-input label="Start time" name="start">
+      <forge-time-picker-neo slot="picker" min="08:00" max="18:00" step="900"></forge-time-picker-neo>
+    </forge-time-input>
+  </section>
+</div>
+
+<script type="module" src="time-picker-neo.ts"></script>

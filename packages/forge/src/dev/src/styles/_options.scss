@@ -1,5 +1,6 @@
 .options-container {
   padding-inline: var(--forge-spacing-medium);
+  margin-block-end: 24px;
   display: flex;
   flex-direction: column;
 
@@ -11,8 +12,10 @@
     --forge-drawer-width: 300px;
   }
 
-  forge-text-field,
-  forge-select {
+  forge-text-input,
+  forge-number-input,
+  forge-select-input,
+  forge-time-input {
     &:not(:first-child) {
       margin-block-start: 8px;
     }
@@ -46,5 +49,34 @@
 
   .option-button {
     width: 100%;
+  }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    margin-block-start: var(--forge-spacing-medium);
+    padding-block-start: var(--forge-spacing-small);
+    border-block-start: 1px solid var(--forge-theme-outline);
+
+    &__label {
+      margin-block: 0 var(--forge-spacing-xsmall);
+    }
+
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+
+      .option-group__label {
+        margin-block: 0;
+      }
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      padding-block-start: var(--forge-spacing-xsmall);
+    }
   }
 }

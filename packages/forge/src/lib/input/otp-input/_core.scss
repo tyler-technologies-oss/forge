@@ -1,0 +1,111 @@
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '../../focus-indicator';
+@use '../core' as base;
+
+@mixin container {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+@mixin container-unfocused {
+  display: none;
+}
+
+@mixin otp {
+  position: relative;
+  display: flex;
+  flex: none;
+  block-size: 100%;
+}
+
+@mixin cells {
+  display: flex;
+  gap: #{spacing.variable(xsmall)};
+  block-size: 100%;
+  pointer-events: none;
+}
+
+@mixin cell {
+  @include typography.style(display1);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  block-size: 100%;
+  border: #{border.variable(thin)} solid #{theme.variable(border-neutral-default)};
+  border-radius: #{shape.variable(medium)};
+  background: #{theme.variable(surface-bright)};
+  color: #{theme.variable(on-surface)};
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  user-select: none;
+
+  @include focus-indicator.standalone(outward, '::after', '.active');
+}
+
+@mixin cell-placeholder {
+  color: #{theme.variable(text-low)};
+}
+
+@mixin cell-hover {
+  border-color: #{theme.variable(border-neutral-strongest)};
+}
+
+@mixin cell-invalid {
+  border-color: #{theme.variable(border-error-default)};
+}
+
+@mixin cell-invalid-hover {
+  border-color: #{theme.variable(border-error-strongest)};
+}
+
+@mixin cell-ghost {
+  border-block-start-color: transparent;
+  border-inline-color: transparent;
+  border-radius: 0;
+}
+
+@mixin cell-ai-background {
+  @include base.ai;
+}
+
+@mixin cell-ai-border {
+  @include base.ai-border;
+}
+
+@mixin cell-inert {
+  background: #{theme.variable(surface-dim)};
+}
+
+@mixin cell-disabled {
+  color: #{theme.variable(text-lowest)};
+}
+
+@mixin caret {
+  content: '';
+  inline-size: 1px;
+  block-size: 1.25em;
+  background: currentColor;
+}
+
+@mixin caret-blink {
+  animation: forge-otp-input-caret-blink 1s step-end infinite;
+}
+
+@mixin control {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  cursor: text;
+}

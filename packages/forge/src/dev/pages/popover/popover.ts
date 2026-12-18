@@ -1,6 +1,6 @@
 import '$src/shared';
 import type { IPopoverComponent, IPopoverToggleEventData, PopoverTriggerType } from '@tylertech/forge/popover';
-import type { ISelectComponent } from '@tylertech/forge/select/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch/switch';
 import type { ICheckboxComponent } from '@tylertech/forge/checkbox/checkbox';
 import { toggleClass } from '@tylertech/forge-core';
@@ -52,14 +52,15 @@ centerDemoButton();
 
 closeButton.addEventListener('click', () => (popover.open = false));
 
-const placementSelect = document.getElementById('opt-placement') as ISelectComponent;
-placementSelect.addEventListener('change', ({ detail: selected }) => (popover.placement = selected));
+const placementSelect = document.getElementById('opt-placement') as SelectInputComponent;
+placementSelect.addEventListener('change', () => (popover.placement = placementSelect.value as typeof popover.placement));
 
-const animationTypeSelect = document.getElementById('opt-animation-type') as ISelectComponent;
-animationTypeSelect.addEventListener('change', ({ detail: selected }) => (popover.animationType = selected));
+const animationTypeSelect = document.getElementById('opt-animation-type') as SelectInputComponent;
+animationTypeSelect.addEventListener('change', () => (popover.animationType = animationTypeSelect.value as typeof popover.animationType));
 
-const triggerTypeSelect = document.getElementById('opt-trigger-type') as ISelectComponent;
-triggerTypeSelect.addEventListener('change', ({ detail: selected }: CustomEvent<PopoverTriggerType[]>) => {
+const triggerTypeSelect = document.getElementById('opt-trigger-type') as SelectInputComponent;
+triggerTypeSelect.addEventListener('change', () => {
+  const selected = triggerTypeSelect.values as PopoverTriggerType[];
   popover.triggerType = selected;
   persistentHoverToggle.disabled = !selected.includes('hover');
 });

@@ -17,7 +17,8 @@ persistentSwitch.addEventListener('forge-switch-change', ({ detail }) => {
   skipLink.persistent = detail;
 });
 
-themeSelect.addEventListener('change', ({ detail }) => {
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
   skipLink.theme = detail;
 });
 

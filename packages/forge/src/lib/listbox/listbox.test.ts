@@ -11,6 +11,7 @@ import type { IListboxDropData } from './listbox.js';
 import { ListboxComponent } from './listbox.js';
 
 import './listbox.js';
+import '../input/text-input/text-input.js';
 import '../option/option/option.js';
 import '../option/option-group/option-group.js';
 
@@ -640,6 +641,64 @@ describe('Listbox', () => {
       const options = Array.from(listbox.querySelectorAll<OptionComponent>('forge-option'));
       expect(options[1].selected).toBe(true);
       expect(options[0].selected).toBe(false);
+    });
+  });
+
+  describe('size', () => {
+    const getOptionRoot = (option: OptionComponent): HTMLElement => option.shadowRoot?.querySelector('[part="root"]') as HTMLElement;
+
+    it('should size the options as medium by default', async () => {
+      const harness = await createFixture();
+      await harness.element.updateComplete;
+      const [option] = harness.options;
+      await option.updateComplete;
+
+      expect(harness.element.size).toBeNull();
+      expect(option.size).toBe('medium');
+      expect(getOptionRoot(option).offsetHeight).toBe(40);
+    });
+
+    it('should size the options to match the input sizes', async () => {
+      const harness = await createFixture();
+      const [option] = harness.options;
+      const expected = { 'extra-small': 24, small: 32, medium: 40, large: 48, 'extra-large': 56 } as const;
+
+      for (const [size, height] of Object.entries(expected)) {
+        harness.element.size = size as keyof typeof expected;
+        await harness.element.updateComplete;
+        await option.updateComplete;
+        expect(option.size).toBe(size);
+        expect(getOptionRoot(option).offsetHeight).toBe(height);
+      }
+    });
+
+    it('should apply the size attribute to the options', async () => {
+      const harness = await createFixture();
+      harness.element.setAttribute('size', 'small');
+      await harness.element.updateComplete;
+      const [option] = harness.options;
+      await option.updateComplete;
+
+      expect(option.size).toBe('small');
+    });
+
+    it('should use the size of the input that the listbox is placed in unless it sets its own', async () => {
+      const screen = render(html`
+        <forge-text-input size="large">
+          <forge-listbox slot="picker"><forge-option value="1">One</forge-option></forge-listbox>
+          <forge-listbox slot="picker" size="small"><forge-option value="2">Two</forge-option></forge-listbox>
+        </forge-text-input>
+      `);
+      const [inherited, explicit] = Array.from(screen.container.querySelectorAll<ListboxComponent>('forge-listbox'));
+      await inherited.updateComplete;
+      await explicit.updateComplete;
+      const [inheritedOption] = Array.from(inherited.querySelectorAll<OptionComponent>('forge-option'));
+      const [explicitOption] = Array.from(explicit.querySelectorAll<OptionComponent>('forge-option'));
+      await inheritedOption.updateComplete;
+      await explicitOption.updateComplete;
+
+      expect(inheritedOption.size).toBe('large');
+      expect(explicitOption.size).toBe('small');
     });
   });
 

@@ -1,0 +1,17 @@
+@use './core' as *;
+
+.container {
+  @include container;
+
+  &:focus-within {
+    @include focus;
+  }
+}
+
+.search {
+  @include search;
+}
+
+.control {
+  @include control-native-adornments;
+}

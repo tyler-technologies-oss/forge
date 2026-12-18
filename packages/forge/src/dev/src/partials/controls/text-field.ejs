@@ -1,9 +1,0 @@
-<forge-text-field>
-  <% if (control.label) { %>
-    <label for="<%= control.id %>"><%= control.label %></label>
-  <% } %>
-  <input
-    type="<%= control.inputType ?? 'text' %>"
-    id="<%= control.id %>"
-    value="<%= control.defaultValue ?? undefined %>" />
-</forge-text-field>
