@@ -801,6 +801,15 @@ $_role-properties: (
     @include _icon-button;
   }
 
+  :where(forge-icon-button:has(> forge-avatar)) {
+    @include icon-button.provide-theme(
+      (
+        size: 48px,
+        shape: shape.variable(full)
+      )
+    );
+  }
+
   :where(forge-icon-button[variant='tonal']:state(toggle):not(:state(pressed))) {
     --forge-icon-button-tonal-icon-color: #{theme.variable(text-medium)};
   }

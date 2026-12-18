@@ -163,6 +163,15 @@ describe('forge-next stylesheets', () => {
     expect(defaultTheme).not.toContain('--forge-icon-button-shape');
   });
 
+  it('should keep icon buttons with an avatar round at 48px', () => {
+    for (const stylesheet of [light, dark]) {
+      const rule = getRule(stylesheet, ':where(forge-icon-button:has(> forge-avatar))');
+      expect(rule).toMatch(/--forge-icon-button-shape: calc\(var\(--forge-shape-full[,)]/);
+      expect(rule).toContain('--forge-icon-button-size: 48px;');
+      expect(rule).not.toContain('--forge-avatar-size');
+    }
+  });
+
   it('should keep outlined app bar buttons transparent', () => {
     expect(getRule(light, ':where(forge-button[theme=app-bar])')).toContain('--forge-button-outlined-background: transparent;');
   });
