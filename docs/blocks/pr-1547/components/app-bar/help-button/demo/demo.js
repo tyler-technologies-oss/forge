@@ -1,1 +1,1 @@
-import{bn as e,i as t}from"../../../../chunks/icon-B7lskxeA.js";t.define([e]);var n=[{label:`Help`,value:`help`}],r=document.querySelector(`forge-app-bar-help-button`);r&&(r.options=n);
+import{bn as e,i as t}from"../../../../chunks/icon-eACb9v2u.js";t.define([e]);var n=[{label:`Help`,value:`help`}],r=document.querySelector(`forge-app-bar-help-button`);r&&(r.options=n);
