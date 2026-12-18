@@ -22,13 +22,7 @@ const preview: Preview = {
         headingSelector: 'h2,h3,h4'
       }
     },
-    darkMode: { light, dark },
-    options: {
-      storySort: {
-        order: ['Components', 'Rich Text Editor', ['Editor', 'Features', 'Renderer', 'Recipes']],
-        method: 'alphabetical'
-      }
-    }
+    darkMode: { light, dark }
   }
 };
 
