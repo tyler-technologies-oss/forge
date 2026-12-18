@@ -44,6 +44,12 @@ Never edit `plugin/skills/forge-design/` by hand. Edits to other pages (tokens, 
 
 Bump `SITE_SCHEMA_VERSION` in `build-forge-skill.mjs` when the shape of `manifest.json` or `rules.json` changes.
 
+## Blog
+
+Posts are MDX in `src/content/blog/YYYY-MM-DD-slug/index.mdx`. The folder name sets the publish date and the URL (`/blog/YYYY/MM/DD/slug/`), so don't rename a published post's folder. Frontmatter is `title`, `description`, `authors` (keys in `src/content/blog/authors.yml`), and optionally `image` with `imageAlt` (the hero, also used as the social preview) and `draft: true`, which shows the post only in `astro dev`. Put a post's images in an `images/` folder next to it and reference them relatively.
+
+Posts can use `<InlineMessage>` and `<CheckboxListItem>` without importing them. Blog pages aren't part of the Forge Design skill.
+
 ## Astro framework
 
 Use the Astro docs MCP server (`mcp__Astro_docs__search_astro_docs`, registered in the root `.mcp.json`) for any Astro question: syntax, configuration, components, layouts, content collections, MDX, view transitions, SSR/SSG behavior, and integrations. Query it before assuming Astro APIs or patterns.
@@ -54,7 +60,9 @@ The user runs the dev server themselves. Never start or stop it to verify change
 
 ## Forge components & icons
 
-Components and icons used in pages must be registered in `src/scripts/forge-components.ts`: side-effect imports for components (`@tylertech/forge/button`, `@tylertech/forge/app-layout`) and `IconRegistry.define([...])` for icons from `@tylertech/tyler-icons`.
+Components and icons used in pages must be registered in `src/scripts/forge-components.ts`: side-effect imports for components (`@tylertech/forge/button`, `@tylertech/forge/app-layout`) and `IconRegistry.define([...])` for icons from `@tylertech/tyler-icons`. The exception is `@tylertech/forge-rich-text-editor`, which bundles Tiptap: the same file imports it only on pages that render one of its elements.
+
+The API tab reads the custom elements manifests of `@tylertech/forge` and `@tylertech/forge-rich-text-editor` (`src/data/components.ts`). A page documenting several elements lists the others in its `apiElements` and `apiElementSummary` frontmatter.
 
 ## Styling
 

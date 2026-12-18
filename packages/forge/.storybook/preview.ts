@@ -22,39 +22,7 @@ const preview: Preview = {
         headingSelector: 'h2,h3,h4'
       }
     },
-    darkMode: { light, dark },
-    options: {
-      storySort: {
-        order: [
-          'Home',
-          'Getting Started',
-          [
-            'Installation',
-            'Usage',
-            'Typography',
-            'Theming',
-            'Icons',
-            'Illustrations',
-            'Accessibility',
-            'Customization',
-            'Global Configuration',
-            'Forms',
-            'Sass Library'
-          ],
-          'FAQ',
-          'Frameworks',
-          ['Angular', 'React', 'Vue', 'Svelte', 'Blazor'],
-          'Components',
-          'Rich Text Editor',
-          ['Editor', 'Features', 'Renderer', 'Recipes'],
-          'Recipes',
-          'Design Tokens',
-          ['Introduction'],
-          'About'
-        ],
-        method: 'alphabetical'
-      }
-    }
+    darkMode: { light, dark }
   }
 };
 

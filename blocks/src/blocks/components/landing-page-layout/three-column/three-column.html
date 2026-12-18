@@ -1,0 +1,31 @@
+<!--
+  @block Landing Page Layout — Three Column
+  @type component
+  @description A centered header over three equal body columns using the left, center, and right slots, which stack at tablet and phone widths.
+  @tags landing-page-layout, three-column, mode, dashboard, storybook, component-example
+-->
+<body class="p-0">
+  <forge-landing-page-layout mode="three">
+    <span slot="secondary-title">Dashboard</span>
+    <h1 slot="main-title">Three-column overview</h1>
+    <forge-button slot="action" variant="filled">Take action</forge-button>
+
+    <div
+      slot="left"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Left column
+    </div>
+    <div
+      slot="center"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Center column
+    </div>
+    <div
+      slot="right"
+      class="flex min-h-[300px] items-center justify-center rounded-lg p-large text-label1 text-primary bg-primary-container-minimum border-2 border-dashed border-primary">
+      Right column
+    </div>
+
+    <div slot="footer" class="my-large p-large text-center text-body2 border-2 border-dashed border-(--forge-theme-on-surface-inverse)">Footer</div>
+  </forge-landing-page-layout>
+</body>

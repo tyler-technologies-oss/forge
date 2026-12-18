@@ -40,7 +40,7 @@ describe('ValidateComponentApiTool manifest source', () => {
 
     const text = await validateLabelledBy();
 
-    expect(text).toContain('**Checked Against:** `@tylertech/forge@3.23.1` (installed in this project)');
+    expect(text).toContain('Checked against `@tylertech/forge@3.23.1` (installed in this project)');
     expect(text).toContain('**Version mismatch?**');
   });
 
@@ -49,7 +49,7 @@ describe('ValidateComponentApiTool manifest source', () => {
 
     const text = await validateLabelledBy();
 
-    expect(text).toContain('`@tylertech/forge@3.24.0` (latest published release, no local install found)');
+    expect(text).toContain('`@tylertech/forge@3.24.0` (latest published release, no local install found');
     expect(text).not.toContain('Version mismatch?');
   });
 
@@ -58,7 +58,7 @@ describe('ValidateComponentApiTool manifest source', () => {
 
     const text = await validateLabelledBy();
 
-    expect(text).toContain('(snapshot bundled with this MCP server, no local install found)');
+    expect(text).toContain('(snapshot bundled with this MCP server, no local install found');
     expect(text).not.toContain('Version mismatch?');
   });
 
@@ -67,7 +67,7 @@ describe('ValidateComponentApiTool manifest source', () => {
 
     const text = await validateLabelledBy();
 
-    expect(text).toContain('**Checked Against:** `@tylertech/forge` (installed in this project)');
+    expect(text).toContain('Checked against `@tylertech/forge` (installed in this project)');
   });
 
   it('should omit the source line when the component package is unknown', async () => {
@@ -75,7 +75,7 @@ describe('ValidateComponentApiTool manifest source', () => {
 
     const text = await validateLabelledBy();
 
-    expect(text).not.toContain('Checked Against');
+    expect(text).not.toContain('Checked against');
     expect(text).not.toContain('Version mismatch?');
   });
 });

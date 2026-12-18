@@ -1,5 +1,4 @@
 import type { CollectionEntry } from "astro:content";
-import { categories, categoryIds } from "../data/component-categories";
 
 export interface NavItem {
   id: string;
@@ -15,7 +14,8 @@ export interface NavSection {
 }
 
 export function buildNavigation(
-  components: CollectionEntry<"components">[],
+  components: CollectionEntry<"components">[] = [],
+  labs: CollectionEntry<"labs">[] = [],
 ): NavSection[] {
   return [
     // Section 1: Home
@@ -58,6 +58,11 @@ export function buildNavigation(
               id: "design-spacing",
               label: "Spacing",
               href: "/designing/spacing/",
+            },
+            {
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
             },
             {
               id: "design-iconography",
@@ -145,7 +150,6 @@ export function buildNavigation(
               label: "Building Apps",
               children: [
                 { id: "dev-forms", label: "Forms", href: "/developing/forms/" },
-                { id: "dev-icons", label: "Icons", href: "/developing/icons/" },
                 {
                   id: "dev-illustrations",
                   label: "Illustrations",
@@ -182,19 +186,12 @@ export function buildNavigation(
                   label: "Forge MCP Server",
                   href: "/developing/mcp-server/",
                 },
+                {
+                  id: "dev-claude-code-plugin",
+                  label: "Claude Code Plugin",
+                  href: "/developing/claude-code-plugin/",
+                },
               ],
-            },
-          ],
-        },
-        {
-          id: "faq",
-          label: "FAQ",
-          icon: "help_circle_outline",
-          children: [
-            {
-              id: "faq-dropdown-options",
-              label: "Dropdown Options",
-              href: "/faq/dropdown-options/",
             },
           ],
         },
@@ -211,10 +208,23 @@ export function buildNavigation(
           children: [
             {
               id: "components-overview",
-              label: "All components",
+              label: "All Components",
               href: "/components/",
             },
-            ...buildComponentGroups(components),
+            ...buildComponentItems(components),
+          ],
+        },
+        {
+          id: "labs",
+          label: "Labs",
+          icon: "flask",
+          children: [
+            {
+              id: "labs-overview",
+              label: "Overview",
+              href: "/labs/",
+            },
+            ...buildLabItems(labs),
           ],
         },
         {
@@ -259,45 +269,27 @@ export function buildNavigation(
         },
         {
           id: "icons",
-          label: "Icons",
-          icon: "palette",
-          children: [
-            {
-              id: "icons-usage",
-              label: "Usage",
-              href: "/icons/usage/",
-            },
-            {
-              id: "icons-library",
-              label: "Icon Library",
-              href: "/icons/library/",
-            },
-          ],
+          label: "Icon Library",
+          icon: "shape_plus_outline",
+          href: "/icons/library/",
         },
         {
           id: "blocks",
           label: "Blocks",
-          icon: "widgets",
+          icon: "view_quilt",
           href: "/blocks/",
         },
       ],
     },
 
     {
-      id: "about",
+      id: "more",
       items: [
         {
-          id: "about",
-          label: "About",
-          icon: "info_outline",
-          children: [
-            { id: "about-roadmap", label: "Roadmap", href: "/about/roadmap/" },
-            {
-              id: "about-changelog",
-              label: "Changelog",
-              href: "/about/changelog/",
-            },
-          ],
+          id: "changelog",
+          label: "Changelog",
+          icon: "history",
+          href: "/changelog/",
         },
         {
           id: "blog",
@@ -310,21 +302,24 @@ export function buildNavigation(
   ];
 }
 
-function buildComponentGroups(
+function buildComponentItems(
   components: CollectionEntry<"components">[],
 ): NavItem[] {
-  return categoryIds
-    .map((category) => ({
-      id: `components-${category}`,
-      label: categories[category],
-      children: components
-        .filter((c) => c.data.category === category)
-        .sort((a, b) => a.data.title.localeCompare(b.data.title))
-        .map((c) => ({
-          id: `component-${c.id}`,
-          label: c.data.title,
-          href: `/components/${c.id}/usage/`,
-        })),
-    }))
-    .filter((group) => group.children.length > 0);
+  return components
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `component-${c.id}`,
+      label: c.data.title,
+      href: `/components/${c.id}/usage/`,
+    }));
+}
+
+function buildLabItems(labs: CollectionEntry<"labs">[]): NavItem[] {
+  return labs
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `lab-${c.id}`,
+      label: c.data.title,
+      href: `/labs/${c.id}/usage/`,
+    }));
 }

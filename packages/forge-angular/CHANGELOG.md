@@ -1,5 +1,35 @@
 # v9.1.0 (Tue Jul 28 2026)
 
+## 9.7.0
+
+### Features
+
+- f04b63a: **app-layout**: add `close-aria-label` and `menu-tooltip-text` so the built-in navigation button labels can be translated, and add `tooltip-text` to the app bar menu, help and notification buttons
+
+### Documentation
+
+- 4380d78: **forge-angular**: deprecate the `forgePopover` directive, `ForgePopoverModule`, and `PopoverService` in favor of a declarative `<forge-popover anchor>` placed after its trigger (removal in 4.x), and update the v3 migration guide
+
+## 9.6.0
+
+### Features
+
+- ac61f15: **forms**: support Angular Signal Forms `[formField]` on value accessor directives, and only show the `invalid` state on `forge-select` and `forge-chip` after the field is touched
+- 5369fb7: make forge-angular tree-shakable so apps only bundle the Forge components they use
+
+  Every component is now its own secondary entry point (`@tylertech/forge-angular/button`) that imports Forge from its subpath (`@tylertech/forge/button`). Imports from `@tylertech/forge-angular` keep working unchanged and now tree-shake too: an app that only uses `ForgeButtonModule` drops from about 1.8 MB to 195 kB of JavaScript.
+
+  Run `ng update @tylertech/forge-angular` to rewrite your app's own `@tylertech/forge` root imports to subpath imports, since any root import still pulls in all of Forge. The migration reports usages it can't rewrite, such as `defineComponents()` and `ForgeModule`.
+
+- e928a5e: **landing-page-layout**: add `ForgeLandingPageLayoutModule` for `forge-landing-page-layout`
+
+## 9.5.0
+
+### Features
+
+- 024be8b: **app-launcher**: add `loaded` input to `AppLauncherComponent`
+- 8dcca2e: **tree**: add `dense` and `reorderable` inputs to `TreeComponent`
+
 ## 9.4.0
 
 ### Features

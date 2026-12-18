@@ -97,7 +97,3 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
-
-export const Hover: Story = {
-  args: { hover: true }
-};

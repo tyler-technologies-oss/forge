@@ -1,5 +1,11 @@
 # v3.4.0 (Tue Jul 28 2026)
 
+## 3.8.0
+
+### Features
+
+- e928a5e: **landing-page-layout**: add `ForgeLandingPageLayout` wrapper and JSX typings for `forge-landing-page-layout`
+
 ## 3.7.0
 
 ### Features

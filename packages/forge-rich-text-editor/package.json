@@ -1,6 +1,6 @@
 {
   "name": "@tylertech/forge-rich-text-editor",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Tyler Forge™ rich text editor Web Components",
   "license": "Apache-2.0",
   "author": "Tyler Technologies, Inc.",
@@ -100,7 +100,7 @@
     "eslint-config-prettier": "catalog:",
     "eslint-plugin-prettier": "catalog:",
     "glob": "catalog:",
-    "minimatch": "^10.2.5",
+    "minimatch": "^11.0.8",
     "ora": "^9.3.0",
     "playwright": "catalog:",
     "prettier": "catalog:",
@@ -110,7 +110,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.58.0",
     "vite": "catalog:",
-    "vitest": "^4.1.2",
+    "vitest": "^4.1.11",
     "vitest-browser-lit": "^1.0.1"
   },
   "lint-staged": {

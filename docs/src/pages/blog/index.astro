@@ -1,16 +1,67 @@
 ---
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import ContentHeader from "../../components/ContentHeader.astro";
-import PageScaffold from "../../components/PageScaffold.astro";
-import ComingSoon from "../../components/docs/ComingSoon.astro";
+import BlogIndexLayout from "../../layouts/BlogIndexLayout.astro";
+import PostList from "../../components/blog/PostList.astro";
+import { BLOG_DESCRIPTION, BLOG_TITLE, getPosts } from "../../data/blog";
 
-const title = "Blog";
-const description = "News, release announcements, and articles from the Tyler Forge team.";
+const posts = await getPosts();
 ---
 
-<BaseLayout title={title} description={description} searchable={false}>
-  <PageScaffold class="content-page">
-    <ContentHeader slot="header" title={title} description={description} />
-    <ComingSoon icon="newspaper_variant_outline" label="Blog" message="Blog posts are coming soon." />
-  </PageScaffold>
-</BaseLayout>
+<BlogIndexLayout title={BLOG_TITLE} description={BLOG_DESCRIPTION} section="posts">
+  <forge-text-field slot="controls" class="block grow" show-clear>
+    <forge-icon slot="start" name="search"></forge-icon>
+    <forge-icon-button slot="clear-button" tabindex="-1" dense aria-label="Clear">
+      <forge-icon name="clear"></forge-icon>
+    </forge-icon-button>
+    <input type="text" id="blog-filter" autocomplete="off" placeholder="Search posts" aria-label="Search posts" />
+  </forge-text-field>
+
+  <PostList posts={posts} />
+
+  <p id="blog-filter-empty" class="text-medium mt-medium mb-0" hidden>No posts match your filter.</p>
+</BlogIndexLayout>
+
+<script>
+  import { getListFilters, setListFilters } from "../../scripts/list-view";
+
+  const PAGE_KEY = "blog";
+
+  // Same behaviour as the components and blocks pages: filter on title and
+  // description, restore the query for the session, and focus the field.
+  const initBlogFilter = (): void => {
+    const input = document.getElementById("blog-filter") as HTMLInputElement | null;
+    const emptyState = document.getElementById("blog-filter-empty");
+    if (!input || !emptyState) {
+      return;
+    }
+
+    const groups = document.querySelectorAll<HTMLElement>("[data-post-list] [data-post-group]");
+
+    // Year groups with no matching posts are hidden too.
+    const applyFilters = (): void => {
+      const query = input.value.toLowerCase().trim();
+      let visibleCount = 0;
+      groups.forEach((group) => {
+        const items = group.querySelectorAll<HTMLElement>("[data-search]");
+        let groupCount = 0;
+        items.forEach((item) => {
+          const matches = !query || (item.dataset.search ?? "").includes(query);
+          item.style.display = matches ? "" : "none";
+          groupCount += Number(matches);
+        });
+        group.style.display = groupCount ? "" : "none";
+        visibleCount += groupCount;
+      });
+      emptyState.hidden = visibleCount > 0;
+      setListFilters(PAGE_KEY, { query: input.value, categories: [] });
+    };
+
+    input.value = getListFilters(PAGE_KEY).query;
+    applyFilters();
+
+    input.addEventListener("input", applyFilters);
+    input.closest("forge-text-field")?.addEventListener("forge-text-field-clear", applyFilters);
+    input.focus();
+  };
+
+  document.addEventListener("astro:page-load", initBlogFilter);
+</script>

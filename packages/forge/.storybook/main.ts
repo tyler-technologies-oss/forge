@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import tailwindcss from '@tailwindcss/vite';
 import ViteInlineForgeHtml from '../plugins/vite/vite-inline-forge-html.ts';
 import ViteTransformForgeInlineStyleImports from '../plugins/vite/vite-inline-forge-style-import.ts';
+import { FORGE_LABS_ALIASES } from '../plugins/vite/forge-labs-aliases.ts';
 
 const config: StorybookConfig = {
   stories: ['../src/stories/**/*.mdx', '../src/stories/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
@@ -26,13 +27,16 @@ const config: StorybookConfig = {
     getAbsolutePath('storybook-addon-tag-badges'),
     getAbsolutePath('./addons/google-analytics/register.js')
   ],
-  staticDirs: ['../src/stories/assets'],
+  staticDirs: ['../src/stories/assets', './static'],
   framework: {
     name: getAbsolutePath('@storybook/web-components-vite'),
     options: {}
   },
   core: {
     disableTelemetry: true
+  },
+  tags: {
+    hidden: { hideFromSidebar: true }
   },
   async viteFinal(configuration) {
     const { mergeConfig } = await import('vite');
@@ -59,11 +63,13 @@ const config: StorybookConfig = {
           {
             find: '@tylertech/forge-rich-text-editor',
             replacement: fileURLToPath(new URL('../../forge-rich-text-editor/esm/index.js', import.meta.url))
-          }
+          },
+          ...FORGE_LABS_ALIASES
         ]
       }
     });
-  }
+  },
+  storySorts: [{ order: ['Components', 'Rich Text Editor', ['Editor', 'Features', 'Renderer', 'Recipes']], method: 'alphabetical' }]
 };
 export default config;
 

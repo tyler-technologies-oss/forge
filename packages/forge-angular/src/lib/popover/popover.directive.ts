@@ -1,10 +1,20 @@
 import { Directive, Input, ElementRef, TemplateRef, ViewContainerRef, inject } from '@angular/core';
 import { OnDestroy, EmbeddedViewRef } from '@angular/core';
-import { POPOVER_CONSTANTS, OverlayPlacement, PopoverComponent } from '@tylertech/forge';
+import { POPOVER_CONSTANTS, PopoverComponent } from '@tylertech/forge/popover';
+import type { OverlayPlacement } from '@tylertech/forge/overlay';
 
 /**
  * Allows for declaratively specifying an element that should display a Forge popover
  * from the provided `TemplateRef`.
+ *
+ * @deprecated Will be removed in 4.x. This appends a generated `<forge-popover>` to `document.body` (or the nearest popover host), which places its content
+ * at the end of the DOM so keyboard users cannot tab to it after the trigger (WCAG 2.4.3 Focus Order). Place a declarative `<forge-popover>` directly after
+ * its trigger instead:
+ *
+ * ```html
+ * <forge-button id="popover-trigger">Show</forge-button>
+ * <forge-popover anchor="popover-trigger" placement="bottom">…</forge-popover>
+ * ```
  */
 @Directive({
   selector: '[forgePopover]',
@@ -18,7 +28,18 @@ export class PopoverDirective implements OnDestroy {
   private _popoverElement?: PopoverComponent;
   private _contentRef?: EmbeddedViewRef<any>;
 
-  /** The TemplateRef to use as the embedded view for the popover. */
+  /**
+   * The TemplateRef to use as the embedded view for the popover.
+   *
+   * @deprecated Will be removed in 4.x. This appends a generated `<forge-popover>` to `document.body` (or the nearest popover host), which places its content
+   * at the end of the DOM so keyboard users cannot tab to it after the trigger (WCAG 2.4.3 Focus Order). Place a declarative `<forge-popover>` directly after
+   * its trigger instead:
+   *
+   * ```html
+   * <forge-button id="popover-trigger">Show</forge-button>
+   * <forge-popover anchor="popover-trigger" placement="bottom">…</forge-popover>
+   * ```
+   */
   @Input()
   public forgePopover: TemplateRef<any>;
 

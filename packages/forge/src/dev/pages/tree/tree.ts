@@ -13,10 +13,12 @@ const trees = document.querySelectorAll('forge-tree');
 const modeSelect = document.getElementById('opt-mode') as HTMLSelectElement;
 const selectionFollowsFocusSwitch = document.getElementById('opt-selection-follows-focus') as ISwitchComponent;
 const accordionSwitch = document.getElementById('opt-accordion') as ISwitchComponent;
+const denseSwitch = document.getElementById('opt-dense') as ISwitchComponent;
 const indentLinesSwitch = document.getElementById('opt-indent-lines') as ISwitchComponent;
 const preventSelectionSwitch = document.getElementById('opt-prevent-selection') as ISwitchComponent;
 const disabledSwitch = document.getElementById('opt-disabled') as ISwitchComponent;
 const openDisabledSwitch = document.getElementById('opt-open-disabled') as ISwitchComponent;
+const reorderableSwitch = document.getElementById('opt-reorderable') as ISwitchComponent;
 const valueButton = document.getElementById('btn-value') as HTMLButtonElement;
 
 const preventSelectionListener: EventListener = (evt: CustomEvent) => evt.preventDefault();
@@ -41,6 +43,12 @@ selectionFollowsFocusSwitch.addEventListener('change', () => {
 accordionSwitch.addEventListener('change', () => {
   trees.forEach(tree => {
     tree.accordion = accordionSwitch.on;
+  });
+});
+
+denseSwitch.addEventListener('change', () => {
+  trees.forEach(tree => {
+    tree.dense = denseSwitch.on;
   });
 });
 
@@ -70,6 +78,12 @@ openDisabledSwitch.addEventListener('change', () => {
   const items = document.querySelectorAll('forge-tree-item');
   items.forEach(item => {
     item.openDisabled = openDisabledSwitch.on;
+  });
+});
+
+reorderableSwitch.addEventListener('change', () => {
+  trees.forEach(tree => {
+    tree.reorderable = reorderableSwitch.on;
   });
 });
 

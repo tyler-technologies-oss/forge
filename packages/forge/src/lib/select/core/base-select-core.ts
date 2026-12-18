@@ -738,18 +738,48 @@ export abstract class BaseSelectCore<T extends IBaseSelectAdapter> extends ListD
       this._filterTimeout = undefined;
     }, 300);
     this._options = this._adapter.getOptions();
-    // TODO: Enhance this to cycle through closest matches (see the native select)
-    const matchedOption = this._flatOptions.find(
-      ({ disabled, label }) => !disabled && label.trim().toLowerCase().startsWith(this._filterString.trim().toLowerCase())
-    );
-    if (matchedOption) {
-      const optionIndex = this._flatOptions.indexOf(matchedOption);
-      if (this._open) {
-        this._adapter.highlightActiveOption(optionIndex);
-      } else if (!this._multiple) {
-        this._onSelect(matchedOption, optionIndex, false);
+
+    // Following the WAI-ARIA APG select-only combobox, a multi-character buffer first matches as a full prefix from
+    // the current option. A single character, or a repeated one with no full-prefix match, cycles through the options
+    // starting with that character, beginning after the current option.
+    const searchString = this._filterString.trim().toLowerCase();
+    const currentIndex = this._getTypeaheadCurrentIndex();
+    let optionIndex = searchString.length > 1 ? this._findTypeaheadMatchIndex(searchString, currentIndex) : -1;
+    if (optionIndex === -1 && [...searchString].every(char => char === searchString[0])) {
+      optionIndex = this._findTypeaheadMatchIndex(searchString.charAt(0), currentIndex + 1);
+    }
+    if (optionIndex === -1) {
+      return;
+    }
+
+    if (this._open) {
+      this._adapter.highlightActiveOption(this._adjustIndexToDropdown(optionIndex));
+    } else if (!this._multiple) {
+      this._onSelect(this._nonDividerOptions[optionIndex], optionIndex, false);
+    }
+  }
+
+  private _getTypeaheadCurrentIndex(): number {
+    if (!this._open) {
+      return this._multiple ? -1 : this._nonDividerOptions.findIndex(o => this._selectedValues.includes(o.value));
+    }
+    const dropdownIndex = this._adapter.getActiveOptionIndex();
+    if (dropdownIndex === -1 || (this._showSelectAll && this._multiple && dropdownIndex === 0)) {
+      return -1;
+    }
+    return this._adjustIndexFromDropdown(dropdownIndex);
+  }
+
+  private _findTypeaheadMatchIndex(prefix: string, startIndex: number): number {
+    const options = this._nonDividerOptions;
+    for (let offset = 0; offset < options.length; offset++) {
+      const index = (Math.max(startIndex, 0) + offset) % options.length;
+      const { disabled, label } = options[index];
+      if (!disabled && label.trim().toLowerCase().startsWith(prefix)) {
+        return index;
       }
     }
+    return -1;
   }
 
   private _onOptionsChanged(options: ISelectOption[] | ISelectOptionGroup[]): void {

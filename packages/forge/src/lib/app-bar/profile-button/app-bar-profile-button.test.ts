@@ -244,6 +244,36 @@ describe('App Bar Profile Button', () => {
       expect(el.popupElement).toBeFalsy();
     });
 
+    it('should focus the button when escape key closes the profile card', async () => {
+      const screen = render(html`<forge-app-bar-profile-button></forge-app-bar-profile-button>`);
+      const el = screen.container.querySelector('forge-app-bar-profile-button') as IAppBarProfileButtonComponent;
+      const iconButton = el.querySelector('forge-icon-button') as IconButtonComponent;
+
+      await openPopup(el);
+      await userEvent.keyboard('{Escape}');
+      await task(POPOVER_ANIMATION_DURATION);
+
+      expect(document.activeElement).toBe(iconButton);
+    });
+
+    it('should not focus the button when escape key is pressed after the profile card closes', async () => {
+      const screen = render(html`
+        <forge-app-bar-profile-button></forge-app-bar-profile-button>
+        <input />
+      `);
+      const el = screen.container.querySelector('forge-app-bar-profile-button') as IAppBarProfileButtonComponent;
+      const input = screen.container.querySelector('input') as HTMLInputElement;
+
+      await openPopup(el);
+      el.open = false;
+      await task(POPOVER_ANIMATION_DURATION);
+
+      input.focus();
+      await userEvent.keyboard('{Escape}');
+
+      expect(document.activeElement).toBe(input);
+    });
+
     it('should close profile card when clicked outside', async () => {
       const screen = render(html`<forge-app-bar-profile-button></forge-app-bar-profile-button>`);
       const el = screen.container.querySelector('forge-app-bar-profile-button') as IAppBarProfileButtonComponent;

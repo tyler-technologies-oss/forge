@@ -10,7 +10,13 @@ const component = 'forge-tree';
 const meta = {
   title: 'Components/Tree',
   render: args => html`
-    <forge-tree .accordion=${args.accordion} .indentLines=${args.indentLines} .mode=${args.mode} .selectionFollowsFocus=${args.selectionFollowsFocus}>
+    <forge-tree
+      .accordion=${args.accordion}
+      .dense=${args.dense}
+      .indentLines=${args.indentLines}
+      .mode=${args.mode}
+      .reorderable=${args.reorderable}
+      .selectionFollowsFocus=${args.selectionFollowsFocus}>
       <forge-tree-item>
         <span>Item 1</span>
         <forge-tree-item>
@@ -104,6 +110,11 @@ const meta = {
             type: 'boolean'
           }
         },
+        dense: {
+          control: {
+            type: 'boolean'
+          }
+        },
         indentLines: {
           control: {
             type: 'boolean'
@@ -113,6 +124,11 @@ const meta = {
           control: {
             type: 'select',
             options: ['single', 'multiple', 'leaf', 'off']
+          }
+        },
+        reorderable: {
+          control: {
+            type: 'boolean'
           }
         },
         selectionFollowsFocus: {
@@ -130,8 +146,10 @@ const meta = {
   },
   args: {
     accordion: false,
+    dense: false,
     indentLines: false,
     mode: 'single',
+    reorderable: false,
     selectionFollowsFocus: false,
     value: ''
   }
@@ -142,3 +160,9 @@ export default meta;
 type Story = StoryObj;
 
 export const Demo: Story = {};
+
+export const Reorderable: Story = {
+  args: {
+    reorderable: true
+  }
+};

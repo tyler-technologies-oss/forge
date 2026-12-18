@@ -11,12 +11,16 @@ import "../styles/dark-theme.scss";
 
 interface Props {
   title: string;
+  /** Overrides the title shown in search results, when the page title carries extra context like a tab name. */
+  searchTitle?: string;
   description?: string;
   /**
    * Drops the 960px content cap for pages that need the full body width
    * (icon library, blocks gallery, etc). These pages don't render a TOC.
    */
   wide?: boolean;
+  /** Narrows the body card to a comfortable line length. The whole blog uses it, so moving between its pages doesn't shift the layout. */
+  reading?: boolean;
   /**
    * Removes the body card's padding so content (like the homepage hero) runs
    * edge to edge.
@@ -27,29 +31,50 @@ interface Props {
    * BaseLayout (like redirect stubs) are left out automatically.
    */
   searchable?: boolean;
+  /** Social preview image (`og:image`), as a path or absolute URL. */
+  image?: string;
+  imageAlt?: string;
+  /** Marks the page as an article (`og:type`) and adds its `article:*` meta. */
+  article?: {
+    publishedTime: Date;
+    authors: string[];
+  };
 }
 
 const {
   title,
+  searchTitle = title,
   description = "Forge Design System Documentation",
   wide = false,
+  reading = false,
   flush = false,
   searchable = true,
+  image,
+  imageAlt,
+  article,
 } = Astro.props;
 
+const SITE_NAME = "Forge Design System";
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = image ? new URL(image, Astro.site) : undefined;
+
+const components = await getCollection("components");
+const labs = await getCollection("labs");
+
 const SEARCH_SECTIONS: Record<string, string> = {
-  about: "About",
+  blocks: "Blocks",
+  blog: "Blog",
+  changelog: "Changelog",
   components: "Components",
   designing: "Designing",
   developing: "Developing",
-  faq: "FAQ",
   icons: "Icons",
+  labs: "Labs",
   tokens: "Tokens",
 };
 
 const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs";
 
-const components = await getCollection("components");
 ---
 
 <!doctype html>
@@ -59,7 +84,21 @@ const components = await getCollection("components");
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} | Forge Design System</title>
+    <title>{title} | {SITE_NAME}</title>
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Blog`} href="/blog/rss.xml" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:type" content={article ? "article" : "website"} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={imageUrl ? "summary_large_image" : "summary"} />
+    {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+    {article?.authors.map((author) => <meta property="article:author" content={author} />)}
     <ClientRouter />
 
     <!-- Forge font -->
@@ -318,7 +357,7 @@ const components = await getCollection("components");
         slot="left"
         data-sidenav
         transition:persist>
-        <Sidenav components={components} />
+        <Sidenav components={components} labs={labs} />
       </div>
 
       <main
@@ -326,7 +365,7 @@ const components = await getCollection("components");
         slot="body"
         data-pagefind-meta={`section:${searchSection}`}>
         <forge-card
-          class:list={["body-card h-full min-w-0 flex-1", wide ? "max-w-wide" : "max-w-content", { flush }]}>
+          class:list={["body-card h-full min-w-0 flex-1", wide ? "max-w-wide" : reading ? "max-w-reading" : "max-w-content", { flush }]}>
           <div class="h-full">
             <forge-scaffold>
               <div
@@ -334,7 +373,7 @@ const components = await getCollection("components");
                 data-scroll-body
                 data-flush={flush || undefined}
                 data-pagefind-body={searchable || undefined}
-                data-pagefind-meta={`title:${title}`}>
+                data-pagefind-meta={`title:${searchTitle}`}>
                 <slot />
               </div>
             </forge-scaffold>
@@ -392,8 +431,9 @@ const components = await getCollection("components");
       // `<a>` appears throughout slotted/child content (sidenav, MDX,
       // breadcrumbs) rather than this component's own template, so :global()
       // is required — same escape hatch Blockquote.astro uses for its
-      // slotted body content.
-      :global(a) {
+      // slotted body content. Anchors wrapped by `forge-button` are excluded
+      // so the button keeps its own text color and decoration.
+      :global(a:where(:not(forge-button > a))) {
         @include forge-typography.anchor-base;
 
         &:visited {

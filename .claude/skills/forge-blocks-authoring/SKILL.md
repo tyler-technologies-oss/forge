@@ -9,7 +9,7 @@ Convert a component's Storybook story into a standalone, copy-paste-ready block 
 
 ## Locating source material
 
-- Stories live at `packages/forge/src/stories/components/<name>/<Name>.stories.ts` (and `.mdx`). Read the actual story `render` + `args`, not just the MDX prose — MDX can lag behind story renames.
+- Each component has only one story in this repo: the primary `Demo` at `packages/forge/src/stories/components/<name>/<Name>.stories.ts` (it backs the docs site's Playground tab). Read its `render` + `args` for the `demo` block. Other variants come from the docs page, git history (the extra stories and MDX were removed once the docs site replaced Storybook docs), or the source story in `forge-extended` for a migrated component.
 - Check the component's `-constants.ts` for real accepted attribute/property values before copying a story's `args`. Stories carried over from `forge-extended` sometimes have stale arg values that don't match the current type union (e.g. an arg using a mode value that was renamed during migration) — trust the type definition, not the story.
 
 ## Where a block goes
@@ -17,7 +17,10 @@ Convert a component's Storybook story into a standalone, copy-paste-ready block 
 `blocks/src/blocks/<category>/<block-name>/<block-name>.html`, optionally with a sibling `.ts` (interactivity) and/or `.css` (extra styles) of the exact same base name.
 
 - A single component's usage examples go under `components/<component-name>/<variant>/`. `<variant>` is `demo` for the primary/default story, otherwise a short kebab-case name matching the story's purpose (e.g. `inline`, `css-only`, `dismissible`).
-- Full-page shells (app bar + drawer + content, etc.) go under `application-layout/` instead, as standalone named templates — they don't nest under a `components/app-layout/` folder and don't need to map 1:1 to stories.
+- Compositions of several components (a table with a paginator, search and loading/empty states; a card layout; a toolbar pattern) are patterns. They go in a top-level use-case category (`tables/`, `cards/`, `forms/`, ...), not under `components/`, even when one component is the focus. A top-level category named after a component holds patterns built around it, never its features. Usage pages can still embed these blocks.
+- Full-page shells (app bar + drawer + content, etc.) go under `application-layout/` instead, as standalone named templates — they don't nest under a `components/app-layout/` folder and don't need to map 1:1 to stories. This includes page layouts built around one component, like `application-layout/table-with-filters`.
+- The test: if the block teaches one component's API, it's `components/<name>/<feature>`. If it shows how to compose a section of a page, it's a top-level category. See "Choosing a category" in `blocks/README.md`.
+- Moving a block changes its id and published URL, so grep the repo for the old path (docs `blockUrl`s included) before moving one that's already deployed.
 - Before creating anything, check whether the category/component folder already has blocks (`ls blocks/src/blocks/components/<component-name>`) — don't duplicate existing coverage.
 
 ## Required metadata header

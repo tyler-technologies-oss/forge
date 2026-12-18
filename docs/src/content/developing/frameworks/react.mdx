@@ -84,6 +84,8 @@ function App() {
 }
 ```
 
+Register components with these side-effect imports, not with the `define*Component()` functions.
+
 Each `forge-x` element has a matching `ForgeX` wrapper (for example, `forge-button` becomes `ForgeButton`). Wrapper props use the camelCase property names, not the dash-case attribute names: `labelPosition`, not `label-position`.
 
 Components that are only available through their own subpath import, such as `forge-structured-card` and `forge-user-profile`, have wrappers too (`ForgeStructuredCard`, `ForgeUserProfile`). They still need their side-effect import:

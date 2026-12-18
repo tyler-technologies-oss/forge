@@ -1,5 +1,17 @@
 # @tylertech/forge-ai
 
+## 0.16.3
+
+### Other Changes
+
+- 2b5a888: Pick up the Forge motion refresh in the styles forge-ai compiles from Forge: the retuned and new easing tokens, the flat pressed state instead of the ripple, the focus indicator appearing without animation, and reduced-motion fades.
+
+## 0.16.2
+
+### Features
+
+- 62c5310: **clarification-stepper**: add `forge-ai-clarification-stepper` component and `forge-ai-tool-clarification-stepper` tool renderer
+
 ## 0.16.1
 
 ### Features
@@ -7,6 +19,7 @@
 - 3a3f161: **tool-call**: add `cancelled` tool call status for calls that end without a result
 
   Widening `ToolCall['status']` can break exhaustive status switches in consumer code.
+
 - 3a3f161: **tool-call**: pass `toolDefinition` to element tool renderers
 - 3a3f161: **assistant-response**: add `rendererOnly` to tool definitions so a tool call shows only its renderer, with no tool call indicator row; the renderer stays shown when the call errors or is cancelled
 
