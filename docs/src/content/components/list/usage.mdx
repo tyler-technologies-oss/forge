@@ -132,7 +132,7 @@ Supporting lines truncate with an ellipsis. When the full text must stay visible
 
 ## As navigation
 
-Set `navlist` on the list and pair each item with a leading icon and an anchor — the pattern used inside a <a href={`${import.meta.env.BASE_URL}components/drawer/usage/`}>drawer</a>. Mark the active item with its own `selected` attribute, or set `selectedValue` on the list to match an item's `value` — either way, also add `aria-current="page"` to that item, since that's the attribute screen readers actually rely on to announce it as the current page.
+Set `navlist` on the list and pair each item with a leading icon and an anchor — the pattern used inside a <a href={`${import.meta.env.BASE_URL}components/drawer/usage/`}>drawer</a>. Wrap the list in a `<nav>` element. Mark the current page's item with its own `selected` attribute, or set `selectedValue` on the list to match an item's `value`. Either way, also set `aria-current="page"` on that item's link, since that's the attribute screen readers rely on to announce it as the current page, and move both when the page changes.
 
 <Example
   description="A navigation-styled list inside a drawer."
