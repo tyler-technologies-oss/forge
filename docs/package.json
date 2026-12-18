@@ -22,6 +22,7 @@
     "@astrojs/svelte": "~9.1.7",
     "@tailwindcss/vite": "catalog:",
     "@tylertech/forge": "workspace:*",
+    "@tylertech/forge-labs": "workspace:*",
     "@tylertech/forge-rich-text-editor": "workspace:*",
     "@tylertech/forge-tailwind": "workspace:*",
     "@tylertech/tyler-icons": "catalog:",
