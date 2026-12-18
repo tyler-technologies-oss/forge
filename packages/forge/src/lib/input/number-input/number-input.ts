@@ -17,31 +17,10 @@ declare global {
   }
 }
 
-const ANY_STEP_SCALE = 20;
+const UNLIMITED_SCALE = Number.MAX_SAFE_INTEGER;
 const UNMASKED_RADIX = '.';
 const STEP_TOLERANCE = 1e-9;
-const MASK_OPTION_PROPERTIES = [
-  'min',
-  'max',
-  'step',
-  'constrain',
-  'fractionalDigits',
-  'separator',
-  'padFractionalZeros',
-  'normalizeZeros',
-  'radix',
-  'mapToRadix',
-  'autofix'
-];
-
-const getDecimalPlaces = (value: number | null): number => {
-  if (value === null || !Number.isFinite(value)) {
-    return 0;
-  }
-  const [mantissa, exponent = '0'] = `${value}`.split('e');
-  const [, fraction = ''] = mantissa.split('.');
-  return Math.max(0, fraction.length - Number(exponent));
-};
+const MASK_OPTION_PROPERTIES = ['min', 'max', 'step', 'constrain', 'fractionalDigits', 'separator', 'padZeros', 'trimZeros', 'radix', 'mapToRadix', 'autofix'];
 
 const parseNumber = (value: string | null): number | null => {
   if (value === null || value.trim() === '') {
@@ -104,7 +83,7 @@ export class NumberInputComponent extends BaseInputComponent {
   public constrain = false;
 
   /**
-   * The maximum number of digits after the decimal mark. Defaults to the precision of `step` and `min` when unset, or 20 when `step` is `'any'`.
+   * The maximum number of digits after the decimal mark. Any number of fractional digits is allowed when unset.
    * @default null
    * @attribute fractional-digits
    */
@@ -120,20 +99,20 @@ export class NumberInputComponent extends BaseInputComponent {
   public separator = '';
 
   /**
-   * Whether to pad the fractional digits with zeros up to `fractionalDigits` when the change is committed.
+   * Whether to pad the fractional digits with zeros up to `fractionalDigits` when the change is committed. Has no effect when `fractionalDigits` is unset.
    * @default false
-   * @attribute pad-fractional-zeros
+   * @attribute pad-zeros
    */
-  @property({ type: Boolean, attribute: 'pad-fractional-zeros' })
-  public padFractionalZeros = false;
+  @property({ type: Boolean, attribute: 'pad-zeros' })
+  public padZeros = false;
 
   /**
    * Whether to remove insignificant leading and trailing zeros when the change is committed.
    * @default false
-   * @attribute normalize-zeros
+   * @attribute trim-zeros
    */
-  @property({ type: Boolean, attribute: 'normalize-zeros' })
-  public normalizeZeros = false;
+  @property({ type: Boolean, attribute: 'trim-zeros' })
+  public trimZeros = false;
 
   /**
    * The character that separates the integer part from the fractional part in the displayed text. The `value` always uses `.`.
@@ -290,14 +269,7 @@ export class NumberInputComponent extends BaseInputComponent {
   };
 
   #getScale(): number {
-    if (this.fractionalDigits !== null) {
-      return Math.max(0, Math.floor(this.fractionalDigits));
-    }
-    if (this.step === 'any') {
-      return ANY_STEP_SCALE;
-    }
-    const step = this.step !== null && this.step > 0 ? this.step : 1;
-    return Math.max(getDecimalPlaces(step), getDecimalPlaces(this.min));
+    return this.fractionalDigits === null ? UNLIMITED_SCALE : Math.max(0, Math.floor(this.fractionalDigits));
   }
 
   #getMaskOptions(): MaskedNumberOptions {
@@ -310,8 +282,8 @@ export class NumberInputComponent extends BaseInputComponent {
       min: (this.constrain ? this.min : null) ?? Number.MIN_SAFE_INTEGER,
       max: (this.constrain ? this.max : null) ?? Number.MAX_SAFE_INTEGER,
       autofix: this.autofix,
-      normalizeZeros: this.normalizeZeros,
-      padFractionalZeros: this.padFractionalZeros
+      normalizeZeros: this.trimZeros,
+      padFractionalZeros: this.fractionalDigits !== null && this.padZeros
     };
   }
 

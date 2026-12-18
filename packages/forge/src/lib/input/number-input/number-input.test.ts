@@ -35,8 +35,8 @@ describe('NumberInput', () => {
     expect(el.constrain).toBe(false);
     expect(el.fractionalDigits).toBeNull();
     expect(el.separator).toBe('');
-    expect(el.padFractionalZeros).toBe(false);
-    expect(el.normalizeZeros).toBe(false);
+    expect(el.padZeros).toBe(false);
+    expect(el.trimZeros).toBe(false);
     expect(el.radix).toBe('.');
     expect(el.mapToRadix).toEqual(['.']);
     expect(el.autofix).toBe(true);
@@ -171,28 +171,16 @@ describe('NumberInput', () => {
       expect(el.value).toBe('5');
     });
 
-    it('should reject decimals when step is an integer', async () => {
+    it('should allow any number of decimal places when fractionalDigits is not set', async () => {
       const { screen, el } = await setup();
-      await userEvent.type(screen.getByRole('spinbutton'), '1.5');
-      expect(el.value).toBe('15');
+      await userEvent.type(screen.getByRole('spinbutton'), '1.123456789012345');
+      expect(el.value).toBe('1.123456789012345');
     });
 
-    it('should limit decimal places to the precision of step', async () => {
-      const { screen, el } = await setup(html`<forge-number-input step="0.01"></forge-number-input>`);
+    it('should not limit decimal places based on step or min', async () => {
+      const { screen, el } = await setup(html`<forge-number-input step="1" min="0.5"></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '1.2345');
-      expect(el.value).toBe('1.23');
-    });
-
-    it('should allow any number of decimal places when step is "any"', async () => {
-      const { screen, el } = await setup(html`<forge-number-input step="any"></forge-number-input>`);
-      await userEvent.type(screen.getByRole('spinbutton'), '1.23456');
-      expect(el.value).toBe('1.23456');
-    });
-
-    it('should limit decimal places to the precision of min', async () => {
-      const { screen, el } = await setup(html`<forge-number-input min="0.5"></forge-number-input>`);
-      await userEvent.type(screen.getByRole('spinbutton'), '1.55');
-      expect(el.value).toBe('1.5');
+      expect(el.value).toBe('1.2345');
     });
 
     it('should not allow typing a value above max', async () => {
@@ -234,7 +222,7 @@ describe('NumberInput', () => {
 
       el.value = '1.234';
       await el.updateComplete;
-      expect(el.value).toBe('1.2');
+      expect(el.value).toBe('1.234');
     });
 
     it('should update the restrictions when min, max, or step change', async () => {
@@ -247,7 +235,7 @@ describe('NumberInput', () => {
       await el.updateComplete;
       await userEvent.clear(screen.getByRole('spinbutton'));
       await userEvent.type(screen.getByRole('spinbutton'), '1.25');
-      expect(el.value).toBe('1.2');
+      expect(el.value).toBe('1.25');
     });
   });
 
@@ -310,7 +298,7 @@ describe('NumberInput', () => {
       expect(el.value).toBe('1.234');
     });
 
-    it('should allow fractionalDigits to override the precision of step', async () => {
+    it('should limit decimal places to fractionalDigits regardless of step', async () => {
       const { screen, el } = await setup(html`<forge-number-input step="0.1" fractional-digits="0"></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '1.5');
       expect(el.value).toBe('15');
@@ -373,7 +361,7 @@ describe('NumberInput', () => {
     });
 
     it('should pad fractional zeros when the change is committed', async () => {
-      const { screen, el } = await setup(html`<forge-number-input fractional-digits="2" pad-fractional-zeros></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input fractional-digits="2" pad-zeros></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '5');
       await userEvent.tab();
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('5.00');
@@ -381,7 +369,7 @@ describe('NumberInput', () => {
     });
 
     it('should normalize zeros when the change is committed', async () => {
-      const { screen, el } = await setup(html`<forge-number-input step="any" normalize-zeros></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input step="any" trim-zeros></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '007.500');
       await userEvent.tab();
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('7.5');

@@ -140,8 +140,8 @@ bindOption('opt-number-constrain', numberInputs, 'constrain');
 bindOption('opt-number-fractional-digits', numberInputs, 'fractionalDigits', asNumber);
 bindOption('opt-number-separator', numberInputs, 'separator', asText);
 bindOption('opt-number-radix', numberInputs, 'radix', asText);
-bindOption('opt-number-pad-fractional-zeros', numberInputs, 'padFractionalZeros');
-bindOption('opt-number-normalize-zeros', numberInputs, 'normalizeZeros');
+bindOption('opt-number-pad-zeros', numberInputs, 'padZeros');
+bindOption('opt-number-trim-zeros', numberInputs, 'trimZeros');
 bindOption('opt-number-autofix', numberInputs, 'autofix');
 
 const passwordInputs = '#password-inputs forge-password-input';

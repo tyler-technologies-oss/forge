@@ -52,7 +52,6 @@ export interface InputControlContext {
  * @cssproperty --forge-input-background - The background color of the container.
  * @cssproperty --forge-input-color - The text color of the input.
  * @cssproperty --forge-input-placeholder-color - The color of the placeholder text.
- * @cssproperty --forge-input-shape - The border radius of the container.
  * @cssproperty --forge-input-height - The block size of the container.
  * @cssproperty --forge-input-dense-height - The block size of the container when dense.
  * @cssproperty --forge-input-padding-inline - The inline padding of the container.

@@ -90,9 +90,9 @@ describe('SearchInput', () => {
     expect(parseFloat(borderTopLeftRadius)).toBeGreaterThanOrEqual(parseFloat(blockSize) / 2);
   });
 
-  it('should allow the shape to be overridden with the input shape token', async () => {
+  it('should allow the shape to be overridden with the full shape token', async () => {
     const { el } = await setup();
-    el.style.setProperty('--forge-input-shape', '2px');
+    el.style.setProperty('--forge-shape-full', '2px');
     const container = el.shadowRoot?.querySelector('.container') as HTMLElement;
     expect(getComputedStyle(container).borderTopLeftRadius).toBe('2px');
   });
