@@ -141,6 +141,20 @@ describe('forge-next stylesheets', () => {
     }
   });
 
+  it('should set the medium size as the default button and icon button height', () => {
+    for (const stylesheet of [light, dark]) {
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-button-height: 40px;/);
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-size: 40px;/);
+      expect(stylesheet).toMatch(/:root \{[^}]*--forge-icon-button-icon-size: calc\(var\(--forge-typography-font-size\) \* 1\.25\);/);
+      expect(getRule(stylesheet, ':where(forge-button)')).toContain('--forge-button-height: 40px;');
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toContain('--forge-icon-button-size: 40px;');
+      expect(getRule(stylesheet, ':where(forge-icon-button)')).toContain('--forge-icon-button-icon-size: calc(var(--forge-typography-font-size) * 1.25);');
+    }
+    expect(defaultTheme).not.toContain('--forge-button-height');
+    expect(defaultTheme).not.toContain('--forge-icon-button-size');
+    expect(defaultTheme).not.toContain('--forge-icon-button-icon-size');
+  });
+
   it('should keep outlined app bar buttons transparent', () => {
     expect(getRule(light, ':where(forge-button[theme=app-bar])')).toContain('--forge-button-outlined-background: transparent;');
   });

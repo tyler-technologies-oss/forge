@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import { html } from 'lit';
+import { tylIconAdd } from '@tylertech/tyler-icons';
 import { userEvent } from 'vitest/browser';
 import { frame } from '../core/utils/utils.js';
 import { BASE_BUTTON_CONSTANTS } from './base/base-button-constants.js';
@@ -10,7 +11,11 @@ import type { IStateLayerComponent } from '../state-layer/index.js';
 import type { IFocusIndicatorComponent } from '../focus-indicator/index.js';
 import { ButtonComponentDelegate } from './button-component-delegate.js';
 
+import { IconRegistry } from '../icon/icon-registry.js';
+
 import './button.js';
+
+IconRegistry.define(tylIconAdd);
 
 describe('Button', () => {
   it('should initialize', async () => {
@@ -135,6 +140,91 @@ describe('Button', () => {
     expect(el.hasAttribute(BUTTON_CONSTANTS.attributes.FULL_WIDTH)).toBe(false);
   });
 
+  it('should not set a size by default', async () => {
+    const screen = render(html`<forge-button>Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(el.size).toBeUndefined();
+    expect(el.hasAttribute(BUTTON_CONSTANTS.attributes.SIZE)).toBe(false);
+    expect(getHeight(el)).toBe(36);
+  });
+
+  it('should keep the dense height when no size is set', async () => {
+    const screen = render(html`<forge-button dense>Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(getHeight(el)).toBe(24);
+  });
+
+  it.each([
+    ['extra-small', 24],
+    ['small', 32],
+    ['medium', 40],
+    ['large', 48],
+    ['extra-large', 56]
+  ] as const)('should render a %s button at %ipx tall', async (size, height) => {
+    const screen = render(html`<forge-button size=${size}>Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(el.size).toBe(size);
+    expect(getHeight(el)).toBe(height);
+  });
+
+  it.each([
+    ['extra-small', 18],
+    ['small', 18],
+    ['medium', 18],
+    ['large', 20],
+    ['extra-large', 24]
+  ] as const)('should render a %s button with a %ipx start icon', async (size, iconSize) => {
+    const screen = render(html`<forge-button size=${size}><forge-icon slot="start" name="add"></forge-icon>Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(el.querySelector('forge-icon')?.getBoundingClientRect().height).toBe(iconSize);
+  });
+
+  it('should reflect the size property to the attribute', async () => {
+    const screen = render(html`<forge-button>Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+
+    el.size = 'large';
+    await el.updateComplete;
+
+    expect(el.getAttribute(BUTTON_CONSTANTS.attributes.SIZE)).toBe('large');
+    expect(getHeight(el)).toBe(48);
+  });
+
+  it('should prefer an explicit size over dense', async () => {
+    const screen = render(html`<forge-button dense size="large">Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(getHeight(el)).toBe(48);
+  });
+
+  it('should prefer an explicit size over the button height token', async () => {
+    const screen = render(html`<forge-button style="--forge-button-height: 40px" size="small">Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    expect(getHeight(el)).toBe(32);
+  });
+
+  it('should return to the default height when the size is removed', async () => {
+    const screen = render(html`<forge-button size="extra-large">Button</forge-button>`);
+    const el = screen.container.querySelector('forge-button') as ButtonComponent;
+    await el.updateComplete;
+
+    el.removeAttribute(BUTTON_CONSTANTS.attributes.SIZE);
+    await el.updateComplete;
+
+    expect(getHeight(el)).toBe(36);
+  });
+
   describe('ButtonComponentDelegate', () => {
     it('should create button via delegate', async () => {
       const delegate = new ButtonComponentDelegate({ options: { text: 'Button' } });
@@ -218,6 +308,10 @@ describe('Button', () => {
 
   function getRootEl(el: ButtonComponent): HTMLElement {
     return el.shadowRoot?.firstElementChild as HTMLElement;
+  }
+
+  function getHeight(btn: ButtonComponent): number {
+    return btn.getBoundingClientRect().height;
   }
 
   function getStateLayer(btn: ButtonComponent): IStateLayerComponent {

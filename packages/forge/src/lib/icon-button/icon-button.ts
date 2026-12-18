@@ -7,7 +7,7 @@ import { toggleState } from '../core/utils/utils.js';
 import { FocusIndicatorComponent } from '../focus-indicator/index.js';
 import { IconComponent } from '../icon/index.js';
 import { StateLayerComponent } from '../state-layer/index.js';
-import { ICON_BUTTON_CONSTANTS, IconButtonDensity, IconButtonShape, IconButtonTheme, IconButtonVariant } from './icon-button-constants.js';
+import { ICON_BUTTON_CONSTANTS, IconButtonDensity, IconButtonShape, IconButtonSize, IconButtonTheme, IconButtonVariant } from './icon-button-constants.js';
 
 import { setDefaultAria } from '../core/utils/a11y-utils.js';
 import styles from './icon-button.scss';
@@ -22,6 +22,7 @@ export interface IIconButtonComponent extends IBaseButton {
   theme: IconButtonTheme;
   shape: IconButtonShape;
   density: IconButtonDensity;
+  size?: IconButtonSize;
 }
 
 /**
@@ -181,12 +182,33 @@ export class IconButtonComponent extends BaseButton {
   public shape: IconButtonShape = ICON_BUTTON_CONSTANTS.defaults.DEFAULT_SHAPE;
 
   /**
-   * Gets/sets the density of the button. Valid values are `small`, `medium`, and `large`.
+   * Gets/sets the density of the button. Valid values are `small` (24px), `medium` (36px), and `large` (48px).
    * @default "large"
+   * @deprecated Use `size` instead. The names don't map one to one: density `small` (24px) is size `extra-small`, and density
+   * `large` (48px) is size `large`. Density `medium` (36px) has no size equivalent. An explicit `size` takes precedence over `density`.
    * @attribute
    */
   @property({ reflect: true })
   public density: IconButtonDensity = ICON_BUTTON_CONSTANTS.defaults.DEFAULT_DENSITY;
+
+  /**
+   * Gets/sets the button size: `extra-small` (24px), `small` (32px), `medium` (40px), `large` (48px), or `extra-large` (56px).
+   *
+   * When not set, the size comes from `density` (48px by default, or 40px in the forge-next preview) and `dense`. An explicit size
+   * takes precedence over both.
+   * @attribute
+   */
+  @property({ reflect: true })
+  public size?: IconButtonSize;
+
+  /**
+   * Gets/sets whether the button is dense.
+   * @default false
+   * @deprecated Use `size="extra-small"` instead, which has the same 24px size. An explicit `size` takes precedence over `dense`.
+   * @attribute
+   */
+  @property({ type: Boolean, reflect: true })
+  public override dense = false;
 
   public override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
@@ -221,8 +243,9 @@ export class IconButtonComponent extends BaseButton {
     const classes = {
       'forge-icon-button': true,
       'with-popover-icon': this.popoverIcon,
-      small: this.dense,
-      [this.density]: !this.dense,
+      small: this.dense && !this.size,
+      [this.density]: !this.dense && !this.size,
+      [`size-${this.size}`]: !!this.size,
       [this.shape]: true,
       [this.variant]: true,
       [this.theme]: true

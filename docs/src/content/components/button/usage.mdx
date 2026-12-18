@@ -118,6 +118,24 @@ Order buttons by level from right to left: the highest emphasis at the end (righ
 
 </TableGroup>
 
+## Size
+
+Set `size` to match the button to the fields beside it. The five sizes share the field heights:
+
+| Size          | Height | Icon size |
+| ------------- | ------ | --------- |
+| `extra-small` | 24px   | 18px      |
+| `small`       | 32px   | 18px      |
+| `medium`      | 40px   | 18px      |
+| `large`       | 48px   | 20px      |
+| `extra-large` | 56px   | 24px      |
+
+Without `size`, buttons stay 36px tall (24px with `dense`). With `forge-next.css` loaded, they default to `medium` (40px). An explicit `size` takes precedence over `dense` and over `--forge-button-height`.
+
+<InlineMessage theme="warning" title="Deprecated">
+  `dense` is deprecated in favor of `size`. Use `size="extra-small"`, which has the same 24px height. `dense` keeps working until the next major version.
+</InlineMessage>
+
 ## As a link
 
 Wrap an `<a>` in a `forge-button` to get a navigation link styled as a button. Use this sparingly — buttons imply action, links imply navigation. If the action is "go somewhere", prefer a plain link.

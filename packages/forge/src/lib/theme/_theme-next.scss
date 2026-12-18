@@ -192,6 +192,7 @@ $_role-properties: (
 @mixin _button {
   @include button.provide-theme(
     (
+      height: 40px,
       text-color: _emphasis(text-color, primary),
       link-color: _emphasis(text-color, primary),
       outlined-background: _emphasis(outlined-background, primary),
@@ -255,6 +256,8 @@ $_role-properties: (
 @mixin _icon-button {
   @include icon-button.provide-theme(
     (
+      size: 40px,
+      icon-size: typography.font-size-relative('1250'),
       toggle-on-background-color: theme.variable(surface-container-high),
       toggle-on-icon-color: theme.variable(on-surface-container-high),
       outlined-toggle-on-background-color: theme.variable(surface-container-high),

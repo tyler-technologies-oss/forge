@@ -7,7 +7,7 @@ import { FocusIndicatorComponent } from '../focus-indicator/index.js';
 import { IconComponent } from '../icon/index.js';
 import { StateLayerComponent } from '../state-layer/index.js';
 import { BaseButton, IBaseButton } from './base/base-button.js';
-import { BUTTON_CONSTANTS, ButtonTheme, ButtonVariant } from './button-constants.js';
+import { BUTTON_CONSTANTS, ButtonSize, ButtonTheme, ButtonVariant } from './button-constants.js';
 
 import styles from './button.scss';
 
@@ -17,6 +17,7 @@ export interface IButtonComponent extends IBaseButton {
   pill: boolean;
   theme: ButtonTheme;
   fullWidth: boolean;
+  size?: ButtonSize;
 }
 
 /**
@@ -165,6 +166,25 @@ export class ButtonComponent extends BaseButton {
   @property({ type: Boolean, reflect: true, attribute: 'full-width' })
   public fullWidth = false;
 
+  /**
+   * Gets/sets the button size: `extra-small` (24px), `small` (32px), `medium` (40px), `large` (48px), or `extra-large` (56px).
+   *
+   * When not set, the height comes from `--forge-button-height` (36px, or 40px in the forge-next preview), or is 24px when `dense`.
+   * An explicit size takes precedence over `dense`.
+   * @attribute
+   */
+  @property({ reflect: true })
+  public size?: ButtonSize;
+
+  /**
+   * Gets/sets whether the button is dense.
+   * @default false
+   * @deprecated Use `size="extra-small"` instead, which has the same 24px height. An explicit `size` takes precedence over `dense`.
+   * @attribute
+   */
+  @property({ type: Boolean, reflect: true })
+  public override dense = false;
+
   public override updated(changedProperties: PropertyValues<this>): void {
     super.updated(changedProperties);
 
@@ -181,7 +201,8 @@ export class ButtonComponent extends BaseButton {
     const classes = {
       'forge-button': true,
       'with-popover-icon': this.popoverIcon,
-      dense: this.dense,
+      dense: this.dense && !this.size,
+      [`size-${this.size}`]: !!this.size,
       pill: this.pill,
       [this.variant]: true,
       [this.theme]: true
