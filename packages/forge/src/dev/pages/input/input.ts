@@ -138,7 +138,7 @@ bindOption('opt-number-max', numberInputs, 'max', asNumber);
 bindOption('opt-number-step', numberInputs, 'step', asNumber);
 bindOption('opt-number-constrain', numberInputs, 'constrain');
 bindOption('opt-number-fractional-digits', numberInputs, 'fractionalDigits', asNumber);
-bindOption('opt-number-separator', numberInputs, 'separator', asText);
+bindOption('opt-number-thousands-separator', numberInputs, 'thousandsSeparator', asText);
 bindOption('opt-number-radix', numberInputs, 'radix', asText);
 bindOption('opt-number-pad-zeros', numberInputs, 'padZeros');
 bindOption('opt-number-trim-zeros', numberInputs, 'trimZeros');

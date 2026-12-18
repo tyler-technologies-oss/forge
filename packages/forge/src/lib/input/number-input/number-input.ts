@@ -20,7 +20,19 @@ declare global {
 const UNLIMITED_SCALE = Number.MAX_SAFE_INTEGER;
 const UNMASKED_RADIX = '.';
 const STEP_TOLERANCE = 1e-9;
-const MASK_OPTION_PROPERTIES = ['min', 'max', 'step', 'constrain', 'fractionalDigits', 'separator', 'padZeros', 'trimZeros', 'radix', 'mapToRadix', 'autofix'];
+const MASK_OPTION_PROPERTIES = [
+  'min',
+  'max',
+  'step',
+  'constrain',
+  'fractionalDigits',
+  'thousandsSeparator',
+  'padZeros',
+  'trimZeros',
+  'radix',
+  'mapToRadix',
+  'autofix'
+];
 
 const parseNumber = (value: string | null): number | null => {
   if (value === null || value.trim() === '') {
@@ -93,10 +105,10 @@ export class NumberInputComponent extends BaseInputComponent {
   /**
    * The character that separates groups of thousands in the displayed text. The `value` never contains it.
    * @default ''
-   * @attribute
+   * @attribute thousands-separator
    */
-  @property()
-  public separator = '';
+  @property({ attribute: 'thousands-separator' })
+  public thousandsSeparator = '';
 
   /**
    * Whether to pad the fractional digits with zeros up to `fractionalDigits` when the change is committed. Has no effect when `fractionalDigits` is unset.
@@ -277,7 +289,7 @@ export class NumberInputComponent extends BaseInputComponent {
       mask: Number,
       radix: this.radix,
       mapToRadix: this.mapToRadix,
-      thousandsSeparator: this.separator,
+      thousandsSeparator: this.thousandsSeparator,
       scale: this.#getScale(),
       min: (this.constrain ? this.min : null) ?? Number.MIN_SAFE_INTEGER,
       max: (this.constrain ? this.max : null) ?? Number.MAX_SAFE_INTEGER,
@@ -302,7 +314,7 @@ export class NumberInputComponent extends BaseInputComponent {
   }
 
   #toValue(text: string): string {
-    const withoutSeparators = this.separator ? text.split(this.separator).join('') : text;
+    const withoutSeparators = this.thousandsSeparator ? text.split(this.thousandsSeparator).join('') : text;
     return this.radix === UNMASKED_RADIX ? withoutSeparators : withoutSeparators.replace(this.radix, UNMASKED_RADIX);
   }
 

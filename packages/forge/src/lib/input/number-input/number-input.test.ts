@@ -34,7 +34,7 @@ describe('NumberInput', () => {
     expect(el.step).toBeNull();
     expect(el.constrain).toBe(false);
     expect(el.fractionalDigits).toBeNull();
-    expect(el.separator).toBe('');
+    expect(el.thousandsSeparator).toBe('');
     expect(el.padZeros).toBe(false);
     expect(el.trimZeros).toBe(false);
     expect(el.radix).toBe('.');
@@ -305,7 +305,7 @@ describe('NumberInput', () => {
     });
 
     it('should group thousands in the displayed text without changing the value', async () => {
-      const { screen, el } = await setup(html`<forge-number-input separator="," step="any"></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input thousands-separator="," step="any"></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '1234567.5');
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('1,234,567.5');
       expect(el.value).toBe('1234567.5');
@@ -313,7 +313,7 @@ describe('NumberInput', () => {
     });
 
     it('should display programmatic values with the separator', async () => {
-      const { screen, el } = await setup(html`<forge-number-input separator=","></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input thousands-separator=","></forge-number-input>`);
       el.valueAsNumber = 1234567;
       await el.updateComplete;
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('1,234,567');
@@ -321,7 +321,7 @@ describe('NumberInput', () => {
     });
 
     it('should dispatch change with the unformatted value', async () => {
-      const { screen, el } = await setup(html`<forge-number-input separator=","></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input thousands-separator=","></forge-number-input>`);
       const changeSpy = vi.fn();
       el.addEventListener('change', () => changeSpy(el.value));
       await userEvent.type(screen.getByRole('spinbutton'), '12345');
@@ -330,14 +330,14 @@ describe('NumberInput', () => {
     });
 
     it('should submit the unformatted value with the form', async () => {
-      const screen = render(html`<form><forge-number-input name="amount" separator="," value="1234"></forge-number-input></form>`);
+      const screen = render(html`<form><forge-number-input name="amount" thousands-separator="," value="1234"></forge-number-input></form>`);
       const form = screen.container.querySelector('form') as HTMLFormElement;
       await (form.querySelector('forge-number-input') as NumberInputComponent).updateComplete;
       expect(new FormData(form).get('amount')).toBe('1234');
     });
 
     it('should step through formatted values', async () => {
-      const { screen, el } = await setup(html`<forge-number-input separator="," value="999"></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input thousands-separator="," value="999"></forge-number-input>`);
       el.stepUp();
       await el.updateComplete;
       expect(el.value).toBe('1000');
@@ -345,7 +345,7 @@ describe('NumberInput', () => {
     });
 
     it('should use a custom radix and keep a dot in the value', async () => {
-      const { screen, el } = await setup(html`<forge-number-input radix="," separator="." step="any"></forge-number-input>`);
+      const { screen, el } = await setup(html`<forge-number-input radix="," thousands-separator="." step="any"></forge-number-input>`);
       await userEvent.type(screen.getByRole('spinbutton'), '1234,5');
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('1.234,5');
       expect(el.value).toBe('1234.5');
@@ -391,7 +391,7 @@ describe('NumberInput', () => {
 
     it('should reformat the displayed text when the options change', async () => {
       const { screen, el } = await setup(html`<forge-number-input value="1234.5" step="any"></forge-number-input>`);
-      el.separator = ' ';
+      el.thousandsSeparator = ' ';
       await el.updateComplete;
       await expect.element(screen.getByRole('spinbutton')).toHaveValue('1 234.5');
       expect(el.value).toBe('1234.5');
