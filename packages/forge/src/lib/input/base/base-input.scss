@@ -139,6 +139,10 @@
   @include clear;
 }
 
+.popover {
+  @include popover;
+}
+
 .list-icon {
   @include list-icon;
 

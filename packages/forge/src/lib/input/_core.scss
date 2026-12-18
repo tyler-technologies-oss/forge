@@ -238,6 +238,12 @@ $sizes: (
   --forge-icon-size: 18px;
 }
 
+@mixin popover {
+  &::part(surface) {
+    margin-block: #{spacing.variable(xxsmall)};
+  }
+}
+
 @mixin picker-button {
   flex: none;
   margin-inline-end: -4px;

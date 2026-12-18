@@ -1,0 +1,12 @@
+@use '../token-utils' as *;
+@use '../../listbox/token-utils' as listbox;
+
+@mixin picker {
+  @include listbox.tokens(
+    $includes: (
+      modal-max-block-size
+    )
+  );
+
+  max-block-size: #{listbox.token(modal-max-block-size)};
+}

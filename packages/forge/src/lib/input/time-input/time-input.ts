@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } fr
 import { tylIconSchedule } from '@tylertech/tyler-icons';
 import type { FactoryOpts } from 'imask';
 import { provide } from '@lit/context';
-import type { PropertyValues } from 'lit';
+import { unsafeCSS, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { IconRegistry } from '../../icon/index.js';
 import { IconButtonComponent } from '../../icon-button/index.js';
@@ -13,6 +13,8 @@ import { PopoverComponent } from '../../popover/popover.js';
 import { BaseDatetimeInputComponent } from '../base/base-datetime-input.js';
 import { createTimeInputMaskOptions } from './time-input-mask.js';
 import { TIME_INPUT_DEFAULT_FORMAT, TIME_INPUT_PICKER_LABEL, TIME_INPUT_TAG_NAME } from './time-input-constants.js';
+
+import styles from './time-input.scss';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -64,6 +66,8 @@ export class TimeInputComponent extends BaseDatetimeInputComponent {
 
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
   public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [IconButtonComponent, PopoverComponent];
+
+  public static override styles = [super.styles, unsafeCSS(styles)];
 
   static {
     IconRegistry.define([tylIconSchedule]);

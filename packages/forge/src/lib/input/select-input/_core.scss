@@ -1,9 +1,6 @@
 @use '../../listbox/base/core' as listbox-core;
 @use '../../listbox/token-utils' as listbox;
 
-$list-max-block-size: 256px;
-$list-margin-block: 4px;
-
 @mixin container-interactive {
   cursor: pointer;
 }
@@ -14,24 +11,19 @@ $list-margin-block: 4px;
   text-overflow: ellipsis;
 }
 
-@mixin popover {
-  &::part(surface) {
-    margin-block: $list-margin-block;
-  }
-}
-
 @mixin list {
   @include listbox.tokens(
     $includes: (
       margin,
       divider-margin,
-      group-margin
+      group-margin,
+      modal-max-block-size
     )
   );
   @include listbox-core.list;
 
   display: block;
-  max-block-size: $list-max-block-size;
+  max-block-size: #{listbox.token(modal-max-block-size)};
   overflow-y: auto;
 }
 

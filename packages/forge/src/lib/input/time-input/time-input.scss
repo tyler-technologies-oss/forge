@@ -1,0 +1,5 @@
+@use './core' as *;
+
+::slotted(forge-time-picker-neo) {
+  @include picker;
+}

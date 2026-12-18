@@ -1,8 +1,8 @@
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '../../divider';
 @use '../token-utils' as *;
 
 $popover-max-block-size: 256px;
-$popover-margin-block: 4px;
 
 @mixin host {
   display: block;
@@ -26,7 +26,7 @@ $popover-margin-block: 4px;
 @mixin popover {
   &::part(surface) {
     max-block-size: $popover-max-block-size;
-    margin-block: $popover-margin-block;
+    margin-block: #{spacing.variable(xxsmall)};
     overflow-y: auto;
   }
 }
