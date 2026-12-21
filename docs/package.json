@@ -18,7 +18,7 @@
   "dependencies": {
     "@astrojs/mdx": "~8.2.0",
     "@astrojs/rss": "~4.0.20",
-    "@astrojs/sitemap": "~3.7.7",
+    "@astrojs/sitemap": "~3.7.8",
     "@astrojs/svelte": "~9.1.7",
     "@tailwindcss/vite": "catalog:",
     "@tylertech/forge": "workspace:*",
@@ -26,7 +26,7 @@
     "@tylertech/forge-rich-text-editor": "workspace:*",
     "@tylertech/forge-tailwind": "workspace:*",
     "@tylertech/tyler-icons": "catalog:",
-    "astro": "~7.5.0",
+    "astro": "~7.5.2",
     "highlight.js": "^11.11.1",
     "marked": "^18.0.13",
     "pagefind": "^1.5.0",
