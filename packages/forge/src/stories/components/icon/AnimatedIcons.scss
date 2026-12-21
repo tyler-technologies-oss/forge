@@ -1,0 +1,377 @@
+// Animated icon demo. The domain animations live inside each SVG and are driven by these custom properties,
+// which inherit through the forge-icon shadow root:
+//   --icon-anim: running | paused      animation-play-state
+//   --icon-oneshot: none               removes the animation, so it restarts on the next hover
+//   --icon-domain: none                turns the domain animation off and leaves the original icon
+
+$move: var(--forge-animation-easing-move, cubic-bezier(0.77, 0, 0.175, 1));
+$linear: var(--forge-animation-easing-linear, linear);
+
+.ia-root {
+  display: grid;
+  gap: var(--forge-spacing-large);
+}
+
+.ia-trigger-hover :is(.ia-tile, .ia-tile-cell):not(:hover, :focus-within) {
+  --icon-oneshot: none;
+
+  forge-icon {
+    animation: none;
+  }
+}
+
+.ia-reduced {
+  --icon-oneshot: none;
+
+  forge-icon {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ia-root forge-icon {
+    animation: none !important;
+  }
+}
+
+.ia-grid {
+  --ia-tile-min: 220px;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--ia-tile-min), 1fr));
+  gap: var(--forge-spacing-medium);
+}
+
+.ia-tile {
+  display: grid;
+  gap: var(--forge-spacing-small);
+  padding: var(--forge-spacing-medium);
+  border: var(--forge-border-thin) solid var(--forge-theme-outline);
+  border-radius: var(--forge-shape-large);
+  background: var(--forge-theme-surface);
+}
+
+.ia-tile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--forge-spacing-small);
+}
+
+.ia-tag {
+  color: var(--forge-theme-text-medium);
+}
+
+.ia-grid--wide {
+  --ia-tile-min: 400px;
+}
+
+.ia-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--forge-spacing-medium);
+  align-items: flex-start;
+}
+
+.ia-icons forge-icon {
+  --forge-icon-size: 40px;
+}
+
+.ia-option {
+  display: grid;
+  justify-items: center;
+  gap: var(--forge-spacing-xsmall);
+  width: 88px;
+  text-align: center;
+  color: var(--forge-theme-text-medium);
+}
+
+.ia-note {
+  margin: 0;
+  color: var(--forge-theme-text-medium);
+}
+
+.ia-table {
+  display: grid;
+  grid-template-columns: minmax(180px, max-content) repeat(var(--ia-cols), minmax(88px, 1fr));
+  border: var(--forge-border-thin) solid var(--forge-theme-outline);
+  border-radius: var(--forge-shape-large);
+  overflow: hidden;
+}
+
+.ia-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--forge-spacing-small);
+  padding: var(--forge-spacing-small) var(--forge-spacing-medium);
+  border-block-end: var(--forge-border-thin) solid var(--forge-theme-outline);
+
+  forge-icon {
+    --forge-icon-size: 32px;
+  }
+}
+
+.ia-cell--name {
+  justify-content: flex-start;
+}
+
+.ia-cell--head {
+  background: var(--forge-theme-surface);
+}
+
+.ia-default--pulse forge-icon {
+  animation: iad-pulse 1.2s ease-in-out infinite;
+}
+.ia-default--breathe forge-icon {
+  animation: iad-breathe 2.4s ease-in-out infinite;
+}
+.ia-default--glow forge-icon {
+  animation: iad-glow 1.6s ease-in-out infinite;
+}
+.ia-default--float forge-icon {
+  animation: iad-float 2.8s ease-in-out infinite;
+}
+.ia-default--nudge forge-icon {
+  animation: iad-nudge 1s ease-in-out infinite;
+}
+.ia-default--bounce forge-icon {
+  animation: iad-bounce 0.9s ease-in-out infinite;
+}
+.ia-default--wiggle forge-icon {
+  animation: iad-wiggle 0.8s ease-in-out infinite;
+}
+.ia-default--heartbeat forge-icon {
+  animation: iad-heartbeat 1.3s ease-in-out infinite;
+}
+.ia-default--ping forge-icon {
+  border-radius: 50%;
+  animation: iad-ping 1.4s ease-out infinite;
+}
+.ia-default--pop forge-icon {
+  animation: iad-pop 1.4s cubic-bezier(0.3, 1.6, 0.6, 1) infinite;
+}
+.ia-default--pop-in forge-icon {
+  animation: iad-pop-in 1.6s var(--forge-animation-easing-standard) infinite;
+}
+.ia-default--jelly forge-icon {
+  animation: iad-jelly 1.3s ease-in-out infinite;
+}
+.ia-default--tada forge-icon {
+  animation: iad-tada 1.7s ease-in-out infinite;
+}
+.ia-default--flip forge-icon {
+  animation: iad-flip 1.8s $move infinite;
+}
+.ia-default--shake forge-icon {
+  animation: iad-shake 1.3s ease-in-out infinite;
+}
+.ia-default--spin-once forge-icon {
+  animation: iad-spin-once 1.6s $move infinite;
+}
+
+@keyframes iad-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+@keyframes iad-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 0.55;
+  }
+}
+@keyframes iad-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 currentColor);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+}
+@keyframes iad-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8%);
+  }
+}
+@keyframes iad-nudge {
+  0%,
+  50%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(14%);
+  }
+  35% {
+    transform: translateX(4%);
+  }
+}
+@keyframes iad-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40%,
+  60% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes iad-wiggle {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-10deg);
+  }
+  20%,
+  40% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes iad-heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.18);
+  }
+  20% {
+    transform: scale(1.02);
+  }
+  30% {
+    transform: scale(1.14);
+  }
+}
+@keyframes iad-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 14px color-mix(in srgb, currentColor 0%, transparent);
+  }
+}
+@keyframes iad-pop {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.25);
+  }
+  28% {
+    transform: scale(0.95);
+  }
+}
+@keyframes iad-pop-in {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  32%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes iad-jelly {
+  0%,
+  70%,
+  100% {
+    transform: scale(1, 1);
+  }
+  15% {
+    transform: scale(1.2, 0.8);
+  }
+  30% {
+    transform: scale(0.85, 1.15);
+  }
+  45% {
+    transform: scale(1.08, 0.92);
+  }
+  58% {
+    transform: scale(0.97, 1.03);
+  }
+}
+@keyframes iad-tada {
+  0%,
+  70%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  8%,
+  15% {
+    transform: scale(0.9) rotate(-4deg);
+  }
+  25%,
+  45% {
+    transform: scale(1.12) rotate(5deg);
+  }
+  35%,
+  55% {
+    transform: scale(1.12) rotate(-5deg);
+  }
+  62% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes iad-flip {
+  0% {
+    transform: perspective(200px) rotateY(0);
+  }
+  55%,
+  100% {
+    transform: perspective(200px) rotateY(360deg);
+  }
+}
+@keyframes iad-shake {
+  0%,
+  60%,
+  100% {
+    transform: translateX(0);
+  }
+  8%,
+  24%,
+  40% {
+    transform: translateX(-8%);
+  }
+  16%,
+  32%,
+  48% {
+    transform: translateX(8%);
+  }
+}
+@keyframes iad-spin-once {
+  0% {
+    transform: rotate(0);
+  }
+  60%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
