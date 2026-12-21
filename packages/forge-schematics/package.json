@@ -22,7 +22,7 @@
     "format:check": "prettier --check \"**/*.{ts,js,json}\""
   },
   "dependencies": {
-    "@angular-devkit/schematics": "^20.3.13",
+    "@angular-devkit/schematics": "^20.3.43",
     "custom-elements-manifest": "^2.1.0"
   },
   "devDependencies": {
