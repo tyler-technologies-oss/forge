@@ -36,6 +36,10 @@ $host-tokens: [display disabled-cursor];
 .forge-icon-button {
   @include base;
 
+  ::slotted(forge-icon) {
+    @include slotted-icon;
+  }
+
   ::slotted(:is([slot='start'], [slot='end'])) {
     @include slotted-start-end;
   }
@@ -71,6 +75,20 @@ $host-tokens: [display disabled-cursor];
 
   &.medium {
     @include density-medium;
+  }
+
+  @each $size, $_ in $sizes {
+    &.size-#{$size} {
+      @include size($size);
+
+      ::slotted(*) {
+        @include size-slotted;
+      }
+
+      &.with-popover-icon {
+        @include override(padding, popover-icon-padding);
+      }
+    }
   }
 
   &.squared {

@@ -1,3 +1,8 @@
+@use 'sass:map';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '@tylertech/forge-tokens/sass/utils';
+@use '../core/styles/tokens/icon/tokens' as icon-tokens;
 @use './token-utils' as *;
 
 @forward './token-utils';
@@ -45,6 +50,10 @@
   height: #{token(icon-size)};
   width: #{token(icon-size)};
   font-weight: inherit;
+}
+
+@mixin slotted-icon {
+  font-size: #{utils.create-var(icon-button, icon-size, map.get(icon-tokens.$tokens, font-size))};
 }
 
 @mixin anchor-base {
@@ -118,6 +127,45 @@
 @mixin density-medium {
   @include override(size, density-medium-size);
   @include override(padding, density-medium-padding);
+}
+
+$sizes: (
+  extra-small: (
+    size: 24px,
+    icon-size: typography.font-size-relative('1000'),
+    padding: spacing.variable(xxxsmall)
+  ),
+  small: (
+    size: 32px,
+    icon-size: typography.font-size-relative('1125')
+  ),
+  medium: (
+    size: 40px,
+    icon-size: typography.font-size-relative('1250')
+  ),
+  large: (
+    size: 48px,
+    icon-size: typography.font-size-relative('1500')
+  ),
+  extra-large: (
+    size: 56px,
+    icon-size: typography.font-size-relative('1500')
+  )
+);
+
+@mixin size($size) {
+  $values: map.get($sizes, $size);
+
+  #{declare(density-large-size)}: #{map.get($values, size)};
+  #{declare(icon-size)}: #{map.get($values, icon-size)};
+
+  @if map.has-key($values, padding) {
+    @include override(padding, map.get($values, padding), value);
+  }
+}
+
+@mixin size-slotted {
+  font-size: #{token(icon-size)};
 }
 
 @mixin toggle-on-icon {

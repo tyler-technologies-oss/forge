@@ -1,3 +1,4 @@
+@use 'sass:map';
 @use '@tylertech/forge-tokens/sass/typography';
 @use './token-utils' as *;
 
@@ -188,6 +189,36 @@
 
 @mixin dense {
   @include override(height, dense-height);
+}
+
+$sizes: (
+  extra-small: (
+    height: 24px,
+    icon-size: typography.font-size-relative('1125')
+  ),
+  small: (
+    height: 32px,
+    icon-size: typography.font-size-relative('1125')
+  ),
+  medium: (
+    height: 40px,
+    icon-size: typography.font-size-relative('1125')
+  ),
+  large: (
+    height: 48px,
+    icon-size: typography.font-size-relative('1250')
+  ),
+  extra-large: (
+    height: 56px,
+    icon-size: typography.font-size-relative('1500')
+  )
+);
+
+@mixin size($size) {
+  $values: map.get($sizes, $size);
+
+  #{declare(height)}: #{map.get($values, height)};
+  @include override(icon-size, map.get($values, icon-size), value);
 }
 
 @mixin pill {

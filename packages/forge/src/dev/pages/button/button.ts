@@ -1,6 +1,6 @@
 import '$src/shared';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
-import type { ButtonComponent } from '@tylertech/forge/button';
+import type { ButtonComponent, ButtonSize } from '@tylertech/forge/button';
 import type { IDeprecatedButtonComponent } from '@tylertech/forge/deprecated/button';
 import type { ISelectComponent } from '@tylertech/forge/select';
 import { IconRegistry } from '@tylertech/forge/icon';
@@ -65,6 +65,11 @@ denseToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
   allDeprecatedButtons.forEach(btn => {
     btn.type = btn.type ? btn.type.replace(/(?:-?dense)?$/, selected ? '-dense' : '') : selected ? 'dense' : '';
   });
+});
+
+const sizeSelect = document.querySelector('#opt-size') as ISelectComponent;
+sizeSelect.addEventListener('change', ({ detail }) => {
+  allButtons.forEach(btn => (btn.size = detail === 'none' ? undefined : (detail as ButtonSize)));
 });
 
 const pillToggle = document.querySelector('#opt-pill') as ISwitchComponent;

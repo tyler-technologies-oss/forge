@@ -50,6 +50,39 @@ const renderMatrix = (id: string, columns: string[], cell: (theme: string, colum
   matrix.innerHTML = header + body;
 };
 
+const SIZES = ['extra-small', 'small', 'medium', 'large', 'extra-large'];
+const BUTTON_SIZE_ROWS = ['default', ...SIZES, 'dense', 'dense + large'];
+const ICON_BUTTON_SIZE_ROWS = ['default', ...SIZES, 'density small', 'density medium', 'density small + large'];
+
+const sizeAttributes = (row: string): string => {
+  if (row === 'default') {
+    return '';
+  }
+  if (row.startsWith('density ')) {
+    const [density, , size] = row.replace('density ', '').split(' ');
+    return `density="${density}"${size ? ` size="${size}"` : ''}`;
+  }
+  if (row.startsWith('dense')) {
+    return `dense${row.includes('+') ? ` size="${row.split(' + ')[1]}"` : ''}`;
+  }
+  return `size="${row}"`;
+};
+
+renderMatrix(
+  'button-size-matrix',
+  BUTTON_VARIANTS,
+  (row, variant) => `<forge-button variant="${variant}" ${sizeAttributes(row)}><forge-icon slot="start" name="add"></forge-icon>Button</forge-button>`,
+  BUTTON_SIZE_ROWS
+);
+
+renderMatrix(
+  'icon-button-size-matrix',
+  ICON_BUTTON_VARIANTS,
+  (row, variant) =>
+    `<forge-icon-button theme="primary" variant="${variant}" ${sizeAttributes(row)} aria-label="Favorite"><forge-icon name="favorite"></forge-icon></forge-icon-button>`,
+  ICON_BUTTON_SIZE_ROWS
+);
+
 renderMatrix('button-matrix', BUTTON_VARIANTS, (theme, variant) => `<forge-button theme="${theme}" variant="${variant}">Button</forge-button>`);
 
 renderMatrix(

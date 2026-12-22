@@ -20,7 +20,7 @@ Icon buttons communicate actions using visual icons instead of text labels. They
 
 ## Usage
 
-`forge-icon-button` handles action emphasis through `variant`, `shape`, and `density`, plus toggle, anchor, and badge support. Since there's no visible label, always set an accessible name with `aria-label` and pair the button with a <a href={`${import.meta.env.BASE_URL}components/tooltip/usage/`}>tooltip</a> so its action is clear on hover or focus. Reach for a text <a href={`${import.meta.env.BASE_URL}components/button/usage/`}>button</a> instead when the action isn't widely recognizable from an icon alone.
+`forge-icon-button` handles action emphasis through `variant`, `shape`, and `size`, plus toggle, anchor, and badge support. Since there's no visible label, always set an accessible name with `aria-label` and pair the button with a <a href={`${import.meta.env.BASE_URL}components/tooltip/usage/`}>tooltip</a> so its action is clear on hover or focus. Reach for a text <a href={`${import.meta.env.BASE_URL}components/button/usage/`}>button</a> instead when the action isn't widely recognizable from an icon alone.
 
 ## Rules
 
@@ -82,6 +82,32 @@ Icon buttons are often tools rather than calls to action, so the neutral default
 | `error` | Destructive actions | Delete, remove |
 
 In a toolbar where icon toggles switch formatting on and off, keep the default theme so the toggles that are on read as selected state instead of as a call to action. With `forge-next.css` loaded, the default theme's tonal and filled variants and its toggles that are on use the neutral surface colors.
+
+## Size
+
+Set `size` to match the icon button to the buttons and fields beside it. The five sizes share the field heights:
+
+| Size          | Size | Icon size |
+| ------------- | ---- | --------- |
+| `extra-small` | 24px | 16px      |
+| `small`       | 32px | 18px      |
+| `medium`      | 40px | 20px      |
+| `large`       | 48px | 24px      |
+| `extra-large` | 56px | 24px      |
+
+Without `size`, icon buttons keep their `density`: 48px by default. With `forge-next.css` loaded, the default becomes 40px with a 20px icon, the same as `medium`; `density="small"` and `density="medium"` keep their sizes. Because `density="large"` is the default, it renders at 40px there too: set `size="large"` to keep 48px. An explicit `size` takes precedence over `density`, `dense`, and `--forge-icon-button-size`.
+
+<InlineMessage theme="warning" title="Deprecated">
+  `density` and `dense` are deprecated in favor of `size`, and keep working until the next major version. The names don't map one to one, so convert by height:
+
+  - `density="small"` (24px) or `dense` → `size="extra-small"`, which has the same height and a smaller 16px icon
+  - `density="medium"` (36px) → no equivalent: choose `small` (32px) or `medium` (40px)
+  - `density="large"` (48px, the default) → `size="large"`
+</InlineMessage>
+
+## Shape
+
+Icon buttons are circular by default. Set `shape="squared"` for a rounded square. With `forge-next.css` loaded, squared is the default. `shape` always reflects to the attribute, so `shape="circular"` renders squared there too: set `--forge-icon-button-shape: var(--forge-shape-full)` to keep a circle. Icon buttons that hold a `forge-avatar` stay circular there, and stay 48px so the 40px avatar fits.
 
 ## Toggle
 
