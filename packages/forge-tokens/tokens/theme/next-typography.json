@@ -5,8 +5,9 @@
       "$type": "fontFamily"
     },
     "font-family-mono": {
-      "$value": "'Cascadia Code', ui-monospace, monospace",
-      "$type": "fontFamily"
+      "$value": "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace",
+      "$type": "fontFamily",
+      "$description": "The system monospace fonts. A Forge monospace typeface will be served from the CDN with the new sans typeface."
     },
     "font-size": {
       "$value": "1rem",
@@ -1188,7 +1189,7 @@
           "$type": "string"
         }
       },
-      "code1": {
+      "mono1": {
         "font-family": {
           "$value": "{typography.font-family-mono}",
           "$type": "fontFamily"
@@ -1218,7 +1219,7 @@
           "$type": "string"
         }
       },
-      "code2": {
+      "mono2": {
         "font-family": {
           "$value": "{typography.font-family-mono}",
           "$type": "fontFamily"

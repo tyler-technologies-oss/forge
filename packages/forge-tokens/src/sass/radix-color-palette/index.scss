@@ -1,1 +1,2 @@
-@forward '../tokens/radix-color-palette';
+@forward '../next-color-palette';
+@warn 'Deprecated: "@tylertech/forge-tokens/sass/radix-color-palette" will be removed in the next minor version of @tylertech/forge-tokens. Use "@tylertech/forge-tokens/sass/next-color-palette" instead.';

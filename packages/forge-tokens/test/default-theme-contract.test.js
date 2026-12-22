@@ -32,18 +32,18 @@ describe('default theme contract', () => {
   });
 
   it.each([
-    ['theme/radix-light', 'theme/light'],
-    ['theme/radix-dark', 'theme/dark'],
-    ['theme/radix-typography', 'typography']
-  ])('should define every %s token that %s defines', (radix, base) => {
-    const radixTokens = readTokens(radix);
-    const missing = Object.keys(readTokens(base)).filter(token => !(token in radixTokens));
+    ['theme/next-light', 'theme/light'],
+    ['theme/next-dark', 'theme/dark'],
+    ['theme/next-typography', 'typography']
+  ])('should define every %s token that %s defines', (next, base) => {
+    const nextTokens = readTokens(next);
+    const missing = Object.keys(readTokens(base)).filter(token => !(token in nextTokens));
     expect(missing).toEqual([]);
   });
 
-  it.each(['theme/light', 'theme/dark', 'typography'])('should not reference the radix palette from the default %s tokens', name => {
+  it.each(['theme/light', 'theme/dark', 'typography'])('should not reference the next palette from the default %s tokens', name => {
     const references = Object.entries(readTokens(name))
-      .filter(([, value]) => JSON.stringify(value).includes('{color.radix'))
+      .filter(([, value]) => JSON.stringify(value).includes('{color.next'))
       .map(([token]) => token);
     expect(references).toEqual([]);
   });

@@ -10,8 +10,9 @@ $tokens: light.$tokens;
 $tokens-dark: dark.$tokens;
 
 ///
-/// Maps each token that only the Radix theme defines to the closest legacy theme token. The legacy token is the fallback
-/// when the Radix theme isn't loaded, so apps that customize the legacy tokens keep their customizations.
+/// Maps each token that only the Forge next theme defines to the closest legacy theme token. The legacy token is the fallback
+/// when the Forge next theme isn't loaded, so apps that customize the legacy tokens keep their customizations. A few tokens
+/// map to another next-only token instead, such as the AI glow to the AI gradient, so they follow it.
 ///
 $legacy-tokens: (
   control-bg: surface,
@@ -38,12 +39,10 @@ $legacy-tokens: (
   surface-translucent: surface,
   surface-elevated: surface-bright,
   surface-elevated-translucent: surface,
-  surface-elevated-ring: outline,
   ai-gradient-start: primary,
   ai-gradient-end: tertiary,
-  ai-glow-start: primary,
-  ai-glow-end: tertiary,
-  ai-surface: surface,
+  ai-glow-start: ai-gradient-start,
+  ai-glow-end: ai-gradient-end,
   on-surface-inverse-secondary: text-medium-inverse,
   text-minimum: text-lowest,
   text-minimum-inverse: text-lowest-inverse,
@@ -119,10 +118,11 @@ $legacy-tokens: (
 );
 
 ///
-/// The fallback values for Radix-only tokens that have no equivalent legacy theme token.
+/// The fallback values for next-only tokens that have no equivalent legacy theme token.
 ///
 $fallback-values: (
   surface-transparent: transparent,
+  surface-elevated-ring: transparent,
   categorical-indigo: palette.$indigo-500,
   categorical-blue: palette.$blue-500,
   categorical-sky: palette.$light-blue-500,
@@ -145,6 +145,20 @@ $fallback-values: (
 );
 
 ///
-/// All tokens that only the Radix theme defines.
+/// Maps each translucent next-only token to the legacy theme token and opacity it is mixed from when the Forge next theme
+/// isn't loaded.
 ///
-$radix-tokens: map.merge($legacy-tokens, $fallback-values);
+$translucent-tokens: (
+  ai-surface: (
+    surface,
+    85%
+  )
+);
+
+///
+/// All tokens that only the Forge next theme defines.
+///
+$next-tokens: map.merge(map.merge($legacy-tokens, $fallback-values), $translucent-tokens);
+
+/// @deprecated Use `$next-tokens`. Will be removed in the next minor version.
+$radix-tokens: $next-tokens;

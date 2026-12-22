@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-lit';
 import { html } from 'lit';
-import forgeRadixStyles from '../forge-radix.scss?inline';
+import forgeNextStyles from '../forge-next.scss?inline';
 import type { IconButtonComponent } from '../icon-button/icon-button.js';
 
 import '../icon-button/icon-button.js';
@@ -9,12 +9,12 @@ import '../badge/badge.js';
 import '../banner/banner.js';
 import '../inline-message/inline-message.js';
 
-describe('Radix theme', () => {
+describe('Forge next theme', () => {
   let style: HTMLStyleElement;
 
   beforeAll(() => {
     style = document.createElement('style');
-    style.textContent = forgeRadixStyles;
+    style.textContent = forgeNextStyles;
     document.head.append(style);
   });
 
@@ -69,12 +69,12 @@ describe('Radix theme', () => {
   });
 });
 
-describe('Radix legacy themes', () => {
+describe('Forge next legacy themes', () => {
   let style: HTMLStyleElement;
 
   beforeAll(() => {
     style = document.createElement('style');
-    style.textContent = forgeRadixStyles;
+    style.textContent = forgeNextStyles;
     document.head.append(style);
   });
 

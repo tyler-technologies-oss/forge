@@ -35,6 +35,7 @@ The `@tylertech/forge` package follows the following format:
   - `forge-core.css`: The optional Forge core stylesheet. Sets `height: 100dvh; width: 100dvw; margin: 0; background-color: var(--forge-theme-surface-dim)` on `<body>`. Full-page app shells (`<forge-app-layout>` or a root-level `<forge-scaffold>`) need these body styles to fill the window, so load this stylesheet or set them yourself.
   - `forge-tokens.css`: The optional Forge tokens stylesheet. Contains all design tokens used in the Forge components so your application has access to them as well.
   - `forge-dark.css`: The default Forge dark theme (must be loaded after `forge.css`).
+  - `forge-next.css` and `forge-next-dark.css`: The opt-in Forge next preview, which previews the next major version's color palette, typography, and component styles. Load one after `forge.css`; `forge-next-dark.css` replaces `forge-dark.css`. Use it to see these changes in your app and plan your migration before they become the defaults. The preview can change in any minor release.
   - `forge.css`: The pre-built Forge global stylesheet. Contains all global stylesheets. You should prefer to load individual stylesheets instead of this global stylesheet in production.
 - `esm/`: Contains the unbundled ESM JavaScript sources as the main entry to the package (uses bare module specifiers).
 - `sass/`: Contains all Sass stylesheets as a copy directly from the library. This allows you to utilize the same Sass utilities that Forge does within your own application and/or library.
