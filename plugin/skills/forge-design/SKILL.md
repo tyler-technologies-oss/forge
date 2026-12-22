@@ -52,7 +52,7 @@ Files under `references/`, generated from the docs. Open only the ones the task 
 <!-- COMPONENT-INDEX:END -->
 
 <!-- DESIGN-INDEX:START -->
-- **Design guides:** [Color System](references/design/color.md), [Getting Started](references/design/getting-started.md), [Iconography](references/design/iconography.md), [Layout](references/design/layout.md), [Motion](references/design/motion.md), [Spacing](references/design/spacing.md), [Typography](references/design/typography.md)
+- **Design guides:** [Color System](references/design/color.md), [Common Messages](references/design/ux-writing/common-messages.md), [Data Formats](references/design/ux-writing/data-formats.md), [Dates and Times](references/design/ux-writing/dates-and-times.md), [Getting Started](references/design/getting-started.md), [Glossary](references/design/ux-writing/glossary.md), [Iconography](references/design/iconography.md), [Layout](references/design/layout.md), [Motion](references/design/motion.md), [Punctuation](references/design/ux-writing/punctuation.md), [Spacing](references/design/spacing.md), [Terminology](references/design/ux-writing/terminology.md), [Typography](references/design/typography.md), [UX Writing](references/design/ux-writing.md), [UX Writing Sweeps](references/design/ux-writing/sweeps.md), [Voice and Tone](references/design/ux-writing/voice-and-tone.md)
 <!-- DESIGN-INDEX:END -->
 
 <!-- DEVELOPMENT-INDEX:START -->
