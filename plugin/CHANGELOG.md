@@ -1,5 +1,11 @@
 # @tylertech/forge-plugin
 
+## 1.11.0
+
+### Documentation
+
+- e5c6471: **designing**: add UX writing guidance (voice and tone, common messages, punctuation, dates and times, data formats, terminology, glossary)
+
 ## 1.10.0
 
 ### Documentation
