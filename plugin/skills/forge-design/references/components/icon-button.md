@@ -8,7 +8,7 @@ Icon buttons communicate actions using visual icons instead of text labels. They
 
 ## Usage
 
-`forge-icon-button` handles action emphasis through `variant`, `theme`, `shape`, and `density`, plus toggle, anchor, and badge support. Since there's no visible label, always set an accessible name with `aria-label` and pair the button with a [tooltip](./tooltip.md) so its action is clear on hover or focus. Reach for a text [button](./button.md) instead when the action isn't widely recognizable from an icon alone.
+`forge-icon-button` handles action emphasis through `variant`, `shape`, and `density`, plus toggle, anchor, and badge support. Since there's no visible label, always set an accessible name with `aria-label` and pair the button with a [tooltip](./tooltip.md) so its action is clear on hover or focus. Reach for a text [button](./button.md) instead when the action isn't widely recognizable from an icon alone.
 
 ## Rules
 
@@ -27,15 +27,35 @@ Icon buttons communicate actions using visual icons instead of text labels. They
 
 ## Variants
 
-Pick the variant that matches the action's emphasis, same as a text button: `icon` (the default, lowest emphasis) for most toolbar and row-level actions, `outlined` or `tonal` for secondary emphasis, `filled` for a stronger fill, and `raised` for the one primary action in a view.
+Pick the variant that matches the action's emphasis level, same as a [text button](./button.md): `icon` (the default) is ghost, for most toolbar and row-level actions; `outlined` is tertiary; `tonal` is secondary; and `filled` is primary, for the one main action in a view.
 
-Example (The five icon button variants, ordered from lowest to highest emphasis.): `get_forge_blocks(blockId: "components/icon-button/variants/variants")`
+Example (The icon button variants, ordered from lowest to highest emphasis.): `get_forge_blocks(blockId: "components/icon-button/variants/variants")`
+
+**Deprecated**
+
+The `raised` variant and the `forge-icon-button--raised` CSS-only class are deprecated and will be removed in the next major version. Use `filled` instead.
 
 ## Theme
 
-Icon buttons default to a neutral theme. Set `theme` to a semantic or brand color to reinforce the action's meaning.
+Icon buttons default to a neutral theme. Use `theme="primary"` to match primary buttons, and `theme="error"` for destructive actions.
 
-Example (Every theme available on an icon button.): `get_forge_blocks(blockId: "components/icon-button/themed/themed")`
+**Deprecated**
+
+The `secondary`, `tertiary`, `success`, `warning`, and `info` themes are deprecated and will be removed in the next major version. Convey emphasis with the variant instead of color. With `forge-next.css` loaded, these themes render as primary and `raised` renders as `filled`.
+
+Example (Every theme available on an icon button. Themes other than default, primary, and error are deprecated.): `get_forge_blocks(blockId: "components/icon-button/themed/themed")`
+
+### Default or primary
+
+Icon buttons are often tools rather than calls to action, so the neutral default theme fits most of them. Choose the theme by the job the icon button does in the layout, then pick the variant for its emphasis.
+
+| Theme     | Use for                                                                                         | Examples                                                                                                                         |
+| --------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | Tools and utility actions that sit alongside content and shouldn't compete with the main action | Toolbars, rich text editor formatting controls, overflow and context menu triggers, table row actions, close and dismiss buttons |
+| `primary` | An icon-only action that carries the same emphasis as a primary button                          | The main action in a compact header, a send button in a message composer                                                         |
+| `error`   | Destructive actions                                                                             | Delete, remove                                                                                                                   |
+
+In a toolbar where icon toggles switch formatting on and off, keep the default theme so the toggles that are on read as selected state instead of as a call to action. With `forge-next.css` loaded, the default theme's tonal and filled variants and its toggles that are on use the neutral surface colors.
 
 ## Toggle
 
