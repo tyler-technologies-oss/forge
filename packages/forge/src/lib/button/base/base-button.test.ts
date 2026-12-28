@@ -1301,6 +1301,21 @@ describe('BaseButton', () => {
       expect(button.commandForElement).toBe(target);
     });
 
+    it('should not look up an element when command-for is not set', async () => {
+      const screen = render(html`<forge-test-base-button>Button</forge-test-base-button>`);
+      const button = screen.container.querySelector('forge-test-base-button') as ButtonComponent;
+      await button.updateComplete;
+      const getElementByIdSpy = vi.spyOn(document, 'getElementById');
+
+      button.commandForElement = undefined;
+      const commandForElement = button.commandForElement;
+      const calls = [...getElementByIdSpy.mock.calls];
+      getElementByIdSpy.mockRestore();
+
+      expect(commandForElement).toBeUndefined();
+      expect(calls).toEqual([]);
+    });
+
     it('should dispatch command event when clicked', async () => {
       const screen = render(html`
         <div>

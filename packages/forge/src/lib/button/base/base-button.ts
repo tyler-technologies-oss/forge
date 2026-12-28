@@ -151,7 +151,10 @@ export abstract class BaseButton extends BaseLitElement {
     this.#commandForElement = value;
   }
   public get commandForElement(): HTMLElement | undefined {
-    return this.#commandForElement ?? this.ownerDocument.getElementById(this.commandFor) ?? undefined;
+    if (this.#commandForElement) {
+      return this.#commandForElement;
+    }
+    return this.commandFor ? (this.ownerDocument.getElementById(this.commandFor) ?? undefined) : undefined;
   }
   #commandForElement: typeof this.commandForElement;
 
