@@ -149,6 +149,7 @@ declare global {
  * @cssproperty --forge-field-readonly-outline-color - The outline color of the field when readonly.
  * @cssproperty --forge-field-overflow - The overflow behavior of the internal container element.
  * @cssproperty --forge-field-isolation - The isolation behavior of the internal container element.
+ * @cssproperty --forge-field-multi-input-max-inline-size - The maximum inline size of each input except the last when a field contains multiple inputs.
  *
  * @csspart root - The root container element.
  * @csspart label - The label element.

@@ -1548,6 +1548,90 @@ describe('DateRangePickerComponent', () => {
     });
   });
 
+  describe('layout', () => {
+    const MAX_DATE_GAP = 40;
+
+    interface IInputMeasurement {
+      contentWidth: number;
+      textWidth: number;
+      textEnd: number;
+      textStart: number;
+    }
+
+    function measureInput(input: HTMLInputElement): IInputMeasurement {
+      const style = getComputedStyle(input);
+      const rect = input.getBoundingClientRect();
+      const paddingLeft = parseFloat(style.paddingLeft) || 0;
+      const paddingRight = parseFloat(style.paddingRight) || 0;
+      const context = document.createElement('canvas').getContext('2d')!;
+      context.font = style.font || `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const textWidth = context.measureText(input.value).width;
+      return {
+        contentWidth: rect.width - paddingLeft - paddingRight,
+        textWidth,
+        textStart: rect.left + paddingLeft,
+        textEnd: rect.left + paddingLeft + textWidth
+      };
+    }
+
+    async function setupStretchedPicker(width: number, density?: string, dateFormat?: string): Promise<IDateRangePickerComponent> {
+      const fixture = document.createElement('div');
+      fixture.id = 'date-range-picker-test-fixture';
+      fixture.style.width = `${width}px`;
+      fixture.innerHTML = `
+        <forge-date-range-picker style="display: block; width: 100%;">
+          <forge-text-field style="display: block; width: 100%;" ${density ? `density="${density}"` : ''}>
+            <input id="date-range-from-input" />
+            <input id="date-range-to-input" />
+          </forge-text-field>
+        </forge-date-range-picker>`;
+      document.body.appendChild(fixture);
+      harness = {
+        component: fixture.querySelector(DATE_RANGE_PICKER_CONSTANTS.elementName) as DateRangePickerWithCore,
+        append: () => {},
+        destroy: () => fixture.remove()
+      };
+      await frame();
+      if (dateFormat) {
+        harness.component.dateFormat = dateFormat as typeof harness.component.dateFormat;
+      }
+      harness.component.from = '2026-12-29';
+      harness.component.to = '2026-12-31';
+      await frame();
+      await frame();
+      return harness.component;
+    }
+
+    it('should keep the two dates close together when stretched', async () => {
+      const component = await setupStretchedPicker(900);
+      const from = measureInput(getFromElement(component));
+      const to = measureInput(getToElement(component));
+
+      expect(getFromElement(component).value).toBe('12/29/2026');
+      expect(to.textStart - from.textEnd).toBeLessThan(MAX_DATE_GAP);
+    });
+
+    ['default', 'small', 'medium', 'large'].forEach(density => {
+      ['MM/DD/YYYY', 'DD/MMM/YYYY'].forEach(dateFormat => {
+        [900, 300].forEach(width => {
+          it(`should not clip either date at ${width}px wide with ${density} density and ${dateFormat} format`, async () => {
+            const component = await setupStretchedPicker(width, density === 'default' ? undefined : density, dateFormat);
+            const fromInput = getFromElement(component);
+            const from = measureInput(fromInput);
+            const to = measureInput(getToElement(component));
+
+            expect(fromInput.value).toBe(dateFormat === 'DD/MMM/YYYY' ? '29/DEC/2026' : '12/29/2026');
+            expect(from.contentWidth).toBeGreaterThanOrEqual(from.textWidth);
+            expect(to.contentWidth).toBeGreaterThanOrEqual(to.textWidth);
+            if (width === 900) {
+              expect(to.textStart - from.textEnd).toBeLessThan(MAX_DATE_GAP);
+            }
+          });
+        });
+      });
+    });
+  });
+
   function getDateWithDayOffset(dayOffset: number): Date {
     const date = new Date();
     return new Date(date.setDate(date.getDate() + dayOffset));

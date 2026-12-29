@@ -588,6 +588,10 @@ $variants: (
     ::slotted([data-forge-multi-input-separator]) {
       @include core.slotted-multi-input-separator;
     }
+
+    ::slotted(input:not(:last-of-type)) {
+      max-inline-size: var(--forge-field-multi-input-max-inline-size, 100%);
+    }
   }
 
   .label {
