@@ -479,6 +479,45 @@ describe('AutocompleteComponent', () => {
       expect(activeListItemIndex).toBe(0);
     });
 
+    it('should wrap between visible options when optionLimit hides results', async () => {
+      const harness = await createFixture({ optionLimit: 2, filter: () => DEFAULT_FILTER_OPTIONS });
+      harness.triggerDropdownClick();
+      await frame();
+      expect(harness.getListItems()).toHaveLength(2);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+      expect(harness.getActiveListItemIndex()).toBe(1);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(harness.getActiveListItemIndex()).toBe(0);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      expect(harness.getActiveListItemIndex()).toBe(1);
+    });
+
+    it('should skip a disabled last visible option when optionLimit hides enabled results', async () => {
+      const options = DEFAULT_FILTER_OPTIONS.map((option, index) => ({ ...option, disabled: index === 1 }));
+      const harness = await createFixture({ optionLimit: 2, filter: () => options });
+      harness.triggerDropdownClick();
+      await frame();
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+      expect(harness.getActiveListItemIndex()).toBe(0);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+      expect(harness.getActiveListItemIndex()).toBe(0);
+    });
+
+    it('should reach appended options when optionLimit is set', async () => {
+      const harness = await createFixture({ optionLimit: 2, filter: () => DEFAULT_FILTER_OPTIONS.slice(0, 2) });
+      harness.triggerDropdownClick();
+      await frame();
+      harness.component.appendOptions(DEFAULT_FILTER_OPTIONS.slice(2));
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
+      expect(harness.getActiveListItemIndex()).toBe(2);
+    });
+
     it('should wrap active element highlight previous', async () => {
       const harness = await createFixture({
         filter: () => DEFAULT_FILTER_OPTIONS

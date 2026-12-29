@@ -42,6 +42,7 @@ export interface IListDropdownAdapter {
   setScrollBottomListener(listener: () => void, scrollThreshold: number): void;
   removeScrollBottomListener(listener: () => void): void;
   getActiveOptionIndex(): number;
+  getOptionCount?(): number;
   getSelectedOptionIndex(): number;
   getActiveOptionIdByIndex(index: number): string | null;
   toggleOptionMultiple(index: number, isSelected: boolean): void;
@@ -199,6 +200,10 @@ export class ListDropdownAdapter implements IListDropdownAdapter {
     const listItems = this._getListItemElements();
     const activeListItem = [...listItems].reverse().find(li => li.active);
     return activeListItem ? listItems.indexOf(activeListItem) : -1;
+  }
+
+  public getOptionCount(): number {
+    return this._getListItemElements().length;
   }
 
   public getSelectedOptionIndex(): number {
