@@ -1,5 +1,7 @@
 :host {
   display: block;
+
+  --forge-field-multi-input-max-inline-size: calc(11ch + 16px);
 }
 
 :host([hidden]) {
