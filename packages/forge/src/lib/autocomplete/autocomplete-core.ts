@@ -1095,11 +1095,13 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
       this._filter = cb;
 
       // If we have a value, but don't have any options yet then execute the filter
-      if (this._isInitialized && this._values.length && !this._flatOptions.length && !!this._filter) {
-        this._executeFilter().then(() => {
-          this._updateSelectedOptions(this._values);
-          this._adapter.setSelectedText(this._getSelectedText());
-        });
+      if (this._isInitialized && this._values.length && !this._selectedOptions.length && !this._flatOptions.length && !!this._filter) {
+        this._executeFilter(false, true)
+          .then(() => {
+            this._updateSelectedOptions(this._values);
+            this._adapter.setSelectedText(this._getSelectedText());
+          })
+          .catch(e => console.error(e));
       }
     }
   }

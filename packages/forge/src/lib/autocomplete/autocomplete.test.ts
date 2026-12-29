@@ -1192,6 +1192,44 @@ describe('AutocompleteComponent', () => {
       expect(component.value).toBe(DEFAULT_FILTER_OPTIONS[1].value);
     });
 
+    it('should look up the label when filter is set after value', async () => {
+      const harness = await createFixture();
+      const filterSpy = vi.fn((_filterText: string, value: string | null) =>
+        value === 'wy' ? [{ label: 'Wyoming', value: 'wy' }] : [{ label: 'Alabama', value: 'al' }]
+      );
+
+      harness.component.value = 'wy';
+      harness.component.filter = filterSpy;
+      await frame();
+
+      expect(filterSpy).toHaveBeenCalledExactlyOnceWith('', 'wy');
+      expect(harness.input.value).toBe('Wyoming');
+    });
+
+    it('should not call filter when set after a value that already has a label', async () => {
+      const harness = await createFixture();
+      const filterSpy = vi.fn(() => DEFAULT_FILTER_OPTIONS);
+
+      harness.component.value = { label: 'Wyoming', value: 'wy' };
+      harness.component.filter = filterSpy;
+      await frame();
+
+      expect(filterSpy).not.toHaveBeenCalled();
+      expect(harness.input.value).toBe('Wyoming');
+    });
+
+    it('should log the error when filter is set after value and rejects', async () => {
+      const harness = await createFixture();
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      harness.component.value = 'wy';
+      harness.component.filter = () => Promise.reject(new Error('Lookup failed'));
+      await frame();
+
+      expect(consoleSpy).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('Lookup failed'));
+      consoleSpy.mockRestore();
+    });
+
     it('should close dropdown if filter completes without the input having focus anymore', async () => {
       const harness = await createFixture({
         filter: () =>
