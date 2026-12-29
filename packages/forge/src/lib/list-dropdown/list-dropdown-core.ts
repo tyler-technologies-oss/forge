@@ -123,7 +123,7 @@ export class ListDropdownCore implements IListDropdownCore {
   }
 
   public activateFirstOption(): number {
-    const index = this._nonDividerOptions.findIndex(o => !o.disabled);
+    const index = this._renderedOptions.findIndex(o => !o.disabled);
     if (index !== -1) {
       this.activateOption(index);
     }
@@ -131,8 +131,11 @@ export class ListDropdownCore implements IListDropdownCore {
   }
 
   public activateLastOption(): number {
-    const options = this._nonDividerOptions;
-    const index = options.length - 1 - options.findIndex(o => !o.disabled);
+    const options = this._renderedOptions;
+    let index = options.length - 1;
+    while (index >= 0 && options[index].disabled) {
+      index--;
+    }
     if (index !== -1) {
       this.activateOption(index);
     }
@@ -248,11 +251,11 @@ export class ListDropdownCore implements IListDropdownCore {
       case 'ArrowUp':
       case 'Down':
       case 'ArrowDown': {
-        const options = this._nonDividerOptions;
-        if (options.length && options.every(o => !this._canSelectOption(o))) {
+        const options = this._renderedOptions;
+        if (options.every(o => !this._canSelectOption(o))) {
           return;
         }
-        const index = this._getNextActiveOptionIndex(key);
+        const index = this._getNextActiveOptionIndex(key, options);
         this.activateOption(index);
         break;
       }
@@ -269,15 +272,15 @@ export class ListDropdownCore implements IListDropdownCore {
     return option && !option.disabled && !option.divider;
   }
 
-  private _getNextActiveOptionIndex(key: string): number {
+  private _getNextActiveOptionIndex(key: string, options: IListDropdownOption[]): number {
     let index = this._adapter.getActiveOptionIndex();
     if (index === -1) {
       index = this._adapter.getSelectedOptionIndex();
     }
     if (key === 'ArrowUp' || key === 'Up') {
-      return this._getPreviousHighlightableOptionIndex(index, this._nonDividerOptions);
+      return this._getPreviousHighlightableOptionIndex(index, options);
     }
-    return this._getNextHighlightableOptionIndex(index, this._nonDividerOptions);
+    return this._getNextHighlightableOptionIndex(index, options);
   }
 
   private _getPreviousHighlightableOptionIndex(startIndex: number, options: IListDropdownOption[]): number {
@@ -298,6 +301,15 @@ export class ListDropdownCore implements IListDropdownCore {
 
   private get _flatOptions(): IListDropdownOption[] {
     return getFlattenedOptions(this._config.options);
+  }
+
+  private get _renderedOptions(): IListDropdownOption[] {
+    const options = this._nonDividerOptions;
+    if (!this._config.optionLimit || !this._adapter.getOptionCount) {
+      return options;
+    }
+    // Appended options can extend the list beyond the initial limit.
+    return options.slice(0, this._adapter.getOptionCount());
   }
 
   private get _nonDividerOptions(): IListDropdownOption[] {
