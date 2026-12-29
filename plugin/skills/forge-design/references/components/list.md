@@ -97,7 +97,7 @@ Example (A list of incidents with a status icon, details, description and a trai
 
 ## As navigation
 
-Set `navlist` on the list and pair each item with a leading icon and an anchor — the pattern used inside a [drawer](./drawer.md). Mark the active item with its own `selected` attribute, or set `selectedValue` on the list to match an item's `value` — either way, also add `aria-current="page"` to that item, since that's the attribute screen readers actually rely on to announce it as the current page.
+Set `navlist` on the list and pair each item with a leading icon and an anchor — the pattern used inside a [drawer](./drawer.md). Wrap the list in a `<nav>` element. Mark the current page's item with its own `selected` attribute, or set `selectedValue` on the list to match an item's `value`. Either way, also set `aria-current="page"` on that item's link, since that's the attribute screen readers rely on to announce it as the current page, and move both when the page changes.
 
 Example (A navigation-styled list inside a drawer.): `get_forge_blocks(blockId: "components/list/navigation-menu/navigation-menu")`
 
@@ -137,7 +137,7 @@ Give each list item a `role` attribute that describes what it's being used for, 
 
 ### Navigation lists
 
-When a `navlist` is used for navigation, add `aria-current="page"` to the currently active item in addition to its visual `selected` state — that's the attribute screen readers actually rely on to know it's the current page.
+When a `navlist` is used for navigation, `selected` only shows the current page visually. Also set `aria-current="page"` on the link inside the selected item, since that's the attribute screen readers rely on to announce the current page. Move both together when the page changes, and wrap the list in a `<nav>` so it's exposed as a navigation landmark.
 
 ### Expandable items
 

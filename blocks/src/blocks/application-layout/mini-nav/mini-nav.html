@@ -32,38 +32,40 @@
       </forge-user-profile>
     </div>
 
-    <!-- Navigation drawer content (mini drawer) -->
-    <forge-list slot="navigation" navlist>
-      <forge-list-item>
-        <forge-icon slot="start" name="inbox"></forge-icon>
-        <a href="#">Inbox</a>
-      </forge-list-item>
-      <forge-list-item selected>
-        <forge-icon slot="start" name="add_circle"></forge-icon>
-        <a href="#">New Request</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="send"></forge-icon>
-        <a href="#">Sent</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="drafts"></forge-icon>
-        <a href="#">Drafts</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="history"></forge-icon>
-        <a href="#">History</a>
-      </forge-list-item>
-      <forge-divider></forge-divider>
-      <forge-list-item>
-        <forge-icon slot="start" name="star"></forge-icon>
-        <a href="#">Starred</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="settings"></forge-icon>
-        <a href="#">Settings</a>
-      </forge-list-item>
-    </forge-list>
+    <!-- Navigation (mini drawer): the current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+    <nav slot="navigation" aria-label="Main">
+      <forge-list navlist>
+        <forge-list-item selected>
+          <forge-icon slot="start" name="inbox"></forge-icon>
+          <a href="#" aria-current="page">Inbox</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="add_circle"></forge-icon>
+          <a href="#">New Request</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="send"></forge-icon>
+          <a href="#">Sent</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="drafts"></forge-icon>
+          <a href="#">Drafts</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="history"></forge-icon>
+          <a href="#">History</a>
+        </forge-list-item>
+        <forge-divider></forge-divider>
+        <forge-list-item>
+          <forge-icon slot="start" name="star"></forge-icon>
+          <a href="#">Starred</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="settings"></forge-icon>
+          <a href="#">Settings</a>
+        </forge-list-item>
+      </forge-list>
+    </nav>
 
     <!-- Main content -->
     <main class="p-medium h-full bg-surface-dim" slot="body">

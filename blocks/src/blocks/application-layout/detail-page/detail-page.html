@@ -28,34 +28,36 @@
       </forge-user-profile>
     </div>
 
-    <!-- Navigation drawer: the parent list's destination stays selected on its detail pages -->
-    <forge-list slot="navigation" navlist>
-      <forge-list-item>
-        <forge-icon slot="start" name="dashboard"></forge-icon>
-        <a href="#">Dashboard</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="bar_chart"></forge-icon>
-        <a href="#">Analytics</a>
-      </forge-list-item>
-      <forge-list-item selected>
-        <forge-icon slot="start" name="people"></forge-icon>
-        <a href="#">Users</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="folder"></forge-icon>
-        <a href="#">Projects</a>
-      </forge-list-item>
-      <forge-divider></forge-divider>
-      <forge-list-item>
-        <forge-icon slot="start" name="settings"></forge-icon>
-        <a href="#">Settings</a>
-      </forge-list-item>
-      <forge-list-item>
-        <forge-icon slot="start" name="help"></forge-icon>
-        <a href="#">Help</a>
-      </forge-list-item>
-    </forge-list>
+    <!-- Navigation: on a detail page the parent list's item stays selected, with aria-current="true" on its link since it isn't this exact page -->
+    <nav slot="navigation" aria-label="Main">
+      <forge-list navlist>
+        <forge-list-item>
+          <forge-icon slot="start" name="dashboard"></forge-icon>
+          <a href="#">Dashboard</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="bar_chart"></forge-icon>
+          <a href="#">Analytics</a>
+        </forge-list-item>
+        <forge-list-item selected>
+          <forge-icon slot="start" name="people"></forge-icon>
+          <a href="#" aria-current="true">Users</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="folder"></forge-icon>
+          <a href="#">Projects</a>
+        </forge-list-item>
+        <forge-divider></forge-divider>
+        <forge-list-item>
+          <forge-icon slot="start" name="settings"></forge-icon>
+          <a href="#">Settings</a>
+        </forge-list-item>
+        <forge-list-item>
+          <forge-icon slot="start" name="help"></forge-icon>
+          <a href="#">Help</a>
+        </forge-list-item>
+      </forge-list>
+    </nav>
 
     <!-- Body header: breadcrumb to the parent list above the record's title, and the primary action -->
     <div slot="body-header">

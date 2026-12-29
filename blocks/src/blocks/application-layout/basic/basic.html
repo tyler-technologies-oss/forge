@@ -36,11 +36,11 @@
       </forge-user-profile>
     </div>
 
-    <!-- Navigation drawer content -->
-    {{> app-nav}}
+    <!-- Navigation: the current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+    {{> app-nav dashboard=true}}
 
     <!-- Body header toolbar -->
-    <div slot="body-header">{{> page-title title="Page title"}}</div>
+    <div slot="body-header">{{> page-title title="Dashboard"}}</div>
 
     <!-- Main content -->
     <main class="p-medium grid bg-surface-dim" slot="body">

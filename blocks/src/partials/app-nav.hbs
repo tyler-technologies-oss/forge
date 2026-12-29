@@ -1,27 +1,29 @@
-<forge-list slot="navigation" navlist>
-  <forge-list-item selected>
-    <forge-icon slot="start" name="dashboard"></forge-icon>
-    <a href="#">Dashboard</a>
-  </forge-list-item>
-  <forge-list-item>
-    <forge-icon slot="start" name="bar_chart"></forge-icon>
-    <a href="#">Analytics</a>
-  </forge-list-item>
-  <forge-list-item>
-    <forge-icon slot="start" name="people"></forge-icon>
-    <a href="#">Users</a>
-  </forge-list-item>
-  <forge-list-item>
-    <forge-icon slot="start" name="folder"></forge-icon>
-    <a href="#">Projects</a>
-  </forge-list-item>
-  <forge-divider></forge-divider>
-  <forge-list-item>
-    <forge-icon slot="start" name="settings"></forge-icon>
-    <a href="#">Settings</a>
-  </forge-list-item>
-  <forge-list-item>
-    <forge-icon slot="start" name="help"></forge-icon>
-    <a href="#">Help</a>
-  </forge-list-item>
-</forge-list>
+<nav slot="navigation" aria-label="Main">
+  <forge-list navlist>
+    <forge-list-item{{#if dashboard}} selected{{/if}}>
+      <forge-icon slot="start" name="dashboard"></forge-icon>
+      <a href="#"{{#if dashboard}} aria-current="page"{{/if}}>Dashboard</a>
+    </forge-list-item>
+    <forge-list-item{{#if analytics}} selected{{/if}}>
+      <forge-icon slot="start" name="bar_chart"></forge-icon>
+      <a href="#"{{#if analytics}} aria-current="page"{{/if}}>Analytics</a>
+    </forge-list-item>
+    <forge-list-item{{#if users}} selected{{/if}}>
+      <forge-icon slot="start" name="people"></forge-icon>
+      <a href="#"{{#if users}} aria-current="page"{{/if}}>Users</a>
+    </forge-list-item>
+    <forge-list-item{{#if orders}} selected{{/if}}>
+      <forge-icon slot="start" name="receipt_long"></forge-icon>
+      <a href="#"{{#if orders}} aria-current="page"{{/if}}>Orders</a>
+    </forge-list-item>
+    <forge-divider></forge-divider>
+    <forge-list-item>
+      <forge-icon slot="start" name="settings"></forge-icon>
+      <a href="#">Settings</a>
+    </forge-list-item>
+    <forge-list-item>
+      <forge-icon slot="start" name="help"></forge-icon>
+      <a href="#">Help</a>
+    </forge-list-item>
+  </forge-list>
+</nav>

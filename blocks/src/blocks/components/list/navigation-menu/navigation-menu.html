@@ -5,28 +5,25 @@
   @tags list, navigation-menu, storybook, component-example
 -->
 <forge-drawer open direction="left">
-  <aside>
+  <!-- The current page's item is selected and its link has aria-current="page"; move both when the page changes -->
+  <nav aria-label="Main">
     <forge-list navlist class="max-w-[500px]">
-      <forge-list-item>
-        <forge-icon slot="start" name="home">
-        </forge-icon>
-        <a href="javascript: void(0);">Home</a>
+      <forge-list-item selected>
+        <forge-icon slot="start" name="home"></forge-icon>
+        <a href="javascript: void(0);" aria-current="page">Home</a>
       </forge-list-item>
       <forge-list-item>
-        <forge-icon slot="start" name="inbox">
-        </forge-icon>
+        <forge-icon slot="start" name="inbox"></forge-icon>
         <a href="javascript: void(0);">Inbox</a>
       </forge-list-item>
       <forge-list-item>
-        <forge-icon slot="start" name="star">
-        </forge-icon>
+        <forge-icon slot="start" name="star"></forge-icon>
         <a href="javascript: void(0);">Starred</a>
       </forge-list-item>
       <forge-list-item>
-        <forge-icon slot="start" name="settings">
-        </forge-icon>
+        <forge-icon slot="start" name="settings"></forge-icon>
         <a href="javascript: void(0);">Settings</a>
       </forge-list-item>
     </forge-list>
-  </aside>
+  </nav>
 </forge-drawer>

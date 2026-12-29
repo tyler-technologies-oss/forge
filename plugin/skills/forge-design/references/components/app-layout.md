@@ -30,6 +30,25 @@ Set `use-mini-drawer` to collapse the drawer to an icon-only mini drawer, and ad
 
 The layout renders its own menu and close buttons on small screens. Use `menu-tooltip-text` and `close-aria-label` to customize or localize their labels.
 
+### Current page
+
+The navigation always shows which page the user is on. Set `selected` on that page's `forge-list-item` and `aria-current="page"` on its link. When the page changes, whether by a full page load, a router, or a script that swaps the view, move both to the new item. On a detail page with no navigation item of its own, keep the parent section's item selected and set `aria-current="true"` on its link instead.
+
+```html
+<nav slot="navigation" aria-label="Main">
+  <forge-list navlist>
+    <forge-list-item selected>
+      <forge-icon slot="start" name="dashboard"></forge-icon>
+      <a href="/dashboard" aria-current="page">Dashboard</a>
+    </forge-list-item>
+    <forge-list-item>
+      <forge-icon slot="start" name="people"></forge-icon>
+      <a href="/users">Users</a>
+    </forge-list-item>
+  </forge-list>
+</nav>
+```
+
 ## Rules
 
 **Do**
@@ -45,6 +64,7 @@ The layout renders its own menu and close buttons on small screens. Use `menu-to
 - Don't nest an app layout inside another app layout or a scaffold.
 - Don't build a separate app bar and drawer by hand when the layout already provides them.
 - Don't place primary page content in the side slots — those are for supplementary panels.
+- Don't leave the navigation without a current item. Set `selected` on the current page's item and `aria-current="page"` on its link, and move both when the page changes.
 
 ## Basic layout
 
@@ -68,6 +88,10 @@ The layout doesn't add the other landmarks for you. Put page content in a `<main
   <main slot="body">...</main>
 </forge-app-layout>
 ```
+
+### Current page
+
+`selected` only changes how the item looks. Screen readers announce the current page from `aria-current="page"`, so set it on the link inside the selected item, not on the `forge-list-item`, and move it along with `selected` whenever the page changes. Only one link in the navigation should have it.
 
 ### Navigation drawer on small screens
 
