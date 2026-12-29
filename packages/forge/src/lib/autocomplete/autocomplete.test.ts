@@ -815,6 +815,63 @@ describe('AutocompleteComponent', () => {
       expect(harness.input.value).toBe('');
     });
 
+    const PAGED_OPTIONS = ['a', 'b', 'c', 'd'].map(value => ({ label: value.toUpperCase(), value }));
+    const pagedFilter: AutocompleteFilterCallback = (filterText, value) => {
+      if (value?.length) {
+        return PAGED_OPTIONS.filter(o => value.includes(o.value));
+      }
+      return filterText ? PAGED_OPTIONS.filter(o => o.value.includes(filterText)) : PAGED_OPTIONS.slice(0, 3);
+    };
+
+    it('should keep a held value that is not in the loaded options when another option is selected', async () => {
+      const changeSpy = vi.fn();
+      const harness = await createFixture({ multiple: true, debounce: 0, filter: pagedFilter });
+      harness.component.addEventListener(AUTOCOMPLETE_CONSTANTS.events.CHANGE, changeSpy);
+      harness.triggerDropdownClick();
+      await frame();
+      harness.component.open = false;
+      await task(POPOVER_ANIMATION_DURATION);
+
+      const initialValue = ['a', 'd'];
+      harness.component.value = initialValue;
+      harness.triggerDropdownClick();
+      await frame();
+      harness.clickListItem(1);
+      await frame();
+
+      expect(harness.component.value).toEqual(['a', 'd', 'b']);
+      expect(changeSpy.mock.calls[0][0].detail).toEqual(['a', 'd', 'b']);
+      expect(initialValue).toEqual(['a', 'd']);
+    });
+
+    it('should show a held value as selected and allow deselecting it when a search returns it', async () => {
+      const harness = await createFixture({ multiple: true, debounce: 0, filter: pagedFilter });
+      harness.triggerDropdownClick();
+      await frame();
+      harness.component.value = ['a', 'd'];
+      harness.sendInputValue('d');
+      await task(100);
+      expect(harness.getPopupOptions().map(({ value, selected }) => ({ value, selected }))).toEqual([{ value: 'd', selected: true }]);
+
+      harness.clickListItem(0);
+      await frame();
+      expect(harness.component.value).toEqual(['a']);
+    });
+
+    it('should keep unloaded values when deselecting another option in multiple mode', async () => {
+      const harness = await createFixture({ multiple: true, debounce: 0, filter: pagedFilter });
+      harness.triggerDropdownClick();
+      await frame();
+      harness.component.value = ['a', 'd'];
+      await frame();
+
+      const items = harness.getListItems();
+      harness.clickListItem(items.findIndex(item => item.textContent?.trim() === 'A'));
+      await frame();
+
+      expect(harness.component.value).toEqual(['d']);
+    });
+
     it('should not select any options if enter key is pressed when no item is highlighted', async () => {
       const changeSpy = vi.fn();
       const harness = await createFixture({

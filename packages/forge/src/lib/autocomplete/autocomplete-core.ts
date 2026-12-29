@@ -23,7 +23,7 @@ import {
   IAutocompleteOptionGroup,
   IAutocompleteSelectEventData
 } from './autocomplete-constants.js';
-import { getSelectedOption, isOptionType, optionEqualPredicate, OptionType } from './autocomplete-utils.js';
+import { isOptionType, optionEqualPredicate, OptionType } from './autocomplete-utils.js';
 
 export interface IAutocompleteCore extends IListDropdownAwareCore {
   mode: AutocompleteMode;
@@ -471,6 +471,10 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
       return;
     }
 
+    if (this._multiple) {
+      this._updateSelectedOptions(this._values);
+    }
+
     const sendFilterText = this._allowUnmatched && !this._selectedOptions.length;
     this._dropdownReady({ userTriggered: sendFilterText });
 
@@ -664,12 +668,13 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
       const label = option ? option.label : '';
 
       if (this._multiple) {
-        const selectedOption = getSelectedOption(this._selectedOptions, value);
-        if (selectedOption) {
-          const index = this._selectedOptions.indexOf(selectedOption);
-          this._selectedOptions.splice(index, 1);
+        const isPicked = (v: any): boolean => optionEqualPredicate(option, v, this._matchKey);
+        if (this._values.some(isPicked)) {
+          this._values = this._values.filter(v => !isPicked(v));
+          this._selectedOptions = this._selectedOptions.filter(o => !isPicked(o.value));
         } else {
-          this._selectedOptions.push(option);
+          this._values = [...this._values, value];
+          this._selectedOptions = [...this._selectedOptions, option];
         }
       } else {
         if (isDefined(value)) {
@@ -679,15 +684,15 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
           this._selectedOptions = [];
           this._filterText = '';
         }
+
+        // Keep the values in sync with the currently selected options
+        this._values = this._selectedOptions.map(o => o.value);
       }
 
       // Update the dropdown selection status if its open
       if (this._isDropdownOpen) {
         this._adapter.setSelectedOptions(this._selectedOptions);
       }
-
-      // Keep the values in sync with the currently selected options
-      this._values = this._selectedOptions.map(o => o.value);
 
       // Update the selected text in the input
       this._adapter.setSelectedText(this._getSelectedText());
