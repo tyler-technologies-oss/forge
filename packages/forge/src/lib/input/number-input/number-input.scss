@@ -1,0 +1,19 @@
+@use './core' as *;
+
+.spinner {
+  @include spinner;
+}
+
+.spinner-icon {
+  @include spinner-icon;
+}
+
+.spinner-down {
+  @include spinner-down;
+}
+
+:is(.disabled, .readonly) {
+  .spinner {
+    pointer-events: none;
+  }
+}

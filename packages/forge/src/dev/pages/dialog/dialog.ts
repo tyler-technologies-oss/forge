@@ -8,7 +8,7 @@ import './dialog.scss';
 import { tylIconClose } from '@tylertech/tyler-icons';
 import { IDialogComponent, IDialogMoveEventData } from '@tylertech/forge/dialog';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([tylIconClose]);
@@ -55,39 +55,44 @@ cancelButton?.addEventListener('click', () => inlineDialog.hide());
 const closeButton = inlineDialog.querySelector('#close-button');
 closeButton?.addEventListener('click', () => inlineDialog.hide());
 
-const typeSelect = document.getElementById('opt-type') as ISelectComponent;
-typeSelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.type = selected;
+const typeSelect = document.getElementById('opt-type') as SelectInputComponent;
+typeSelect.addEventListener('change', () => {
+  const selected = typeSelect.value;
+  inlineDialog.type = selected as typeof inlineDialog.type;
   cssDialog.role = selected;
 });
 
-const modeSelect = document.getElementById('opt-mode') as ISelectComponent;
-modeSelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.mode = selected;
+const modeSelect = document.getElementById('opt-mode') as SelectInputComponent;
+modeSelect.addEventListener('change', () => {
+  const selected = modeSelect.value;
+  inlineDialog.mode = selected as typeof inlineDialog.mode;
   cssDialog.classList.toggle('forge-dialog--non-modal', selected === 'nonmodal');
 });
 
-const animationTypeSelect = document.getElementById('opt-animation-type') as ISelectComponent;
-animationTypeSelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.animationType = selected;
+const animationTypeSelect = document.getElementById('opt-animation-type') as SelectInputComponent;
+animationTypeSelect.addEventListener('change', () => {
+  const selected = animationTypeSelect.value;
+  inlineDialog.animationType = selected as typeof inlineDialog.animationType;
   cssDialog.classList.remove('forge-dialog--animation-fade', 'forge-dialog--animation-none', 'forge-dialog--animation-slide');
   if (selected !== 'zoom') {
     cssDialog.classList.add(`forge-dialog--animation-${selected}`);
   }
 });
 
-const presetSelect = document.getElementById('opt-preset') as ISelectComponent;
-presetSelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.preset = selected;
+const presetSelect = document.getElementById('opt-preset') as SelectInputComponent;
+presetSelect.addEventListener('change', () => {
+  const selected = presetSelect.value;
+  inlineDialog.preset = selected as typeof inlineDialog.preset;
   cssDialog.classList.remove('forge-dialog--bottom-sheet', 'forge-dialog--left-sheet', 'forge-dialog--right-sheet', 'forge-dialog--top-sheet');
   if (selected !== 'dialog') {
     cssDialog.classList.add(`forge-dialog--${selected}`);
   }
 });
 
-const placementSelect = document.getElementById('opt-placement') as ISelectComponent;
-placementSelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.placement = selected;
+const placementSelect = document.getElementById('opt-placement') as SelectInputComponent;
+placementSelect.addEventListener('change', () => {
+  const selected = placementSelect.value;
+  inlineDialog.placement = selected as typeof inlineDialog.placement;
   cssDialog.classList.remove(
     'forge-dialog--custom',
     'forge-dialog--top-left',
@@ -113,14 +118,16 @@ placementSelect.addEventListener('change', ({ detail: selected }) => {
   }
 });
 
-const sizeStrategySelect = document.getElementById('opt-size-strategy') as ISelectComponent;
-sizeStrategySelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.sizeStrategy = selected;
+const sizeStrategySelect = document.getElementById('opt-size-strategy') as SelectInputComponent;
+sizeStrategySelect.addEventListener('change', () => {
+  const selected = sizeStrategySelect.value;
+  inlineDialog.sizeStrategy = selected as typeof inlineDialog.sizeStrategy;
 });
 
-const positionStrategySelect = document.getElementById('opt-position-strategy') as ISelectComponent;
-positionStrategySelect.addEventListener('change', ({ detail: selected }) => {
-  inlineDialog.positionStrategy = selected;
+const positionStrategySelect = document.getElementById('opt-position-strategy') as SelectInputComponent;
+positionStrategySelect.addEventListener('change', () => {
+  const selected = positionStrategySelect.value;
+  inlineDialog.positionStrategy = selected as typeof inlineDialog.positionStrategy;
 });
 
 const persistentToggle = document.getElementById('opt-persistent') as ISwitchComponent;
@@ -162,13 +169,13 @@ function openDynamicDialog(): void {
   dialogElement.persistent = persistentToggle.on;
   dialogElement.fullscreen = fullscreenToggle.on;
   dialogElement.moveable = moveableToggle.on;
-  dialogElement.placement = placementSelect.value;
-  dialogElement.sizeStrategy = sizeStrategySelect.value;
-  dialogElement.positionStrategy = positionStrategySelect.value;
-  dialogElement.type = typeSelect.value;
-  dialogElement.mode = modeSelect.value;
-  dialogElement.animationType = animationTypeSelect.value;
-  dialogElement.preset = presetSelect.value;
+  dialogElement.placement = placementSelect.value as typeof dialogElement.placement;
+  dialogElement.sizeStrategy = sizeStrategySelect.value as typeof dialogElement.sizeStrategy;
+  dialogElement.positionStrategy = positionStrategySelect.value as typeof dialogElement.positionStrategy;
+  dialogElement.type = typeSelect.value as typeof dialogElement.type;
+  dialogElement.mode = modeSelect.value as typeof dialogElement.mode;
+  dialogElement.animationType = animationTypeSelect.value as typeof dialogElement.animationType;
+  dialogElement.preset = presetSelect.value as typeof dialogElement.preset;
 
   if (preventMoveToggle.on) {
     dialogElement.addEventListener('forge-dialog-move', evt => {

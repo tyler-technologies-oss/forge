@@ -2,15 +2,16 @@ import { consume, ContextRoot } from '@lit/context';
 import { CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY, CUSTOM_ELEMENT_NAME_PROPERTY } from '@tylertech/forge-core';
 import { tylIconCheck, tylIconCheckBox, tylIconCheckBoxOutlineBlank, tylIconDrag, tylIconDragHorizontal } from '@tylertech/tyler-icons';
 import { html, nothing, PropertyValues, TemplateResult, unsafeCSS } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { playStateLayerAnimation, SELECT_LIKE_MULTIPLE, SELECT_LIKE_READONLY, toggleFocusIndicator } from '../../constants.js';
+import { SELECT_LIKE_MULTIPLE, SELECT_LIKE_READONLY, toggleFocusIndicator } from '../../constants.js';
 import { setDefaultAria } from '../../core/utils/a11y-utils.js';
 import { toggleState } from '../../core/utils/utils.js';
-import { FocusIndicatorComponent } from '../../focus-indicator/focus-indicator.js';
+import { DATALIST_TAG_NAME } from '../../input/datalist/datalist-constants.js';
+import { SELECT_INPUT_TAG_NAME } from '../../input/select-input/select-input-constants.js';
+import { TIME_PICKER_NEO_TAG_NAME } from '../../picker/time-picker-neo/time-picker-neo-constants.js';
 import { IconComponent, IconRegistry } from '../../icon/index.js';
-import { LISTBOX_DENSE, LISTBOX_DRAG_LINK, LISTBOX_REORDERABLE, LISTBOX_TAG_NAME } from '../../listbox/listbox-constants.js';
-import { StateLayerComponent } from '../../state-layer/state-layer.js';
+import { LISTBOX_DRAG_LINK, LISTBOX_REORDERABLE, LISTBOX_SIZE, LISTBOX_TAG_NAME, ListboxSize } from '../../listbox/listbox-constants.js';
 import type { IOptionConfigComponent } from './option-config.js';
 import { OptionConfigComponent } from './option-config.js';
 import { OPTION_CONSTANTS } from './option-constants.js';
@@ -40,13 +41,17 @@ export type OptionUpdateReason = 'added' | 'selected' | 'deselected' | 'value-ch
  * @state disabled - Whether the option is disabled.
  * @state readonly - Whether the option is read only.
  * @state selected - Whether the option is selected.
+ * @state focus-visible - Whether the option shows its focus indicator.
  *
  * @cssproperty --forge-option-background - The background color of an option.
  * @cssproperty --forge-option-shape - The shape (border-radius) of an option.
  * @cssproperty --forge-option-padding - The padding of an option.
  * @cssproperty --forge-option-margin - The margin of an option.
- * @cssproperty --forge-option-height - The height of an option.
- * @cssproperty --forge-option-dense-height - The height of an option when `dense`.
+ * @cssproperty --forge-option-height - The height of an option when its `size` is `medium`.
+ * @cssproperty --forge-option-extra-small-height - The height of an option when its `size` is `extra-small`.
+ * @cssproperty --forge-option-small-height - The height of an option when its `size` is `small`.
+ * @cssproperty --forge-option-large-height - The height of an option when its `size` is `large`.
+ * @cssproperty --forge-option-extra-large-height - The height of an option when its `size` is `extra-large`.
  * @cssproperty --forge-option-cursor - The cursor of an option.
  * @cssproperty --forge-option-gap - The gap between an option's content.
  * @cssproperty --forge-option-text-color - The text color of an option's secondary/tertiary content.
@@ -60,10 +65,8 @@ export type OptionUpdateReason = 'added' | 'selected' | 'deselected' | 'value-ch
  * @cssproperty --forge-option-disabled-cursor - The cursor of an option when disabled.
  * @cssproperty --forge-option-two-line-height - The height of an option when `two-line`.
  * @cssproperty --forge-option-three-line-height - The height of an option when `three-line`.
- * @cssproperty --forge-option-dense-gap - The gap between an option's content when `dense`.
- * @cssproperty --forge-option-dense-font-size - The font size of an option's label when `dense`.
- * @cssproperty --forge-option-dense-two-line-height - The height of an option when `dense` and `two-line`.
- * @cssproperty --forge-option-dense-three-line-height - The height of an option when `dense` and `three-line`.
+ * @cssproperty --forge-option-small-gap - The gap between an option's content when its `size` is `small` or `extra-small`.
+ * @cssproperty --forge-option-small-font-size - The font size of an option's label when its `size` is `small` or `extra-small`.
  * @cssproperty --forge-option-drag-handle-color - The color of an option's drag handle icon.
  *
  * @csspart root - The root element of the option.
@@ -71,8 +74,6 @@ export type OptionUpdateReason = 'added' | 'selected' | 'deselected' | 'value-ch
  * @csspart checkbox - The checkbox icon of the option (only visible when `multiple` is true).
  * @csspart checkmark - The checkmark icon of the option (only visible when `multiple` is false).
  * @csspart drag-handle - The drag handle icon of the option.
- * @csspart focus-indicator - The focus indicator of the option.
- * @csspart state-layer - The state layer of the option.
  */
 @customElement(OPTION_CONSTANTS.elementName)
 export class OptionComponent extends OptionConfigComponent implements IOptionComponent {
@@ -82,7 +83,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   public static [CUSTOM_ELEMENT_NAME_PROPERTY] = OPTION_CONSTANTS.elementName;
 
   /** @deprecated Used for compatibility with legacy Forge @customElement decorator. */
-  public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [FocusIndicatorComponent, IconComponent, StateLayerComponent];
+  public static [CUSTOM_ELEMENT_DEPENDENCIES_PROPERTY] = [IconComponent];
 
   /** @internal */
   public static contextRoot = new ContextRoot();
@@ -116,13 +117,14 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   public threeLine = false;
 
   /**
-   * Whether the option uses a dense layout. __Applies only to rendered options.__
+   * The size of the option, which matches the sizes of an input. Provided by the `size` of the listbox that contains the option.
+   * __Applies only to rendered options.__
    * @attribute
-   * @default false
+   * @default 'medium'
    */
-  @consume({ context: LISTBOX_DENSE, subscribe: true })
-  @property({ type: Boolean })
-  public dense = false;
+  @consume({ context: LISTBOX_SIZE, subscribe: true })
+  @property()
+  public size: ListboxSize = 'medium';
 
   /**
    * Whether the option is read only. __Applies only to rendered options.__
@@ -145,12 +147,6 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   @state()
   private _dragOut = false;
 
-  @state()
-  private _focusIndicatorActive = false;
-
-  @query('forge-state-layer', true)
-  private _stateLayer!: StateLayerComponent;
-
   #internals: ElementInternals;
   #configOnly = true;
 
@@ -162,10 +158,10 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   public override connectedCallback(): void {
     // Set the parent component's context root to ensure context is provided even if the option is upgraded before the parent
     // This must happen before super.connectedCallback() for the root to catch any context updates that occur during the initial update cycle
-    // Currently only the listbox is supported as a parent, add other components as they gain support for rendered options
-    const listbox = this.closest('forge-listbox');
-    if (listbox) {
-      OptionComponent.contextRoot.attach(listbox);
+    // Currently only the listbox, datalist, time picker, and select input provide context to rendered options, add other components as they gain support
+    const contextProvider = this.closest([LISTBOX_TAG_NAME, DATALIST_TAG_NAME, SELECT_INPUT_TAG_NAME, TIME_PICKER_NEO_TAG_NAME].join(','));
+    if (contextProvider) {
+      OptionComponent.contextRoot.attach(contextProvider as HTMLElement);
     }
     super.connectedCallback();
     this._dispatchUpdate('added');
@@ -196,7 +192,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
 
   public override createRenderRoot(): HTMLElement | DocumentFragment {
     // Check if this option should render its own DOM
-    this.#configOnly = !this.closest(LISTBOX_TAG_NAME);
+    this.#configOnly = !this.closest([LISTBOX_TAG_NAME, DATALIST_TAG_NAME, SELECT_INPUT_TAG_NAME, TIME_PICKER_NEO_TAG_NAME].join(','));
 
     if (this.#configOnly) {
       // Render into a detached fragment so Lit's marker nodes don't pollute the light DOM,
@@ -209,7 +205,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
   }
 
   public render(): TemplateResult {
-    // Only render template when using shadow root (within listbox)
+    // Only render template when using shadow root (within listbox, datalist, or select input)
     if (this.#configOnly) {
       return html``;
     }
@@ -221,7 +217,7 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
       selected: this.selected,
       'two-line': this.twoLine && !this.threeLine,
       'three-line': this.threeLine,
-      dense: this.dense
+      [this.size]: true
     };
 
     return html`
@@ -235,8 +231,6 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
         </div>
         <slot name="end"></slot>
         ${this.#tryRenderCheckmark()}
-        <forge-focus-indicator part="focus-indicator" .active=${this._focusIndicatorActive} inward></forge-focus-indicator>
-        ${this.disabled || this.readonly ? nothing : html`<forge-state-layer exportparts="surface:state-layer" target=":host"></forge-state-layer>`}
       </div>
     `;
   }
@@ -262,12 +256,8 @@ export class OptionComponent extends OptionConfigComponent implements IOptionCom
     return nothing;
   }
 
-  public [playStateLayerAnimation](): void {
-    this._stateLayer.playAnimation();
-  }
-
   public [toggleFocusIndicator](active?: boolean): void {
-    this._focusIndicatorActive = active ?? !this._focusIndicatorActive;
+    toggleState(this.#internals, 'focus-visible', active ?? !this.#internals.states.has('focus-visible'));
   }
 
   #setupAria(): void {

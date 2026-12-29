@@ -1,0 +1,18 @@
+section {
+  margin-block-end: 32px;
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.size-grid {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+.time-picker-placeholder {
+  padding: 16px;
+}

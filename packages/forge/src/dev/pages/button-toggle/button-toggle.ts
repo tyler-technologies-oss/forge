@@ -10,7 +10,7 @@ import type {
   IButtonToggleGroupComponent,
   IButtonToggleSelectEventData
 } from '@tylertech/forge/button-toggle';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import {
   tylIconEmail,
@@ -66,8 +66,9 @@ form.addEventListener('submit', (evt: Event) => {
   console.log('[form submit]', formData.getAll('my-button-toggle-group'));
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail: theme }: CustomEvent<ButtonToggleGroupTheme>) => {
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const theme = themeSelect.value as ButtonToggleGroupTheme;
   getButtonToggleGroups().forEach(buttonToggle => (buttonToggle.theme = theme));
 });
 

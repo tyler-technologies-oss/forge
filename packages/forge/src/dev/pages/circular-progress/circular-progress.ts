@@ -1,7 +1,7 @@
 import '$src/shared';
 import '@tylertech/forge/circular-progress';
 import { ICircularProgressComponent } from '@tylertech/forge/circular-progress';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 const circularProgress = document.querySelector('forge-circular-progress#circular-progress') as ICircularProgressComponent;
@@ -18,9 +18,10 @@ showPercentToggle.addEventListener('forge-switch-change', ({ detail: selected })
   circularProgress.textContent = selected ? '0%' : '';
 });
 
-const themeSelect = document.getElementById('opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
-  circularProgress.theme = detail;
+const themeSelect = document.getElementById('opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
+  circularProgress.theme = detail as typeof circularProgress.theme;
 });
 
 const determinateToggle = document.getElementById('opt-determinate') as ISwitchComponent;
@@ -70,7 +71,7 @@ spacingInput.addEventListener('input', () => {
   }
 });
 
-const trackWidthInput = document.getElementById('opt-track-width') as ISelectComponent;
+const trackWidthInput = document.getElementById('opt-track-width') as SelectInputComponent;
 trackWidthInput.addEventListener('input', () => {
   if (!trackWidthInput.value) {
     circularProgress.style.removeProperty('--forge-circular-progress-track-width');

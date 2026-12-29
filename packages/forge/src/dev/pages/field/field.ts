@@ -6,7 +6,7 @@ import './field.scss';
 import { FieldLabelAlignment, FieldShape, FieldSupportTextInset, FieldTheme, FieldVariant, IFieldComponent } from '@tylertech/forge/field';
 import { IIconComponent, IconRegistry } from '@tylertech/forge/icon';
 import { Density } from '@tylertech/forge/constants';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 import { tylIconFavorite } from '@tylertech/tyler-icons';
 
@@ -24,13 +24,13 @@ const accessorySwitch = document.getElementById('opt-accessory') as ISwitchCompo
 const supportTextSwitch = document.getElementById('opt-support-text') as ISwitchComponent;
 const supportTextEndSwitch = document.getElementById('opt-support-text-end') as ISwitchComponent;
 const longLabelSwitch = document.getElementById('opt-long-label') as ISwitchComponent;
-const densitySelect = document.getElementById('opt-density') as ISelectComponent;
-const variantSelect = document.getElementById('opt-variant') as ISelectComponent;
-const themeSelect = document.getElementById('opt-theme') as ISelectComponent;
-const shapeSelect = document.getElementById('opt-shape') as ISelectComponent;
-const labelAlignmentSelect = document.getElementById('opt-label-alignment') as ISelectComponent;
-const supportTextInsetSelect = document.getElementById('opt-support-text-inset') as ISelectComponent;
-const popoverSelect = document.getElementById('opt-popover') as ISelectComponent;
+const densitySelect = document.getElementById('opt-density') as SelectInputComponent;
+const variantSelect = document.getElementById('opt-variant') as SelectInputComponent;
+const themeSelect = document.getElementById('opt-theme') as SelectInputComponent;
+const shapeSelect = document.getElementById('opt-shape') as SelectInputComponent;
+const labelAlignmentSelect = document.getElementById('opt-label-alignment') as SelectInputComponent;
+const supportTextInsetSelect = document.getElementById('opt-support-text-inset') as SelectInputComponent;
+const popoverSelect = document.getElementById('opt-popover') as SelectInputComponent;
 
 const fields = document.querySelectorAll('forge-field') as NodeListOf<IFieldComponent>;
 const insetFields = document.querySelectorAll(

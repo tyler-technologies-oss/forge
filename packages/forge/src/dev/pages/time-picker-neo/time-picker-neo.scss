@@ -1,0 +1,9 @@
+.row {
+  display: flex;
+  gap: 24px;
+}
+
+forge-time-picker-neo:not([modal]) {
+  max-block-size: 240px;
+  inline-size: 200px;
+}

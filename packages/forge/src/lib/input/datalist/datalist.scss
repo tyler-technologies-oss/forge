@@ -1,0 +1,26 @@
+@use '../../listbox/base/core' as listbox-core;
+@use '../../listbox/token-utils' as listbox;
+
+:host {
+  display: contents;
+}
+
+.popover {
+  @include listbox-core.popover;
+}
+
+.list {
+  @include listbox.tokens(
+    $includes: (
+      margin,
+      divider-margin
+    )
+  );
+  @include listbox-core.list;
+
+  display: block;
+}
+
+::slotted(forge-option[hidden]) {
+  display: none;
+}

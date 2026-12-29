@@ -1,3 +1,4 @@
+@use '@tylertech/forge-tokens/sass/spacing';
 @use '@tylertech/forge-tokens/sass/typography';
 @use './token-utils' as *;
 
@@ -11,5 +12,8 @@
   padding-inline: #{token(label-padding-inline)};
   padding-block-start: #{token(label-padding-block-start)};
   padding-block-end: #{token(label-padding-block-end)};
+  margin-block-start: #{spacing.variable('xsmall')};
+  margin-block-end: #{spacing.variable('xxsmall')};
+  margin-inline-start: #{spacing.variable('xxsmall')};
   color: #{token(label-color)};
 }

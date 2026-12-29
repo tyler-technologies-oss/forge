@@ -4,7 +4,7 @@ import './radix-compare.scss';
 import componentsJson from '$src/components.json';
 import '@tylertech/forge/select';
 import '@tylertech/forge/switch';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 
 type CompareView = 'side-by-side' | 'difference';
@@ -27,9 +27,9 @@ const compare = document.querySelector('#compare') as HTMLElement;
 const caption = document.querySelector('#compare-caption') as HTMLElement;
 const defaultFrame = document.querySelector('#frame-default') as HTMLIFrameElement;
 const radixFrame = document.querySelector('#frame-radix') as HTMLIFrameElement;
-const pageSelect = document.querySelector('#opt-page') as ISelectComponent;
-const viewSelect = document.querySelector('#opt-view') as ISelectComponent;
-const widthSelect = document.querySelector('#opt-width') as ISelectComponent;
+const pageSelect = document.querySelector('#opt-page') as SelectInputComponent;
+const viewSelect = document.querySelector('#opt-view') as SelectInputComponent;
+const widthSelect = document.querySelector('#opt-width') as SelectInputComponent;
 const darkSwitch = document.querySelector('#opt-dark') as ISwitchComponent;
 const syncSwitch = document.querySelector('#opt-sync') as ISwitchComponent;
 

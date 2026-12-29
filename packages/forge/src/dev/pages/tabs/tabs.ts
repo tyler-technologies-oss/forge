@@ -6,7 +6,7 @@ import './tabs.scss';
 import { ITabBarComponent } from '@tylertech/forge/tabs';
 import { IViewSwitcherComponent } from '@tylertech/forge/view-switcher';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([tylIconFavorite, tylIconVideocam, tylIconInsertPhoto, tylIconAudiotrack]);
@@ -96,7 +96,7 @@ showEndToggle.addEventListener('forge-switch-change', ({ detail: selected }) => 
   });
 });
 
-const clusteredAlignSelect = document.getElementById('opt-clustered-alignment') as ISelectComponent;
+const clusteredAlignSelect = document.getElementById('opt-clustered-alignment') as SelectInputComponent;
 clusteredAlignSelect.addEventListener('change', () => {
   tabBar.setAttribute('clustered', clusteredAlignSelect.value);
 });

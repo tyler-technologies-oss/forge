@@ -7,6 +7,7 @@ import '@tylertech/forge/date-picker';
 import '@tylertech/forge/time-picker';
 import { IAutocompleteComponent } from '@tylertech/forge/autocomplete';
 import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 import { ITextFieldComponent } from '@tylertech/forge/text-field';
 
@@ -15,9 +16,9 @@ const ROBOTS = ['Bender', 'C-3PO', 'Data', 'HAL 9000', 'R2-D2', 'WALL-E'].map(la
 const allFields = document.querySelectorAll<ITextFieldComponent | ISelectComponent>('.ai-fields forge-text-field, .ai-fields forge-select');
 
 const optAi = document.getElementById('opt-ai') as ISwitchComponent;
-const optVariant = document.getElementById('opt-variant') as ISelectComponent;
-const optShape = document.getElementById('opt-shape') as ISelectComponent;
-const optDensity = document.getElementById('opt-density') as ISelectComponent;
+const optVariant = document.getElementById('opt-variant') as SelectInputComponent;
+const optShape = document.getElementById('opt-shape') as SelectInputComponent;
+const optDensity = document.getElementById('opt-density') as SelectInputComponent;
 const optInvalid = document.getElementById('opt-invalid') as ISwitchComponent;
 const optDisabled = document.getElementById('opt-disabled') as ISwitchComponent;
 

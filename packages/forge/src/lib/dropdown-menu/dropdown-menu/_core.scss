@@ -1,0 +1,33 @@
+@use '../../listbox/base/core' as listbox-core;
+@use '../../popover';
+@use '../base/core' as base-core;
+@use '../base/token-utils' as *;
+
+@forward '../base/token-utils';
+
+@mixin host {
+  display: contents;
+}
+
+@mixin base {
+  @include popover.provide-theme(
+    (
+      min-width: #{token(min-width)},
+      max-width: #{token(max-width)}
+    )
+  );
+}
+
+@mixin menu {
+  display: grid;
+  grid-template-columns: base-core.$columns;
+  column-gap: 0;
+  align-content: start;
+  outline: none;
+
+  @include listbox-core.list($margin: #{token('margin')}, $divider-margin: #{token(divider-margin)});
+
+  slot::slotted(*) {
+    grid-column: 1 / -1;
+  }
+}

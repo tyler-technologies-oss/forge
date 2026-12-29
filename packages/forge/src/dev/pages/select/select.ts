@@ -10,6 +10,7 @@ import { IListDropdownOption } from '@tylertech/forge/list-dropdown';
 import { ISelectComponent, SelectDensityType } from '@tylertech/forge/select';
 import { FieldLabelPosition } from '@tylertech/forge/field';
 import { ISwitchComponent } from '@tylertech/forge/switch';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 
 IconRegistry.define(tylIconFood);
 
@@ -31,11 +32,11 @@ leadingEl.remove();
 addonEndEl.remove();
 helperTextEl.remove();
 
-const optLabelPosition = document.querySelector('#opt-label-position') as ISelectComponent;
-optLabelPosition.addEventListener('change', ({ detail }) => (select.labelPosition = detail as FieldLabelPosition));
+const optLabelPosition = document.querySelector('#opt-label-position') as SelectInputComponent;
+optLabelPosition.addEventListener('change', () => (select.labelPosition = optLabelPosition.value as FieldLabelPosition));
 
-const optDensity = document.querySelector('#opt-density') as ISelectComponent;
-optDensity.addEventListener('change', ({ detail }) => (select.density = detail as SelectDensityType));
+const optDensity = document.querySelector('#opt-density') as SelectInputComponent;
+optDensity.addEventListener('change', () => (select.density = optDensity.value as SelectDensityType));
 
 const optLabel = document.querySelector('#opt-label') as HTMLInputElement;
 optLabel.addEventListener('input', () => (select.label = optLabel.value));

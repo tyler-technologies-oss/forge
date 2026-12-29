@@ -2,6 +2,7 @@ import '$src/shared';
 import '@tylertech/forge/time-picker';
 import '@tylertech/forge/label-value';
 import type { ITimePickerComponent, ITimePickerOption } from '@tylertech/forge/time-picker';
+import type { TimeInputComponent } from '@tylertech/forge/input/time-input';
 import './time-picker.scss';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
@@ -41,10 +42,10 @@ const optAllowInvalidTimeToggle = document.querySelector('#opt-time-picker-allow
 const optUseRestrictedTimesToggle = document.querySelector('#opt-time-picker-allow-restricted') as ISwitchComponent;
 const optUseCoercionCallbackToggle = document.querySelector('#opt-time-picker-coercion') as ISwitchComponent;
 const optDisabledToggle = document.querySelector('#opt-time-picker-disabled') as ISwitchComponent;
-const optValueTimePicker = document.querySelector('#opt-time-picker-value') as ITimePickerComponent;
-const optMinTimePicker = document.querySelector('#opt-time-picker-min') as ITimePickerComponent;
-const optMaxTimePicker = document.querySelector('#opt-time-picker-max') as ITimePickerComponent;
-const optStartTimePicker = document.querySelector('#opt-time-picker-start') as ITimePickerComponent;
+const optValueTimePicker = document.querySelector('#opt-time-picker-value') as TimeInputComponent;
+const optMinTimePicker = document.querySelector('#opt-time-picker-min') as TimeInputComponent;
+const optMaxTimePicker = document.querySelector('#opt-time-picker-max') as TimeInputComponent;
+const optStartTimePicker = document.querySelector('#opt-time-picker-start') as TimeInputComponent;
 const modelValueElement = document.querySelector('#time-picker-model-value');
 const inputValueElement = document.querySelector('#time-picker-input-value');
 
@@ -104,20 +105,20 @@ optUseCoercionCallbackToggle.addEventListener('forge-switch-change', ({ detail: 
 optDisabledToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
   timePicker.disabled = selected;
 });
-optValueTimePicker.addEventListener('forge-time-picker-change', ({ detail }) => {
-  timePicker.value = detail;
+optValueTimePicker.addEventListener('change', () => {
+  timePicker.value = optValueTimePicker.value || null;
   if (modelValueElement) {
     modelValueElement.textContent = timePicker.value ?? '';
   }
 });
-optMinTimePicker.addEventListener('forge-time-picker-change', ({ detail }) => {
-  timePicker.min = detail;
+optMinTimePicker.addEventListener('change', () => {
+  timePicker.min = optMinTimePicker.value || null;
 });
-optMaxTimePicker.addEventListener('forge-time-picker-change', ({ detail }) => {
-  timePicker.max = detail;
+optMaxTimePicker.addEventListener('change', () => {
+  timePicker.max = optMaxTimePicker.value || null;
 });
-optStartTimePicker.addEventListener('forge-time-picker-change', ({ detail }) => {
-  timePicker.startTime = detail;
+optStartTimePicker.addEventListener('change', () => {
+  timePicker.startTime = optStartTimePicker.value || null;
 });
 
 function validationCallback(value: string): boolean {

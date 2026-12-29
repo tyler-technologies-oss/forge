@@ -5,7 +5,7 @@ import '@tylertech/forge/button';
 import '@tylertech/forge/banner/forge-banner.scss';
 import { tylIconAddAlert } from '@tylertech/tyler-icons';
 import { BANNER_CONSTANTS, IBannerComponent } from '@tylertech/forge/banner';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 IconRegistry.define([tylIconAddAlert]);
@@ -26,10 +26,10 @@ banner.addEventListener(BANNER_CONSTANTS.events.DISMISSED, evt => {
   dismissedToggle.on = true;
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
 themeSelect.addEventListener('change', ({ detail: theme }) => (banner.theme = theme));
 
-const variantSelect = document.querySelector('#opt-variant') as ISelectComponent;
+const variantSelect = document.querySelector('#opt-variant') as SelectInputComponent;
 variantSelect.addEventListener('change', ({ detail: variant }) => (banner.variant = variant));
 
 const dismissedToggle = document.querySelector('#opt-dismissed') as ISwitchComponent;

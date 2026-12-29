@@ -1,0 +1,180 @@
+@use '../../focus-indicator';
+@use '../core' as *;
+
+:host {
+  @include host;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.forge-input {
+  @include tokens;
+  @include root;
+
+  &.inline {
+    @include root-inline;
+  }
+}
+
+.label {
+  @include label;
+
+  &.strong {
+    @include strong;
+  }
+
+  &.required {
+    @include required;
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  .inline > & {
+    @include label-inline;
+  }
+}
+
+.container {
+  @include container;
+
+  @each $size, $_ in $sizes {
+    &.#{$size} {
+      @include size($size);
+    }
+  }
+
+  &.extra-small {
+    @include extra-small;
+
+    .list-icon {
+      @include extra-small-list-icon;
+    }
+  }
+
+  &:hover:not(.disabled) {
+    @include hover;
+
+    &.invalid {
+      @include hover-invalid;
+    }
+  }
+
+  &:focus-within {
+    @include focus;
+  }
+
+  &.invalid {
+    @include invalid;
+  }
+
+  &.readonly {
+    @include readonly;
+  }
+
+  &.disabled {
+    @include disabled;
+  }
+
+  &.ai:not(.disabled, .readonly) {
+    @include ai;
+  }
+
+  &.ai:not(.disabled, .readonly, .invalid, .ghost) {
+    @include ai-border;
+
+    &::before {
+      @include ai-glow;
+    }
+  }
+
+  &.ai.ghost:not(.disabled, .readonly, .invalid) {
+    @include ai-ghost;
+
+    &::before {
+      @include ai-ghost-border;
+    }
+  }
+
+  // The state selectors raise the specificity so the transparent sides win over the border colors that each state sets
+  &.ghost,
+  &.ghost:hover:not(.disabled),
+  &.ghost.invalid,
+  &.ghost:hover:not(.disabled).invalid {
+    @include ghost;
+  }
+}
+
+.inline > .container {
+  @include container-inline;
+}
+
+@include focus-indicator.keyframes;
+
+.control {
+  @include control;
+
+  &::placeholder {
+    @include placeholder;
+  }
+
+  &:disabled {
+    cursor: inherit;
+
+    &::placeholder {
+      @include disabled-placeholder;
+    }
+  }
+}
+
+.start,
+.end {
+  @include slot;
+}
+
+.support-text {
+  @include support-text;
+
+  .inline > & {
+    @include support-text-inline;
+  }
+
+  &.invalid {
+    @include support-text-invalid;
+  }
+}
+
+.ai-icon {
+  @include ai-icon;
+}
+
+.invalid-icon {
+  @include invalid-icon;
+}
+
+.warning-icon {
+  @include warning-icon;
+}
+
+.clear {
+  @include clear;
+}
+
+.popover {
+  @include popover;
+}
+
+.list-icon {
+  @include list-icon;
+
+  &.expanded {
+    @include list-icon-expanded;
+  }
+
+  @media (prefers-reduced-motion) {
+    @include list-icon-reduced-motion;
+  }
+}

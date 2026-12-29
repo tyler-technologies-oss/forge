@@ -3,7 +3,7 @@ import { IconRegistry } from '@tylertech/forge/icon';
 import { tylIconAdd, tylIconDelete, tylIconFavorite, tylIconOpenInNew } from '@tylertech/tyler-icons';
 import '@tylertech/forge/floating-action-button';
 import '@tylertech/forge/floating-action-button/forge-floating-action-button.scss';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import type { FloatingActionButtonComponent } from '@tylertech/forge/floating-action-button';
 import { toggleAttribute } from '@tylertech/forge-core';
@@ -24,17 +24,20 @@ denseToggle.addEventListener('forge-switch-change', ({ detail: selected }) => {
   allFABs.forEach(btn => (btn.dense = selected));
 });
 
-const densitySelect = document.querySelector('#opt-density') as ISelectComponent;
-densitySelect.addEventListener('change', ({ detail }) => {
-  allFABs.forEach(btn => (btn.density = detail));
+const densitySelect = document.querySelector('#opt-density') as SelectInputComponent;
+densitySelect.addEventListener('change', () => {
+  const detail = densitySelect.value;
+  allFABs.forEach(btn => (btn.density = detail as typeof btn.density));
 });
 
-const elevationSelect = document.querySelector('#opt-elevation') as ISelectComponent;
-elevationSelect.addEventListener('change', ({ detail }) => {
-  allFABs.forEach(btn => (btn.elevation = detail));
+const elevationSelect = document.querySelector('#opt-elevation') as SelectInputComponent;
+elevationSelect.addEventListener('change', () => {
+  const detail = elevationSelect.value;
+  allFABs.forEach(btn => (btn.elevation = detail as typeof btn.elevation));
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
   allFABs.forEach(btn => toggleAttribute(btn, !!detail, 'theme', detail));
 });

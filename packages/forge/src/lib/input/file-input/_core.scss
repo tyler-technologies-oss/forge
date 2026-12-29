@@ -1,0 +1,45 @@
+@use '@tylertech/forge-tokens/sass/theme';
+@use '../token-utils' as *;
+
+@mixin file-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin file-name-empty {
+  color: #{theme.variable(text-low)};
+}
+
+@mixin file-name-disabled {
+  color: #{theme.variable(text-lowest)};
+}
+
+@mixin container-interactive {
+  cursor: pointer;
+}
+
+@mixin native-control {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+@mixin browse {
+  --forge-icon-size: 18px;
+
+  flex: none;
+  margin-inline-end: -4px;
+}
+
+@mixin state-layer {
+  border-radius: inherit;
+}

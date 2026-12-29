@@ -1,0 +1,30 @@
+@use '../../listbox/base/core' as listbox-core;
+@use '../../listbox/token-utils' as listbox;
+
+:host {
+  @include listbox-core.host;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+:host(:not([modal])) {
+  overflow-y: auto;
+}
+
+.popover {
+  @include listbox-core.popover;
+}
+
+.list {
+  @include listbox.tokens(
+    $includes: (
+      margin,
+      divider-margin
+    )
+  );
+  @include listbox-core.list;
+
+  display: block;
+}

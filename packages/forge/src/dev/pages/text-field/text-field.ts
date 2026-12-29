@@ -3,7 +3,7 @@ import { tylIconEvent, tylIconInfoOutline, tylIconMoreVert, tylIconPerson } from
 import './text-field.scss';
 import { FieldDensity, FieldVariant, FieldTheme, FieldShape, FieldLabelPosition, FieldLabelAlignment, FieldSupportTextInset } from '../../../lib/field';
 import { IconRegistry } from '@tylertech/forge/icon';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 import { ITextFieldComponent } from '@tylertech/forge/text-field';
 
@@ -28,12 +28,12 @@ const optEnd = document.getElementById('opt-end') as ISwitchComponent;
 const optAccessory = document.getElementById('opt-accessory') as ISwitchComponent;
 const optSupportText = document.getElementById('opt-support-text') as ISwitchComponent;
 const optSupportTextEnd = document.getElementById('opt-support-text-end') as ISwitchComponent;
-const optDensity = document.getElementById('opt-density') as ISelectComponent;
-const optVariant = document.getElementById('opt-variant') as ISelectComponent;
-const optTheme = document.getElementById('opt-theme') as ISelectComponent;
-const optShape = document.getElementById('opt-shape') as ISelectComponent;
-const optLabelPosition = document.getElementById('opt-label-position') as ISelectComponent;
-const optLabelAlignment = document.getElementById('opt-label-alignment') as ISelectComponent;
+const optDensity = document.getElementById('opt-density') as SelectInputComponent;
+const optVariant = document.getElementById('opt-variant') as SelectInputComponent;
+const optTheme = document.getElementById('opt-theme') as SelectInputComponent;
+const optShape = document.getElementById('opt-shape') as SelectInputComponent;
+const optLabelPosition = document.getElementById('opt-label-position') as SelectInputComponent;
+const optLabelAlignment = document.getElementById('opt-label-alignment') as SelectInputComponent;
 const optSupportTextInset = document.getElementById('opt-support-text-inset') as ISwitchComponent;
 
 optLabel.addEventListener('input', () => {

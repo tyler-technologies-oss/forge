@@ -3,11 +3,12 @@ import '@tylertech/forge/listbox';
 import '@tylertech/forge/select';
 import './listbox.scss';
 import { IListboxDropData, ListboxComponent } from '@tylertech/forge/listbox';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { SwitchComponent } from '@tylertech/forge/switch';
 
 const multipleSwitch = document.getElementById('opt-multiple') as SwitchComponent;
 const reorderableSwitch = document.getElementById('opt-reorderable') as SwitchComponent;
-const denseSwitch = document.getElementById('opt-dense') as SwitchComponent;
+const sizeSelect = document.getElementById('opt-size') as SelectInputComponent;
 const disabledSwitch = document.getElementById('opt-disabled') as SwitchComponent;
 const readonlySwitch = document.getElementById('opt-readonly') as SwitchComponent;
 const allowDeselectSwitch = document.getElementById('opt-allow-deselect') as SwitchComponent;
@@ -27,10 +28,10 @@ reorderableSwitch.addEventListener('change', () => {
   });
 });
 
-denseSwitch.addEventListener('change', () => {
-  const isDense = denseSwitch.checked;
+sizeSelect.addEventListener('change', () => {
+  const size = sizeSelect.value as ListboxComponent['size'];
   listboxes.forEach(listbox => {
-    listbox.dense = isDense;
+    listbox.size = size;
   });
 });
 

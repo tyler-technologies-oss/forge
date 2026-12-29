@@ -3,7 +3,7 @@ import '@tylertech/forge/date-picker';
 import '@tylertech/forge/label-value';
 import './date-picker.scss';
 import { IDatePickerComponent } from '@tylertech/forge/date-picker';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import { ISwitchComponent } from '@tylertech/forge/switch';
 
 const datePicker = document.querySelector('forge-date-picker#demo-date-picker') as IDatePickerComponent;
@@ -32,23 +32,23 @@ datePickerInput.addEventListener('input', () => {
   datePickerInputValueElement.textContent = datePickerInput.value ?? '""';
 });
 
-const localeSelect = document.getElementById('opt-locale') as ISelectComponent;
+const localeSelect = document.getElementById('opt-locale') as SelectInputComponent;
 localeSelect.addEventListener('change', () => {
   datePicker.locale = localeSelect.value;
 });
 
-const valueModeSelect = document.getElementById('opt-value-mode') as ISelectComponent;
+const valueModeSelect = document.getElementById('opt-value-mode') as SelectInputComponent;
 valueModeSelect.addEventListener('change', () => {
-  datePicker.valueMode = valueModeSelect.value;
+  datePicker.valueMode = valueModeSelect.value as typeof datePicker.valueMode;
 });
 
-const dateFormatSelect = document.getElementById('opt-date-format') as ISelectComponent;
+const dateFormatSelect = document.getElementById('opt-date-format') as SelectInputComponent;
 dateFormatSelect.addEventListener('change', () => {
-  datePicker.dateFormat = dateFormatSelect.value;
+  datePicker.dateFormat = dateFormatSelect.value as typeof datePicker.dateFormat;
   datePickerInput.placeholder = dateFormatSelect.value;
 });
 
-const shortcutsSelect = document.getElementById('opt-shortcuts') as ISelectComponent;
+const shortcutsSelect = document.getElementById('opt-shortcuts') as SelectInputComponent;
 shortcutsSelect.addEventListener('change', () => {
   let shortcuts: any;
   if (shortcutsSelect.value === 'custom') {
@@ -63,9 +63,9 @@ shortcutsSelect.addEventListener('change', () => {
   datePicker.shortcuts = shortcuts;
 });
 
-const disabledDaysSelect = document.getElementById('opt-disabled-days') as ISelectComponent;
+const disabledDaysSelect = document.getElementById('opt-disabled-days') as SelectInputComponent;
 disabledDaysSelect.addEventListener('change', () => {
-  datePicker.disabledDaysOfWeek = Array.isArray(disabledDaysSelect.value) ? disabledDaysSelect.value.map(v => +v) : [];
+  datePicker.disabledDaysOfWeek = disabledDaysSelect.values.map(Number);
 });
 
 const maskedToggle = document.getElementById('opt-masked') as ISwitchComponent;

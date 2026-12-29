@@ -1,0 +1,324 @@
+@use 'sass:map';
+@use '@tylertech/forge-tokens/sass/animation';
+@use '@tylertech/forge-tokens/sass/border';
+@use '@tylertech/forge-tokens/sass/shape';
+@use '@tylertech/forge-tokens/sass/spacing';
+@use '@tylertech/forge-tokens/sass/theme';
+@use '@tylertech/forge-tokens/sass/typography';
+@use '../focus-indicator';
+@use '../icon-button/token-utils' as icon-button;
+@use './token-utils' as *;
+
+@forward './token-utils';
+
+$ai-border-tint-mix: 27.5%;
+$ai-surface: #{theme.variable(ai-surface)};
+$ai-veil: linear-gradient(#{$ai-surface}, #{$ai-surface});
+$ai-gradient-start: #{theme.variable(ai-gradient-start)};
+$ai-gradient-end: #{theme.variable(ai-gradient-end)};
+$ai-glow-start: #{theme.variable(ai-glow-start)};
+$ai-glow-end: #{theme.variable(ai-glow-end)};
+$ai-border-tint: #{theme.variable(on-surface)};
+
+@function ai-gradient($start, $end) {
+  @return radial-gradient(100% 100% at 50% 0%, $start 8%, $end 100%);
+}
+
+$ai-gradient: ai-gradient($ai-gradient-start, $ai-gradient-end);
+$ai-glow-gradient: ai-gradient($ai-glow-start, $ai-glow-end);
+$ai-border-gradient: ai-gradient(
+  color-mix(in srgb, $ai-border-tint $ai-border-tint-mix, $ai-gradient-start),
+  color-mix(in srgb, $ai-border-tint $ai-border-tint-mix, $ai-gradient-end)
+);
+
+@mixin host {
+  display: block;
+  min-inline-size: 0;
+}
+
+@mixin root {
+  display: flex;
+  flex-direction: column;
+  gap: #{spacing.variable(xxsmall)};
+}
+
+@mixin root-inline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: #{spacing.variable(xsmall)};
+  row-gap: #{spacing.variable(xxsmall)};
+
+  &.no-label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@mixin label-inline {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+@mixin container-inline {
+  grid-column: -2 / -1;
+  grid-row: 1;
+}
+
+@mixin support-text-inline {
+  grid-column: -2 / -1;
+  grid-row: 2;
+}
+
+@mixin label {
+  @include typography.style(label1);
+
+  display: block;
+  color: #{theme.variable(text-high)};
+}
+
+@mixin strong {
+  font-weight: 500;
+}
+
+@mixin required {
+  &::before {
+    content: #{token(required-content)};
+    padding-inline-end: 0.35ch;
+  }
+}
+
+@mixin container {
+  @include typography.style(body2);
+
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: #{spacing.variable(xsmall)};
+
+  padding-inline: #{spacing.variable(small)};
+  #{declare(shape)}: #{shape.variable(medium)};
+  border-radius: #{token(shape, custom)};
+  background: #{theme.variable(surface-bright)};
+  color: #{theme.variable(on-surface)};
+
+  border-style: solid;
+  border-width: #{border.variable(thin)};
+  border-color: #{theme.variable(border-neutral-default)};
+}
+
+@mixin hover {
+  border-color: #{theme.variable(border-neutral-strongest)};
+}
+
+@mixin hover-invalid {
+  border-color: #{theme.variable(border-error-strongest)};
+}
+
+@mixin focus {
+  @include focus-indicator.provide-theme(
+    (
+      shape: #{shape.variable(medium)},
+      outward-offset: 0px
+    )
+  );
+  @include focus-indicator.standalone(outward, '::after', ':focus', '.control');
+}
+
+@mixin ghost {
+  border-block-start-color: transparent;
+  border-inline-color: transparent;
+  border-radius: 0;
+
+  @include focus-indicator.provide-theme(
+    (
+      shape: 0px
+    )
+  );
+}
+
+@mixin ai {
+  background: $ai-veil, $ai-gradient;
+}
+
+// Gradients can't be applied to a border color, so the border gradient is painted behind a transparent border and the fill is clipped to the padding box
+@mixin ai-border {
+  border-color: transparent;
+  background:
+    $ai-veil padding-box,
+    $ai-gradient padding-box,
+    $ai-border-gradient border-box;
+}
+
+// Gradients can't be applied to an outline or box-shadow, so the glow is a ring on a pseudo-element with everything but the ring masked out
+@mixin ai-glow {
+  content: '';
+  position: absolute;
+  inset: calc(#{border.variable(medium)} * -1);
+  padding: #{border.variable(medium)};
+  border-radius: calc(#{token(shape, custom)} + #{border.variable(medium)});
+  background: $ai-glow-gradient;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@mixin ai-ghost {
+  border-block-end-color: transparent;
+}
+
+@mixin ai-ghost-border {
+  content: '';
+  position: absolute;
+  inset: auto calc(#{border.variable(thin)} * -1) calc(#{border.variable(thin)} * -1);
+  block-size: #{border.variable(thin)};
+  background: $ai-border-gradient;
+  pointer-events: none;
+}
+
+@mixin invalid {
+  border-color: #{theme.variable(border-error-default)};
+
+  @include focus-indicator.provide-theme(
+    (
+      color: #{theme.variable(border-error-strongest)}
+    )
+  );
+}
+
+@mixin ai-icon {
+  --forge-icon-size: 18px;
+
+  flex: none;
+}
+
+@mixin invalid-icon {
+  --forge-icon-size: 18px;
+
+  color: #{theme.variable(text-critical)};
+}
+
+@mixin warning-icon {
+  --forge-icon-size: 18px;
+
+  color: #{theme.variable(text-warning)};
+}
+
+@mixin clear {
+  flex: none;
+}
+
+@mixin list-icon {
+  --forge-icon-size: 24px;
+
+  flex: none;
+  margin-inline-end: -4px;
+  pointer-events: none;
+  transition: rotate #{animation.variable(duration-short3)} #{animation.variable(easing-standard)};
+}
+
+@mixin list-icon-expanded {
+  rotate: 180deg;
+}
+
+@mixin list-icon-reduced-motion {
+  transition: none;
+}
+
+@mixin readonly {
+  background: #{theme.variable(surface-dim)};
+}
+
+@mixin disabled {
+  background: #{theme.variable(surface-dim)};
+  color: #{theme.variable(text-lowest)};
+  cursor: not-allowed;
+}
+
+@mixin control {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+@mixin placeholder {
+  color: #{theme.variable(text-low)};
+}
+
+@mixin disabled-placeholder {
+  color: #{theme.variable(text-lowest)};
+}
+
+@mixin slot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: #{spacing.variable(xxsmall)};
+}
+
+@mixin support-text {
+  @include typography.style(label1);
+
+  color: #{theme.variable(text-medium)};
+  line-height: normal;
+}
+
+@mixin support-text-invalid {
+  color: #{theme.variable(text-critical)};
+}
+
+$sizes: (
+  'extra-small': 24px,
+  'small': 32px,
+  'medium': 40px,
+  'large': 48px,
+  'extra-large': 56px
+);
+
+@mixin size($size) {
+  block-size: map.get($sizes, $size);
+}
+
+@mixin extra-small {
+  @include icon-button.provide-theme(
+    (
+      density-small-size: 20px,
+      density-small-icon-size: 1rem
+    )
+  );
+}
+
+@mixin extra-small-list-icon {
+  --forge-icon-size: 18px;
+}
+
+@mixin popover {
+  &::part(surface) {
+    margin-block: #{spacing.variable(xxsmall)};
+  }
+}
+
+@mixin picker-button {
+  flex: none;
+  margin-inline-end: -4px;
+}
+
+@mixin range-label {
+  @include typography.style(heading1);
+
+  margin-block-end: 4px;
+  color: #{theme.variable(text-medium)};
+}

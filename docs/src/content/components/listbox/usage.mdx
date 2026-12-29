@@ -22,7 +22,7 @@ Listboxes are form controls, so they are often placed inside a form or card, and
 
 ## Usage
 
-`forge-listbox` contains `forge-option` and `forge-option-group` children. Use `value` to read or set the selection, `multiple` to allow more than one option, `allowDeselect` to let users clear a single selection, and `dense`, `disabled`, and `readonly` to change presentation and interactivity. It is form-associated, so `name` and `required` work with native forms, and it dispatches `change` and `input` events when the selection changes. Use a listbox when the options should always be visible; for a compact control with a popup, use a <a href={`${import.meta.env.BASE_URL}components/select/usage/`}>select</a> instead.
+`forge-listbox` contains `forge-option` and `forge-option-group` children. Use `value` to read or set the selection, `multiple` to allow more than one option, `allowDeselect` to let users clear a single selection, and `size`, `disabled`, and `readonly` to change presentation and interactivity. It is form-associated, so `name` and `required` work with native forms, and it dispatches `change` and `input` events when the selection changes. Use a listbox when the options should always be visible; for a compact control with a popup, use a <a href={`${import.meta.env.BASE_URL}components/select/usage/`}>select</a> instead.
 
 ## Rules
 
@@ -64,11 +64,11 @@ Set `multiple` to let users select more than one option. `value` becomes an arra
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/listbox/multiple/multiple.html"
 />
 
-## Dense
+## Size
 
-Set `dense` to reduce the height of each option and fit more of them in the same space.
+Set `size` to `extra-small`, `small`, `medium`, `large`, or `extra-large` to match the sizes of an input. Options are `medium` by default. Use `small` or `extra-small` to reduce the height of each option and fit more of them in the same space. A listbox that is placed in an input uses the input's size unless it sets its own `size`.
 
-<Example description="A listbox with compact options."
+<Example description="A listbox with small options."
   blockUrl="https://forge.tylerdev.io/blocks/v1/components/listbox/dense/dense.html"
 />
 

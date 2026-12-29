@@ -2,8 +2,10 @@
 @use '@tylertech/forge-tokens/sass/spacing';
 
 $tokens: (
-  group-margin: utils.module-val(listbox, group-margin, spacing.variable(medium)),
-  divider-margin: utils.module-val(listbox, divider-margin, spacing.variable(xsmall))
+  margin: utils.module-val(listbox, margin, spacing.variable(xxsmall)),
+  group-margin: utils.module-val(listbox, group-margin, 0),
+  divider-margin: utils.module-ref(listbox, divider-margin, margin),
+  modal-max-block-size: utils.module-val(listbox, modal-max-block-size, 256px)
 );
 
 @function get($token, $fallback: null) {

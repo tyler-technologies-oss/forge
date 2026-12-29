@@ -1,12 +1,13 @@
 import '$src/shared';
 import '@tylertech/forge/linear-progress';
 import { ILinearProgressComponent } from '@tylertech/forge/linear-progress';
-import { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 
 const linearProgress = document.getElementById('linear-progress') as ILinearProgressComponent;
 
-const modeSelect = document.getElementById('opt-mode') as ISelectComponent;
-modeSelect.addEventListener('change', ({ detail: value }) => {
+const modeSelect = document.getElementById('opt-mode') as SelectInputComponent;
+modeSelect.addEventListener('change', () => {
+  const value = modeSelect.value;
   if (value === 'determinate' || value === 'indeterminate') {
     linearProgress.determinate = value === 'determinate';
     linearProgress.progress = value === 'indeterminate' ? 0 : 0.25;
@@ -18,7 +19,8 @@ modeSelect.addEventListener('change', ({ detail: value }) => {
   }
 });
 
-const themeSelect = document.getElementById('opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail }) => {
-  linearProgress.theme = detail;
+const themeSelect = document.getElementById('opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const detail = themeSelect.value;
+  linearProgress.theme = detail as typeof linearProgress.theme;
 });

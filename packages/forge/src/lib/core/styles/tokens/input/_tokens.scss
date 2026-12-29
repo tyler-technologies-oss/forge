@@ -1,0 +1,10 @@
+@use 'sass:map';
+@use '@tylertech/forge-tokens/sass/utils';
+
+$tokens: (
+  required-content: utils.module-val(input, required-content, '*')
+) !default;
+
+@function get($key) {
+  @return map.get($tokens, $key);
+}

@@ -38,6 +38,13 @@ import { defineDateRangePickerComponent } from './date-range-picker/index.js';
 import { defineDialogComponent } from './dialog/index.js';
 import { defineDividerComponent } from './divider/index.js';
 import { defineDrawerComponent, defineMiniDrawerComponent, defineModalDrawerComponent } from './drawer/index.js';
+import {
+  defineDropdownMenuComponent,
+  defineDropdownMenuGroupComponent,
+  defineDropdownMenuItemCheckboxComponent,
+  defineDropdownMenuItemComponent,
+  defineDropdownMenuItemRadioComponent
+} from './dropdown-menu/index.js';
 import { defineExpansionPanelComponent } from './expansion-panel/index.js';
 import { defineFieldComponent } from './field/index.js';
 import { defineFilePickerComponent } from './file-picker/index.js';
@@ -46,6 +53,26 @@ import { defineFocusIndicatorComponent } from './focus-indicator/index.js';
 import { defineIconButtonComponent } from './icon-button/index.js';
 import { defineIconComponent } from './icon/index.js';
 import { defineInlineMessageComponent } from './inline-message/index.js';
+import {
+  defineChipInputComponent,
+  defineColorInputComponent,
+  defineDatalistComponent,
+  defineDateInputComponent,
+  defineDateRangeInputComponent,
+  defineDatetimeInputComponent,
+  defineDatetimeRangeInputComponent,
+  defineFileInputComponent,
+  defineNumberInputComponent,
+  defineNumberRangeInputComponent,
+  defineOtpInputComponent,
+  definePasswordInputComponent,
+  defineSearchInputComponent,
+  defineSelectInputComponent,
+  defineTextareaComponent,
+  defineTextInputComponent,
+  defineTimeInputComponent,
+  defineTimeRangeInputComponent
+} from './input/index.js';
 import { defineKbdComponent } from './kbd/index.js';
 import { defineKeyComponent, defineKeyItemComponent } from './key/index.js';
 import { defineKeyboardShortcutComponent } from './keyboard-shortcut/index.js';
@@ -81,6 +108,7 @@ import { defineSwitchComponent } from './switch/index.js';
 import { defineTableComponent } from './table/index.js';
 import { defineTabBarComponent, defineTabComponent, defineTabPanelComponent } from './tabs/index.js';
 import { defineTextFieldComponent } from './text-field/index.js';
+import { defineTimePickerNeoComponent } from './picker/index.js';
 import { defineTimePickerComponent } from './time-picker/index.js';
 import { defineTimelineComponent, defineTimelineItemComponent, defineTimelineBreakComponent } from './timeline/index.js';
 import { defineTimestampComponent } from './timestamp/index.js';
@@ -122,6 +150,7 @@ export * from './date-range-picker/index.js';
 export * from './dialog/index.js';
 export * from './divider/index.js';
 export * from './drawer/index.js';
+export * from './dropdown-menu/index.js';
 export * from './expansion-panel/index.js';
 export * from './field/index.js';
 export * from './file-picker/index.js';
@@ -130,6 +159,7 @@ export * from './focus-indicator/index.js';
 export * from './icon-button/index.js';
 export * from './icon/index.js';
 export * from './inline-message/index.js';
+export * from './input/index.js';
 export * from './kbd/index.js';
 export * from './key/index.js';
 export * from './keyboard-shortcut/index.js';
@@ -163,6 +193,7 @@ export * from './switch/index.js';
 export * from './table/index.js';
 export * from './tabs/index.js';
 export * from './text-field/index.js';
+export * from './picker/index.js';
 export * from './time-picker/index.js';
 export * from './timestamp/index.js';
 export * from './timeline/index.js';
@@ -216,6 +247,11 @@ export function defineComponents(): void {
   defineDialogComponent();
   defineDividerComponent();
   defineDrawerComponent();
+  defineDropdownMenuComponent();
+  defineDropdownMenuGroupComponent();
+  defineDropdownMenuItemComponent();
+  defineDropdownMenuItemCheckboxComponent();
+  defineDropdownMenuItemRadioComponent();
   defineExpansionPanelComponent();
   defineFieldComponent();
   defineFilePickerComponent();
@@ -224,6 +260,24 @@ export function defineComponents(): void {
   defineIconButtonComponent();
   defineIconComponent();
   defineInlineMessageComponent();
+  defineChipInputComponent();
+  defineColorInputComponent();
+  defineDatalistComponent();
+  defineDateInputComponent();
+  defineDateRangeInputComponent();
+  defineDatetimeInputComponent();
+  defineDatetimeRangeInputComponent();
+  defineFileInputComponent();
+  defineNumberInputComponent();
+  defineNumberRangeInputComponent();
+  defineOtpInputComponent();
+  definePasswordInputComponent();
+  defineSearchInputComponent();
+  defineSelectInputComponent();
+  defineTextInputComponent();
+  defineTextareaComponent();
+  defineTimeInputComponent();
+  defineTimeRangeInputComponent();
   defineKbdComponent();
   defineKeyComponent();
   defineKeyboardShortcutComponent();
@@ -269,6 +323,7 @@ export function defineComponents(): void {
   defineTabPanelComponent();
   defineTableComponent();
   defineTextFieldComponent();
+  defineTimePickerNeoComponent();
   defineTimePickerComponent();
   defineTimelineComponent();
   defineTimelineItemComponent();

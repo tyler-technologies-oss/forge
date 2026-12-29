@@ -6,7 +6,19 @@ include('./src/partials/page.ejs', {
     options: [
       { type: 'switch', label: 'Multiple', id: 'opt-multiple', defaultValue: false },
       { type: 'switch', label: 'Reorderable', id: 'opt-reorderable', defaultValue: false },
-      { type: 'switch', label: 'Dense', id: 'opt-dense', defaultValue: false },
+      {
+        type: 'select',
+        label: 'Size',
+        id: 'opt-size',
+        defaultValue: 'medium',
+        options: [
+          { label: 'Extra small', value: 'extra-small' },
+          { label: 'Small', value: 'small' },
+          { label: 'Medium (default)', value: 'medium' },
+          { label: 'Large', value: 'large' },
+          { label: 'Extra large', value: 'extra-large' }
+        ]
+      },
       { type: 'switch', label: 'Disabled', id: 'opt-disabled', defaultValue: false },
       { type: 'switch', label: 'Read only', id: 'opt-readonly', defaultValue: false },
       { type: 'switch', label: 'Allow deselect', id: 'opt-allow-deselect', defaultValue: false },

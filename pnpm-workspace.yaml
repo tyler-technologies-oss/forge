@@ -15,7 +15,7 @@ catalog:
   '@storybook/web-components-vite': ^11.0.5
   '@tylertech-eslint/eslint-plugin': ^4.0.0
   '@tylertech/stylelint-rules': ^5.1.2
-  '@tylertech/tyler-icons': ^2.3.0
+  '@tylertech/tyler-icons': ^2.4.0
   '@tiptap/core': ^3.35.2
   '@tiptap/extension-bold': ^3.35.2
   '@tiptap/extension-character-count': ^3.35.2

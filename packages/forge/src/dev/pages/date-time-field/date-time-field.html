@@ -68,8 +68,8 @@ include('./src/partials/page.ejs', {
       { type: 'switch', label: 'Hide mask (no format guide)', id: 'opt-hide-mask' },
       { type: 'switch', label: 'Persist mask (guide wins over placeholder)', id: 'opt-persist-mask' },
       { type: 'switch', label: 'Hide duration (ranges)', id: 'opt-hide-duration' },
-      { type: 'text-field', label: 'Label', id: 'opt-label', defaultValue: 'Appointment' },
-      { type: 'text-field', label: 'Placeholder', id: 'opt-placeholder', defaultValue: 'Select date and time' },
+      { type: 'text', label: 'Label', id: 'opt-label', defaultValue: 'Appointment' },
+      { type: 'text', label: 'Placeholder', id: 'opt-placeholder', defaultValue: 'Select date and time' },
       {
         type: 'select',
         label: 'Label position',
@@ -164,8 +164,8 @@ include('./src/partials/page.ejs', {
           { label: 'Top end', value: 'top-end' }
         ]
       },
-      { type: 'text-field', label: 'Min (YYYY-MM-DDTHH:mm)', id: 'opt-min' },
-      { type: 'text-field', label: 'Max (YYYY-MM-DDTHH:mm)', id: 'opt-max' }
+      { type: 'text', label: 'Min (YYYY-MM-DDTHH:mm)', id: 'opt-min' },
+      { type: 'text', label: 'Max (YYYY-MM-DDTHH:mm)', id: 'opt-max' }
     ]
   }
 })

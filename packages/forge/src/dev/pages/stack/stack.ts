@@ -1,6 +1,6 @@
 import '$src/shared';
 import '@tylertech/forge/stack';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { IStackComponent } from '@tylertech/forge/stack';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import './stack.scss';
@@ -28,14 +28,14 @@ stretchToggle.addEventListener('forge-switch-change', ({ detail: selected }) => 
   stackContainer.stretch = selected;
 });
 
-const alignSelect = document.getElementById('align-select') as ISelectComponent;
+const alignSelect = document.getElementById('align-select') as SelectInputComponent;
 alignSelect.addEventListener('change', () => {
-  stackContainer.alignment = alignSelect.value;
+  stackContainer.alignment = alignSelect.value as typeof stackContainer.alignment;
 });
 
-const justifySelect = document.getElementById('justify-select') as ISelectComponent;
+const justifySelect = document.getElementById('justify-select') as SelectInputComponent;
 justifySelect.addEventListener('change', () => {
-  stackContainer.justify = justifySelect.value;
+  stackContainer.justify = justifySelect.value as typeof stackContainer.justify;
 });
 
 gapInput.addEventListener('input', () => {

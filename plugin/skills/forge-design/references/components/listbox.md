@@ -10,7 +10,7 @@ Listboxes are form controls, so they are often placed inside a form or card, and
 
 ## Usage
 
-`forge-listbox` contains `forge-option` and `forge-option-group` children. Use `value` to read or set the selection, `multiple` to allow more than one option, `allowDeselect` to let users clear a single selection, and `dense`, `disabled`, and `readonly` to change presentation and interactivity. It is form-associated, so `name` and `required` work with native forms, and it dispatches `change` and `input` events when the selection changes. Use a listbox when the options should always be visible; for a compact control with a popup, use a [select](./select.md) instead.
+`forge-listbox` contains `forge-option` and `forge-option-group` children. Use `value` to read or set the selection, `multiple` to allow more than one option, `allowDeselect` to let users clear a single selection, and `size`, `disabled`, and `readonly` to change presentation and interactivity. It is form-associated, so `name` and `required` work with native forms, and it dispatches `change` and `input` events when the selection changes. Use a listbox when the options should always be visible; for a compact control with a popup, use a [select](./select.md) instead.
 
 ## Rules
 
@@ -40,11 +40,11 @@ Set `multiple` to let users select more than one option. `value` becomes an arra
 
 Example (A listbox that allows multiple selections.): `get_forge_blocks(blockId: "components/listbox/multiple/multiple")`
 
-## Dense
+## Size
 
-Set `dense` to reduce the height of each option and fit more of them in the same space.
+Set `size` to `extra-small`, `small`, `medium`, `large`, or `extra-large` to match the sizes of an input. Options are `medium` by default. Use `small` or `extra-small` to reduce the height of each option and fit more of them in the same space. A listbox that is placed in an input uses the input's size unless it sets its own `size`.
 
-Example (A listbox with compact options.): `get_forge_blocks(blockId: "components/listbox/dense/dense")`
+Example (A listbox with small options.): `get_forge_blocks(blockId: "components/listbox/dense/dense")`
 
 ## With option groups
 

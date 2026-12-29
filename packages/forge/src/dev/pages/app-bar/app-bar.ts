@@ -18,7 +18,7 @@ import type {
 } from '@tylertech/forge/app-bar';
 import { IconRegistry } from '@tylertech/forge/icon';
 import type { IListDropdownOption } from '@tylertech/forge/list-dropdown';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ITabBarComponent } from '@tylertech/forge/tabs';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import {
@@ -77,18 +77,19 @@ appBarSearch.addEventListener('forge-app-bar-search-input', ({ detail }) => {
   ToastComponent.present({ message: `Search text: ${detail.value}` });
 });
 
-const themeModeSelect = document.querySelector('#opt-theme-mode') as ISelectComponent;
+const themeModeSelect = document.querySelector('#opt-theme-mode') as SelectInputComponent;
 themeModeSelect.addEventListener('change', () => {
-  appBar.themeMode = themeModeSelect.value;
+  appBar.themeMode = themeModeSelect.value as typeof appBar.themeMode;
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
 themeSelect.addEventListener('change', () => {
-  appBar.theme = themeSelect.value || '';
+  appBar.theme = themeSelect.value as typeof appBar.theme;
 });
 
-const elevationSelect = document.querySelector('#opt-elevation') as ISelectComponent;
-elevationSelect.addEventListener('change', ({ detail }) => {
+const elevationSelect = document.querySelector('#opt-elevation') as SelectInputComponent;
+elevationSelect.addEventListener('change', () => {
+  const detail = elevationSelect.value;
   appBar.elevation = detail as AppBarElevation;
 });
 

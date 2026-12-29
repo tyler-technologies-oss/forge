@@ -3,7 +3,7 @@ import '@tylertech/forge/split-button';
 import { IconRegistry } from '@tylertech/forge/icon';
 import { ButtonTheme } from '@tylertech/forge/button';
 import type { ISplitButtonComponent, SplitButtonVariant } from '@tylertech/forge/split-button';
-import type { ISelectComponent } from '@tylertech/forge/select';
+import type { SelectInputComponent } from '@tylertech/forge/input/select-input';
 import type { ISwitchComponent } from '@tylertech/forge/switch';
 import type { IMenuComponent } from '@tylertech/forge/menu';
 import { tylIconArrowDropDown, tylIconScheduleSend, tylIconDeleteOutline, tylIconBookmarkBorder } from '@tylertech/tyler-icons';
@@ -18,13 +18,15 @@ splitMenu.options = [
   { label: 'Save draft', value: 'save', leadingIcon: 'bookmark_border', leadingIconType: 'component' }
 ];
 
-const variantSelect = document.querySelector('#opt-variant') as ISelectComponent;
-variantSelect.addEventListener('change', ({ detail: variant }: CustomEvent<SplitButtonVariant>) => {
+const variantSelect = document.querySelector('#opt-variant') as SelectInputComponent;
+variantSelect.addEventListener('change', () => {
+  const variant = variantSelect.value as SplitButtonVariant;
   getSplitButtons().forEach(splitButton => (splitButton.variant = variant));
 });
 
-const themeSelect = document.querySelector('#opt-theme') as ISelectComponent;
-themeSelect.addEventListener('change', ({ detail: theme }: CustomEvent<ButtonTheme>) => {
+const themeSelect = document.querySelector('#opt-theme') as SelectInputComponent;
+themeSelect.addEventListener('change', () => {
+  const theme = themeSelect.value as ButtonTheme;
   getSplitButtons().forEach(splitButton => (splitButton.theme = theme));
 });
 

@@ -1,0 +1,6 @@
+@use '../token-utils' as *;
+
+@mixin toggle {
+  flex: none;
+  margin-inline-end: -4px;
+}
