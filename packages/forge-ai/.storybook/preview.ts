@@ -21,18 +21,7 @@ const preview: Preview = {
         headingSelector: 'h2,h3,h4'
       }
     },
-    darkMode: { light, dark },
-    options: {
-      storySort: {
-        order: [
-          'Introduction',
-          'React',
-          'Components',
-          ['Chat', 'Messages', 'Input & Context', 'Agents', 'Conversations', 'Tools & Reasoning', 'Artifacts', 'Containers', 'Primitives']
-        ],
-        method: 'alphabetical'
-      }
-    }
+    darkMode: { light, dark }
   }
 };
 

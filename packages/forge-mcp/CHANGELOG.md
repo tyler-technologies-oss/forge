@@ -1,5 +1,34 @@
 # @tylertech/forge-mcp
 
+## 1.6.0
+
+### Features
+
+- a7cc076: **forge-mcp**: `validate_markup` now flags a `forge-list-item` that stacks several lines of content without `two-line`, `three-line` or `wrap`, since the row stays one line tall and the content overlaps its neighbors
+- e544152: **forge-mcp**: `plan_forge_ui` with `scope: "feature"` now ranks page-pattern blocks (detail page, table with filters, table with detail sidesheet) for phrases that ask for a page or view, and says to keep the body and drop the app shell
+- d2617c0: **forge-mcp**: `plan_forge_ui` now includes the `forge-list` do and don't rules when a feature describes list-like content (lists, feeds, incidents, alerts, notifications, activity), even when the matched block doesn't use a list
+
+### Bug Fixes
+
+- e544152: **forge-mcp**: include the readable script of JS-configured blocks (table columns, cell templates, data) in `get_forge_blocks` and `plan_forge_ui`, instead of a `<script src>` tag the model can't read
+
+### Documentation
+
+- 4380d78: **forge-angular**: deprecate the `forgePopover` directive, `ForgePopoverModule`, and `PopoverService` in favor of a declarative `<forge-popover anchor>` placed after its trigger (removal in 4.x), and update the v3 migration guide
+
+### Other Changes
+
+- 2b5a888: Add easing tokens named for what they're for, and retune the defaults so interface motion starts fast and settles gently.
+  - New `easing-move` (`cubic-bezier(0.77, 0, 0.175, 1)`) for things that move, resize or rotate while on screen.
+  - New `easing-drawer` (`cubic-bezier(0.32, 0.72, 0, 1)`) for drawers and sheets sliding in from an edge.
+  - New `easing-gentle` (`cubic-bezier(0.25, 0.1, 0.25, 1)`) for color, hover and other soft changes.
+  - `easing-standard` is now `cubic-bezier(0.23, 1, 0.32, 1)` (was `cubic-bezier(0.2, 0, 0, 1)`), the default for anything entering or leaving.
+  - `easing-decelerate` now matches `easing-standard`. Its old curve (`cubic-bezier(0, 0, 0, 1)`) jumped most of the way in the first few frames and then stalled.
+  - `easing-decelerate`, `easing-accelerate`, `easing-emphasized`, `easing-emphasized-accelerate` and `easing-emphasized-decelerate` are deprecated and will be removed in the next major version. Use `easing-standard` in place of the first four, and `easing-drawer` in place of `easing-emphasized-decelerate`. They still work until then.
+  - Every easing token now has a description, which shows on the docs site.
+
+  Components now use the token that fits each motion: `standard` for enter and exit (popover, dialog, tooltip, backdrop, toast, badge, radio and the checkbox mark); `move` for on-screen movement (open icon, switch handle, expansion panel, view switcher, mini drawer, meter, dialog dragging, avatar size, table sort icon, color picker handle and the CSS-only field label); `drawer` for drawers, sheet dialogs, the bottom sheet and split view panels; and `gentle` for color and hover changes (buttons, icon buttons, FAB, button toggle, chips, field surface, checkbox background, step icons, table rows, progress theme changes and the secret reveal).
+
 ## 1.5.1
 
 ### Features

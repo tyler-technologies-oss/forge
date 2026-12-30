@@ -75,4 +75,29 @@ describe('App Bar Help Button', () => {
     expect(el.icon).toBe('test');
     expect(iconButtonEl.name).toBe('test');
   });
+
+  it('should use default tooltip text when tooltip-text is not set', async () => {
+    const screen = render(html`<forge-app-bar-help-button></forge-app-bar-help-button>`);
+    const el = screen.container.querySelector('forge-app-bar-help-button') as IAppBarHelpButtonComponent;
+
+    expect(el.tooltipText).toBe('Help');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Help');
+  });
+
+  it('should set tooltip text when tooltip-text attribute is set', async () => {
+    const screen = render(html`<forge-app-bar-help-button tooltip-text="Ayuda"></forge-app-bar-help-button>`);
+    const el = screen.container.querySelector('forge-app-bar-help-button') as IAppBarHelpButtonComponent;
+
+    expect(el.tooltipText).toBe('Ayuda');
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Ayuda');
+  });
+
+  it('should update tooltip text when tooltipText property changes', async () => {
+    const screen = render(html`<forge-app-bar-help-button></forge-app-bar-help-button>`);
+    const el = screen.container.querySelector('forge-app-bar-help-button') as IAppBarHelpButtonComponent;
+
+    el.tooltipText = 'Ayuda';
+
+    expect(el.querySelector('forge-tooltip')?.textContent).toBe('Ayuda');
+  });
 });

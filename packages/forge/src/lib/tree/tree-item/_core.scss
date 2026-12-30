@@ -1,4 +1,5 @@
 @use './token-utils' as *;
+@use '@tylertech/forge-tokens/sass/animation';
 @use '@tylertech/forge-tokens/sass/typography';
 @use '../../icon';
 @use '../../open-icon';
@@ -146,12 +147,40 @@
 }
 
 @mixin children {
-  display: flex;
-  flex-direction: column;
-  gap: #{token(gap)};
+  display: grid;
+  grid-template-rows: 1fr;
   position: relative;
 
   margin-block-start: #{token(gap)};
+}
+
+@mixin children-content {
+  display: flex;
+  flex-direction: column;
+  gap: #{token(gap)};
+
+  min-block-size: 0;
+}
+
+@mixin children-animating {
+  transition-property: grid-template-rows, margin-block-start;
+  transition-duration: #{animation.variable(duration-short4)};
+  transition-timing-function: #{animation.variable(easing-move)};
+
+  > .children-content {
+    overflow: clip;
+
+    transition: opacity #{animation.variable(duration-short4)} #{animation.variable(easing-move)};
+  }
+}
+
+@mixin children-closed {
+  grid-template-rows: 0fr;
+  margin-block-start: 0;
+
+  > .children-content {
+    opacity: 0;
+  }
 }
 
 @mixin indent-line {

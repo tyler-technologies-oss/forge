@@ -131,6 +131,7 @@ export class AppBarProfileButtonCore implements IAppBarProfileButtonCore {
       this._cancelDismissListener();
       this._cancelDismissListener = undefined;
     }
+    this._adapter.removeDocumentListener('keydown', this._keydownListener);
     this._open = false;
     this._adapter.closePopup();
     this._adapter.toggleHostAttribute(APP_BAR_PROFILE_BUTTON_CONSTANTS.attributes.OPEN, this._open);

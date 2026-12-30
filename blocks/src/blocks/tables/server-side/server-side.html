@@ -8,7 +8,7 @@
   <forge-card no-padding>
     <forge-scaffold>
       <forge-toolbar slot="header">
-        <h2 slot="start" class="text-heading3">Orders</h2>
+        <h2 slot="start" id="orders-title" class="text-heading3">Orders</h2>
         <forge-text-field slot="end" show-clear>
           <forge-icon slot="start" name="search"></forge-icon>
           <label for="order-search">Search orders</label>
@@ -17,7 +17,7 @@
       </forge-toolbar>
       <div slot="body" class="relative">
         <forge-linear-progress id="orders-loading" class="absolute inset-x-0 top-0 hidden" aria-label="Loading orders"></forge-linear-progress>
-        <forge-table id="orders-table"></forge-table>
+        <forge-table id="orders-table" labelledby="orders-title"></forge-table>
         <div id="orders-empty-state" class="hidden">
           <div class="flex flex-col items-center gap-small p-large">
             <forge-icon name="search" class="text-[48px] [--forge-icon-color:var(--forge-theme-text-medium)]"></forge-icon>

@@ -38,8 +38,7 @@ const meta = {
     autoScroll: {
       control: { type: 'select' },
       options: ['off', 'on'],
-      description: 'Automatically scroll to the latest content when it changes',
-      defaultValue: 'on'
+      description: 'Automatically scroll to the latest content when it changes'
     }
   },
   args: {

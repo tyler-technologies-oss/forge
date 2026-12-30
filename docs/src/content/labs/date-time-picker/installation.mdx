@@ -1,0 +1,37 @@
+import InlineMessage from "../../../components/docs/InlineMessage.astro";
+
+<InlineMessage theme="warning" title="Pin an exact version">
+  `@tylertech/forge-labs` is never stable. Any release — including a patch — may introduce breaking changes. Always install with `--save-exact` and review the changelog before upgrading.
+</InlineMessage>
+
+## NPM
+
+`@tylertech/forge-labs` requires `@tylertech/forge` as a peer dependency. Its minor version indicates the Forge major version it pairs with (`0.3.x` pairs with `@tylertech/forge` 3.x).
+
+```bash
+npm install --save-exact @tylertech/forge-labs
+```
+
+## Registration
+
+Import `defineDateTimePickerComponent` from the `@tylertech/forge-labs/date-time-picker` subpath and call it once during app startup. This registers `forge-date-time-picker` along with its underlying Forge dependencies.
+
+```ts
+import { defineDateTimePickerComponent } from "@tylertech/forge-labs/date-time-picker";
+
+defineDateTimePickerComponent();
+```
+
+```html
+<forge-date-time-picker></forge-date-time-picker>
+```
+
+## Known limitations
+
+- **Custom elements only** — `@tylertech/forge-labs` does not yet ship Angular or React framework wrappers (no Angular `ControlValueAccessor` and no React JSX typings).
+- **English-only announcements** — Accessible names and live region announcements are currently English-only and cannot be overridden yet.
+- **`Temporal` polyfill loading** — With the default `value-mode="temporal"`, browsers without native `Temporal` lazily load `temporal-polyfill/global`, which installs `Temporal` globally on the page. Until it finishes loading, `value` returns an ISO string. Use `value-mode="iso"` or `value-mode="date"` to opt out of the polyfill entirely.
+
+## Graduation
+
+When a lab component stabilizes and graduates into `@tylertech/forge`, it keeps the same custom element tag name (`forge-date-time-picker`). Migrating to the stable version only requires updating the package import — not your markup. Components that do not graduate may be removed from `@tylertech/forge-labs`.

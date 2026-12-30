@@ -1,5 +1,15 @@
 # v9.1.0 (Tue Jul 28 2026)
 
+## 9.7.0
+
+### Features
+
+- f04b63a: **app-layout**: add `close-aria-label` and `menu-tooltip-text` so the built-in navigation button labels can be translated, and add `tooltip-text` to the app bar menu, help and notification buttons
+
+### Documentation
+
+- 4380d78: **forge-angular**: deprecate the `forgePopover` directive, `ForgePopoverModule`, and `PopoverService` in favor of a declarative `<forge-popover anchor>` placed after its trigger (removal in 4.x), and update the v3 migration guide
+
 ## 9.6.0
 
 ### Features

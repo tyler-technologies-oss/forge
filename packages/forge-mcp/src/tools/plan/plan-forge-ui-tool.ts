@@ -49,6 +49,11 @@ const PAGE_FEATURE = /\b(page|view|screen)s?\b/i;
 /** Lifts a page pattern over component blocks that match a page phrase ("detail view") on more words. */
 const PAGE_PATTERN_BONUS = 60;
 
+/** Feature phrases that imply a component whose rules matter even when the matched block doesn't use it. */
+const FEATURE_COMPONENT_HINTS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:lists?|feeds?|incidents?|alerts?|notifications?|activity|inbox)\b/i, 'forge-list']
+];
+
 interface PlannedBlock {
   role: string;
   block: BlockInfo;
@@ -156,7 +161,7 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
     });
     await this._attachCode(planned);
 
-    const tags = this._collectTags(planned);
+    const tags = [...new Set([...this._collectTags(planned), ...this._hintedTags(features)])].sort();
     const subpathOnly = new Set(rules?.subpathOnlyComponents ?? []);
     const iconPlan = await this._planIcons(icons, planned);
     const version = (await getComponentSource().catch(() => undefined))?.getManifestSource('forge-button')?.version;
@@ -262,6 +267,10 @@ export class PlanForgeUITool extends BaseToolHandler<PlanForgeUIInput> {
       fromCode.filter(tag => tag.startsWith('forge-')).forEach(tag => tags.add(tag));
     }
     return [...tags].sort();
+  }
+
+  private _hintedTags(features: string[]): string[] {
+    return FEATURE_COMPONENT_HINTS.filter(([pattern]) => features.some(feature => pattern.test(feature))).map(([, tag]) => tag);
   }
 
   private async _planIcons(

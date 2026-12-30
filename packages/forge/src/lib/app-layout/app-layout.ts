@@ -6,7 +6,7 @@ import { tylIconClose, tylIconTylerTalkingTLogo } from '@tylertech/tyler-icons';
 import { BaseLitElement } from '../core/base/base-lit-element.js';
 import { toggleState } from '../core/utils/utils.js';
 import { AppBarComponent } from '../app-bar/app-bar/index.js';
-import { AppBarMenuButtonComponent } from '../app-bar/menu-button/index.js';
+import { APP_BAR_MENU_BUTTON_CONSTANTS, AppBarMenuButtonComponent } from '../app-bar/menu-button/index.js';
 import { DialogComponent } from '../dialog/index.js';
 import { DrawerComponent } from '../drawer/drawer/index.js';
 import { MiniDrawerComponent } from '../drawer/mini-drawer/index.js';
@@ -34,6 +34,8 @@ export interface IAppLayoutComponent extends BaseLitElement {
   breakpoint: number;
   useMiniDrawer: boolean;
   miniHover: boolean;
+  closeAriaLabel: string;
+  menuTooltipText: string;
   readonly isLargeScreen: boolean;
   closeDrawer(): void;
 }
@@ -145,6 +147,14 @@ export class AppLayoutComponent extends BaseLitElement implements IAppLayoutComp
   @property({ type: Boolean, attribute: 'mini-hover' })
   public miniHover = false;
 
+  /** ARIA label for the button that closes the navigation drawer on small screens. */
+  @property({ type: String, attribute: 'close-aria-label' })
+  public closeAriaLabel = 'Close navigation drawer';
+
+  /** Tooltip text for the menu button on small screens, which is also the button's accessible name. */
+  @property({ type: String, attribute: 'menu-tooltip-text' })
+  public menuTooltipText = APP_BAR_MENU_BUTTON_CONSTANTS.defaults.TOOLTIP_TEXT;
+
   /** Whether the current screen width is above the breakpoint. */
   public get isLargeScreen(): boolean {
     return this._isLargeScreen;
@@ -210,7 +220,11 @@ export class AppLayoutComponent extends BaseLitElement implements IAppLayoutComp
             <forge-icon name="tyler_talking_t_logo"></forge-icon>
           </slot>
           <slot name="app-bar-start" slot="start"></slot>
-          ${when(!this._isLargeScreen, () => html`<forge-app-bar-menu-button slot="start" @click=${this.#toggleLeftDrawer}></forge-app-bar-menu-button>`)}
+          ${when(
+            !this._isLargeScreen,
+            () =>
+              html`<forge-app-bar-menu-button slot="start" .tooltipText=${this.menuTooltipText} @click=${this.#toggleLeftDrawer}></forge-app-bar-menu-button>`
+          )}
           <slot name="app-bar-center" slot="center"></slot>
           <slot name="app-bar-end" slot="end"></slot>
         </forge-app-bar>
@@ -232,7 +246,7 @@ export class AppLayoutComponent extends BaseLitElement implements IAppLayoutComp
                         autofocus
                         class="close-drawer-button"
                         slot="before-start"
-                        aria-label="Close navigation drawer"
+                        aria-label=${this.closeAriaLabel}
                         @click=${this.#toggleLeftDrawer}>
                         <forge-icon name="close"></forge-icon>
                       </forge-icon-button>

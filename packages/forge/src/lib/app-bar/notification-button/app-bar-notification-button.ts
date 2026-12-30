@@ -23,6 +23,7 @@ export interface IAppBarNotificationButtonComponent extends IBaseComponent {
   showBadge: boolean;
   theme: string;
   icon: string;
+  tooltipText: string;
 }
 /**
  * @tag forge-app-bar-notification-button
@@ -34,12 +35,14 @@ export interface IAppBarNotificationButtonComponent extends IBaseComponent {
  * @property {boolean} [showBadge = false] - Whether to display the badge or not.
  * @property {string} [theme = ""] - The theme to apply to the badge.
  * @property {string} [icon = notifications] - The name of an alternative icon to display.
+ * @property {string} [tooltipText = "Notifications"] - The tooltip text, which is also the button's accessible name.
  *
  * @attribute {string} [count = 0] - The number to display in the badge.
  * @attribute {boolean} [dot = false] - Whether to display the dot variant of the badge or not.
  * @attribute {boolean} [show-badge = false] - Whether to display the badge or not.
  * @attribute {string} [theme = ""] - The theme to apply to the badge.
  * @attribute {string} [icon = notifications] - The name of an alternative icon to display.
+ * @attribute {string} [tooltip-text = "Notifications"] - The tooltip text, which is also the button's accessible name.
  * @attribute {string} [aria-label] - The aria-label to apply to the button.
  * @attribute {string} [aria-labelledby] - The id of an element to use as the aria-labelledby attribute.
  */
@@ -58,7 +61,8 @@ export class AppBarNotificationButtonComponent extends BaseComponent implements 
       APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.DOT,
       APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.THEME,
       APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.SHOW_BADGE,
-      APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.ICON
+      APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.ICON,
+      APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.TOOLTIP_TEXT
     ];
   }
 
@@ -99,6 +103,9 @@ export class AppBarNotificationButtonComponent extends BaseComponent implements 
       case APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.SHOW_BADGE:
         this.showBadge = coerceBoolean(newValue);
         break;
+      case APP_BAR_NOTIFICATION_BUTTON_CONSTANTS.attributes.TOOLTIP_TEXT:
+        this.tooltipText = newValue;
+        break;
     }
   }
 
@@ -116,4 +123,7 @@ export class AppBarNotificationButtonComponent extends BaseComponent implements 
 
   @coreProperty()
   declare public showBadge: boolean;
+
+  @coreProperty()
+  declare public tooltipText: string;
 }

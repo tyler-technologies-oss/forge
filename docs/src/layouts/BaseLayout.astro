@@ -59,6 +59,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = image ? new URL(image, Astro.site) : undefined;
 
 const components = await getCollection("components");
+const labs = await getCollection("labs");
 
 const SEARCH_SECTIONS: Record<string, string> = {
   blocks: "Blocks",
@@ -68,6 +69,7 @@ const SEARCH_SECTIONS: Record<string, string> = {
   designing: "Designing",
   developing: "Developing",
   icons: "Icons",
+  labs: "Labs",
   tokens: "Tokens",
 };
 
@@ -235,6 +237,20 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
         const currentPath = window.location.pathname;
         const navItems = sidenav.querySelectorAll("forge-list-item");
 
+        const matches = (href: string): boolean => {
+          const isRootPath =
+            href === "/" ||
+            (href.endsWith("/") && href.split("/").filter(Boolean).length <= 1);
+          return isRootPath ? currentPath === href : currentPath.startsWith(href);
+        };
+
+        // Only the most specific match is selected, so a section overview
+        // (/designing/ux-writing/) isn't selected alongside its child pages.
+        const selectedHref = Array.from(sidenav.querySelectorAll("forge-list-item > a[href]"))
+          .map((link) => link.getAttribute("href"))
+          .filter((href): href is string => !!href && matches(href))
+          .reduce((best, href) => (href.length > best.length ? href : best), "");
+
         navItems.forEach((item) => {
           const hasExpansionPanel = item.querySelector("forge-expansion-panel");
           if (hasExpansionPanel) {
@@ -242,18 +258,9 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
             return;
           }
 
-          const link = item.querySelector("a");
-          if (!link) return;
-          const href = link.getAttribute("href");
+          const href = item.querySelector("a")?.getAttribute("href");
           if (!href) return;
-
-          const isRootPath =
-            href === "/" ||
-            (href.endsWith("/") && href.split("/").filter(Boolean).length <= 1);
-          const isSelected = isRootPath
-            ? currentPath === href
-            : currentPath.startsWith(href);
-          item.toggleAttribute("selected", isSelected);
+          item.toggleAttribute("selected", href === selectedHref);
         });
       }
 
@@ -355,7 +362,7 @@ const searchSection = SEARCH_SECTIONS[Astro.url.pathname.split("/")[1]] ?? "Docs
         slot="left"
         data-sidenav
         transition:persist>
-        <Sidenav components={components} />
+        <Sidenav components={components} labs={labs} />
       </div>
 
       <main

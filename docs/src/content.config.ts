@@ -53,9 +53,53 @@ const installationCollection = defineCollection({
   schema: z.object({}),
 });
 
+const labsCollection = defineCollection({
+  loader: glob({
+    pattern: '*/usage.mdx',
+    base: './src/content/labs',
+    generateId: ({ entry }) => entry.replace(/\/usage\.mdx$/, ''),
+  }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    status: z.enum(['experimental', 'beta']).default('experimental'),
+    source: z.enum(['lab', 'core', 'block']).default('lab'),
+    category: z.enum(categoryIds),
+    storybookId: z.string().optional(),
+    playgroundHeight: z.string().optional(),
+    figmaUrl: z.string().url().optional(),
+    apiElements: z.array(z.string()).optional(),
+    apiElementSummary: z
+      .object({
+        title: z.string(),
+        description: z.string().optional(),
+        elements: z.array(z.string()),
+      })
+      .optional(),
+  }),
+});
+
+const labsAccessibilityCollection = defineCollection({
+  loader: glob({
+    pattern: '*/accessibility.mdx',
+    base: './src/content/labs',
+    generateId: ({ entry }) => entry.replace(/\/accessibility\.mdx$/, ''),
+  }),
+  schema: z.object({}),
+});
+
+const labsInstallationCollection = defineCollection({
+  loader: glob({
+    pattern: '*/installation.mdx',
+    base: './src/content/labs',
+    generateId: ({ entry }) => entry.replace(/\/installation\.mdx$/, ''),
+  }),
+  schema: z.object({}),
+});
+
 const pagesCollection = defineCollection({
   loader: glob({
-    pattern: ['**/*.mdx', '!components/**', '!blog/**'],
+    pattern: ['**/*.mdx', '!components/**', '!labs/**', '!blog/**'],
     base: './src/content',
     generateId: ({ entry }) => entry.replace(/(\/index)?\.mdx$/, ''),
   }),
@@ -103,4 +147,7 @@ export const collections = {
   components: componentsCollection,
   accessibility: accessibilityCollection,
   installation: installationCollection,
+  labs: labsCollection,
+  labsAccessibility: labsAccessibilityCollection,
+  labsInstallation: labsInstallationCollection,
 };

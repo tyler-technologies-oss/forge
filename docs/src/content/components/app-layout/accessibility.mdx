@@ -1,0 +1,38 @@
+## Landmarks and headings
+
+The built-in app bar renders as a `<header>` landmark, and its title is the page's `<h1>`, so start content headings at `<h2>`.
+
+The layout doesn't add the other landmarks for you. Put page content in a `<main slot="body">` element, and wrap the navigation list in a `<nav slot="navigation">` so assistive technology exposes it as the navigation landmark. Give the `<nav>` an `aria-label` if the page has more than one.
+
+```html
+<forge-app-layout app-title="My Application">
+  <nav slot="navigation" aria-label="Main">
+    <forge-list navlist>...</forge-list>
+  </nav>
+  <main slot="body">...</main>
+</forge-app-layout>
+```
+
+## Navigation drawer on small screens
+
+Below the breakpoint, the navigation opens in a modal dialog. The rest of the page is inert while it's open, and focus moves to its close button when it opens.
+
+| Key           | Action                                                         |
+| ------------- | -------------------------------------------------------------- |
+| Enter / Space | On the menu button, opens the navigation drawer.               |
+| Tab           | Moves focus between the close button and the navigation items. |
+| Escape        | Closes the navigation drawer.                                  |
+
+Add `data-forge-app-layout-close` to navigation items so the drawer closes when one is activated. Without it, the drawer stays open over the new page and users have to close it themselves.
+
+## Labeling
+
+The layout renders its own menu and close buttons on small screens. The menu button uses its tooltip, "Menu", as its accessible name, and the close button is labeled "Close navigation drawer". Set `menu-tooltip-text` and `close-aria-label` to change or translate them.
+
+```html
+<forge-app-layout app-title="Mi aplicación" menu-tooltip-text="Menú" close-aria-label="Cerrar el panel de navegación"> </forge-app-layout>
+```
+
+`menu-tooltip-text` and `close-aria-label` were added in Forge 3.30.0.
+
+Buttons you slot into the app bar need their own names. See the <a href={`${import.meta.env.BASE_URL}components/app-bar/accessibility/`}>app bar accessibility guidance</a> for the menu, help, and notification buttons.

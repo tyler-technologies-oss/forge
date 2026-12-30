@@ -35,13 +35,13 @@ declare global {
  * @property {boolean} [open=false] - Whether or not the overlay is open.
  * @property {boolean} [inline=false] - Whether or not the overlay should be rendered inline (not in the :top-layer).
  * @property {HTMLElement} anchorElement - The element to anchor the overlay to.
- * @property {HTMLElement} anchor - The id of the element to anchor the overlay to.
+ * @property {string | null} anchor - The id of the element to anchor the overlay to.
  * @property {boolean} noAnchor - Whether or not the overlay should be rendered without an anchor (centered on page by default).
  * @property {HTMLElement} arrowElement - The element to use as the arrow for the overlay.
  * @property {number} arrowElementOffset - The offset to apply to the arrow element.
  * @property {OverlayPlacement} [placement="bottom"] - The placement of the overlay relative to the anchor element.
  * @property {OverlayPositionStrategy} [positionStrategy="fixed"] - The positioning strategy to use for the overlay. Valid values are `'fixed'` and `'absolute'`.
- * @property {IOverlayPosition} offset - The offset to apply to the overlay position relative to the anchor element.
+ * @property {IOverlayOffset} offset - The offset to apply to the overlay position relative to the anchor element.
  * @property {OverlayShiftState} [shift="auto"] - Whether or not the anchor element should shift along the side of the overlay when scrolling.
  * @property {OverlayHideState} [hide="never"] - Whether or not the overlay should hide itself when the anchor element is out of view.
  * @property {boolean} persistent - Whether or not the overlay handles light dismiss itself or not.
@@ -60,13 +60,13 @@ declare global {
  * @globalconfig persistent
  *
  * @attribute {string} anchor - The id of the element to anchor the overlay to.
- * @attribute {string} no-anchor - Whether or not the overlay should be rendered without an anchor (centered on page by default).
- * @attribute {string} [open=false] - Whether or not the overlay is open.
- * @attribute {string} [inline=false] - Whether or not the overlay should be rendered inline (not in the :top-layer).
- * @attribute {string} [placement="bottom"] - The placement of the overlay relative to the anchor element.
- * @attribute {string} [position-strategy="fixed"] - The positioning strategy to use for the overlay. Valid values are `'fixed'` and `'absolute'`.
- * @attribute {string} [hide="never"] - Whether or not the overlay should hide itself when the anchor element is out of view.
- * @attribute {string} persistent - Whether or not the overlay handles light dismiss itself or not.
+ * @attribute {boolean} no-anchor - Whether or not the overlay should be rendered without an anchor (centered on page by default).
+ * @attribute {boolean} [open=false] - Whether or not the overlay is open.
+ * @attribute {boolean} [inline=false] - Whether or not the overlay should be rendered inline (not in the :top-layer).
+ * @attribute {OverlayPlacement} [placement="bottom"] - The placement of the overlay relative to the anchor element.
+ * @attribute {OverlayPositionStrategy} [position-strategy="fixed"] - The positioning strategy to use for the overlay. Valid values are `'fixed'` and `'absolute'`.
+ * @attribute {OverlayHideState} [hide="never"] - Whether or not the overlay should hide itself when the anchor element is out of view.
+ * @attribute {boolean} persistent - Whether or not the overlay handles light dismiss itself or not.
  * @attribute {OverlayShiftState} [shift="auto"] - Whether or not the anchor element should shift along the side of the overlay when scrolling.
  * @attribute {OverlayFlipState} [flip="auto"] - Tells the overlay not to flip to the opposite placement when not enough room.
  * @attribute {string} position-placement - The placement of the overlay around the anchor element **after** dynamic positioning. This is a read-only attribute that is only available when open.

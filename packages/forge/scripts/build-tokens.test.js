@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm } from 'fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { buildTokens, findMissingDescriptions, extractThemeTokens, getThemeCategory, groupTokensByCategory } from './build-tokens.js';
+import { buildTokens, findMissingDescriptions, extractThemeTokens, getThemeCategory, groupTokensByCategory, readDeprecations } from './build-tokens.js';
 
 describe('build-tokens', () => {
   describe('buildTokens', () => {
@@ -23,7 +23,7 @@ describe('build-tokens', () => {
     });
 
     it('should write the current schema version when building the manifest', () => {
-      expect(manifest.schemaVersion).toBe('1.2.0');
+      expect(manifest.schemaVersion).toBe('1.3.0');
     });
 
     it('should include both global and theme categories when building the manifest', () => {
@@ -48,6 +48,11 @@ describe('build-tokens', () => {
 
       expect(undescribedCategories).toEqual([]);
       expect(undescribedTokens).toEqual([]);
+    });
+
+    it('should mark tokens deprecated when their source token is deprecated', () => {
+      expect(findToken('--forge-animation-easing-accelerate')?.deprecated).toBeTruthy();
+      expect(findToken('--forge-animation-easing-standard')).not.toHaveProperty('deprecated');
     });
 
     it('should include theme tokens with light and dark values when building the manifest', () => {
@@ -113,6 +118,45 @@ describe('build-tokens', () => {
 
       expect(group.description).toBeTruthy();
       expect(group.tokens[0].description).toBeTruthy();
+    });
+
+    it('should attach the deprecation message when a token is deprecated', () => {
+      const [group] = groupTokensByCategory(
+        [{ category: 'spacing', name: '--forge-spacing-medium', value: '16px' }],
+        new Map([['--forge-spacing-medium', 'Use large instead']])
+      );
+
+      expect(group.tokens[0].deprecated).toBe('Use large instead');
+    });
+  });
+
+  describe('readDeprecations', () => {
+    let dir;
+
+    beforeAll(async () => {
+      dir = await mkdtemp(join(tmpdir(), 'forge-token-sources-'));
+      await mkdir(join(dir, 'theme'));
+      await writeFile(
+        join(dir, 'animation.json'),
+        JSON.stringify({ animation: { easing: { old: { $value: [0, 0, 1, 1], $deprecated: 'Use new instead' }, new: { $value: [0, 0, 1, 1] } } } })
+      );
+      await writeFile(
+        join(dir, 'theme', 'light.json'),
+        JSON.stringify({ theme: { $type: 'color', retired: { $value: '#000', $deprecated: 'Use current instead' } } })
+      );
+    });
+
+    afterAll(async () => {
+      await rm(dir, { recursive: true, force: true });
+    });
+
+    it('should key deprecation messages by custom property name when tokens are deprecated', () => {
+      const deprecations = readDeprecations(dir);
+
+      expect(Object.fromEntries(deprecations)).toEqual({
+        '--forge-animation-easing-old': 'Use new instead',
+        '--forge-theme-retired': 'Use current instead'
+      });
     });
   });
 

@@ -83,7 +83,8 @@ const rules = {
     'forge-card': { do: ['Keep one topic per card.'], dont: ['Nest cards.'] },
     'forge-table': { do: ['Use a paginator for long tables.'], dont: [] },
     'forge-icon-button': { do: ['Give every icon button an aria-label.'], dont: [] },
-    'forge-dialog': { do: ['Unused rule.'], dont: [] }
+    'forge-dialog': { do: ['Unused rule.'], dont: [] },
+    'forge-list': { do: ['Sort list items in a logical order.'], dont: ['Skip two-line, three-line or wrap on multi-line items.'] }
   }
 };
 
@@ -148,6 +149,18 @@ describe('PlanForgeUITool', () => {
     expect(text).toContain('**forge-card**\n- Nest cards.\n- Keep one topic per card.');
     expect(text).toContain('- Use a paginator for long tables.');
     expect(text).not.toContain('Unused rule.');
+  });
+
+  it('should include the list rules when a feature describes list-like content, even if the matched block has no list', async () => {
+    const text = textOf(await tool.execute({ scope: 'feature', features: ['list of incidents with title, badge and description'] }));
+
+    expect(text).toContain('**forge-list**\n- Skip two-line, three-line or wrap on multi-line items.');
+  });
+
+  it('should not add the list rules for features that are not list-like', async () => {
+    const text = textOf(await tool.execute({ scope: 'feature', features: ['data table'] }));
+
+    expect(text).not.toContain('**forge-list**');
   });
 
   it('should list the subpath import and register icons used by the blocks and requested', async () => {

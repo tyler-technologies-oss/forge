@@ -46,7 +46,7 @@
     <!-- Main body content with table -->
     <main slot="body" class="p-medium bg-surface-dim">
       <forge-structured-card heading-level="2" body-spacing="none">
-        <div slot="title">All Orders</div>
+        <div slot="title" id="all-orders-title">All Orders</div>
         <forge-icon-button aria-label="Filter" slot="after-header-actions">
           <forge-icon name="filter_list"></forge-icon>
         </forge-icon-button>
@@ -57,7 +57,7 @@
           <forge-icon name="more_vert"></forge-icon>
         </forge-icon-button>
 
-        <forge-table slot="body" id="orders-table"></forge-table>
+        <forge-table slot="body" id="orders-table" labelledby="all-orders-title"></forge-table>
 
         <forge-paginator slot="footer-primary-action" id="orders-paginator" page-size="5" total="12" page-index="0" first-last> </forge-paginator>
       </forge-structured-card>

@@ -33,6 +33,9 @@ const config: StorybookConfig = {
   core: {
     disableTelemetry: true
   },
+  tags: {
+    hidden: { hideFromSidebar: true }
+  },
   async viteFinal(configuration) {
     const { mergeConfig } = await import('vite');
     return mergeConfig(configuration, {
@@ -55,7 +58,18 @@ const config: StorybookConfig = {
         ]
       }
     });
-  }
+  },
+  storySorts: [
+    {
+      order: [
+        'Introduction',
+        'React',
+        'Components',
+        ['Chat', 'Messages', 'Input & Context', 'Agents', 'Conversations', 'Tools & Reasoning', 'Artifacts', 'Containers', 'Primitives']
+      ],
+      method: 'alphabetical'
+    }
+  ]
 };
 export default config;
 

@@ -21,9 +21,6 @@ if (requestedPanelPosition) {
 addons.setConfig({
   sidebar: {
     showRoots: true,
-    collapsedRoots: ['Components'],
-    filters: {
-      hidden: item => !item.tags?.includes('hidden')
-    }
+    collapsedRoots: ['Components']
   }
 });

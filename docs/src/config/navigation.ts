@@ -15,6 +15,7 @@ export interface NavSection {
 
 export function buildNavigation(
   components: CollectionEntry<"components">[] = [],
+  labs: CollectionEntry<"labs">[] = [],
 ): NavSection[] {
   return [
     // Section 1: Home
@@ -59,6 +60,11 @@ export function buildNavigation(
               href: "/designing/spacing/",
             },
             {
+              id: "design-motion",
+              label: "Motion",
+              href: "/designing/motion/",
+            },
+            {
               id: "design-iconography",
               label: "Iconography",
               href: "/designing/iconography/",
@@ -67,6 +73,57 @@ export function buildNavigation(
               id: "design-layout",
               label: "Layout",
               href: "/designing/layout/",
+            },
+            {
+              id: "design-ux-writing",
+              label: "UX Writing",
+              children: [
+                {
+                  id: "design-ux-writing-overview",
+                  label: "Overview",
+                  href: "/designing/ux-writing/",
+                },
+                {
+                  id: "design-ux-writing-voice-and-tone",
+                  label: "Voice and Tone",
+                  href: "/designing/ux-writing/voice-and-tone/",
+                },
+                {
+                  id: "design-ux-writing-common-messages",
+                  label: "Common Messages",
+                  href: "/designing/ux-writing/common-messages/",
+                },
+                {
+                  id: "design-ux-writing-punctuation",
+                  label: "Punctuation",
+                  href: "/designing/ux-writing/punctuation/",
+                },
+                {
+                  id: "design-ux-writing-dates-and-times",
+                  label: "Dates and Times",
+                  href: "/designing/ux-writing/dates-and-times/",
+                },
+                {
+                  id: "design-ux-writing-data-formats",
+                  label: "Data Formats",
+                  href: "/designing/ux-writing/data-formats/",
+                },
+                {
+                  id: "design-ux-writing-terminology",
+                  label: "Terminology",
+                  href: "/designing/ux-writing/terminology/",
+                },
+                {
+                  id: "design-ux-writing-glossary",
+                  label: "Glossary",
+                  href: "/designing/ux-writing/glossary/",
+                },
+                {
+                  id: "design-ux-writing-sweeps",
+                  label: "UX Writing Sweeps",
+                  href: "/designing/ux-writing/sweeps/",
+                },
+              ],
             },
           ],
         },
@@ -209,6 +266,19 @@ export function buildNavigation(
           ],
         },
         {
+          id: "labs",
+          label: "Labs",
+          icon: "flask",
+          children: [
+            {
+              id: "labs-overview",
+              label: "Overview",
+              href: "/labs/",
+            },
+            ...buildLabItems(labs),
+          ],
+        },
+        {
           id: "tokens",
           label: "Tokens",
           icon: "text_shadow",
@@ -292,5 +362,15 @@ function buildComponentItems(
       id: `component-${c.id}`,
       label: c.data.title,
       href: `/components/${c.id}/usage/`,
+    }));
+}
+
+function buildLabItems(labs: CollectionEntry<"labs">[]): NavItem[] {
+  return labs
+    .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+    .map((c) => ({
+      id: `lab-${c.id}`,
+      label: c.data.title,
+      href: `/labs/${c.id}/usage/`,
     }));
 }

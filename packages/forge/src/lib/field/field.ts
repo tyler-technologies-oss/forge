@@ -91,7 +91,7 @@ declare global {
  * @attribute {FieldVariant} [variant="outlined"] - The variant of the field.
  * @attribute {FieldTheme} [theme="default"] - The theme of the field.
  * @attribute {FieldShape} [shape="default"] - The border radius of the field's corners.
- * @attribute {Density} [density="default"] - The density of the field.
+ * @attribute {FieldDensity} [density="default"] - The density of the field.
  * @attribute {boolean} [dense=false] - Whether the field is at the "extra-small" density level.
  * @attribute {boolean} [popover-icon=false] - Whether the field has a popover icon.
  * @attribute {boolean} [popover-expanded=false] - Whether the field's popover icon is in the expanded orientation.

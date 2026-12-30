@@ -20,7 +20,7 @@ $tokens: (
   padding-block: utils.module-val(banner, padding-block, spacing.variable(small)),
   min-height: utils.module-val(banner, min-height, 0),
   dismissible-padding-inline-end: utils.module-ref(banner, dismissible-padding-inline-end, padding-inline),
-  transition-duration: utils.module-val(banner, transition-duration, animation.variable(duration-short4)),
+  transition-duration: utils.module-val(banner, transition-duration, animation.variable(duration-medium1)),
   transition-easing: utils.module-val(banner, transition-easing, animation.variable(easing-standard))
 ) !default;
 

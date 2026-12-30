@@ -1,0 +1,20 @@
+<!--
+  @block List — Multi-line
+  @type component
+  @description List items with secondary and tertiary text. Set two-line or three-line so the row is tall enough for the extra lines.
+  @tags list, multi-line, two-line, three-line, secondary-text, tertiary-text, description, subtitle, component-example
+-->
+<forge-list class="max-w-[500px]">
+  <forge-list-item two-line value="two-line">
+    <span>Two-line item</span>
+    <span slot="secondary-text">Secondary text sits under the primary text</span>
+  </forge-list-item>
+  <forge-list-item three-line value="three-line">
+    <span>Three-line item</span>
+    <span slot="secondary-text">Secondary text sits under the primary text</span>
+    <span slot="tertiary-text">Tertiary text adds a third line for a longer description</span>
+  </forge-list-item>
+  <forge-list-item wrap value="wrap">
+    <span>Wrapping item whose text is allowed to run onto as many lines as it needs to show all of its content</span>
+  </forge-list-item>
+</forge-list>

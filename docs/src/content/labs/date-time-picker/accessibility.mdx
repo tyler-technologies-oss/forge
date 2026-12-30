@@ -1,0 +1,32 @@
+## Keyboard interaction
+
+The embedded calendar, time inputs, and time slot list are all keyboard navigable:
+
+| Key | Action |
+| --- | --- |
+| `Tab` / `Shift + Tab` | Move focus between the quick-range presets (when shown), calendar navigation and grid, time inputs or slot list, Today/Clear actions, and footer controls. |
+| `Arrow` keys (in calendar) | Move focus across days in the calendar grid. |
+| `Page Up` / `Page Down` (in calendar) | Move to the previous or next month. |
+| `Enter` / `Space` (in calendar) | Select the focused date. |
+| `Arrow Up` / `Arrow Down` (in time inputs) | Open the time dropdown or move through time options. |
+| `Arrow Up` / `Arrow Down` (in slot list) | Move focus through time slot options (wraps around at the ends). |
+| `Home` / `End` (in slot list) | Move focus to the first or last time slot option. |
+| `0`–`9` (in slot list) | Type-ahead jump to a matching slot time (for example, typing `14` jumps to `14:00`). |
+| `Enter` / `Space` (in slot list) | Select the focused available time slot. |
+| `Escape` (when anchored) | Close the popover or bottom sheet (unless `persistent` is set). |
+
+## Screen reader behavior
+
+- **Host grouping:** The component sets `role="group"` on its internals and defaults its accessible name to `"Date and time picker"` when neither `aria-label` nor `aria-labelledby` is provided.
+- **Overlay mode:** When anchored on desktop, the picker surface exposes `role="dialog"` with the component's accessible name. On phone-sized viewports (`599px` and narrower), it renders inside a fullscreen `forge-bottom-sheet` with an accessible close button.
+- **Time slots (`time-mode="slots"`):** The slot container uses `role="listbox"` (`aria-label="Available times"`, `aria-orientation="vertical"`), and each pill uses `role="option"` with `aria-selected` and `aria-disabled`. Unavailable slots remain focusable with `aria-disabled="true"` so keyboard and screen reader users can discover them.
+- **Quick-range presets (`date-mode="range"`):** The presets sidebar uses `role="group"` (`aria-label="Quick date ranges"`), and each preset button communicates its active state via `aria-pressed`.
+- **Live announcements:** Completing a selection or clearing a previously announced selection dispatches a polite announcement via Forge's `LiveAnnouncer`. Partial edits stay silent until all required parts are set.
+- **Summary panel:** When `summary` is enabled, the side panel is marked `aria-hidden="true"` so assistive technology reads the authoritative values from the inputs and live announcements rather than repeating decorative text.
+
+## Labeling
+
+- Supply an explicit `aria-label` or `aria-labelledby` on `<forge-date-time-picker>` when multiple pickers appear on the same page or when a more specific name (such as `"Appointment date and time"`) adds context.
+- Use `single-label`, `from-label`, and `to-label` to label the embedded time inputs clearly. When left blank, the time input falls back to `aria-label="Time"`.
+- Provide a `name` attribute when participating in a form so the picker's value and constraint validation messages associate cleanly with form submission.
+- Note that built-in accessible names and live announcements are currently English-only in `@tylertech/forge-labs`.

@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageScaffold from "../../components/PageScaffold.astro";
+import ContentHeader from "../../components/ContentHeader.astro";
+import InlineMessage from "../../components/docs/InlineMessage.astro";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { getCollection } from "astro:content";
+import { DEFAULT_COMPONENT_TAB } from "../../config/component-tabs";
+
+const headers = import.meta.glob<AstroComponentFactory>(
+  "../../content/labs/*/header.astro",
+  { eager: true, import: "default" },
+);
+
+const labs = (await getCollection("labs"))
+  .toSorted((a, b) => a.data.title.localeCompare(b.data.title))
+  .map(({ id, data }) => ({
+    id,
+    data,
+    Header: headers[`../../content/labs/${id}/header.astro`],
+  }));
+
+const baseUrl = import.meta.env.BASE_URL;
+---
+
+<BaseLayout
+  title="Labs"
+  description="Experimental Tyler Forge web components shipped in @tylertech/forge-labs for teams that want to try new features on Forge 3.x.">
+  <PageScaffold>
+    <div slot="header">
+      <ContentHeader
+        title="Labs"
+        description="Experimental Tyler Forge components from @tylertech/forge-labs. Try upcoming capabilities alongside @tylertech/forge 3.x and share feedback before they graduate."
+        showBadge={true}
+        badgeText="Experimental"
+        badgeTheme="warning"
+      />
+    </div>
+
+    <div class="pt-medium flex flex-col gap-large">
+      <InlineMessage theme="warning" title="Experimental package">
+        Lab components ship in <code>@tylertech/forge-labs</code> and are never stable. Any release, including a patch, may contain breaking changes — pin an exact version (<code>npm install --save-exact @tylertech/forge-labs</code>) and avoid building critical workflows on a lab component. Components that graduate to <code>@tylertech/forge</code> keep the same tag name so only the import path changes.
+      </InlineMessage>
+
+      <ul
+        class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-medium list-none m-0 p-0">
+        {
+          labs.map(({ id, data, Header }) => (
+            <li class="m-0">
+              <forge-card class="p-0 h-full">
+                <forge-button-area class="h-full">
+                  <a
+                    slot="button"
+                    href={`${baseUrl}labs/${id}/${DEFAULT_COMPONENT_TAB}/`}
+                    aria-labelledby={`lab-${id}-heading`}
+                  />
+                  <div class="h-full flex flex-col">
+                    {Header && (
+                      <div>
+                        <Header thumbnail />
+                      </div>
+                    )}
+                    <div class="flex flex-col gap-xxsmall p-medium">
+                      <div class="flex items-center gap-xsmall">
+                        <h2 id={`lab-${id}-heading`} class="text-heading3 m-0">
+                          {data.title}
+                        </h2>
+                        <forge-badge theme="warning">Lab</forge-badge>
+                      </div>
+                      <p class="text-body1 text-medium line-clamp-2 m-0">
+                        {data.description}
+                      </p>
+                    </div>
+                  </div>
+                </forge-button-area>
+              </forge-card>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </PageScaffold>
+</BaseLayout>
