@@ -122,15 +122,18 @@ export function resolveTrustedOrigin({ moduleUrl, pageOrigin }: { moduleUrl: str
 }
 
 let trustedOrigin = resolveTrustedOrigin({ moduleUrl: import.meta.url, pageOrigin: self.origin });
+let resolveRelativeImagesFromOrigin = false;
 
 /**
  * Sets the origin images may load from inline, overriding the one forge-ai was served from. Needed
  * when forge-ai is bundled into the host page's own JavaScript, where the module URL is the host
- * page rather than the service that owns the content. Call it before rendering; accepts a URL
- * and uses its origin. A non-http(s) URL trusts no origin.
+ * page rather than the service that owns the content. Call it before rendering. Set
+ * `resolveRelativeImagesFromOrigin` when image paths are relative to the service root even on
+ * same-origin pages. A non-http(s) URL trusts no origin.
  */
-export function setTrustedImageOrigin(url: string): void {
+export function setTrustedImageOrigin(url: string, options: { resolveRelativeImagesFromOrigin?: boolean } = {}): void {
   trustedOrigin = httpOrigin(url) ?? OPAQUE_ORIGIN;
+  resolveRelativeImagesFromOrigin = options.resolveRelativeImagesFromOrigin ?? false;
 }
 
 /**
@@ -142,9 +145,9 @@ function embeddedBase(): string | undefined {
   return trustedOrigin === self.origin || trustedOrigin === OPAQUE_ORIGIN ? undefined : trustedOrigin;
 }
 
-function resolveUrl(value: string): URL | undefined {
+function resolveUrl(value: string, base = embeddedBase() ?? document.baseURI): URL | undefined {
   try {
-    return new URL(value, embeddedBase() ?? document.baseURI);
+    return new URL(value, base);
   } catch {
     return undefined;
   }
@@ -208,17 +211,18 @@ function sanitizeAnchor(anchor: Element): void {
 
 /**
  * Keeps an image from the trusted origin and swaps any other for a click-to-open link naming its
- * host, or for text when it cannot be linked. When embedded, a kept source is made absolute so the
- * browser loads it from the embedding service rather than the host page.
+ * host, or for text when it cannot be linked. When an image base is configured, write the
+ * resolved URL back so the browser loads it from that base.
  */
 function sanitizeImage(img: Element): void {
   const src = img.getAttribute('src')?.trim();
   if (!src) {
     return;
   }
-  const url = resolveUrl(src);
+  const imageBase = resolveRelativeImagesFromOrigin && trustedOrigin !== OPAQUE_ORIGIN ? trustedOrigin : embeddedBase();
+  const url = resolveUrl(src, imageBase);
   if (url && isInlineLoadable(url)) {
-    if (embeddedBase() && url.protocol !== 'data:') {
+    if (imageBase && url.protocol !== 'data:') {
       img.setAttribute('src', url.href);
     }
     return;
