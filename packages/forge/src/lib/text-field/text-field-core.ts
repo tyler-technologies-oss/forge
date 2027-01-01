@@ -16,6 +16,7 @@ export interface ITextFieldCore extends IBaseFieldCore {
 
 export class TextFieldCore extends BaseFieldCore<ITextFieldAdapter> implements ITextFieldCore {
   private _showClear = false;
+  private _inputReadonly = false;
   private _slotChangeListener: EventListener = this._onSlotChange.bind(this);
   private _inputAttributeListener: TextFieldInputAttributeObserver = this._onInputAttributeChange.bind(this);
   private _valueChangeListener: TextFieldValueChangeListener = this._onValueChange.bind(this);
@@ -76,7 +77,9 @@ export class TextFieldCore extends BaseFieldCore<ITextFieldAdapter> implements I
         this._tryFloatLabel();
         break;
       case 'readonly':
-        this._adapter.setFieldProperty('readonly', value !== null);
+        this._inputReadonly = value !== null;
+        this._adapter.setFieldProperty('readonly', this._inputReadonly);
+        this._toggleClearButtonVisibility();
         break;
     }
   }
@@ -121,7 +124,7 @@ export class TextFieldCore extends BaseFieldCore<ITextFieldAdapter> implements I
   }
 
   private _toggleClearButtonVisibility(): void {
-    this._adapter.toggleClearButtonVisibility(this._showClear && this._hasValue && !this.disabled);
+    this._adapter.toggleClearButtonVisibility(this._showClear && this._hasValue && !this.disabled && !this._inputReadonly);
   }
 
   public get showClear(): boolean {

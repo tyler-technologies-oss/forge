@@ -209,6 +209,9 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
   }
 
   private _onClick(_evt: MouseEvent): void {
+    if (this._adapter.inputElement.readOnly) {
+      return;
+    }
     if (!this._isDropdownOpen && this._filterOnFocus) {
       this._showDropdown();
     } else {
@@ -221,7 +224,7 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
   }
 
   private _onDropdownIconClick(evt: MouseEvent): void {
-    if (this._adapter.inputElement.disabled) {
+    if (this._adapter.inputElement.disabled || this._adapter.inputElement.readOnly) {
       return;
     }
     if (!this._isDropdownOpen) {
@@ -237,6 +240,9 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
       return;
     }
     evt.preventDefault();
+    if (this._adapter.inputElement.readOnly) {
+      return;
+    }
     this._filterText = '';
     this._clearValue();
     this._adapter.setSelectedText(this._getSelectedText());
@@ -353,6 +359,10 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
   }
 
   private _onKeydown(evt: KeyboardEvent): void {
+    if (this._adapter.inputElement.readOnly && evt.key !== 'Escape' && evt.key !== 'Esc') {
+      return;
+    }
+
     switch (evt.key) {
       case 'Tab':
         if (this._isDropdownOpen && !this._multiple) {
@@ -639,7 +649,7 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
    * @param {string} selectedValue The string value to select.
    */
   private async _onSelect(selectedValue: string, keepFocus = true): Promise<void> {
-    if (this._valueChanging) {
+    if (this._valueChanging || this._adapter.inputElement.readOnly) {
       return;
     }
 
