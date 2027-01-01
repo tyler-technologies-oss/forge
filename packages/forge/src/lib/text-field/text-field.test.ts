@@ -229,6 +229,21 @@ describe('Text field', () => {
       await frame();
       expect(harness.inputElement.value).toBe('test');
     });
+
+    it('should hide the clear button while the input is readonly', async () => {
+      const harness = await createFixture({ showClear: true });
+      harness.inputElement.value = 'test';
+      await frame();
+      expect(harness.clearButtonElement).not.toBeNull();
+
+      harness.inputElement.readOnly = true;
+      await frame();
+      expect(harness.clearButtonElement).toBeNull();
+
+      harness.inputElement.readOnly = false;
+      await frame();
+      expect(harness.clearButtonElement).not.toBeNull();
+    });
   });
 
   describe('label', () => {

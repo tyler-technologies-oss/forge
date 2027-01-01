@@ -1484,6 +1484,50 @@ describe('AutocompleteComponent', () => {
 
       expect(harness.component.popupElement).toBeNull();
     });
+
+    it('should not open the dropdown when the input is readonly', async () => {
+      const harness = await createFixture({ filter: () => DEFAULT_FILTER_OPTIONS, value: 1 });
+      harness.input.readOnly = true;
+
+      harness.triggerDropdownClick();
+      await frame();
+      expect(harness.component.open).toBe(false);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      await frame();
+      expect(harness.component.open).toBe(false);
+    });
+
+    it('should keep the value and close with Escape when the dropdown is opened in code while readonly', async () => {
+      const harness = await createFixture({ filter: () => DEFAULT_FILTER_OPTIONS, value: 1 });
+      harness.input.readOnly = true;
+      harness.input.focus();
+      harness.component.open = true;
+      await frame();
+
+      harness.clickListItem(1);
+      await frame();
+      expect(harness.component.value).toBe(1);
+
+      harness.input.select();
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace' }));
+      expect(harness.component.value).toBe(1);
+
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await task(POPOVER_ANIMATION_DURATION);
+      expect(harness.component.open).toBe(false);
+    });
+
+    it('should not clear the value with Backspace when the input is readonly', async () => {
+      const harness = await createFixture({ filter: () => DEFAULT_FILTER_OPTIONS, value: 1 });
+      await frame();
+      harness.input.readOnly = true;
+      harness.input.focus();
+      harness.input.select();
+      harness.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace' }));
+
+      expect(harness.component.value).toBe(1);
+    });
   });
 
   describe('with dynamic <input> element', () => {
@@ -1607,6 +1651,16 @@ describe('AutocompleteComponent', () => {
 
       await task(POPOVER_ANIMATION_DURATION);
       expect(harness.component.popupElement).toBeNull();
+    });
+
+    it('should not open the dropdown from the popover icon when the input is readonly', async () => {
+      const { component, input } = await createTextFieldFixture(false);
+      component.filter = () => DEFAULT_FILTER_OPTIONS;
+      input.readOnly = true;
+      await frame();
+      getPopoverIcon(component)!.click();
+      await task(100);
+      expect(component.open).toBe(false);
     });
   });
 
