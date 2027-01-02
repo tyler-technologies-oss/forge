@@ -69,6 +69,7 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
   private _filterText = '';
   private _selectedOptions: IAutocompleteOption[] = [];
   private _values: any[] = [];
+  private _filterRequestId = 0;
   private _pendingFilterPromises: Array<Promise<IAutocompleteOption[] | IAutocompleteOptionGroup[]>> = [];
   private _selectOnBlurPending = false;
   private _identifier: string;
@@ -420,12 +421,16 @@ export class AutocompleteCore extends ListDropdownAwareCore implements IAutocomp
 
     const filterText = sendFilterText ? this._filterText : '';
     const value = sendValue ? this._getValue() : null;
+    const requestId = sendValue ? this._filterRequestId : ++this._filterRequestId;
 
     return new Promise<IAutocompleteOption[] | IAutocompleteOptionGroup[]>((resolve, reject) =>
       Promise.resolve(filter(filterText, value))
         .then(options => {
-          this._options = options;
-          resolve(this._options);
+          // Label lookups always apply, but a search response only applies if no newer search has started
+          if (sendValue || requestId === this._filterRequestId) {
+            this._options = options;
+          }
+          resolve(options);
         })
         .catch(e => reject(`An unexpected error occurred while filtering: ${e}`))
     );

@@ -1347,6 +1347,28 @@ describe('AutocompleteComponent', () => {
       expect(options).toEqual([{ label: 'B', value: 'b' }]);
     });
 
+    it('should select the visible option when an older response arrives last', async () => {
+      const harness = await createFixture({
+        debounce: 0,
+        filter: filterText =>
+          new Promise(resolve => {
+            if (filterText === 'a') {
+              setTimeout(() => resolve([{ label: 'Alabama', value: 'al' }]), 200);
+            } else {
+              setTimeout(() => resolve([{ label: 'Abilene', value: 'ab' }]), 50);
+            }
+          })
+      });
+
+      harness.sendInputValue('a');
+      harness.sendInputValue('ab');
+      await task(300);
+      harness.clickListItem(0);
+      await frame();
+
+      expect(harness.component.value).toBe('ab');
+    });
+
     it('should reset filter function', async () => {
       const initialFilter = (): IAutocompleteOption[] => DEFAULT_FILTER_OPTIONS;
       const newFilter = (): IAutocompleteOption[] => DEFAULT_FILTER_OPTIONS;
